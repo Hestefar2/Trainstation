@@ -164,9 +164,24 @@ const sides = (fn) => { for (const s of [1, -1]) fn(s, s > 0 ? 'L' : 'R'); };
 const FRONT_US = [0, 0.42, 0.56, 0.86, 1]; // the front of the trunk gets the most texture
 const frontMid = (rect) => Math.round(rect[0] + rect[2] * 0.21);
 
-// Face paint helpers. A face is paint only, on the flat face plane: 40 x 52 pixels, eyes about 9 pixels either side of the nose.
-const eyeAt = (s) => facePx(0.078 * s, 1.435).map(Math.round);
+// Face paint helpers. A face is paint only, on the flat face plane: 40 x 52 pixels.
+// Faces are drawn big so they read on a small screen: each eye is 9 pixels wide (almost a quarter of the face),
+// with a white, a dark pupil and a thick brow. The brows and the mouth carry the expression.
+const eyeAt = (s) => facePx(0.08 * s, 1.42).map(Math.round);
 const mouthAt = () => facePx(0, 1.275).map(Math.round);
+function oval(g, cx, cy, rx, ry, color, y0 = -ry, y1 = ry) {
+  for (let y = y0; y <= y1; y++) {
+    const half = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / ((ry + 0.5) * (ry + 0.5)))));
+    px(g, cx - half, cy + y, half * 2 + 1, 1, color);
+  }
+}
+// A brow over the eye on side s. tilt > 0: the end by the nose is lower (angry). tilt < 0: it is higher (worried, friendly).
+function brow(g, s, cx, cy, len, thick, tilt, color) {
+  for (let i = 0; i < len; i++) {
+    const t = (i - (len - 1) / 2) / len;             // -0.5 at the nose end, 0.5 at the outer end
+    px(g, cx + s * Math.round(t * len), cy - Math.round(t * tilt * len), 1, thick, color);
+  }
+}
 
 // long sleeves: shoulder, elbow, cuff
 function sleeves(m, cuffWidth = 0.044) {
@@ -209,17 +224,19 @@ export const PARTS = {
   // ======================================================= set 1: the plain traveller
   face_freckles: {
     slot: 'face', name: 'Freckles',
-    tags: { is: 'face', has: ['freckles', 'round eyes', 'smile'], colors: ['brown eyes'], gender: 'any' },
+    tags: { is: 'face', has: ['freckles', 'open smile', 'teeth', 'happy'], colors: ['brown eyes'], gender: 'any' },
     paint(g) {
-      const ink = '#3a2a22';
       for (const s of [-1, 1]) {
         const [ex, ey] = eyeAt(s);
-        px(g, ex - 1, ey - 2, 3, 4, ink); px(g, ex - 1, ey - 2, 1, 1, '#ffffff');       // small round eyes
-        px(g, ex - 2, ey - 6, 4, 1, '#8a6148');                                          // short light brows
-        for (const [dx, dy] of [[-3, 6], [0, 8], [3, 6], [-1, 4]]) px(g, ex + dx * 1, ey + dy, 1, 1, '#b8744e'); // freckles
+        oval(g, ex, ey, 4, 4, '#8a5a3c'); oval(g, ex, ey, 3, 3, '#ffffff');               // big round eyes
+        px(g, ex - 1, ey - 1, 3, 4, '#3a2418'); px(g, ex - 1, ey - 1, 1, 1, '#ffffff');
+        brow(g, s, ex, ey - 8, 8, 2, -0.3, '#6b4a34');                                    // raised, friendly brows
+        for (const [dx, dy] of [[-3, 7], [0, 8], [3, 7], [-1, 10], [2, 10]]) px(g, ex + dx, ey + dy, 1, 1, '#b06a44'); // freckles
       }
       const [mx, my] = mouthAt();
-      px(g, mx - 4, my, 8, 1, '#9b5a4c'); px(g, mx - 5, my - 1, 1, 1, '#9b5a4c'); px(g, mx + 4, my - 1, 1, 1, '#9b5a4c'); // smile
+      px(g, mx - 7, my - 3, 1, 2, '#7a3a30'); px(g, mx + 6, my - 3, 1, 2, '#7a3a30');      // big open smile
+      px(g, mx - 6, my - 2, 12, 3, '#6a2a26'); px(g, mx - 5, my + 1, 10, 1, '#6a2a26'); px(g, mx - 3, my + 2, 6, 1, '#6a2a26');
+      px(g, mx - 5, my - 2, 10, 2, '#ffffff');                                             // teeth
     },
   },
   // Plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
@@ -272,22 +289,24 @@ export const PARTS = {
   // ======================================================= set 2: a woman
   face_lashes: {
     slot: 'face', name: 'Lashes and red lips',
-    tags: { is: 'face', has: ['long lashes', 'lipstick', 'eye shadow', 'beauty mark', 'big eyes'], colors: ['blue eyes', 'red lips'], gender: 'female' },
+    tags: { is: 'face', has: ['long lashes', 'lipstick', 'eye shadow', 'beauty mark', 'half-closed eyes', 'smirk'], colors: ['blue eyes', 'red lips'], gender: 'female' },
     paint(g) {
       const ink = '#1c1e28';
       for (const s of [-1, 1]) {
         const [ex, ey] = eyeAt(s);
-        px(g, ex - 3, ey - 6, 7, 3, '#8fb3c9');                                          // eye shadow
-        px(g, ex - 3, ey - 3, 7, 6, '#ffffff');                                          // big eyes
-        px(g, ex - 1, ey - 3, 3, 5, '#2f6f9f'); px(g, ex, ey - 2, 1, 3, ink);
-        px(g, ex - 4, ey - 4, 9, 1, ink);                                                // lash line with a flick
-        px(g, ex + s * 5, ey - 5, 1, 1, ink); px(g, ex + s * 6, ey - 6, 1, 1, ink);
-        px(g, ex - 3, ey - 9, 5, 1, '#3d2f2a'); px(g, ex - 3 + (s > 0 ? 5 : -2), ey - 8, 2, 1, '#3d2f2a'); // thin arched brows
-        px(g, ex - 2 + s * 2, ey + 7, 5, 3, '#eea08c');                                  // blush
+        oval(g, ex, ey, 4, 4, ink);
+        oval(g, ex, ey, 3, 3, '#6fa3c4', -3, -1);                                          // heavy blue lids, half closed
+        oval(g, ex, ey, 3, 3, '#ffffff', 0, 3);
+        px(g, ex - 4, ey - 1, 9, 1, ink);                                                  // lash line with a flick
+        px(g, ex + s * 5, ey - 2, 1, 1, ink); px(g, ex + s * 6, ey - 3, 1, 2, ink);
+        px(g, ex, ey, 3, 3, '#2f6f9f'); px(g, ex + 1, ey, 1, 2, ink);                      // looking to the side
+        brow(g, s, ex, ey - 8, 8, 1, s > 0 ? -0.5 : -0.15, '#2e2320');                     // thin brows, one raised
+        oval(g, ex + s, ey + 8, 2, 1, '#ee9c8a');                                          // blush
       }
       const [mx, my] = mouthAt();
-      px(g, mx - 3, my - 1, 6, 1, '#a52a2a'); px(g, mx - 4, my, 8, 2, '#d23c3c'); px(g, mx - 2, my + 2, 4, 1, '#d23c3c'); // full lips
-      px(g, mx + 7, my - 3, 1, 1, ink);                                                  // beauty mark
+      px(g, mx - 4, my - 2, 9, 1, '#9c2226'); px(g, mx - 5, my - 1, 11, 2, '#d8343a'); px(g, mx - 3, my + 1, 7, 1, '#d8343a'); // full lips
+      px(g, mx + 6, my - 2, 1, 1, '#9c2226'); px(g, mx + 7, my - 3, 1, 1, '#9c2226');       // smirk
+      px(g, mx - 8, my - 4, 1, 1, ink);                                                    // beauty mark
     },
   },
   // A bob. The same start on the hairline, then a curtain of hair that hangs down to the chin,
@@ -371,19 +390,20 @@ export const PARTS = {
   // ======================================================= set 3: someone with a hat
   face_moustache: {
     slot: 'face', name: 'Moustache',
-    tags: { is: 'face', has: ['moustache', 'heavy eyebrows', 'narrow eyes'], colors: ['black moustache'], gender: 'male' },
+    tags: { is: 'face', has: ['moustache', 'heavy eyebrows', 'frown', 'grumpy'], colors: ['black moustache'], gender: 'male' },
     paint(g) {
       const ink = '#1c1a19', hair = '#2b2420';
       for (const s of [-1, 1]) {
         const [ex, ey] = eyeAt(s);
-        px(g, ex - 2, ey - 1, 5, 2, ink);                                                // narrow eyes
-        px(g, ex - 2, ey + 2, 5, 1, '#c98f6b');                                          // bags under them
-        px(g, ex - 4, ey - 5, 8, 2, hair); px(g, ex - 4 + (s > 0 ? 0 : 5), ey - 3, 3, 1, hair); // heavy brows, low at the nose
+        oval(g, ex, ey, 4, 3, '#8a5a3c'); oval(g, ex, ey, 3, 2, '#ffffff');
+        px(g, ex - 1 - s, ey - 1, 2, 3, ink);                                              // small pupils, staring inwards
+        brow(g, s, ex, ey - 4, 10, 3, 0.5, hair);                                          // heavy brows pressed down over the eyes
+        px(g, ex - 3, ey + 5, 7, 1, '#c98f6b');                                            // bags under them
       }
       const [mx, my] = mouthAt();
-      px(g, mx - 8, my - 5, 16, 3, hair); px(g, mx - 10, my - 3, 5, 3, hair); px(g, mx + 5, my - 3, 5, 3, hair); // wide drooping moustache
-      px(g, mx - 11, my, 2, 2, hair); px(g, mx + 9, my, 2, 2, hair);
-      px(g, mx - 3, my + 1, 6, 1, '#8a4e42');
+      px(g, mx - 8, my - 6, 16, 3, hair); px(g, mx - 10, my - 4, 6, 3, hair); px(g, mx + 4, my - 4, 6, 3, hair); // wide drooping moustache
+      px(g, mx - 11, my - 1, 3, 2, hair); px(g, mx + 8, my - 1, 3, 2, hair);
+      px(g, mx - 3, my, 6, 1, '#7a3a30'); px(g, mx - 4, my + 1, 1, 1, '#7a3a30'); px(g, mx + 3, my + 1, 1, 1, '#7a3a30'); // frown
     },
   },
   // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
