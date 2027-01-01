@@ -192,20 +192,25 @@ function drawList(y) {
 
 // ---------------------------------------------------------------- size
 let far = false;
+// a phone: a touch screen with a narrow short side. Anything else counts as a computer.
+const onPhone = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) <= 500;
 const BTN = FONTS.medium.cap + 14;
 function resize() {
-  // The picture is never squeezed: its pixels are always square. In a window that is not phone shaped (a computer,
-  // a phone on its side) it keeps a phone's shape, with black at the sides.
+  // The picture is never squeezed or stretched: every game pixel is an exact block of k x k real pixels.
   const vw = document.documentElement.clientWidth || window.innerWidth || 390, vh = document.documentElement.clientHeight || window.innerHeight || 844;
   const dpr = window.devicePixelRatio || 1;
-  let ratio = vh / vw;
-  if (ratio < 16 / 9) ratio = 19.5 / 9;
-  if (ratio > 22 / 9) ratio = 22 / 9;
-  let cw = Math.min(vw, vh / ratio), ch = cw * ratio;   // the box on the screen, in the browser's own units
-  const pw = Math.floor(cw * dpr + 0.01), ph = Math.floor(ch * dpr + 0.01);   // the box in real screen pixels
-  k = Math.max(1, Math.round(pw / 360));                 // whole number of real pixels per game pixel
-  W = Math.floor(pw / k); H = Math.floor(ph / k);
-  cw = (W * k) / dpr; ch = (H * k) / dpr;                // any leftover real pixels become a hairline of black
+  const rw = Math.floor(vw * dpr + 0.01), rh = Math.floor(vh * dpr + 0.01);   // the window in real screen pixels
+  if (onPhone) {
+    // On a phone the picture fills the width: the phone's real pixel width divided by a whole number, near 360.
+    k = Math.max(1, Math.round(rw / 360));
+    W = Math.floor(rw / k); H = Math.floor(rh / k);
+  } else {
+    // On a computer the page shows the picture of the phone it is made for, 360 game pixels wide, and never the
+    // computer window's own size. It is enlarged by a whole number if the window has room for that.
+    k = Math.max(1, Math.floor(Math.min(rw / 360, rh / 780)));
+    W = Math.min(360, Math.floor(rw / k)); H = Math.min(780, Math.floor(rh / k));
+  }
+  const cw = (W * k) / dpr, ch = (H * k) / dpr;          // any leftover real pixels become black
   const snap = (v) => Math.round(v * dpr) / dpr;         // keep the box on whole real pixels
   screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
   screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
@@ -257,7 +262,7 @@ function frame() {
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
   text(crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
-  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
+  text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
