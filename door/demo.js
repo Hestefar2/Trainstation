@@ -4,6 +4,7 @@
 import * as T from '../traveller/vendor/three.module.js';
 import { makeTraveller, SETS, randomOutfit } from '../traveller/traveller.js';
 import { Runner } from '../traveller/run.js';
+import { makeGust } from '../sprites/gust/gust.js';
 import { makeDoor } from './door.js';
 import { DoorTransition } from './transition.js';
 
@@ -67,6 +68,8 @@ const doors = SPOTS.map(([x, z]) => { const d = makeDoor(); d.group.position.set
 const player = person(outside.scene, SETS[0], 0.4, 2.6, Math.PI);
 let runner = new Runner(player, { x: 0.4, z: 2.6, facing: Math.PI });
 runner.speed = 4;                                          // the run picked for the game
+// the gust of wind he leaves behind when he dashes for a door
+const gust = await makeGust(T, new URL('../sprites/gust/gust.png', import.meta.url).href); outside.scene.add(gust.mesh);
 
 // ---------------------------------------------------------------- inside: the ticket office, seen over the shoulder
 const inside = { scene: new T.Scene(), camera: new T.PerspectiveCamera(56, 0.46, 0.5, 60) };
@@ -131,6 +134,7 @@ canvas.addEventListener('pointerdown', (e) => {
     const a = v.set(p.x - 1.0, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 1.0, 2.6, p.z).project(outside.camera);
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
       // the door sets off at the tap, and he dashes for the doorway
+      gust.play(runner.x, runner.z, p.x - runner.x, p.z - 0.4 - runner.z, outside.camera);
       heading = i; runner.goTo(p.x, p.z - 0.4); active = moves[i]; active.enter(); return;
     }
   }
@@ -159,9 +163,10 @@ function frame(now) {
     if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') player.group.visible = false;
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
+  gust.update(dt, outside.camera);
   active.update(dt);
   active.render();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__demo = { moves, doors, outside, inside, renderer, get active() { return active; }, set active(m) { active = m; } };
+window.__demo = { gust, get runner() { return runner; }, player, moves, doors, outside, inside, renderer, get active() { return active; }, set active(m) { active = m; } };
