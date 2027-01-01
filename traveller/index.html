@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Trainstation: the first traveller</title>
-<meta name="claude:search" content="A viewer for one low-polygon 3D character, a 1950s traveller in a fedora, suit jacket and tie. Drag to turn him, tap buttons to play animations such as walk, run, wave, sit and jump, and switch to a crowd of 60 to check speed. Pixelated look like an old handheld game console. Character model viewer, turntable.">
+<meta name="claude:search" content="A viewer for one low-polygon 3D character model, a plain traveller in a coat, built from a few large flat planes. Drag to turn him or tap a button to see him from the front, side or back. Pixelated look like an old handheld game console. Character model viewer, turntable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   html, body { margin: 0; height: 100%; background: #2b2320; color: #f3ead8; font-family: Georgia, 'Times New Roman', serif; }
@@ -29,14 +29,15 @@
     <div>
       <h1>The first traveller</h1>
       <p id="facts"></p>
-      <p id="fps"></p>
     </div>
     <canvas id="texture" title="His whole texture"></canvas>
   </div>
   <div id="panel">
-    <div id="moves"></div>
-    <div id="extra">
-      <button id="crowd">Show a crowd of 60</button>
+    <div id="moves">
+      <button data-yaw="0">Front</button>
+      <button data-yaw="-0.6">Three-quarter</button>
+      <button data-yaw="-1.5708">Side</button>
+      <button data-yaw="3.1416">Back</button>
       <button id="pixels">Pixels: on</button>
     </div>
     <p id="hint">Drag sideways to turn him.</p>
