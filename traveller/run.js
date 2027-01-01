@@ -341,7 +341,7 @@ function poseArm(G, s, upper, fore, hand, arms, forward) {
   upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * arms * G.armIn);
   if (fore.rotation.order !== 'YXZ') fore.rotation.order = 'YXZ';
   fore.rotation.set(-arms * (G.elbow + G.elbowPump * forward), -s * arms * 0.12, 0);
-  hand.rotation.x = -arms * 0.2;
+  hand.rotation.set(-arms * 0.2, 0, 0);
 }
 
 // Pose the traveller.
@@ -413,16 +413,34 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
   // so its front goes with the leg that is furthest forward and its back with the leg that is furthest back.
   V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);
   const withL = gait.taut ? thighR : hang, withR = gait.taut ? thighL : hang;   // what the cloth on each side also goes with
-  B.clothFL.rotation.x = -Math.max(hang, thighL, withL);
-  B.clothBL.rotation.x = -Math.min(hang, thighL, withL);
-  B.clothFR.rotation.x = -Math.max(hang, thighR, withR);
-  B.clothBR.rotation.x = -Math.min(hang, thighR, withR);
+  // (Every bone is set whole, also the turns that stay 0: something else may have moved it, see moves.js.)
+  B.clothFL.rotation.set(-Math.max(hang, thighL, withL), 0, 0);
+  B.clothBL.rotation.set(-Math.min(hang, thighL, withL), 0, 0);
+  B.clothFR.rotation.set(-Math.max(hang, thighR, withR), 0, 0);
+  B.clothBR.rotation.set(-Math.min(hang, thighR, withR), 0, 0);
 
   // the arms
   const beat = Math.cos(TAU * (uL + 0.03));                      // +1: the right arm is forward
   poseArm(G, 1, B.armL, B.foreL, B.handL, arms, beat * -1);
   poseArm(G, -1, B.armR, B.foreR, B.handR, arms, beat * 1);
 }
+
+// For moves.js: the legs under hips that are already turned. The hips are put at (x, y, z), or lower when a
+// foot on the ground cannot be reached from there, and each knee is bent by what it takes to reach its foot.
+// fL and fR are feet as above ({ x, z, yaw, lift, pitch, down }, in the traveller's own space). Gives back how
+// far forward each thigh points, seen from the hips (the answer is only good until the next call).
+const THIGHS = { L: 0, R: 0 };
+export function standOn(t, fL, fR, x, y, z) {
+  const B = t.bones, hips = B.hips, gait = t.gait || PLAIN;
+  y = reachFoot(fL, 1, hips, x, y, z, LEG, 1);
+  y = reachFoot(fR, -1, hips, x, y, z, LEG, 1);
+  hips.position.set(x, y, z);
+  FROM_HIPS.copy(hips.quaternion).invert();
+  THIGHS.L = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, gait.thigh);
+  THIGHS.R = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, gait.thigh);
+  return THIGHS;
+}
+export const STANDING = { hip: HIP, hipX: HIP_X, near: NEAR, plain: PLAIN };
 
 // ---------------------------------------------------------------- one traveller moving about on flat ground
 //   const r = new Runner(traveller);   r.goTo(x, z);   every frame: r.update(secondsSinceLastFrame);
