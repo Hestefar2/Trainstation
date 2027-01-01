@@ -1,22 +1,18 @@
 // Low resolution test. The whole screen is ONE small picture: the 3D travellers, the text and the buttons are all
-// drawn into it, and the browser only stretches that picture to fill the phone. Nothing is drawn sharper than the rest.
+// drawn into it. Nothing is drawn sharper than the rest, and nothing is smoothed.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, randomOutfit } from './traveller.js';
 import { FONT_DATA } from './fonts.js';
 
-const W = 320;                            // the game is 320 pixels across; the height follows the phone's shape
-let H = 693;
+// Two ways to fit the picture to the phone:
+//   exact: every game pixel is an exact block of k x k real screen pixels. Nothing is stretched, so letters stay clean.
+//          The width of the picture then follows the phone: its real pixel width divided by a whole number, near 360.
+//   320:   the picture is always 320 across and is stretched to fit. The width of a phone is almost never an exact
+//          multiple of 320, so some pixels come out wider than others and thin letters break up.
+let exact = true, W = 360, H = 780, k = 3;
 
-// `low` is the game's picture: 320 pixels across, and everything is drawn into it.
-// `screen` is what the phone shows. A phone's width is almost never an exact multiple of 320, so if the small picture
-// is simply stretched, some of its pixels come out wider than others and thin letters turn lumpy.
-// "Even" fixes that: the picture is first enlarged by a whole number (every pixel becomes an exact square of k x k),
-// and only the small remaining step down to the screen is smoothed. Every pixel then looks the same size.
 const screen = document.getElementById('screen');
-const sg = screen.getContext('2d');
-const low = document.createElement('canvas');
-const g = low.getContext('2d');
-let even = true, k = 1;
+const g = screen.getContext('2d');
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
 // Hard edges: no smoothing and no outline. Every edge is a plain stair-step, and that is the look of the game.
@@ -71,144 +67,61 @@ function build() {
   }
 }
 
-// ---------------------------------------------------------------- pixel fonts
-// Every font is plain pixel data. Letters are copied pixel for pixel into the picture, never scaled or smoothed.
-const FONT_SRC = {
-  A: '.###. #...# #...# ##### #...# #...# #...#', B: '####. #...# #...# ####. #...# #...# ####.', C: '.###. #...# #.... #.... #.... #...# .###.',
-  D: '####. #...# #...# #...# #...# #...# ####.', E: '##### #.... #.... ####. #.... #.... #####', F: '##### #.... #.... ####. #.... #.... #....',
-  G: '.###. #...# #.... #.### #...# #...# .###.', H: '#...# #...# #...# ##### #...# #...# #...#', I: '.###. ..#.. ..#.. ..#.. ..#.. ..#.. .###.',
-  J: '..### ...#. ...#. ...#. ...#. #..#. .##..', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#', L: '#.... #.... #.... #.... #.... #.... #####',
-  M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', N: '#...# ##..# #.#.# #..## #...# #...# #...#', O: '.###. #...# #...# #...# #...# #...# .###.',
-  P: '####. #...# #...# ####. #.... #.... #....', Q: '.###. #...# #...# #...# #.#.# #..#. .##.#', R: '####. #...# #...# ####. #.#.. #..#. #...#',
-  S: '.#### #.... #.... .###. ....# ....# ####.', T: '##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..', U: '#...# #...# #...# #...# #...# #...# .###.',
-  V: '#...# #...# #...# #...# .#.#. .#.#. ..#..', W: '#...# #...# #...# #.#.# #.#.# ##.## #...#', X: '#...# #...# .#.#. ..#.. .#.#. #...# #...#',
-  Y: '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', Z: '##### ....# ...#. ..#.. .#... #.... #####',
-  0: '.###. #...# #..## #.#.# ##..# #...# .###.', 1: '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.', 2: '.###. #...# ....# ...#. ..#.. .#... #####',
-  3: '####. ....# ....# .###. ....# ....# ####.', 4: '...#. ..##. .#.#. #..#. ##### ...#. ...#.', 5: '##### #.... ####. ....# ....# #...# .###.',
-  6: '.###. #.... #.... ####. #...# #...# .###.', 7: '##### ....# ...#. ..#.. ..#.. ..#.. ..#..', 8: '.###. #...# #...# .###. #...# #...# .###.',
-  9: '.###. #...# #...# .#### ....# ....# .###.',
-  a: '..... ..... .###. ....# .#### #...# .####', b: '#.... #.... ####. #...# #...# #...# ####.', c: '..... ..... .###. #.... #.... #...# .###.',
-  d: '....# ....# .#### #...# #...# #...# .####', e: '..... ..... .###. #...# ##### #.... .###.', f: '..##. .#..# .#... ###.. .#... .#... .#...',
-  g: '..... .#### #...# #...# .#### ....# .###.', h: '#.... #.... ####. #...# #...# #...# #...#', i: '..#.. ..... .##.. ..#.. ..#.. ..#.. .###.',
-  j: '...#. ..... ..##. ...#. ...#. #..#. .##..', k: '#.... #.... #..#. #.#.. ##... #.#.. #..#.', l: '.##.. ..#.. ..#.. ..#.. ..#.. ..#.. .###.',
-  m: '..... ..... ##.#. #.#.# #.#.# #...# #...#', n: '..... ..... ####. #...# #...# #...# #...#', o: '..... ..... .###. #...# #...# #...# .###.',
-  p: '..... ####. #...# #...# ####. #.... #....', q: '..... .#### #...# #...# .#### ....# ....#', r: '..... ..... #.##. ##..# #.... #.... #....',
-  s: '..... ..... .#### #.... .###. ....# ####.', t: '.#... .#... ###.. .#... .#... .#..# ..##.', u: '..... ..... #...# #...# #...# #..## .##.#',
-  v: '..... ..... #...# #...# #...# .#.#. ..#..', w: '..... ..... #...# #...# #.#.# #.#.# .#.#.', x: '..... ..... #...# .#.#. ..#.. .#.#. #...#',
-  y: '..... #...# #...# #...# .#### ....# .###.', z: '..... ..... ##### ...#. ..#.. .#... #####',
-  '.': '..... ..... ..... ..... ..... .##.. .##..', ',': '..... ..... ..... ..... .##.. ..#.. .#...', '!': '..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..',
-  '?': '.###. #...# ....# ...#. ..#.. ..... ..#..', "'": '..#.. ..#.. ..... ..... ..... ..... .....', ':': '..... .##.. .##.. ..... .##.. .##.. .....',
-  '-': '..... ..... ..... ##### ..... ..... .....', '$': '..#.. .#### #.#.. .###. ..#.# ####. ..#..', '/': '....# ....# ...#. ..#.. .#... #.... #....',
-  '+': '..... ..#.. ..#.. ##### ..#.. ..#.. .....', ' ': '..... ..... ..... ..... ..... ..... .....',
-};
+// ---------------------------------------------------------------- the game font: three fixed sizes
+// Letters are copied pixel for pixel into the picture, never scaled, smoothed or filtered. The in-between shades on
+// the curves are part of the font itself.
 const FONTS = {};
-// Every font exists twice: "hard", where a pixel is either on or off, and "with shades", where the stair-steps of
-// slanted and curved strokes get a fainter pixel in the corner, the way the fonts on a Nintendo DS are drawn.
-// The shades are worked out once, here, when the font is loaded. Drawing text costs the same either way.
-let shades = true;
-function withShades(rows, w, h) {
-  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && rows[y][x] >= 0.5;
-  return rows.map((row, y) => row.map((v, x) => {
-    if (on(x, y)) return 1;
-    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      // a stair-step: lit to the side and lit above or below, but not lit diagonally (that would be a square inner corner, which stays sharp)
-      if (on(x + dx, y) && on(x, y + dy) && !on(x + dx, y + dy)) return 0.42;
-    }
-    return 0;
-  }));
-}
-function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [advance, x, y, width, height, rows] }, a row holds a strength from 0 to 1 per pixel
-  // strips with every letter side by side, white on clear, so a letter can be stamped in any colour
-  const keys = Object.keys(glyphs);
-  const binary = keys.every((k) => glyphs[k][5].every((row) => row.every((v) => +v === 0 || +v === 1)));
-  const make = (soft) => {
-    const strip = document.createElement('canvas');
-    strip.width = keys.reduce((n, k) => n + glyphs[k][3] + 1, 1); strip.height = Math.max(1, ...keys.map((k) => glyphs[k][4]));
-    const c = strip.getContext('2d'); c.fillStyle = '#fff';
-    let x = 0;
-    for (const k of keys) {
-      const [, , , w, h, rows] = glyphs[k];
-      const px = soft ? (binary ? withShades(rows, w, h) : rows) : rows.map((row) => row.map((v) => (+v >= 0.5 ? 1 : 0)));
-      px.forEach((row, r) => row.forEach((v, col) => { if (+v) { c.globalAlpha = +v; c.fillRect(x + col, r, 1, 1); } }));
-      x += w + 1;
-    }
-    return strip;
-  };
-  const map = {}; let x = 0;
-  for (const k of keys) { const [adv, gx, gy, w, h] = glyphs[k]; map[k] = { adv, gx, gy, w, h, sx: x }; x += w + 1; }
-  FONTS[key] = { name, cap, height, map, strip: make(true), stripHard: make(false), tints: {} };
-}
 for (const [key, f] of Object.entries(FONT_DATA)) {
-  const glyphs = {};
-  for (const [ch, [adv, gx, gy, w, h, hex]] of Object.entries(f.glyphs)) {
-    const rows = !h ? [] : f.shades ? hex.split(',').map((r) => [...r].map((d) => +d / 3))
-      : hex.split(',').map((r) => { const bits = parseInt(r, 16); return Array.from({ length: w }, (_, i) => ((bits >> (w - 1 - i)) & 1) === 1); });
-    glyphs[ch] = [adv, gx, gy, w, h, rows];
+  const keys = Object.keys(f.glyphs);
+  const strip = document.createElement('canvas');      // every letter side by side, white on clear
+  strip.width = keys.reduce((n, ch) => n + f.glyphs[ch][3] + 1, 1); strip.height = Math.max(1, ...keys.map((ch) => f.glyphs[ch][4]));
+  const c = strip.getContext('2d'); c.fillStyle = '#fff';
+  const map = {}; let x = 0;
+  for (const ch of keys) {
+    const [adv, gx, gy, w, h, rows] = f.glyphs[ch];
+    if (h) rows.split(',').forEach((row, r) => [...row].forEach((d, col) => { if (+d) { c.globalAlpha = +d / 3; c.fillRect(x + col, r, 1, 1); } }));
+    map[ch] = { adv, gx, gy, w, h, sx: x };
+    x += w + 1;
   }
-  addFont(key, f.name, f.cap, f.height, glyphs);
+  FONTS[key] = { cap: f.cap, height: f.height, step: f.height + Math.round(f.cap / 3), map, strip, tints: {} };
 }
-{ // the 5 x 7 font I drew by hand for the first test, at single and double size
-  for (const scale of [1, 2]) {
-    const glyphs = {};
-    for (const [ch, rows] of Object.entries(FONT_SRC)) {
-      const grid = rows.split(' ').map((r) => [...r].map((p) => p === '#'));
-      const big = []; for (const row of grid) for (let i = 0; i < scale; i++) big.push(row.flatMap((p) => Array(scale).fill(p)));
-      glyphs[ch] = [6 * scale, 0, 0, 5 * scale, 7 * scale, big];
-    }
-    addFont(scale === 1 ? 'hand' : 'hand2', 'Hand-drawn 5 x 7', 7 * scale, 8 * scale, glyphs);
-  }
-}
-function tinted(font, color) {
-  const id = color + (shades ? ' soft' : ' hard');
-  if (!font.tints[id]) {
-    const src = shades ? font.strip : font.stripHard;
-    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+function tinted(font, color) {                          // the strip stamped in one colour, made once per colour
+  if (!font.tints[color]) {
+    const c = document.createElement('canvas'); c.width = font.strip.width; c.height = font.strip.height;
     const cg = c.getContext('2d');
-    cg.drawImage(src, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, c.width, c.height);
-    font.tints[id] = c;
+    cg.drawImage(font.strip, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, c.width, c.height);
+    font.tints[color] = c;
   }
-  return font.tints[id];
+  return font.tints[color];
 }
-// y is the top of a capital letter
-function text(str, x, y, color, key) {
-  const font = FONTS[key], src = tinted(font, color);
+// y is the top of a capital letter. size is 'small', 'medium' or 'large'.
+function text(str, x, y, color, size) {
+  const font = FONTS[size], src = tinted(font, color);
   for (const ch of String(str)) {
     const m = font.map[ch] || font.map['?'];
     if (m.w && m.h) g.drawImage(src, m.sx, 0, m.w, m.h, x + m.gx, y + m.gy, m.w, m.h);
     x += m.adv;
   }
 }
-// white letters with a dark line round them, like the labels on the buttons in the reference pictures
-function outlined(str, x, y, color, edge, key) {
-  for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [0, 2], [-1, 2], [1, 2]]) text(str, x + dx, y + dy, edge, key);
-  text(str, x, y, color, key);
+// light letters with a dark line round them, for titles
+function outlined(str, x, y, color, edge, size) {
+  for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2]]) text(str, x + dx, y + dy, edge, size);
+  text(str, x, y, color, size);
 }
-const textWidth = (str, key) => [...String(str)].reduce((n, ch) => n + (FONTS[key].map[ch] || FONTS[key].map['?']).adv, 0);
-function wrap(str, width, key) {
+const textWidth = (str, size) => [...String(str)].reduce((n, ch) => n + (FONTS[size].map[ch] || FONTS[size].map['?']).adv, 0);
+function wrap(str, width, size) {
   const lines = []; let line = '';
   for (const word of str.split(' ')) {
     const next = line ? line + ' ' + word : word;
-    if (textWidth(next, key) > width && line) { lines.push(line); line = word; } else line = next;
+    if (textWidth(next, size) > width && line) { lines.push(line); line = word; } else line = next;
   }
   if (line) lines.push(line);
   return lines;
 }
 
-// The choices to compare: a font for running text and a font for headings and buttons.
-const CHOICES = [
-  { body: 'round12', head: 'round14b', note: 'Round letters drawn with shades from the start, the way DS text is made.' },
-  { body: 'dot16', head: 'pixelify16', note: 'Thin and round. Closest to the text in your two pictures.' },
-  { body: 'pixelify12', head: 'pixelify16', note: 'Round and playful, and smaller, so more fits on a line.' },
-  { body: 'vt323', head: 'jersey15', note: 'Like an old typewriter or a ticket machine.' },
-  { body: 'micro15', head: 'jersey20', note: 'Tall and narrow. Fits the most letters on a line.' },
-  { body: 'press8', head: 'press8', note: 'Wide arcade letters. Very few fit on a line.' },
-  { body: 'hand', head: 'hand2', note: 'The one from the first test.' },
-];
-let choice = 0;
-
 // ---------------------------------------------------------------- stand-in panels and buttons, drawn from flat blocks
-// (the real game gets handmade pictures here; these only show the fonts in place)
-const INK = '#3a2418', PAPER = '#f3e6c4', PAPER_DARK = '#cdb787', BRASS = '#d9a441', RED = '#b8432f', EDGE = '#3a2418';
+// (the real game gets handmade pictures of a set size here; these only show the font in place)
+const INK = '#3a2418', PAPER = '#f3e6c4', PAPER_DARK = '#cdb787', BRASS = '#d9a441', RED = '#b8432f';
 function panel(x, y, w, h, fill = PAPER) {
   g.fillStyle = INK; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
   g.fillStyle = fill; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
@@ -219,29 +132,34 @@ function button(label, x, y, w, h, on, action) {
   g.fillStyle = INK; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
   g.fillStyle = on ? RED : BRASS; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
   g.fillStyle = on ? '#8a2c1e' : '#a87627'; g.fillRect(x + 3, y + h - 5, w - 6, 3);
-  const key = CHOICES[choice].head;
-  outlined(label, x + Math.round((w - textWidth(label, key)) / 2), y + Math.round((h - 3 - FONTS[key].cap) / 2), '#ffffff', EDGE, key);
+  text(label, x + Math.round((w - textWidth(label, 'medium')) / 2), y + Math.round((h - 3 - FONTS.medium.cap) / 2), on ? '#fff6e0' : INK, 'medium');
   buttons.push({ x, y, w, h, action });
 }
 
-// ---------------------------------------------------------------- size: fixed width, height follows the phone's shape
+// ---------------------------------------------------------------- size
 function resize() {
-  // The picture is never squeezed: its pixels are always square. On a phone held upright it fills the screen.
-  // In a window that is not phone shaped (a computer, a phone on its side) it keeps a phone's shape, with black at the sides.
+  // The picture is never squeezed: its pixels are always square. In a window that is not phone shaped (a computer,
+  // a phone on its side) it keeps a phone's shape, with black at the sides.
   const vw = document.documentElement.clientWidth || window.innerWidth || 390, vh = document.documentElement.clientHeight || window.innerHeight || 844;
-  let ratio = vh / vw;                                   // how tall the window is for its width
-  if (ratio < 16 / 9) ratio = 19.5 / 9;                  // too wide: show a 19.5:9 phone shape
-  if (ratio > 22 / 9) ratio = 22 / 9;                    // too tall: stop at the tallest phone shape
-  const cw = Math.min(vw, vh / ratio), ch = cw * ratio;
+  const dpr = window.devicePixelRatio || 1;
+  let ratio = vh / vw;
+  if (ratio < 16 / 9) ratio = 19.5 / 9;
+  if (ratio > 22 / 9) ratio = 22 / 9;
+  let cw = Math.min(vw, vh / ratio), ch = cw * ratio;   // the box on the screen, in the browser's own units
+  if (exact) {
+    const pw = Math.floor(cw * dpr + 0.01), ph = Math.floor(ch * dpr + 0.01);   // the box in real screen pixels
+    k = Math.max(1, Math.round(pw / 360));               // whole number of real pixels per game pixel
+    W = Math.floor(pw / k); H = Math.floor(ph / k);
+    cw = (W * k) / dpr; ch = (H * k) / dpr;              // any leftover real pixels become a hairline of black
+  } else {
+    W = 320; H = Math.round((W * ch) / cw); k = 0;
+  }
+  const snap = (v) => Math.round(v * dpr) / dpr;         // keep the box on whole real pixels
   screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
-  screen.style.left = (vw - cw) / 2 + 'px'; screen.style.top = (vh - ch) / 2 + 'px';
-  H = Math.round((W * ch) / cw);
-  low.width = W; low.height = H;
-  k = even ? Math.max(1, Math.min(6, Math.ceil((cw * (window.devicePixelRatio || 1)) / W - 0.001))) : 1;
-  screen.width = W * k; screen.height = H * k;
-  screen.style.imageRendering = even ? 'auto' : 'pixelated';
+  screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
+  screen.width = W; screen.height = H;
   renderer.setSize(W, H, false);
-  camera.aspect = W / H; camera.updateProjectionMatrix();
+  camera.aspect = W / H;
   if (count === 3) {                       // frame the three travellers in the upper part, above the text box
     camera.fov = 30; camera.updateProjectionMatrix();
     const dist = 1.25 / (Math.tan((15 * Math.PI) / 180) * camera.aspect);
@@ -255,7 +173,7 @@ function resize() {
   }
 }
 window.addEventListener('resize', resize);
-new ResizeObserver(resize).observe(document.documentElement);   // also when the page's frame changes size without a window resize
+new ResizeObserver(resize).observe(document.documentElement);
 
 // ---------------------------------------------------------------- touch: drag turns them, a tap presses a drawn button
 let yaw = -0.5, drag = null;
@@ -278,45 +196,36 @@ function frame(now) {
   g.imageSmoothingEnabled = false;
   g.drawImage(renderer.domElement, 0, 0);
   buttons = [];
-  const { body, head, note } = CHOICES[choice];
-  const B = FONTS[body], Hd = FONTS[head], step = B.height + 3, pad = 9;
+  const S = FONTS.small, M = FONTS.medium, L = FONTS.large, pad = 9, inner = W - 8 - 2 * pad;
 
-  // top: title and a counter, in the heading font with a dark line round it
-  outlined('Tickets east', 6, 7, '#ffffff', EDGE, head);
-  const score = '3';
-  outlined(score, W - 7 - textWidth(score, head), 7, '#ffd75a', EDGE, head);
-  text(`${W}x${H} ${fps} fps`, 6, 11 + Hd.height, INK, 'hand');
+  // top: a title in the large size, and the facts about the picture in the small size
+  outlined('Tickets east', 7, 8, '#ffffff', INK, 'large');
+  outlined('3', W - 8 - textWidth('3', 'large'), 8, '#ffd75a', INK, 'large');
+  text(exact ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels, ${fps} fps` : `${W} x ${H}, stretched to fit, ${fps} fps`, 7, 14 + L.height, INK, 'small');
 
-  // bottom, from the bottom up: two rows of buttons, a box about the font, a speech box with a name tag
-  const btnH = Hd.cap + 13;
-  const half = Math.floor((W - 8 - 4) / 2);
-  const y2 = H - btnH - 5, y1 = y2 - btnH - 4;
-  const q = Math.floor((W - 8 - 12) / 4);
-  button('Three', 4, y2, q, btnH, count === 3, () => { count = 3; build(); resize(); });
-  button('Sixty', 4 + q + 4, y2, q, btnH, count === 60, () => { count = 60; build(); resize(); });
-  button('Even', 4 + 2 * (q + 4), y2, q, btnH, even, () => { even = !even; resize(); });
-  button('Shades', 4 + 3 * (q + 4), y2, q, btnH, shades, () => { shades = !shades; });
-  button('Last font', 4, y1, half, btnH, false, () => { choice = (choice + CHOICES.length - 1) % CHOICES.length; });
-  button('Next font', 4 + half + 4, y1, half, btnH, false, () => { choice = (choice + 1) % CHOICES.length; });
+  // bottom, from the bottom up: buttons, the three sizes, a speech box with a name tag
+  const btnH = M.cap + 14, third = Math.floor((W - 8 - 8) / 3), by = H - btnH - 5;
+  button('Three', 4, by, third, btnH, count === 3, () => { count = 3; build(); resize(); });
+  button('Sixty', 4 + third + 4, by, third, btnH, count === 60, () => { count = 60; build(); resize(); });
+  button('Exact', 4 + 2 * (third + 4), by, third, btnH, exact, () => { exact = !exact; resize(); });
 
-  const info = [`Font ${choice + 1} of ${CHOICES.length}: ${B.name}`, ...wrap(note, W - 8 - 2 * pad, body), 'Ticket $20   0123456789'];
-  const infoH = 2 * pad + info.length * step - 3, infoY = y1 - infoH - 5;
-  panel(4, infoY, W - 8, infoH);
-  info.forEach((l, i) => text(l, 4 + pad, infoY + pad + i * step, i === 0 ? RED : INK, body));
+  const sizesH = 2 * pad + L.step + M.step + S.step - 3, sizesY = by - sizesH - 5;
+  panel(4, sizesY, W - 8, sizesH);
+  text('Large: Ticket $20', 4 + pad, sizesY + pad, RED, 'large');
+  text('Medium: the text people read.', 4 + pad, sizesY + pad + L.step, INK, 'medium');
+  text('Small: for labels and little notes. 0123456789', 4 + pad, sizesY + pad + L.step + M.step, INK, 'small');
 
-  const speech = wrap("The traveller you're looking for wears a hat and has a red nose. Don't ask me how I know!", W - 8 - 2 * pad, body);
-  const spH = 2 * pad + speech.length * step - 3, spY = infoY - spH - 5;
+  const speech = wrap("The traveller you're looking for wears a hat and has a red nose. Don't ask me how I know!", inner, 'medium');
+  const spH = 2 * pad + speech.length * M.step - 4, spY = sizesY - spH - 5;
   panel(4, spY, W - 8, spH, '#fffaf0');
-  speech.forEach((l, i) => text(l, 4 + pad, spY + pad + i * step, INK, body));
-  const who = 'Ticket clerk', tagW = textWidth(who, body) + 14, tagH = B.height + 8;
+  speech.forEach((l, i) => text(l, 4 + pad, spY + pad + i * M.step, INK, 'medium'));
+  const who = 'Ticket clerk', tagW = textWidth(who, 'small') + 14, tagH = S.height + 9;
   panel(10, spY - tagH + 3, tagW, tagH, BRASS);
-  text(who, 17, spY - tagH + 3 + Math.round((tagH - B.cap) / 2) - 1, INK, body);
+  text(who, 17, spY - tagH + 3 + Math.round((tagH - S.cap) / 2) - 1, INK, 'small');
 
-  sg.imageSmoothingEnabled = false;
-  sg.drawImage(low, 0, 0, W * k, H * k);
   requestAnimationFrame(frame);
 }
 build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setFont: (i) => { choice = i; }, setEven: (v) => { even = v; resize(); }, setShades: (v) => { shades = v; } };
+window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setExact: (v) => { exact = v; resize(); } };
