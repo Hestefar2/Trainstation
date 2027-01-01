@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trainstation: low resolution test</title>
+<meta name="claude:search" content="A full-screen test of an old-school low resolution look for a phone game. Three low-polygon travellers in a 1950s train station, a text box and buttons, all drawn into one small picture of 160 to 320 pixels across and stretched to fill the screen with big square pixels. Pixel font, retro handheld console look, resolution comparison.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* the one and only picture: drawn small, stretched to the whole screen without smoothing */
+  #screen { position: fixed; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<script type="module" src="./lowres.js"></script>
+</body>
+</html>

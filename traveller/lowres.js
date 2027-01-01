@@ -1,0 +1,181 @@
+// Low resolution test. The whole screen is ONE small picture: the 3D travellers, the text and the buttons are all
+// drawn into it, and the browser only stretches that picture to fill the phone. Nothing is drawn sharper than the rest.
+import * as T from './vendor/three.module.js';
+import { makeTraveller, SETS } from './traveller.js';
+
+const WIDTHS = [160, 200, 256, 320];     // how many pixels across the whole screen is
+let W = 256, H = 554;
+
+const screen = document.getElementById('screen');
+const g = screen.getContext('2d');
+
+// ---------------------------------------------------------------- the 3D picture (never shown directly)
+const gl = document.createElement('canvas');
+const renderer = new T.WebGLRenderer({ canvas: gl, antialias: false });
+const scene = new T.Scene();
+scene.background = new T.Color(0xd9c7a3);
+scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
+const sun = new T.DirectionalLight(0xfff1d6, 2.2);
+sun.position.set(-4, 5, 5);
+scene.add(sun);
+const camera = new T.PerspectiveCamera(30, 0.5, 0.1, 100);
+
+const tile = document.createElement('canvas'); tile.width = tile.height = 32;
+const tg = tile.getContext('2d');
+for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+  const light = ((x >> 4) + (y >> 4)) % 2 === 0, n = Math.random() * 12 - 6;
+  tg.fillStyle = `rgb(${(light ? [203, 186, 152] : [178, 153, 121]).map((v) => (v + n) | 0)})`; tg.fillRect(x, y, 1, 1);
+}
+const tiles = new T.CanvasTexture(tile);
+tiles.colorSpace = T.SRGBColorSpace; tiles.magFilter = tiles.minFilter = T.NearestFilter; tiles.generateMipmaps = false;
+tiles.wrapS = tiles.wrapT = T.RepeatWrapping; tiles.repeat.set(20, 20);
+const floor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshLambertMaterial({ map: tiles }));
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const shadowGeo = new T.CircleGeometry(0.24, 8);
+const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
+const travellers = SETS.map((outfit, i) => {
+  const t = makeTraveller(outfit);
+  const s = new T.Mesh(shadowGeo, shadowMat);
+  s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
+  t.group.add(s);
+  t.group.position.x = (i - 1) * 0.66;
+  scene.add(t.group);
+  return t;
+});
+
+// ---------------------------------------------------------------- a pixel font, 5 x 7, drawn by hand
+const FONT_SRC = {
+  A: '.###. #...# #...# ##### #...# #...# #...#', B: '####. #...# #...# ####. #...# #...# ####.', C: '.###. #...# #.... #.... #.... #...# .###.',
+  D: '####. #...# #...# #...# #...# #...# ####.', E: '##### #.... #.... ####. #.... #.... #####', F: '##### #.... #.... ####. #.... #.... #....',
+  G: '.###. #...# #.... #.### #...# #...# .###.', H: '#...# #...# #...# ##### #...# #...# #...#', I: '.###. ..#.. ..#.. ..#.. ..#.. ..#.. .###.',
+  J: '..### ...#. ...#. ...#. ...#. #..#. .##..', K: '#...# #..#. #.#.. ##... #.#.. #..#. #...#', L: '#.... #.... #.... #.... #.... #.... #####',
+  M: '#...# ##.## #.#.# #.#.# #...# #...# #...#', N: '#...# ##..# #.#.# #..## #...# #...# #...#', O: '.###. #...# #...# #...# #...# #...# .###.',
+  P: '####. #...# #...# ####. #.... #.... #....', Q: '.###. #...# #...# #...# #.#.# #..#. .##.#', R: '####. #...# #...# ####. #.#.. #..#. #...#',
+  S: '.#### #.... #.... .###. ....# ....# ####.', T: '##### ..#.. ..#.. ..#.. ..#.. ..#.. ..#..', U: '#...# #...# #...# #...# #...# #...# .###.',
+  V: '#...# #...# #...# #...# .#.#. .#.#. ..#..', W: '#...# #...# #...# #.#.# #.#.# ##.## #...#', X: '#...# #...# .#.#. ..#.. .#.#. #...# #...#',
+  Y: '#...# #...# .#.#. ..#.. ..#.. ..#.. ..#..', Z: '##### ....# ...#. ..#.. .#... #.... #####',
+  0: '.###. #...# #..## #.#.# ##..# #...# .###.', 1: '..#.. .##.. ..#.. ..#.. ..#.. ..#.. .###.', 2: '.###. #...# ....# ...#. ..#.. .#... #####',
+  3: '####. ....# ....# .###. ....# ....# ####.', 4: '...#. ..##. .#.#. #..#. ##### ...#. ...#.', 5: '##### #.... ####. ....# ....# #...# .###.',
+  6: '.###. #.... #.... ####. #...# #...# .###.', 7: '##### ....# ...#. ..#.. ..#.. ..#.. ..#..', 8: '.###. #...# #...# .###. #...# #...# .###.',
+  9: '.###. #...# #...# .#### ....# ....# .###.',
+  a: '..... ..... .###. ....# .#### #...# .####', b: '#.... #.... ####. #...# #...# #...# ####.', c: '..... ..... .###. #.... #.... #...# .###.',
+  d: '....# ....# .#### #...# #...# #...# .####', e: '..... ..... .###. #...# ##### #.... .###.', f: '..##. .#..# .#... ###.. .#... .#... .#...',
+  g: '..... .#### #...# #...# .#### ....# .###.', h: '#.... #.... ####. #...# #...# #...# #...#', i: '..#.. ..... .##.. ..#.. ..#.. ..#.. .###.',
+  j: '...#. ..... ..##. ...#. ...#. #..#. .##..', k: '#.... #.... #..#. #.#.. ##... #.#.. #..#.', l: '.##.. ..#.. ..#.. ..#.. ..#.. ..#.. .###.',
+  m: '..... ..... ##.#. #.#.# #.#.# #...# #...#', n: '..... ..... ####. #...# #...# #...# #...#', o: '..... ..... .###. #...# #...# #...# .###.',
+  p: '..... ####. #...# #...# ####. #.... #....', q: '..... .#### #...# #...# .#### ....# ....#', r: '..... ..... #.##. ##..# #.... #.... #....',
+  s: '..... ..... .#### #.... .###. ....# ####.', t: '.#... .#... ###.. .#... .#... .#..# ..##.', u: '..... ..... #...# #...# #...# #..## .##.#',
+  v: '..... ..... #...# #...# #...# .#.#. ..#..', w: '..... ..... #...# #...# #.#.# #.#.# .#.#.', x: '..... ..... #...# .#.#. ..#.. .#.#. #...#',
+  y: '..... #...# #...# #...# .#### ....# .###.', z: '..... ..... ##### ...#. ..#.. .#... #####',
+  '.': '..... ..... ..... ..... ..... .##.. .##..', ',': '..... ..... ..... ..... .##.. ..#.. .#...', '!': '..#.. ..#.. ..#.. ..#.. ..#.. ..... ..#..',
+  '?': '.###. #...# ....# ...#. ..#.. ..... ..#..', "'": '..#.. ..#.. ..... ..... ..... ..... .....', ':': '..... .##.. .##.. ..... .##.. .##.. .....',
+  '-': '..... ..... ..... ##### ..... ..... .....', '$': '..#.. .#### #.#.. .###. ..#.# ####. ..#..', '/': '....# ....# ...#. ..#.. .#... #.... #....',
+  '+': '..... ..#.. ..#.. ##### ..#.. ..#.. .....', ' ': '..... ..... ..... ..... ..... ..... .....',
+};
+const FONT = {};
+for (const [ch, rows] of Object.entries(FONT_SRC)) FONT[ch] = rows.split(' ').map((r) => [...r].map((p) => p === '#'));
+const ADV = 6, LINE = 9;      // a letter is 5 wide plus 1 gap; a line is 7 tall plus 2 gap
+
+function text(str, x, y, color, scale = 1) {
+  g.fillStyle = color;
+  for (const ch of String(str)) {
+    const glyph = FONT[ch] || FONT['?'];
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (glyph[r][c]) g.fillRect(x + c * scale, y + r * scale, scale, scale);
+    x += ADV * scale;
+  }
+}
+const textWidth = (str, scale = 1) => String(str).length * ADV * scale - scale;
+function wrap(str, width) {
+  const lines = []; let line = '';
+  for (const word of str.split(' ')) {
+    const next = line ? line + ' ' + word : word;
+    if (textWidth(next) > width && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// ---------------------------------------------------------------- stand-in panels and buttons, drawn from flat blocks
+// (the real game gets handmade pictures here; these only test how a drawn UI looks at this resolution)
+const INK = '#2b1d16', PAPER = '#ead9b0', PAPER_DARK = '#c9b381', BRASS = '#c9973f', RED = '#a8342b';
+function panel(x, y, w, h, fill = PAPER) {
+  g.fillStyle = INK; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2);
+  g.fillStyle = fill; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = PAPER_DARK; g.fillRect(x + 2, y + h - 3, w - 4, 1); g.fillRect(x + w - 3, y + 2, 1, h - 4);
+  g.fillStyle = '#fff6dc'; g.fillRect(x + 2, y + 2, w - 4, 1);
+}
+let buttons = [];
+function button(label, x, y, w, h, on, action) {
+  g.fillStyle = INK; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 2);
+  g.fillStyle = on ? RED : BRASS; g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = on ? '#7a211b' : '#94692a'; g.fillRect(x + 1, y + h - 3, w - 2, 2);
+  g.fillStyle = on ? '#cf5a4c' : '#e9c06a'; g.fillRect(x + 2, y + 1, w - 4, 1);
+  text(label, x + Math.round((w - textWidth(label)) / 2), y + Math.round((h - 9) / 2), on ? '#fff6dc' : INK);
+  buttons.push({ x, y, w, h, action });
+}
+
+// ---------------------------------------------------------------- size: fixed width, height follows the phone's shape
+function resize() {
+  const cw = window.innerWidth || 390, ch = window.innerHeight || 844;
+  H = Math.max(240, Math.round((W * ch) / cw));
+  screen.width = W; screen.height = H;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  // frame the three travellers in the upper part, above the text box
+  const dist = 1.25 / (Math.tan((15 * Math.PI) / 180) * camera.aspect);
+  camera.position.set(0, 1.5, dist);
+  camera.lookAt(0, 0.95 - dist * 0.05, 0);
+}
+window.addEventListener('resize', resize);
+
+// ---------------------------------------------------------------- touch: drag turns them, a tap presses a drawn button
+let yaw = -0.5, drag = null;
+const toScreen = (e) => { const r = screen.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+screen.addEventListener('pointerdown', (e) => { const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX }; screen.setPointerCapture(e.pointerId); });
+screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); yaw += d * 0.012; });
+screen.addEventListener('pointerup', () => {
+  if (drag && drag.moved < 6) for (const b of buttons) if (drag.x >= b.x && drag.x < b.x + b.w && drag.y >= b.y && drag.y < b.y + b.h) b.action();
+  drag = null;
+});
+screen.addEventListener('pointercancel', () => { drag = null; });
+
+// ---------------------------------------------------------------- one frame
+let fps = 0, frames = 0, since = performance.now();
+function frame(now) {
+  frames++;
+  if (now - since >= 500) { fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; }
+  for (const t of travellers) t.group.rotation.y = yaw;
+  renderer.render(scene, camera);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(gl, 0, 0);
+  buttons = [];
+
+  // top: title plate
+  panel(3, 3, W - 6, 27);
+  text('TRAINSTATION', 8, 8, RED, W >= 200 ? 2 : 1);
+  const size = `${W}x${H}`;
+  text(size, W - 8 - textWidth(size), 7, INK);
+  const f = `${fps} fps`;
+  text(f, W - 8 - textWidth(f), 17, INK);
+
+  // bottom: a text box and the resolution buttons
+  const lines = [
+    ...wrap('The traveller you are looking for wears a hat and has a red nose.', W - 20),
+    '',
+    ...wrap('Drag to turn them. Tap a number to change how many pixels the screen is across.', W - 20),
+  ];
+  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - btnH - 9;
+  panel(3, boxY, W - 6, boxH);
+  text('CLUE', 9, boxY + 6, RED);
+  g.fillStyle = PAPER_DARK; g.fillRect(9 + textWidth('CLUE') + 4, boxY + 9, W - 24 - textWidth('CLUE'), 1);
+  lines.forEach((l, i) => text(l, 9, boxY + 17 + i * LINE, INK));
+  const bw = Math.floor((W - 6 - 3 * 3) / 4);
+  WIDTHS.forEach((w, i) => button(String(w), 3 + i * (bw + 3), H - btnH - 4, bw, btnH, w === W, () => { W = w; resize(); }));
+
+  requestAnimationFrame(frame);
+}
+resize();
+requestAnimationFrame(frame);
+window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; } };
