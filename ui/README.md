@@ -62,10 +62,12 @@ The font is under the SIL Open Font License: `OFL-mplusrounded1c.txt`.
 ## Drawing the sets again
 
 `sh ui/tools/build.sh <folder with MPLUSRounded1c-Medium.ttf and -Bold.ttf>` draws all three sets again.
-It needs Python with Pillow and numpy. The font files are in Google Fonts under `ofl/mplusrounded1c`.
+It needs Python with Pillow, numpy and fonttools. The font files are in Google Fonts under `ofl/mplusrounded1c`.
 
 - `tools/pixel.py`: the drawing tools (shapes as masks of whole pixels, flat colours, letters).
 - `tools/make_ui.py`: draws every piece. A new button is one line in `make()`.
 - `tools/make_fonts.py`: makes `fonts.js` and `fonts.png`.
+- `tools/straight_dollar.py`: gives the bold dollar sign one straight line. In the font its line is in two halves
+  that do not meet.
 - `tools/sheet.py`: makes `sheet.png`.
 - `tools/preview.py`: puts the pieces on a picture of the world, the size of a phone screen.
