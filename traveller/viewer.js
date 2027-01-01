@@ -46,9 +46,9 @@ scene.add(row);
 const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
 let outfits = PAGES.first(), which = 'first';
 let shown = [], crowd = false;
-// the run: one traveller on the floor. Tap the floor and he runs there.
+// the run: one traveller on the floor. Tap the floor and he runs there, or walks there.
 const RUN_SETS = [...SETS, ...SETS_2];
-let running = false, runner = null, runIndex = 0, slow = false, runFar = false;
+let running = false, runner = null, runIndex = 0, slow = false, runFar = false, walk = false;
 const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going
 marker.rotation.x = -Math.PI / 2; marker.position.y = 0.008; marker.visible = false;
 scene.add(marker);
@@ -63,6 +63,7 @@ function show() {
     t.group.add(s);
     const old = runner;                                    // a new traveller carries on from where the last one was
     runner = new Runner(t, old ? { x: old.x, z: old.z, facing: old.facing } : {});
+    runner.walking = walk;
     if (old && old.target) runner.goTo(old.target.x, old.target.z);
     row.add(t.group);
     shown = [t];
@@ -335,7 +336,7 @@ function frame(now) {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. Tap the floor to run there.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. Tap the floor to ${walk ? 'walk' : 'run'} there.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
   text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
@@ -343,7 +344,7 @@ function frame(now) {
   if (running) {
     buttonRow(y, BTN, [['Next traveller', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow motion', slow, () => { slow = !slow; }]]);
     y += BTN + 4;
-    buttonRow(y, BTN, [['Far', runFar, () => { runFar = !runFar; resize(); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
+    buttonRow(y, BTN, [['Walk', walk, () => { walk = !walk; runner.walking = walk; }], ['Far', runFar, () => { runFar = !runFar; resize(); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
   } else if (crowd) {
     buttonRow(y, BTN, [['New crowd', false, () => { show(); }], ['Back to the three', false, () => { crowd = false; show(); resize(); }]]);
   } else {
@@ -366,4 +367,4 @@ show();
 resize();
 requestAnimationFrame(frame);
 window.__buttons = () => buttons.map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h }));
-window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setWalk: (on) => { walk = on; if (runner) runner.walking = on; }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };

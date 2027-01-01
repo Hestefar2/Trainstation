@@ -1,7 +1,7 @@
 # The Traveller
 
 One low-polygon character, used for both the station crowd and the player avatars.
-He can stand, run to a point in any direction, and stop there.
+He can stand, walk or run to a point in any direction, and stop there.
 
 - `traveller.js`: the character. Every corner is placed by hand, and shapes are made from a few large flat planes.
   One neutral body and one skeleton, with four slots on top: Head, Face, Top and Legs.
@@ -10,13 +10,14 @@ He can stand, run to a point in any direction, and stop there.
 - `run.js`: how he moves on flat ground, made for "tap where you want to go". Nothing is a recorded animation:
   the pose is worked out every frame, so he can set off, be sent elsewhere, or stop in the middle of a step.
   A foot on the ground stays on its spot on the floor. `new Runner(traveller)`, `runner.goTo(x, z)`, and
-  `runner.update(seconds)` every frame.
+  `runner.update(seconds)` every frame. `runner.walking = true` makes him walk (1 metre a second, one foot
+  always on the ground) and `false` makes him run (2.6 metres a second). It can be changed in the middle of a step.
   It is light. A traveller who stands still costs nothing: `update` returns at once. Sixty travellers all
   running at the same time take about a third of a millisecond per frame on a desktop processor, and about
   2 milliseconds with that processor slowed down six times (a frame at 60 a second is 16.7 milliseconds).
   Measured in a desktop browser, not on a phone. Nothing new is made from one frame to the next.
 - `viewer.js` and `index.html`: a page for looking at him from every side, and for watching him run
-  (the Run button: tap the floor and he runs there).
+  (the Run button: tap the floor and he runs there, or walks there with Walk switched on).
 - `vendor/`: the three.js library, unchanged.
 
 To look at it, serve this folder with any web server and open `index.html`.
