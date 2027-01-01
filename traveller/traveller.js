@@ -2,46 +2,50 @@
 //
 // This is the model only. There are no animations here. He has a skeleton so he can be animated later.
 //
-// How he is built: every corner is placed by hand. Shapes are made from a few large flat planes,
-// and each plane is there for a reason (the flat face, the slanted fringe, the bell of the coat).
-// Limbs and trunk have four sides, not round tubes.
+// How he is built: every corner is placed by hand, and a plane is only split where the shape
+// really changes, or where a joint has to bend later (elbow, knee).
 //
 // The body is neutral on purpose. Who a traveller is comes from four slots on top of it:
 //   HEAD (hat or hair), FACE (painted on the flat face), TOP (coat and sleeves), LEGS (trousers and shoes).
 // A new part is one more entry in PARTS, with a `build` and a `paint` function.
+//
+// THE HEAD SLOT. The skull has no top. It stops at the HAIRLINE: six fixed corners running from
+// the forehead, past the ears, round the back of the head. Every hair and every hat starts
+// from exactly those six corners and builds upwards and outwards. So a head part can never
+// cut through the skull, because there is no skull above the line, and the person making a
+// new part only has to think about the shape above it.
 import * as T from './vendor/three.module.js';
 
 // ---------------------------------------------------------------- skeleton (bind pose, metres)
-// He faces +z. His left is +x.
+// He faces +z. His left is +x. He is about 1.65 tall, four heads.
 export const BONES = [
-  ['hips', null, 0, 0.36, 0],
-  ['spine', 'hips', 0, 0.5, 0],
-  ['chest', 'spine', 0, 0.62, 0],
-  ['head', 'chest', 0, 0.78, 0],
-  ['armL', 'chest', 0.16, 0.7, 0], ['foreL', 'armL', 0.225, 0.56, 0], ['handL', 'foreL', 0.265, 0.45, 0],
-  ['armR', 'chest', -0.16, 0.7, 0], ['foreR', 'armR', -0.225, 0.56, 0], ['handR', 'foreR', -0.265, 0.45, 0],
-  ['legL', 'hips', 0.075, 0.33, 0], ['shinL', 'legL', 0.075, 0.2, 0], ['footL', 'shinL', 0.075, 0.065, 0],
-  ['legR', 'hips', -0.075, 0.33, 0], ['shinR', 'legR', -0.075, 0.2, 0], ['footR', 'shinR', -0.075, 0.065, 0],
+  ['hips', null, 0, 0.66, 0],
+  ['spine', 'hips', 0, 0.85, 0],
+  ['chest', 'spine', 0, 1.0, 0],
+  ['head', 'chest', 0, 1.19, 0],
+  ['armL', 'chest', 0.17, 1.1, 0], ['foreL', 'armL', 0.225, 0.9, 0], ['handL', 'foreL', 0.27, 0.7, 0],
+  ['armR', 'chest', -0.17, 1.1, 0], ['foreR', 'armR', -0.225, 0.9, 0], ['handR', 'foreR', -0.27, 0.7, 0],
+  ['legL', 'hips', 0.075, 0.66, 0], ['shinL', 'legL', 0.075, 0.36, 0], ['footL', 'shinL', 0.075, 0.06, 0],
+  ['legR', 'hips', -0.075, 0.66, 0], ['shinR', 'legR', -0.075, 0.36, 0], ['footR', 'shinR', -0.075, 0.06, 0],
 ];
 const BONE_INDEX = Object.fromEntries(BONES.map((b, i) => [b[0], i]));
 
 // ---------------------------------------------------------------- the texture: one 128 x 128 picture
 export const ATLAS = 128;
 const R = { // areas in pixels: x, y, width, height
-  face: [0, 0, 48, 48],        // the flat front of the head, painted straight on
-  headSide: [48, 0, 80, 12],   // the rest of the head
-  hair: [48, 12, 80, 24],
-  hairTop: [48, 36, 12, 12],
-  skin: [60, 36, 12, 12],
-  nose: [72, 36, 12, 12],
-  shoe: [84, 36, 20, 12],
-  torso: [0, 48, 64, 48],
-  sleeve: [64, 48, 32, 32],
-  leg: [96, 48, 32, 32],
-  collar: [64, 80, 12, 12],
+  face: [0, 0, 40, 52],        // the flat front of the head, painted straight on
+  hair: [40, 0, 88, 20],
+  hairTop: [40, 20, 12, 12],
+  skin: [52, 20, 12, 12],
+  skinShade: [64, 20, 12, 12],
+  shoe: [76, 20, 12, 12],
+  collar: [88, 20, 12, 12],
+  torso: [0, 52, 64, 48],
+  sleeve: [64, 52, 32, 32],
+  leg: [96, 52, 32, 32],
 };
-// the face plane is painted on a 48 x 48 square that covers this part of the front view
-const FACE_X = 0.24, FACE_Y0 = 0.78, FACE_Y1 = 1.14;
+// the face plane is painted on a flat area that covers this part of the front view
+const FACE_X = 0.16, FACE_Y0 = 1.17, FACE_Y1 = 1.58;
 const facePx = (x, y) => [R.face[0] + ((x + FACE_X) / (2 * FACE_X)) * R.face[2], R.face[1] + ((FACE_Y1 - y) / (FACE_Y1 - FACE_Y0)) * R.face[3]];
 
 // ---------------------------------------------------------------- mesh builder
@@ -66,13 +70,13 @@ class Mesh {
   }
 
   // Joins a row of outlines into a skin. Each outline is a list of hand-placed corners.
-  //   us: how far along the texture each corner sits (lets the front take more room than the back)
+  //   us, vs: where each corner and each outline sits in the texture area (0 to 1)
   //   w: the bone weights, one per outline
-  skin({ loops, rect, us, w }) {
+  skin({ loops, rect, us, vs, w }) {
     const n = loops[0].length, first = [];
     const U = us || Array.from({ length: n + 1 }, (_, i) => i / n);
     loops.forEach((loop, li) => {
-      const py = rect[1] + 0.5 + (rect[3] - 1) * (li / (loops.length - 1));
+      const py = rect[1] + 0.5 + (rect[3] - 1) * (vs ? vs[li] : li / (loops.length - 1));
       first.push(this.pos.length / 3);
       for (let i = 0; i <= n; i++) this.vert(loop[i % n], rect[0] + 0.5 + (rect[2] - 1) * U[i], py, Array.isArray(w) ? w[li] : w);
       if (li > 0) {
@@ -103,47 +107,47 @@ const box4 = (cx, y, cz, hx, hz) => [[cx - hx, y, cz + hz], [cx + hx, y, cz + hz
 const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
 const fill = (g, r, c) => px(g, r[0], r[1], r[2], r[3], c);
 
-// ---------------------------------------------------------------- the body (always there)
-const SKIN = '#e9b78c', SKIN_SHADE = '#d39c76';
-// The head is a cut gem, not a ball. From the front it is a six-cornered shield: a flat top,
-// widest at the eyes, and a narrow flat chin. The face itself is one flat plane that leans
-// back a little, so the chin comes forward. Behind the face the head widens once and then
-// closes towards the back.
-const FACE_PLANE = [ // top-left, top-right, right, chin-right, chin-left, left
-  [-0.14, 1.12, 0.1], [0.14, 1.12, 0.1], [0.215, 0.975, 0.15], [0.075, 0.79, 0.178], [-0.075, 0.79, 0.178], [-0.215, 0.975, 0.15],
-];
-const HEAD_WIDE = [
-  [-0.17, 1.15, 0], [0.17, 1.15, 0], [0.25, 0.975, 0.02], [0.09, 0.772, 0.06], [-0.09, 0.772, 0.06], [-0.25, 0.975, 0.02],
-];
-const HEAD_BACK = [
-  [-0.13, 1.11, -0.16], [0.13, 1.11, -0.16], [0.18, 0.96, -0.17], [0.06, 0.84, -0.11], [-0.06, 0.84, -0.11], [-0.18, 0.96, -0.17],
-];
+// ---------------------------------------------------------------- the head
+// A long six-cornered shield. The face is one flat plane that leans back, so the chin comes
+// forward. Behind it the head widens once, at the cheekbones, and closes towards the back.
+const P = { // the named corners of the right half (his left, +x). The left half is mirrored.
+  faceTop: [0.1, 1.56, 0.09], faceCheek: [0.148, 1.4, 0.125], faceChin: [0.055, 1.19, 0.142],
+  sideTop: [0.135, 1.58, -0.01], sideCheek: [0.178, 1.4, 0.005], sideChin: [0.07, 1.18, 0.04],
+  backTop: [0.1, 1.55, -0.14], backMid: [0.13, 1.4, -0.145], backChin: [0.05, 1.25, -0.09],
+};
+const L = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, [-p[0], p[1], p[2]]]));
+// The six fixed corners every head part starts from: front-left, front-right, right, back-right, back-left, left.
+export const HAIRLINE = [L.faceTop, P.faceTop, P.sideCheek, P.backMid, L.backMid, L.sideCheek];
+
+const SKIN = '#e6b288', SKIN_SHADE = '#cf9871';
 const BODY = {
   build(m) {
     const H = { head: 1 };
-    m.face(FACE_PLANE, R.face, H, (p) => facePx(p[0], p[1]));
-    m.skin({ loops: [FACE_PLANE, HEAD_WIDE, HEAD_BACK], rect: R.headSide, w: H });
-    m.face(HEAD_BACK, R.skin, H);
-    // nose: three planes meeting in a point
-    const n = [[-0.032, 0.965, 0.152], [0.032, 0.965, 0.152], [0, 0.9, 0.165]], tip = [0, 0.925, 0.222];
-    for (let i = 0; i < 3; i++) m.face([n[i], n[(i + 1) % 3], tip], R.nose, H);
-    // ears: one folded flap each
-    const ear = [[0.245, 1.0, 0.03], [0.288, 0.995, -0.02], [0.288, 0.935, -0.02], [0.245, 0.93, 0.03]];
+    m.face([L.faceTop, P.faceTop, P.faceCheek, P.faceChin, L.faceChin, L.faceCheek], R.face, H, (p) => facePx(p[0], p[1]));
+    for (const [S, rect] of [[P, R.skin], [L, R.skinShade]]) {
+      m.face([S.faceTop, S.faceCheek, S.sideCheek], rect, H);                 // temple
+      m.face([S.faceCheek, S.faceChin, S.sideChin, S.sideCheek], rect, H);    // cheek and jaw
+      m.face([S.sideCheek, S.sideChin, S.backChin, S.backMid], R.skinShade, H); // behind the ear
+    }
+    m.face([L.faceChin, P.faceChin, P.sideChin, L.sideChin], R.skinShade, H); // under the chin
+    m.face([L.backMid, P.backMid, P.backChin, L.backChin], R.skinShade, H);   // nape
+    // nose: two planes and an underside, meeting in a point
+    const bridge = [0, 1.45, 0.117], nl = [-0.03, 1.355, 0.135], nr = [0.03, 1.355, 0.135], tip = [0, 1.345, 0.2];
+    m.face([bridge, nr, tip], R.skin, H); m.face([bridge, nl, tip], R.skinShade, H); m.face([nl, nr, tip], R.skinShade, H);
+    // ears: one flap each, just under the hairline
+    const ear = [[0.176, 1.4, 0.01], [0.215, 1.395, -0.03], [0.21, 1.335, -0.03], [0.168, 1.345, 0.012]];
     m.face(ear, R.skin, H); m.face(mirror(ear), R.skin, H);
     // neck
-    m.skin({ loops: [box4(0, 0.72, 0, 0.04, 0.04), box4(0, 0.8, 0.02, 0.04, 0.04)], rect: R.skin, w: [{ chest: 1 }, H] });
-    // hands: flat mittens, thin from the side and broad from the front
+    m.skin({ loops: [box4(0, 1.13, 0, 0.034, 0.034), box4(0, 1.21, 0.015, 0.034, 0.034)], rect: R.skinShade, w: [{ chest: 1 }, H] });
+    // hands: flat mittens
     for (const s of [1, -1]) {
       const bone = { [s > 0 ? 'handL' : 'handR']: 1 };
-      const loops = [box4(0.268 * s, 0.452, 0, 0.026, 0.03), box4(0.286 * s, 0.392, 0.005, 0.03, 0.05), box4(0.292 * s, 0.335, 0.01, 0.016, 0.03)];
+      const loops = [box4(0.272 * s, 0.705, 0, 0.02, 0.026), box4(0.292 * s, 0.62, 0.006, 0.02, 0.04), box4(0.297 * s, 0.56, 0.01, 0.012, 0.024)];
       m.skin({ loops, rect: R.skin, w: bone });
       m.face(loops[2], R.skin, bone);
     }
   },
-  paint(g) {
-    fill(g, R.face, SKIN); fill(g, R.headSide, SKIN); fill(g, R.skin, SKIN); fill(g, R.nose, SKIN_SHADE);
-    px(g, R.headSide[0], R.headSide[1] + 8, R.headSide[2], 4, SKIN_SHADE);
-  },
+  paint(g) { fill(g, R.face, SKIN); fill(g, R.skin, SKIN); fill(g, R.skinShade, SKIN_SHADE); },
 };
 
 // ---------------------------------------------------------------- the slot parts
@@ -153,55 +157,47 @@ export const PARTS = {
     slot: 'face', name: 'Plain face',
     paint(g) {
       for (const s of [-1, 1]) {
-        const [ex, ey] = facePx(0.1 * s, 0.975).map(Math.round);
-        px(g, ex - 2, ey - 4, 4, 9, '#1c1e28'); px(g, ex - 3, ey - 2, 6, 5, '#1c1e28'); // tall dark eye
-        px(g, ex - 1, ey - 3, 2, 2, '#ffffff');                                         // glint
-        const [cx, cy] = facePx(0.155 * s, 0.915).map(Math.round);
-        px(g, cx - 2, cy, 5, 2, '#e79f88');                                             // cheek
+        const [ex, ey] = facePx(0.075 * s, 1.435).map(Math.round);
+        px(g, ex - 1, ey - 2, 3, 5, '#1c1e28');               // eye
+        px(g, ex - 1, ey - 2, 1, 1, '#ffffff');               // glint
+        px(g, ex - 3, ey - 6, 6, 1, '#4f3726');               // brow
       }
-      const [mx, my] = facePx(0, 0.86).map(Math.round);
-      px(g, mx - 3, my, 6, 1, '#a35f4f');                                               // mouth
+      const [mx, my] = facePx(0, 1.275).map(Math.round);
+      px(g, mx - 3, my, 6, 1, '#9b5a4c');                     // mouth
     },
   },
 
-  // HEAD: plain hair. A low flat cap with a slanted fringe, one loose lock, and a point at the neck.
+  // HEAD: plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
   head_hair: {
     slot: 'head', name: 'Plain hair',
     build(m) {
       const H = { head: 1 };
-      const top = [[-0.12, 1.215, 0.06], [0.12, 1.215, 0.06], [0.17, 1.2, -0.05], [0.1, 1.19, -0.17], [-0.1, 1.19, -0.17], [-0.17, 1.2, -0.05]];
-      const rim = [[-0.2, 1.06, 0.14], [0.2, 1.1, 0.135], [0.275, 1.0, 0], [0.17, 0.905, -0.205], [-0.17, 0.905, -0.205], [-0.275, 1.0, 0]];
-      m.skin({ loops: [top, rim], rect: R.hair, w: H });
+      const swell = [[-0.125, 1.61, 0.125], [0.125, 1.625, 0.12], [0.205, 1.5, 0], [0.15, 1.47, -0.185], [-0.15, 1.47, -0.185], [-0.205, 1.5, 0]];
+      const top = [[-0.085, 1.675, 0.06], [0.085, 1.675, 0.06], [0.125, 1.665, -0.03], [0.085, 1.645, -0.14], [-0.085, 1.645, -0.14], [-0.125, 1.665, -0.03]];
+      m.skin({ loops: [top, swell, HAIRLINE], rect: R.hair, w: H });
       m.face(top, R.hairTop, H);
-      m.face([rim[0], [-0.03, 1.086, 0.142], [-0.125, 0.995, 0.165]], R.hairTop, H); // the loose lock
-      m.face([rim[3], rim[4], [0, 0.835, -0.165]], R.hairTop, H);                    // the point at the neck
+      m.face([swell[0], [-0.01, 1.617, 0.123], [-0.085, 1.505, 0.118]], R.hairTop, H); // one lock over the forehead
     },
     paint(g) {
-      const c = '#6b4a34', d = '#553826', l = '#80593f';
-      fill(g, R.hair, c); fill(g, R.hairTop, l);
-      px(g, R.hair[0], R.hair[1] + 19, R.hair[2], 5, d);
-      px(g, R.hair[0], R.hair[1], R.hair[2], 5, l);
+      fill(g, R.hair, '#6b4a34'); fill(g, R.hairTop, '#7c573e');
+      px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#5a3d2a');
     },
   },
 
-  // TOP: a plain coat. Narrow sloping shoulders, a bell towards the hem, and sleeves that widen at the cuff.
+  // TOP: a plain long coat. Sloping shoulders, then one straight run down to a wider hem.
   top_coat: {
     slot: 'top', name: 'Plain coat',
     build(m) {
-      // each outline: front-left, front-right, back-right, back-left. The front is wider than the back.
+      // each outline: front-left, front-right, back-right, back-left
       const ring = (y, fx, fz, bx, bz) => [[-fx, y, fz], [fx, y, fz], [bx, y, -bz], [-bx, y, -bz]];
-      const loops = [ring(0.76, 0.05, 0.045, 0.05, 0.045), ring(0.735, 0.12, 0.06, 0.11, 0.06), ring(0.68, 0.16, 0.088, 0.148, 0.085),
-        ring(0.5, 0.145, 0.098, 0.125, 0.09), ring(0.3, 0.195, 0.125, 0.16, 0.12)];
-      m.skin({
-        loops, rect: R.torso, us: [0, 0.42, 0.56, 0.86, 1],
-        w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.5, hips: 0.5 }, { hips: 1 }],
-      });
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.6, 0.205, 0.115, 0.178, 0.105)];
+      m.skin({ loops, rect: R.torso, us: [0, 0.42, 0.56, 0.86, 1], vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       for (const s of [1, -1]) {
         const arm = s > 0 ? 'armL' : 'armR', fore = s > 0 ? 'foreL' : 'foreR';
         m.skin({
-          loops: [box4(0.15 * s, 0.725, 0, 0.03, 0.035), box4(0.185 * s, 0.66, 0, 0.046, 0.05), box4(0.225 * s, 0.56, 0, 0.038, 0.042), box4(0.266 * s, 0.445, 0, 0.056, 0.06)],
-          rect: R.sleeve, w: [{ chest: 0.5, [arm]: 0.5 }, { [arm]: 1 }, { [arm]: 0.5, [fore]: 0.5 }, { [fore]: 1 }],
+          loops: [box4(0.165 * s, 1.105, 0, 0.034, 0.04), box4(0.225 * s, 0.9, 0, 0.034, 0.038), box4(0.272 * s, 0.695, 0, 0.044, 0.048)],
+          rect: R.sleeve, w: [{ [arm]: 1 }, { [arm]: 0.5, [fore]: 0.5 }, { [fore]: 1 }],
         });
       }
     },
@@ -209,34 +205,32 @@ export const PARTS = {
       const cloth = '#6d9186', dark = '#547469', button = '#f0e4c9';
       const [x, y, w] = R.torso, F = Math.round(x + w * 0.21); // middle of the front
       fill(g, R.torso, cloth);
-      px(g, x, y, w, 5, dark);                       // collar and shoulders
-      px(g, F - 5, y + 5, 10, 3, dark); px(g, F - 3, y + 8, 6, 2, dark); px(g, F - 1, y + 10, 2, 1, dark);
-      px(g, F, y + 11, 1, 37, dark);                 // where the coat closes
-      for (const by of [16, 25, 34]) px(g, F - 4, y + by, 2, 2, button);
-      px(g, x, y + 44, w, 4, dark);                  // hem
-      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 26, R.sleeve[2], 6, dark); // cuff
+      px(g, x, y, w, 5, dark);                                  // collar
+      px(g, F - 6, y + 5, 12, 2, dark); px(g, F - 4, y + 7, 8, 2, dark); px(g, F - 2, y + 9, 4, 2, dark);
+      px(g, F, y + 11, 1, 37, dark);                            // where the coat closes
+      for (const by of [14, 22, 30, 38]) px(g, F - 4, y + by, 2, 2, button);
+      px(g, x, y + 45, w, 3, dark);                             // hem
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark); // cuff
       fill(g, R.collar, dark);
     },
   },
 
-  // LEGS: plain trousers and shoes. Short four-sided legs and wedge-shaped shoes.
+  // LEGS: plain trousers and shoes. Long thin four-sided legs and wedge shoes.
   legs_trousers: {
     slot: 'legs', name: 'Plain trousers and shoes',
     build(m) {
-      m.skin({ loops: [box4(0, 0.38, 0, 0.13, 0.085), box4(0, 0.3, 0, 0.14, 0.09)], rect: R.leg, w: { hips: 1 } });
-      m.face(box4(0, 0.3, 0, 0.14, 0.09), R.leg, { hips: 1 });
       for (const s of [1, -1]) {
         const leg = s > 0 ? 'legL' : 'legR', shin = s > 0 ? 'shinL' : 'shinR', foot = { [s > 0 ? 'footL' : 'footR']: 1 };
         const x = 0.075 * s;
         m.skin({
-          loops: [box4(x, 0.34, 0, 0.062, 0.068), box4(x, 0.2, 0, 0.05, 0.054), box4(x, 0.06, 0, 0.05, 0.054)],
+          loops: [box4(x, 0.68, 0, 0.056, 0.06), box4(x, 0.36, 0, 0.044, 0.046), box4(x, 0.05, 0, 0.044, 0.046)],
           rect: R.leg, w: [{ [leg]: 1 }, { [leg]: 0.5, [shin]: 0.5 }, { [shin]: 1 }],
         });
-        // shoe: a wedge. heel, middle and toe outlines standing upright
+        // shoe: a wedge from a tall heel to a low toe
         const up = (z, hx, h) => [[x - hx, 0, z], [x + hx, 0, z], [x + hx, h, z], [x - hx, h, z]];
-        const shoe = [up(-0.065, 0.05, 0.078), up(0.03, 0.058, 0.07), up(0.155, 0.05, 0.022)];
+        const shoe = [up(-0.06, 0.048, 0.07), up(0.15, 0.048, 0.022)];
         m.skin({ loops: shoe, rect: R.shoe, w: foot });
-        m.face(shoe[0], R.shoe, foot); m.face(shoe[2], R.shoe, foot);
+        m.face(shoe[0], R.shoe, foot); m.face(shoe[1], R.shoe, foot);
       }
     },
     paint(g) {

@@ -11,8 +11,8 @@ const sun = new T.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(-4, 5, 5);
 scene.add(sun);
 const camera = new T.PerspectiveCamera(30, 0.5, 0.1, 100);
-camera.position.set(0, 0.95, 3.5);
-camera.lookAt(0, 0.62, 0);
+camera.position.set(0, 1.15, 4.3);
+camera.lookAt(0, 0.87, 0);
 
 // floor: station tiles, drawn pixel by pixel
 const tile = document.createElement('canvas'); tile.width = tile.height = 32;
