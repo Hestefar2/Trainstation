@@ -380,6 +380,48 @@ export const PARTS = {
       c(g, -2, 20, 4, 1, '#8a4638');                                    // mouth
     },
   },
+  // ======================================================= more faces
+  // Sizes: in the station a face is about 20 game pixels wide, and about 10 in a crowd. One square of the face grid
+  // is then one pixel or half a pixel. So the feature a face is known by is at least 2 squares thick and 4 wide,
+  // and has a colour that stands out from skin. No two faces share the same eyes or the same mouth.
+  face_sunglasses: {
+    slot: 'face', name: 'Sunglasses',
+    tags: { is: 'face', has: ['sunglasses'], colors: ['black sunglasses'], gender: 'any' },
+    paint(g) {
+      const dark = '#1c1a19';
+      both(g, 2, 8, 6, 3, dark); both(g, 3, 11, 4, 1, dark);            // two big dark lenses, rounded underneath
+      c(g, -2, 8, 4, 1, dark); both(g, 8, 8, 2, 1, dark);               // bridge and arms
+      both(g, 3, 9, 2, 1, '#6d7f8f');                                   // a glint
+      both(g, 3, 6, 4, 1, '#4f3726');                                   // brows above the frame
+      c(g, -3, 19, 5, 1, '#8a4638'); c(g, 2, 18, 1, 1, '#8a4638');      // a one-sided smile
+    },
+  },
+  face_beard: {
+    slot: 'face', name: 'Grey beard',
+    tags: { is: 'face', has: ['beard', 'bushy eyebrows', 'narrow eyes'], colors: ['grey beard', 'grey eyebrows', 'dark eyes'], gender: 'male' },
+    paint(g) {
+      const grey = '#d6d0c2', shade = '#b5ae9e';
+      both(g, 3, 10, 4, 2, '#1c1a19');                                  // narrow eyes: two dark bars, no white
+      both(g, 2, 6, 6, 2, grey); both(g, 7, 8, 2, 1, grey);             // bushy brows that hang down at the ends
+      both(g, 7, 12, 3, 4, grey);                                       // whiskers down the cheeks
+      c(g, -10, 16, 20, 10, grey);                                      // the beard covers the whole lower face
+      c(g, -6, 15, 12, 1, grey);
+      c(g, -10, 22, 20, 4, shade); both(g, 5, 17, 1, 4, shade);         // a darker underside and two strands
+      c(g, -2, 19, 4, 1, '#7a3a30');                                    // the mouth, inside the beard
+    },
+  },
+  face_cateye: {
+    slot: 'face', name: 'Red glasses',
+    tags: { is: 'face', has: ['glasses', 'lipstick'], colors: ['red glasses', 'green eyes', 'pink lips'], gender: 'female' },
+    paint(g) {
+      const red = '#c0392b';
+      both(g, 2, 8, 6, 5, red); both(g, 6, 7, 2, 1, red); both(g, 7, 6, 1, 1, red);   // thick frames with a point at the outer top corner
+      both(g, 3, 9, 4, 3, '#ffffff');                                   // the glass
+      both(g, 4, 10, 2, 2, '#3f7a4a');                                  // green eyes
+      c(g, -2, 9, 4, 1, red);                                           // bridge
+      c(g, -2, 18, 4, 2, '#e0607e'); both(g, 2, 19, 1, 1, '#e0607e');   // pink lips
+    },
+  },
   // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
   head_fedora: {
     slot: 'head', name: 'Fedora',
@@ -437,6 +479,8 @@ export const PARTS = {
   },
 };
 
+// The faces, in the order they were made. The viewer can put faces 4 to 6 on the three sets.
+export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_sunglasses', 'face_cateye', 'face_beard'];
 export const SETS = [
   { head: 'head_hair', face: 'face_freckles', top: 'top_coat', legs: 'legs_trousers' },
   { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },

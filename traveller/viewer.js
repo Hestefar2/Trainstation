@@ -1,6 +1,6 @@
 // A small page for looking at the Traveller and his parts from every side.
 import * as T from './vendor/three.module.js';
-import { makeTraveller, SETS, PARTS, SLOTS, randomOutfit, travellerMayWear } from './traveller.js';
+import { makeTraveller, SETS, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
 
 const canvas = document.getElementById('view');
 const renderer = new T.WebGLRenderer({ canvas, antialias: false });
@@ -33,7 +33,7 @@ const shadowGeo = new T.CircleGeometry(0.24, 8);
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 const row = new T.Group();
 scene.add(row);
-let outfits = SETS.map((s) => ({ ...s }));
+let outfits = SETS.map((s, i) => ({ ...s, face: FACES[3 + i] }));   // opens on the newest faces
 let shown = [];
 function show() {
   row.clear();
@@ -72,6 +72,8 @@ show();
 document.getElementById('mix').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); show(); });
 document.getElementById('mixp').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); show(); });
 document.getElementById('sets').addEventListener('click', () => { outfits = SETS.map((s) => ({ ...s })); show(); });
+// the three sets again, wearing faces 4 to 6 (each on a body of a fitting gender)
+document.getElementById('faces').addEventListener('click', () => { outfits = SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })); show(); });
 
 let yaw = -0.5, dragging = false, lastX = 0, pixels = true;
 canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
