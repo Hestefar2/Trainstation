@@ -53,6 +53,8 @@ Scale: 32 texture pixels are one metre. The view is the one of the traveller tes
 traveller in the middle of the screen is about 90 game pixels tall and a texture pixel is about 2 game pixels wide
 (6 real pixels on an iPhone 15).
 
+Every colour comes from `palette/palette.json`, so the floor stays calmer than the travellers.
+
 Pieces that lie on top of others have pixels that are either there or not there. They are laid pixel for pixel, never
 scaled or turned, so the light stays at the top left.
 

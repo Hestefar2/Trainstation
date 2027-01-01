@@ -91,8 +91,10 @@ for x0, z0, x1, z1 in lawns:
     scatter(['tuft-a', 'tuft-b', 'tuft-c'], 14, inner + sign * 0.7, z0 + 0.3, inner + sign * 7, z1 - 0.3)
     scatter(['pebbles'], 3, inner - sign * 0.2, z0, inner - sign * 0.9, z1)
 scatter(['grass-patch-small'], 5, -6, 4.8, 6, 9.5)
-scatter(['leaves-a', 'leaves-b', 'leaves-c'], 9, -4, 4.8, 4, 9)
-scatter(['leaves-a', 'leaves-b', 'leaves-c'], 9, -2.6, -8, 3.0, 4)
+# leaves gather at the edges, not where people walk
+scatter(['leaves-b', 'leaves-c'], 4, -4, 4.8, 4, 9)
+scatter(['leaves-a', 'leaves-b', 'leaves-c'], 6, -2.9, -8, -1.6, 4)
+scatter(['leaves-a', 'leaves-b', 'leaves-c'], 6, 1.6, -8, 3.2, 4)
 scatter(['pebbles'], 5, -4, -8, 4, 9)
 scatter(['tuft-b'], 4, -3, -9.2, 3, -8.8)
 stamp('puddle', -1.2, 6.3)

@@ -1,0 +1,63 @@
+{
+ "status": "draft",
+ "rules": [
+  "Ground that people walk on is light and calm: its stones are between 64 and 88 out of 100 in lightness, and not vivid.",
+  "Inside one surface the stones are close cousins: the darkest and the lightest are at most about 18 apart, and a joint is at most 12 darker than its stone.",
+  "Figures own the dark and the vivid colours. Nothing on the ground is darker than 45, except the shadow under a figure or a thing.",
+  "Accents are for small things at the edges, never for whole surfaces.",
+  "No pure black and no pure grey. The darkest colour is a very dark brown, and shadows are brown or blue, not grey.",
+  "Every material has one row of three or four steps, from dark to light. A surface is painted from its own row only."
+ ],
+ "groups": [
+  {"name": "Ground people walk on", "note": "light, calm, warm", "ramps": [
+   {"name": "Pale stone", "use": "paths, pavements, the platform edge", "colors": ["#C6B590", "#DACBA6", "#E6D9B8", "#F0E7CD"]},
+   {"name": "Setts", "use": "the station square", "colors": ["#AC9E84", "#C2B499", "#CFC1A6", "#DBD0B8"]},
+   {"name": "Paving brick", "use": "streets and the front of the station", "colors": ["#B59C86", "#CBB09A", "#D7BEA8", "#E2CEBA"]},
+   {"name": "Concrete", "use": "the platform", "colors": ["#ACA89C", "#C0BCB0", "#CDCABF", "#D9D6CC"]},
+   {"name": "Edge stone", "use": "the row that edges a path", "colors": ["#B59A62", "#CDB178", "#DCC28A", "#E8D2A0"]},
+   {"name": "Floor tile", "use": "the ticket office", "colors": ["#C9A58E", "#D9B8A2", "#E9DEC2", "#F3EAD2"]},
+   {"name": "Floor boards", "use": "the Lost & Found, the train", "colors": ["#B8945F", "#CBAA7A", "#D8BA8E", "#E3CBA4"]}
+  ]},
+  {"name": "Ground nobody stands on", "note": "may be darker", "ramps": [
+   {"name": "Road", "use": "asphalt", "colors": ["#6C7080", "#7E8290", "#8E929E", "#9EA2AC"]},
+   {"name": "Track bed", "use": "gravel and sleepers", "colors": ["#6A5E52", "#857A6E", "#9A8E80", "#AEA394"]},
+   {"name": "Rail", "use": "rails, iron covers, drains", "colors": ["#3F3A37", "#6A6661", "#9A948C", "#D4D6D8"]}
+  ]},
+  {"name": "Nature", "note": "soft greens, a little yellow in them", "ramps": [
+   {"name": "Grass", "use": "lawns and what grows between stones", "colors": ["#6A9E48", "#82B855", "#98CA66", "#B6DC80"]},
+   {"name": "Leaves", "use": "hedges, trees, tufts", "colors": ["#3E7A3C", "#569648", "#74B45A", "#9CD070"]},
+   {"name": "Earth", "use": "bare soil, flower beds", "colors": ["#8E7250", "#A88A62", "#BFA27A", "#D0B690"]},
+   {"name": "Water", "use": "puddles, the fountain", "colors": ["#6C93AA", "#8DB3C8", "#A9CBDC", "#CDE4EE"]}
+  ]},
+  {"name": "Buildings", "note": "middle lightness, more colour than the ground", "ramps": [
+   {"name": "Red brick", "use": "the station", "colors": ["#8E4433", "#A9563F", "#BC6A4E", "#CE8062"]},
+   {"name": "Yellow brick", "use": "houses, the cafe", "colors": ["#B8904E", "#D0A95F", "#DDBB74", "#EACD8E"]},
+   {"name": "Plaster", "use": "painted house walls: cream, rose, green, blue", "colors": ["#EADBB8", "#E2B4A0", "#B9CBA6", "#A9C2CC"]},
+   {"name": "Roof tile", "use": "roofs", "colors": ["#6E2E22", "#9A4630", "#B9573B", "#CC6E50"]},
+   {"name": "Stone base", "use": "the foot of walls, steps", "colors": ["#7E7970", "#9A958C", "#ADA89E", "#C0BBB2"]},
+   {"name": "Green paint", "use": "doors, the kiosk, benches", "colors": ["#234F3C", "#2F6A50", "#3F8264", "#5A9C7C"]},
+   {"name": "Wood", "use": "doors, counters, panelling, fences", "colors": ["#552C14", "#7A4520", "#A9682F", "#D39A56"]},
+   {"name": "Glass", "use": "windows", "colors": ["#2A3A4A", "#34485A", "#54708A", "#8FB0C4"]}
+  ]},
+  {"name": "Accents", "note": "small things only", "ramps": [
+   {"name": "Brass", "use": "lamps, handles, clock", "colors": ["#7A5215", "#A87A22", "#D9A93A", "#F8DC7A"]},
+   {"name": "Signal red", "use": "awnings, signs, the train", "colors": ["#7E1F1E", "#A92E26", "#CF4630", "#F0765A"]},
+   {"name": "Flowers, leaves", "use": "white, yellow, blue flowers; autumn leaves", "colors": ["#FFFFFF", "#F6D23A", "#8FB6F2", "#DD8E2C"]}
+  ]},
+  {"name": "Travellers", "note": "as they are today: the dark and the vivid colours belong to them", "ramps": [
+   {"name": "Skin and hair", "use": "", "colors": ["#3A2418", "#6B4A34", "#CF9871", "#E6B288"]},
+   {"name": "Coat browns", "use": "", "colors": ["#4A2E1E", "#6B4A2F", "#8A5F41", "#A8855F"]},
+   {"name": "Navy and blue", "use": "", "colors": ["#1C2740", "#27375A", "#4A5A7C", "#4F86C6"]},
+   {"name": "Reds", "use": "", "colors": ["#7A2B2B", "#9C2C26", "#C23B32", "#D9604F"]},
+   {"name": "Greys and teal", "use": "", "colors": ["#3A3534", "#6F695F", "#547469", "#A39C90"]},
+   {"name": "Light cloth", "use": "shirts, blouses, straw hats", "colors": ["#D9A441", "#D6C9B0", "#F0E4C9", "#FFFFFF"]}
+  ]},
+  {"name": "UI", "note": "as it is today", "ramps": [
+   {"name": "Ink and paper", "use": "outline, letters, paper", "colors": ["#2E1C14", "#3A2418", "#FAF0CF", "#FFF6DC"]},
+   {"name": "Button red", "use": "", "colors": ["#7E1F1E", "#A92E26", "#CF4630", "#F0765A"]},
+   {"name": "Button orange", "use": "", "colors": ["#8A4712", "#C06E1E", "#E8942F", "#FCC46A"]},
+   {"name": "Button green", "use": "", "colors": ["#1B4D36", "#27694A", "#37885F", "#62B283"]},
+   {"name": "Button navy", "use": "", "colors": ["#1B2F57", "#294674", "#3A5C96", "#6487C0"]}
+  ]}
+ ]
+}

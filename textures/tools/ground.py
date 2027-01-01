@@ -17,6 +17,8 @@ from PIL import Image
 
 S = 4
 PPM = 32
+# Every colour comes from the game's palette: one row of four steps per material, from dark to light.
+PAL = {r['name']: r['colors'] for grp in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'palette', 'palette.json')))['groups'] for r in grp['ramps']}
 
 
 def rgb(h):
@@ -109,7 +111,7 @@ class Layer:
         iy, ix, X, Y = self.win(x - r - 1, y - r - 1, x + r + 1, y + r + 1)
         self.paint_win(iy, ix, np.clip((r - np.hypot(X - x, Y - y)) * S + 0.5, 0, 1) * strength, rgb(color) if isinstance(color, str) else color)
 
-    def finish(self, colors=16, rich=1.12):
+    def finish(self, colors=16, rich=1.0):
         h, w = self.h, self.w
         a = self.a.reshape(h, S, w, S).mean(axis=(1, 3))
         c = (self.rgb * self.a[..., None]).reshape(h, S, w, S, 3).mean(axis=(1, 3)) / np.maximum(a, 1e-6)[..., None]
@@ -146,10 +148,10 @@ class Stones:
         self.n += 1
 
 
-MOSS_A, MOSS_B = '#6FA83A', '#548C32'
+MOSS_A, MOSS_B = PAL['Grass'][1], PAL['Grass'][0]
 
 
-def shade(L, D, ID, n, palette, joint, rim=1.4, light=0.17, dark=0.25, tone=0.07, hue=0.03, wob=0.9, blotch=1.0, moss=None, shadow=0.76):
+def shade(L, D, ID, n, palette, joint, rim=1.4, light=0.07, dark=0.1, tone=0.025, hue=0.012, wob=0.9, blotch=0.5, moss=None, shadow=0.93):
     """Paints the collected stones: each its own colour, lit from the top left, with stains. joint is the colour
     between the stones, or None to leave it see-through."""
     rng = L.rng
@@ -170,7 +172,7 @@ def shade(L, D, ID, n, palette, joint, rim=1.4, light=0.17, dark=0.25, tone=0.07
     if joint is None:
         L.paint(m, col)
         return m
-    jcol = rgb(joint)[None, None, :] * (1 + (L.noise(5, 31) - 0.5) * 0.24)[..., None]
+    jcol = rgb(joint)[None, None, :] * (1 + (L.noise(5, 31) - 0.5) * 0.08)[..., None]
     in_shadow = np.roll(np.roll(m, 3, 0), 3, 1) > 0.5                 # the joint below and right of a stone is in its shade
     jcol = jcol * np.where(in_shadow, shadow, 1.0)[..., None]
     if moss is not None:
@@ -227,10 +229,16 @@ def rows(L, st, heights, wmin, wmax, joint, r, fit=None, jitter=0.5):
         y += rh
 
 
-FAN = ['#C9BEA8', '#D4C198', '#D6AE92', '#A6B4BA', '#E2D8C0', '#C59C8E', '#B6B698', '#CFC6B2', '#C2B498']
-ROWS = ['#D3A48A', '#CFB88E', '#9FB2B6', '#AAB69C', '#DECFAA', '#C1917E', '#B9C2C0', '#D9B79A']
-SLAB = ['#E9DEBE', '#DFD2B0', '#D9D5C6', '#EBDDB4', '#E4D0BC', '#D6CCAE', '#EEE4C8', '#E9DEBE', '#DDC6B2', '#CDD3CC']
-OCHRE = ['#DDAE3C', '#E4B94A', '#CC9C30', '#EBC65C', '#D4A236']
+def stones_of(name):
+    """The joint colour of a material, and the colours of its stones: mostly the middle step, some a step darker or lighter."""
+    j, a, b, c = PAL[name]
+    return j, [a, b, b, b, c]
+
+
+FAN_J, FAN = stones_of('Setts')
+ROWS_J, ROWS = stones_of('Paving brick')
+SLAB_J, SLAB = stones_of('Pale stone')
+OCHRE_J, OCHRE = stones_of('Edge stone')
 
 
 def fan(seed, moss_amount):
@@ -266,9 +274,9 @@ def fan(seed, moss_amount):
     D = np.maximum(D, J / 2 - cut)
     ID = disc * 200 + ring * 30 + j
     edge = np.minimum(np.minimum(X, 128 - X), np.minimum(Y, 128 - Y)) / 20
-    moss = L.noise(11, 51) * 0.6 + moss_amount * np.clip(edge, 0, 1) * np.clip((L.noise(30, 52) - 0.42) * 3, 0, 1) * 0.62
-    shade(L, D, ID, 1700, FAN, '#715E47', rim=1.5, light=0.18, dark=0.27, tone=0.08, wob=1.0, moss=moss)
-    pits(L, D, 90, '#8A7C68', '#E2D8C2')
+    moss = L.noise(11, 51) * 0.5 + moss_amount * np.clip(edge, 0, 1) * np.clip((L.noise(30, 52) - 0.42) * 3, 0, 1) * 0.62
+    shade(L, D, ID, 1700, FAN, FAN_J, rim=1.5, wob=1.0, moss=moss)
+    pits(L, D, 40, FAN_J, PAL['Setts'][3])
     return L
 
 
@@ -276,8 +284,8 @@ def setts_rows(seed):
     L = Layer(128, 128, seed)
     st = Stones(L)
     rows(L, st, [8] * 16, 8, 14, 1.3, 1.6)
-    shade(L, st.D, st.ID, st.n, ROWS, '#74604A', rim=1.5, light=0.18, dark=0.27, tone=0.08, wob=1.0, moss=L.noise(12, 51) * 0.62)
-    pits(L, st.D, 70, '#8F7C66', '#EADFC8')
+    shade(L, st.D, st.ID, st.n, ROWS, ROWS_J, rim=1.5, wob=1.0, moss=L.noise(12, 51) * 0.5)
+    pits(L, st.D, 35, ROWS_J, PAL['Paving brick'][3])
     return L
 
 
@@ -287,9 +295,9 @@ def slabs(seed, lane=False):
     heights = [18, 14, 16, 20, 14, 16, 14, 16]
     fit = [[14, 36, 14], [30, 34], [20, 44], [16, 30, 18], [44, 20], [13, 38, 13], [34, 30], [22, 20, 22]] if lane else None
     rows(L, st, heights, 15, 34, 1.5, 2.0, fit)
-    shade(L, st.D, st.ID, st.n, SLAB, '#A08C68', rim=2.0, light=0.12, dark=0.2, tone=0.05, wob=1.2, moss=L.noise(13, 51) * 0.58, shadow=0.8)
-    cracks(L, st.specs, 0.22, '#9A8868', '#F6EED8')
-    pits(L, st.D, 60 if lane else 120, '#B3A382', '#F8F1DC')
+    shade(L, st.D, st.ID, st.n, SLAB, SLAB_J, rim=2.0, wob=1.2, moss=L.noise(13, 51) * 0.5)
+    cracks(L, st.specs, 0.15, SLAB_J, PAL['Pale stone'][3])
+    pits(L, st.D, 25 if lane else 50, SLAB_J, PAL['Pale stone'][3])
     return L
 
 
@@ -304,7 +312,7 @@ def border(seed, upright):
         p += bw
         if p > 128 - 9 and p < 128:
             break
-    shade(L, st.D, st.ID, st.n, OCHRE, '#7E5F22', rim=1.6, light=0.2, dark=0.28, tone=0.07, wob=0.8)
+    shade(L, st.D, st.ID, st.n, OCHRE, OCHRE_J, rim=1.6, wob=0.8)
     return L
 
 
@@ -312,7 +320,7 @@ def border_corner(seed):
     L = Layer(9, 9, seed, wrap=(False, False))
     st = Stones(L)
     st.box(4.5, 4.5, 8.2, 8.2, 1.8)
-    shade(L, st.D, st.ID, st.n, OCHRE, '#7E5F22', rim=1.6, light=0.2, dark=0.28, wob=0.5)
+    shade(L, st.D, st.ID, st.n, OCHRE, OCHRE_J, rim=1.6, wob=0.5)
     return L
 
 
@@ -322,21 +330,22 @@ def loose(seed, palette, w=44, h=28, n=6, big=1.0):
     st = Stones(L)
     for i in range(n):
         st.box(L.rng.uniform(7, w - 7), L.rng.uniform(6, h - 6), L.rng.uniform(7, 11) * big, L.rng.uniform(5.5, 7) * big, 1.7, L.rng.uniform(-0.5, 0.5))
-    shade(L, st.D, st.ID, st.n, palette, None, rim=1.5, light=0.18, dark=0.3, tone=0.08, wob=0.9)
+    shade(L, st.D, st.ID, st.n, palette, None, rim=1.5, light=0.08, dark=0.16, wob=0.9)
     return L
 
 
 # ---------------------------------------------------------------- grass
-G_BASE, G_MID, G_LIGHT, G_DARK, G_DEEP, G_TIP = '#86C440', '#74B43A', '#9BD44C', '#4F9A2E', '#3E8430', '#C4EC66'
+G_DARK, G_BASE, G_LIGHT, G_TIP = PAL['Grass']
+G_MID, G_DEEP = G_BASE, PAL['Leaves'][1]
 
 
 def grass(L, dens, blades=1.0):
     """Grass wherever dens is high, thinning out into single sprigs where it is low."""
     cov = (dens + (L.noise(4, 1) - 0.5) * 0.8 + (L.noise(9, 2) - 0.5) * 0.5) > 0.5
     n = L.noise(13, 3)
-    base = np.where((n < 0.36)[..., None], rgb(G_MID), np.where((n > 0.68)[..., None], rgb(G_LIGHT), rgb(G_BASE)))
+    base = np.where((n > 0.62)[..., None], rgb(G_LIGHT), rgb(G_BASE))
     rim = cov & ~(np.roll(np.roll(cov, -4, 0), -4, 1))            # its lower right edge is a little darker, so it has some thickness
-    base = np.where(rim[..., None], rgb(G_DEEP), base)
+    base = np.where(rim[..., None], rgb(G_DARK), base)
     L.paint(cov, base)
     count = int(np.clip(dens, 0, 1).sum() / (S * S) / 15 * blades)
     done = tries = 0
@@ -349,7 +358,7 @@ def grass(L, dens, blades=1.0):
         done += 1
         k = L.rng.rand()
         if k < 0.55:                                               # a dark clump of three blades
-            c = G_DARK if L.rng.rand() < 0.7 else G_DEEP
+            c = G_DARK if L.rng.rand() < 0.85 else G_DEEP
             for dx in (-1.8, 0, 1.8):
                 L.stroke(x, y, x + dx + L.rng.uniform(-0.5, 0.5), y - L.rng.uniform(2.6, 4.6), 1.1, c)
         elif k < 0.85:                                             # light blades
@@ -358,13 +367,13 @@ def grass(L, dens, blades=1.0):
                 L.stroke(x + ox, y, x + ox * 1.8, y - L.rng.uniform(2.5, 4.2), 1.0, G_TIP if L.rng.rand() < 0.5 else G_LIGHT)
         else:                                                      # clover: three small round leaves
             for ax, ay in ((-1.1, 0.4), (1.1, 0.4), (0, -1.2)):
-                L.dot(x + ax, y + ay, 0.95, '#A9DC58')
+                L.dot(x + ax, y + ay, 0.95, G_TIP)
             L.dot(x, y, 0.5, G_DARK)
 
 
 def grass_tile(seed):
     L = Layer(128, 128, seed)
-    grass(L, np.full((L.H, L.W), 2.0), 0.5)
+    grass(L, np.full((L.H, L.W), 2.0), 0.3)
     return L
 
 
@@ -379,38 +388,38 @@ def grass_edge(seed, side):
     L = Layer(128 if flat else 28, 28 if flat else 128, seed, wrap=(flat, not flat))
     v = {'top': L.Y, 'bottom': 28 - L.Y, 'left': L.X, 'right': 28 - L.X}[side]      # 0 at the outer side, 28 at the inner
     dens = ramp(v, 3, 15) * (1 - 0.8 * ramp(v, 22, 28))
-    grass(L, dens * 1.05, 1.3)
+    grass(L, dens * 1.05, 0.9)
     return L
 
 
 def grass_corner(seed, corner):
     L = Layer(28, 28, seed, wrap=(False, False))
     px, py = (20 if 'left' in corner else 8), (20 if 'top' in corner else 8)       # the corner of the lawn, in this piece
-    grass(L, (1 - ramp(np.hypot(L.X - px, L.Y - py), 5, 17)) * 1.05, 1.3)
+    grass(L, (1 - ramp(np.hypot(L.X - px, L.Y - py), 5, 17)) * 1.05, 0.9)
     return L
 
 
 def grass_patch(seed, size):
     L = Layer(size, size, seed, wrap=(False, False))
     r = np.hypot(L.X - size / 2, L.Y - size / 2)
-    grass(L, (1 - ramp(r, size * 0.12, size * 0.44)) * 1.0, 1.3)
+    grass(L, (1 - ramp(r, size * 0.12, size * 0.44)) * 1.0, 0.9)
     return L
 
 
 def tuft(seed, w=20, h=18, n=11):
     L = Layer(w, h, seed, wrap=(False, False))
     bx, by = w / 2, h - 2.5
-    L.dot(bx, by - 0.5, 3.4, '#2F7028')
+    L.dot(bx, by - 0.5, 3.4, PAL['Leaves'][0])
     order = sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2))      # the outer blades first, the middle ones on top
     for i in order:
         a = (i / (n - 1) - 0.5) * 2.0 + L.rng.uniform(-0.1, 0.1)
         ln = (h - 6) * (1 - 0.35 * abs(i / (n - 1) - 0.5) * 2) * L.rng.uniform(0.85, 1.0)
         tx, ty = bx + np.sin(a) * ln, by - np.cos(a) * ln
         mx, my = bx + np.sin(a) * ln * 0.55, by - np.cos(a) * ln * 0.55
-        L.stroke(bx + np.sin(a) * 1.5, by, mx, my, 2.6, '#3C8E2E')
-        L.stroke(mx, my, tx, ty, 1.7, '#3C8E2E')
-        L.stroke(bx + np.sin(a) * 1.5 - 0.5, by - 1, mx - 0.5, my, 1.3, '#7FCB42')
-        L.stroke(mx - 0.4, my, tx, ty, 1.0, '#B4E85C')
+        L.stroke(bx + np.sin(a) * 1.5, by, mx, my, 2.6, PAL['Leaves'][1])
+        L.stroke(mx, my, tx, ty, 1.7, PAL['Leaves'][1])
+        L.stroke(bx + np.sin(a) * 1.5 - 0.5, by - 1, mx - 0.5, my, 1.3, PAL['Leaves'][2])
+        L.stroke(mx - 0.4, my, tx, ty, 1.0, PAL['Leaves'][3])
     return L
 
 
@@ -419,7 +428,7 @@ def flowers(seed, petal, heart, n=6, size=24):
     spots = [(L.rng.uniform(4, size - 4), L.rng.uniform(5, size - 4)) for i in range(n)]
     for x, y in spots:                                                 # leaves first
         for dx in (-2.2, 2.2):
-            L.stroke(x, y + 1.5, x + dx, y + 0.2 + L.rng.uniform(-0.8, 0.8), 1.3, '#3E8430')
+            L.stroke(x, y + 1.5, x + dx, y + 0.2 + L.rng.uniform(-0.8, 0.8), 1.3, PAL['Leaves'][0])
     for x, y in spots:
         for ax, ay in ((-1.5, 0), (1.5, 0), (0, -1.5), (0, 1.5)):
             L.dot(x + ax, y + ay, 1.15, petal)
@@ -432,7 +441,7 @@ def leaves(seed, size=32, n=7):
     L = Layer(size, size, seed, wrap=(False, False))
     for i in range(n):
         x, y, a = L.rng.uniform(5, size - 5), L.rng.uniform(5, size - 5), L.rng.uniform(0, 3.14)
-        c = ['#DD8E2C', '#CC632A', '#E4B43C', '#AE582A', '#C98A2E'][L.rng.randint(5)]
+        c = ['#DD8E2C', '#CC7A2C', '#E4B43C', '#C98A2E'][L.rng.randint(4)]
         iy, ix, X, Y = L.win(x - 5, y - 5, x + 5, y + 5)
         d = sd_box(X, Y, x, y, 6.4, 3.4, 1.7, a)
         up = np.clip(-((X - x) + (Y - y)) / 4, -1, 1)
@@ -447,20 +456,20 @@ def pebbles(seed, w=24, h=20, n=7):
     for i in range(n):
         s = L.rng.uniform(2.6, 5.5)
         st.box(L.rng.uniform(4, w - 4), L.rng.uniform(4, h - 4), s, s * L.rng.uniform(0.7, 0.95), s * 0.4, L.rng.uniform(-1, 1))
-    shade(L, st.D, st.ID, st.n, ['#A89E90', '#8F877C', '#C2B8A6', '#9C9488', '#B5A58C'], None, rim=1.2, light=0.25, dark=0.34, wob=0.4, blotch=0.3)
+    shade(L, st.D, st.ID, st.n, PAL['Track bed'][2:] + PAL['Concrete'][:2], None, rim=1.2, light=0.12, dark=0.2, wob=0.4, blotch=0.3)
     return L
 
 
 def puddle(seed, w=46, h=30):
     L = Layer(w, h, seed, wrap=(False, False))
     d = (np.hypot((L.X - w / 2) / (w / 2 - 4), (L.Y - h / 2) / (h / 2 - 4)) - 1) * (h / 2 - 4) + (L.noise(9, 1) - 0.5) * 7 + (L.noise(4, 2) - 0.5) * 2.5
-    water = np.where((L.noise(7, 3) > 0.62)[..., None], rgb('#B9D8E6'), rgb('#8DB3C8'))
-    water = np.where(((d > -2.6) & (L.X + L.Y < (w + h) / 2))[..., None], rgb('#6F93A8'), water)      # the far bank shows dark in the water
-    water = np.where((d > -1.1)[..., None], rgb('#6B6658'), water)                                  # the wet stone round it
+    water = np.where((L.noise(7, 3) > 0.62)[..., None], rgb(PAL['Water'][2]), rgb(PAL['Water'][1]))
+    water = np.where(((d > -2.6) & (L.X + L.Y < (w + h) / 2))[..., None], rgb(PAL['Water'][0]), water)      # the far bank shows dark in the water
+    water = np.where((d > -1.1)[..., None], rgb(PAL['Setts'][0]), water)                                  # the wet stone round it
     L.paint(np.clip(0.5 - d * S, 0, 1), water)
     for i in range(3):
         x, y = w / 2 + L.rng.uniform(-8, 6), h / 2 + L.rng.uniform(-4, 5)
-        L.stroke(x, y, x + L.rng.uniform(4, 8), y, 1.0, '#F2FBFF')
+        L.stroke(x, y, x + L.rng.uniform(4, 8), y, 1.0, PAL['Water'][3])
     return L
 
 
@@ -469,26 +478,26 @@ def manhole(seed, size=22):
     c = size / 2
     r = np.hypot(L.X - c, L.Y - c)
     tl = np.clip(-((L.X - c) + (L.Y - c)) / size * 1.4, -1, 1)
-    rust = np.where((L.noise(6, 1) > 0.62)[..., None], rgb('#7C5A44'), rgb('#6A6661'))
-    L.paint(np.clip(0.5 - (r - (c - 0.8)) * S, 0, 1), rgb('#3B3835'))
-    L.paint(np.clip(0.5 - (r - (c - 2.2)) * S, 0, 1), np.clip(rgb('#57534F')[None, None, :] * (1 + 0.35 * tl)[..., None], 0, 1))
-    L.paint(np.clip(0.5 - (r - (c - 3.8)) * S, 0, 1), rgb('#3B3835'))
+    rust = np.where((L.noise(6, 1) > 0.62)[..., None], rgb(PAL['Track bed'][1]), rgb(PAL['Rail'][1]))
+    L.paint(np.clip(0.5 - (r - (c - 0.8)) * S, 0, 1), rgb(PAL['Rail'][0]))
+    L.paint(np.clip(0.5 - (r - (c - 2.2)) * S, 0, 1), np.clip(rgb(PAL['Rail'][1])[None, None, :] * (1 + 0.35 * tl)[..., None], 0, 1))
+    L.paint(np.clip(0.5 - (r - (c - 3.8)) * S, 0, 1), rgb(PAL['Rail'][0]))
     L.paint(np.clip(0.5 - (r - (c - 4.6)) * S, 0, 1), rust)
     for gx in np.arange(c - 6, c + 6.5, 3):                            # rows of studs
         for gy in np.arange(c - 6, c + 6.5, 3):
             if np.hypot(gx - c, gy - c) < c - 5.4:
-                L.dot(gx + 0.5, gy + 0.5, 0.9, '#3F3C39')
-                L.dot(gx, gy, 0.9, '#9A948C')
+                L.dot(gx + 0.5, gy + 0.5, 0.9, PAL['Rail'][0])
+                L.dot(gx, gy, 0.9, PAL['Rail'][2])
     return L
 
 
 def drain(seed, w=20, h=14):
     L = Layer(w, h, seed, wrap=(False, False))
-    L.paint(np.clip(0.5 - sd_box(L.X, L.Y, w / 2, h / 2, w - 1, h - 1, 1.2) * S, 0, 1), rgb('#4A4642'))
-    L.paint(np.clip(0.5 - sd_box(L.X, L.Y, w / 2, h / 2, w - 4, h - 4, 0.6) * S, 0, 1), rgb('#6E6A64'))
+    L.paint(np.clip(0.5 - sd_box(L.X, L.Y, w / 2, h / 2, w - 1, h - 1, 1.2) * S, 0, 1), rgb(PAL['Rail'][0]))
+    L.paint(np.clip(0.5 - sd_box(L.X, L.Y, w / 2, h / 2, w - 4, h - 4, 0.6) * S, 0, 1), rgb(PAL['Rail'][1]))
     for x in np.arange(4.5, w - 3, 3):
-        L.paint(np.clip(0.5 - sd_box(L.X, L.Y, x, h / 2, 1.5, h - 6, 0.5) * S, 0, 1), rgb('#221E1B'))
-        L.stroke(x + 1.25, 3.5, x + 1.25, h - 3.5, 0.6, '#9A948C', 0.7)
+        L.paint(np.clip(0.5 - sd_box(L.X, L.Y, x, h / 2, 1.5, h - 6, 0.5) * S, 0, 1), rgb('#2E1C14'))
+        L.stroke(x + 1.25, 3.5, x + 1.25, h - 3.5, 0.6, PAL['Rail'][2], 0.7)
     return L
 
 
