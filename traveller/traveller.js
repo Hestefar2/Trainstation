@@ -178,6 +178,52 @@ function eyes(g, top, tall, pupil) {
   both(g, 4, top, 2, tall, '#ffffff'); both(g, 3, top + 1, 4, tall - 2, '#ffffff');
   both(g, 4, top + tall - 3, 2, 2, pupil);
 }
+// In-between shades. A face is drawn above as hard squares of flat colour. Before it is used, every shape in it is
+// rounded off and its edge pixels get the shades in between the two colours that meet there, the same way the
+// letters of the game font carry their own shades. This is done once, when the face picture is made, and the result
+// is stored in the picture. Nothing is smoothed or filtered while the game runs.
+const shadedFaces = new Map();
+function shadeFace(g, key) {
+  const [fx, fy, fw, fh] = R.face;
+  if (shadedFaces.has(key)) { g.putImageData(shadedFaces.get(key), fx, fy); return; }
+  const cw = fw / 2, ch = fh / 2, img = g.getImageData(fx, fy, fw, fh), d = img.data;
+  // the colours of the drawing, one per square
+  const pal = [], idx = new Uint8Array(cw * ch);
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    const o = (j * 2 * fw + i * 2) * 4;
+    let q = pal.findIndex((p) => p[0] === d[o] && p[1] === d[o + 1] && p[2] === d[o + 2]);
+    if (q < 0) { q = pal.length; pal.push([d[o], d[o + 1], d[o + 2]]); }
+    idx[j * cw + i] = q;
+  }
+  // work 8 times finer than the squares: each colour's shape is softened, and every fine point goes to the colour
+  // that is strongest there. That rounds the corners and turns stair-steps into slopes.
+  const S = 8, hw = cw * S, hh = ch * S, sigma = 2.6, rad = 7;
+  const kern = []; let ks = 0;
+  for (let t = -rad; t <= rad; t++) { const w = Math.exp(-(t * t) / (2 * sigma * sigma)); kern.push(w); ks += w; }
+  const best = new Float32Array(hw * hh).fill(-1), who = new Uint8Array(hw * hh), tmp = new Float32Array(hw * hh), m = new Float32Array(hw * hh);
+  for (let q = 0; q < pal.length; q++) {
+    for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) m[y * hw + x] = idx[((y / S) | 0) * cw + ((x / S) | 0)] === q ? 1 : 0;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) {
+      let t = 0; for (let e = -rad; e <= rad; e++) t += m[y * hw + Math.min(hw - 1, Math.max(0, x + e))] * kern[e + rad];
+      tmp[y * hw + x] = t / ks;
+    }
+    for (let y = 0; y < hh; y++) for (let x = 0; x < hw; x++) {
+      let t = 0; for (let e = -rad; e <= rad; e++) t += tmp[Math.min(hh - 1, Math.max(0, y + e)) * hw + x] * kern[e + rad];
+      t /= ks;
+      if (t > best[y * hw + x]) { best[y * hw + x] = t; who[y * hw + x] = q; }
+    }
+  }
+  // each texture pixel is the mix of the 16 fine points inside it: that mix is the in-between shade
+  const B = S / 2;
+  for (let ty = 0; ty < fh; ty++) for (let tx = 0; tx < fw; tx++) {
+    let r = 0, gr = 0, b = 0;
+    for (let y = 0; y < B; y++) for (let x = 0; x < B; x++) { const col = pal[who[(ty * B + y) * hw + tx * B + x]]; r += col[0]; gr += col[1]; b += col[2]; }
+    const o = (ty * fw + tx) * 4;
+    d[o] = Math.round(r / (B * B)); d[o + 1] = Math.round(gr / (B * B)); d[o + 2] = Math.round(b / (B * B));
+  }
+  shadedFaces.set(key, img);
+  g.putImageData(img, fx, fy);
+}
 function noseColor(g, light, shade) { fill(g, R.nose, light); fill(g, R.noseShade, shade); }
 
 // long sleeves: shoulder, elbow, cuff
@@ -502,6 +548,7 @@ function assets(outfit) {
   const parts = [BODY, ...['legs', 'top', 'head', 'face'].map((s) => PARTS[outfit[s]]).filter(Boolean)];
   for (const p of parts) { if (p.build) p.build(m); }
   for (const p of parts) { if (p.paint) p.paint(g); }
+  shadeFace(g, outfit.face);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.magFilter = map.minFilter = T.NearestFilter;
