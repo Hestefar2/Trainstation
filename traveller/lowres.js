@@ -102,20 +102,41 @@ const FONT_SRC = {
   '+': '..... ..#.. ..#.. ##### ..#.. ..#.. .....', ' ': '..... ..... ..... ..... ..... ..... .....',
 };
 const FONTS = {};
+// Every font exists twice: "hard", where a pixel is either on or off, and "with shades", where the stair-steps of
+// slanted and curved strokes get a fainter pixel in the corner, the way the fonts on a Nintendo DS are drawn.
+// The shades are worked out once, here, when the font is loaded. Drawing text costs the same either way.
+let shades = true;
+function withShades(rows, w, h) {
+  const on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && rows[y][x] >= 0.5;
+  return rows.map((row, y) => row.map((v, x) => {
+    if (on(x, y)) return 1;
+    for (const [dx, dy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+      // a stair-step: lit to the side and lit above or below, but not lit diagonally (that would be a square inner corner, which stays sharp)
+      if (on(x + dx, y) && on(x, y + dy) && !on(x + dx, y + dy)) return 0.42;
+    }
+    return 0;
+  }));
+}
 function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [advance, x, y, width, height, rows] }, a row holds a strength from 0 to 1 per pixel
-  // one strip with every letter side by side, white on clear, so a letter can be stamped in any colour
+  // strips with every letter side by side, white on clear, so a letter can be stamped in any colour
   const keys = Object.keys(glyphs);
-  const strip = document.createElement('canvas');
-  strip.width = keys.reduce((n, k) => n + glyphs[k][3] + 1, 1); strip.height = Math.max(1, ...keys.map((k) => glyphs[k][4]));
-  const sg = strip.getContext('2d'); sg.fillStyle = '#fff';
+  const binary = keys.every((k) => glyphs[k][5].every((row) => row.every((v) => +v === 0 || +v === 1)));
+  const make = (soft) => {
+    const strip = document.createElement('canvas');
+    strip.width = keys.reduce((n, k) => n + glyphs[k][3] + 1, 1); strip.height = Math.max(1, ...keys.map((k) => glyphs[k][4]));
+    const c = strip.getContext('2d'); c.fillStyle = '#fff';
+    let x = 0;
+    for (const k of keys) {
+      const [, , , w, h, rows] = glyphs[k];
+      const px = soft ? (binary ? withShades(rows, w, h) : rows) : rows.map((row) => row.map((v) => (+v >= 0.5 ? 1 : 0)));
+      px.forEach((row, r) => row.forEach((v, col) => { if (+v) { c.globalAlpha = +v; c.fillRect(x + col, r, 1, 1); } }));
+      x += w + 1;
+    }
+    return strip;
+  };
   const map = {}; let x = 0;
-  for (const k of keys) {
-    const [adv, gx, gy, w, h, rows] = glyphs[k];
-    rows.forEach((row, r) => row.forEach((on, c) => { if (on) { sg.globalAlpha = +on; sg.fillRect(x + c, r, 1, 1); } }));
-    map[k] = { adv, gx, gy, w, h, sx: x };
-    x += w + 1;
-  }
-  FONTS[key] = { name, cap, height, map, strip, tints: {} };
+  for (const k of keys) { const [adv, gx, gy, w, h] = glyphs[k]; map[k] = { adv, gx, gy, w, h, sx: x }; x += w + 1; }
+  FONTS[key] = { name, cap, height, map, strip: make(true), stripHard: make(false), tints: {} };
 }
 for (const [key, f] of Object.entries(FONT_DATA)) {
   const glyphs = {};
@@ -138,13 +159,15 @@ for (const [key, f] of Object.entries(FONT_DATA)) {
   }
 }
 function tinted(font, color) {
-  if (!font.tints[color]) {
-    const c = document.createElement('canvas'); c.width = font.strip.width; c.height = font.strip.height;
+  const id = color + (shades ? ' soft' : ' hard');
+  if (!font.tints[id]) {
+    const src = shades ? font.strip : font.stripHard;
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
     const cg = c.getContext('2d');
-    cg.drawImage(font.strip, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, c.width, c.height);
-    font.tints[color] = c;
+    cg.drawImage(src, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, c.width, c.height);
+    font.tints[id] = c;
   }
-  return font.tints[color];
+  return font.tints[id];
 }
 // y is the top of a capital letter
 function text(str, x, y, color, key) {
@@ -173,7 +196,7 @@ function wrap(str, width, key) {
 
 // The choices to compare: a font for running text and a font for headings and buttons.
 const CHOICES = [
-  { body: 'round12', head: 'round14b', note: 'Round letters with soft in-between shades on the curves, the way the DS does its text.' },
+  { body: 'round12', head: 'round14b', note: 'Round letters drawn with shades from the start, the way DS text is made.' },
   { body: 'dot16', head: 'pixelify16', note: 'Thin and round. Closest to the text in your two pictures.' },
   { body: 'pixelify12', head: 'pixelify16', note: 'Round and playful, and smaller, so more fits on a line.' },
   { body: 'vt323', head: 'jersey15', note: 'Like an old typewriter or a ticket machine.' },
@@ -268,10 +291,11 @@ function frame(now) {
   const btnH = Hd.cap + 13;
   const half = Math.floor((W - 8 - 4) / 2);
   const y2 = H - btnH - 5, y1 = y2 - btnH - 4;
-  const third = Math.floor((W - 8 - 8) / 3);
-  button('Three', 4, y2, third, btnH, count === 3, () => { count = 3; build(); resize(); });
-  button('Sixty', 4 + third + 4, y2, third, btnH, count === 60, () => { count = 60; build(); resize(); });
-  button('Even', 4 + 2 * (third + 4), y2, third, btnH, even, () => { even = !even; resize(); });
+  const q = Math.floor((W - 8 - 12) / 4);
+  button('Three', 4, y2, q, btnH, count === 3, () => { count = 3; build(); resize(); });
+  button('Sixty', 4 + q + 4, y2, q, btnH, count === 60, () => { count = 60; build(); resize(); });
+  button('Even', 4 + 2 * (q + 4), y2, q, btnH, even, () => { even = !even; resize(); });
+  button('Shades', 4 + 3 * (q + 4), y2, q, btnH, shades, () => { shades = !shades; });
   button('Last font', 4, y1, half, btnH, false, () => { choice = (choice + CHOICES.length - 1) % CHOICES.length; });
   button('Next font', 4 + half + 4, y1, half, btnH, false, () => { choice = (choice + 1) % CHOICES.length; });
 
@@ -295,4 +319,4 @@ function frame(now) {
 build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setFont: (i) => { choice = i; }, setEven: (v) => { even = v; resize(); } };
+window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setFont: (i) => { choice = i; }, setEven: (v) => { even = v; resize(); }, setShades: (v) => { shades = v; } };
