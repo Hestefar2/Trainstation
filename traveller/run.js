@@ -1,8 +1,9 @@
 // How the Traveller moves on flat ground: he stands still, runs to a point in any direction, and stops there.
 // Made for "tap where you want to go" movement.
 //
-// Nothing here is a recorded animation. The pose is worked out fresh every frame, so he can set off from
-// standing, be sent somewhere else in the middle of a step, or stop in the middle of a step.
+// Nothing here is a recorded animation. While he moves, the pose is worked out fresh every frame, so he can set
+// off from standing, be sent somewhere else in the middle of a step, or stop in the middle of a step.
+// While he stands still, nothing is worked out at all.
 //
 // The feet come first.
 //   A foot on the ground stays on its spot on the floor until it is lifted. It does not slide.
@@ -81,9 +82,16 @@ const swingLift = (k, gait) => GAIT.kick * gait.kick * hump(k / 0.55) + GAIT.kne
 // its tilt, from the tilt it left the ground with to the tilt it lands with
 const swingPitch = (k, from, to, size) => from + (to - from) * smooth(k * 1.1) + 0.2 * size * Math.sin(Math.PI * k) * (1 - k);
 
+// A foot as the pose wants it, seen from the traveller: where it is on the floor (x to his left, z in front),
+// which way it points (yaw), how high it is carried (lift), its tilt (pitch, and `used`: the tilt it ends up
+// with), and whether it is on the ground (down).
+const newFoot = () => ({ x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0 });
+const STEADY_L = newFoot(), STEADY_R = newFoot();
+
 // Where one foot is in the steady run, for its place `u` in the cycle (0 = it lands, GAIT.ground = it leaves
-// the ground). z is the spot on the floor under the ankle, measured forward from the hip.
-function footAt(u, run, gait) {
+// the ground). z is the spot on the floor under the ankle, measured forward from the hip, and x is how far the
+// foot is from the middle of him. The answer is written into `out`.
+function footAt(u, run, gait, x, out) {
   const G = GAIT, reach = G.ahead + G.behind;
   let z, lift = 0, pitch;
   if (u < G.ground) {
@@ -99,14 +107,16 @@ function footAt(u, run, gait) {
     lift = swingLift(k, gait);
     pitch = swingPitch(k, 0.8, -0.22, 1);
   }
-  return { z: z * run * gait.stride, lift: lift * run, pitch: pitch * run, down: u < G.ground, yaw: 0 };
+  out.x = x; out.z = z * run * gait.stride; out.yaw = 0;
+  out.lift = lift * run; out.pitch = pitch * run; out.down = u < G.ground;
+  return out;
 }
 
 const A = new Vector3(), J = new Vector3(), D = new Vector3(), E = new Vector3(), H = new Vector3();
 const THIGH_DIR = new Vector3(), SHIN_DIR = new Vector3(), Y = new Vector3(), Z = new Vector3();
 const ACROSS = new Vector3(1, 0, 0), UP = new Vector3(0, 1, 0);
 const M = new Matrix4(), Q = new Quaternion(), LEG_Q = new Quaternion(), SHIN_Q = new Quaternion(), FOOT_Q = new Quaternion();
-const FROM_HIPS = new Quaternion(), V = new Vector3();
+const FROM_HIPS = new Quaternion(), V = new Vector3(), OWN = new Quaternion();
 
 // The ankle of a foot `f` that is tilted by `pitch`. A foot tilted toes-down stands on its toes, and one
 // tilted toes-up stands on its heel, so the ankle moves as the foot tilts.
@@ -136,15 +146,78 @@ function aim(q, hinge, down) {
   return q.setFromRotationMatrix(M.makeBasis(hinge, Y, Z));
 }
 
+// A foot on the ground that the leg cannot reach: if it is behind him the heel comes up, as far as it takes.
+// If that is not enough, or the foot is in front, the hips come down. `s` is the side (1 left, -1 right).
+// Gives back the height of the hips.
+function reachFoot(f, s, hips, hipX, hipY, hipZ, stretch) {
+  f.used = f.pitch;
+  if (!f.down) return hipY;
+  J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion); J.x += hipX; J.y += hipY; J.z += hipZ;
+  if (ankleOf(f, f.used, A).distanceTo(J) <= stretch) return hipY;
+  if ((J.x - f.x) * Math.sin(f.yaw) + (J.z - f.z) * Math.cos(f.yaw) > 0) {
+    let lo = Math.max(0, f.used), hi = 1;
+    if (ankleOf(f, hi, A).distanceTo(J) <= stretch) {
+      for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; if (ankleOf(f, mid, A).distanceTo(J) > stretch) lo = mid; else hi = mid; }
+    }
+    f.used = hi; ankleOf(f, hi, A);
+  }
+  const flat = Math.hypot(A.x - J.x, A.z - J.z);
+  if (A.distanceTo(J) > stretch && flat < stretch) hipY -= Math.min(0.07, J.y - (A.y + Math.sqrt(stretch * stretch - flat * flat)));
+  return hipY;
+}
+
+// One leg: from its hip joint to its ankle, with the knee bent by what is left over. Turns the three bones of
+// the leg, and gives back how far forward the thigh points, seen from the hips.
+// (Each bone's turn is worked out on the side, in OWN, and handed to the bone in one go. The 3D library keeps
+// every bone's turn in two forms, and works the second one out again each time the first is touched.)
+function poseLeg(f, s, hips, legBone, shinBone, footBone, gait) {
+  J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion).add(hips.position);
+  const kneeYaw = s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);            // the knee turns a little with the foot, and hardly inwards: the knees must not cross
+  let thigh = bendLeg(f, kneeYaw);
+  // A foot in the air is carried no higher than the thigh can come up (`thigh` in the gait). In the steady
+  // run it never gets there. It matters in a sharp turn, where the foot can be in front of him and lifted.
+  if (!f.down && thigh > gait.thigh && f.lift > 0) {
+    let lo = 0, hi = f.lift;
+    for (let i = 0; i < 8; i++) { f.lift = (lo + hi) / 2; if (bendLeg(f, kneeYaw) > gait.thigh) hi = f.lift; else lo = f.lift; }
+    f.lift = lo; thigh = bendLeg(f, kneeYaw);
+  }
+  aim(LEG_Q, H, THIGH_DIR); aim(SHIN_Q, H, SHIN_DIR);
+  // The ankle only bends so far. A foot in the air hangs from the shin with the toes down, it is not held
+  // level. But the toes never dip into the floor.
+  const shinBack = Math.atan2(-(SHIN_DIR.x * Math.sin(f.yaw) + SHIN_DIR.z * Math.cos(f.yaw)), -SHIN_DIR.y);
+  const floor = Math.asin(Math.min(1, A.y / SOLE_REACH)) - SOLE_ANGLE;
+  const pitch = Math.max(f.used, Math.min(shinBack - ANKLE_UP, floor));
+  FOOT_Q.setFromAxisAngle(UP, f.yaw).multiply(Q.setFromAxisAngle(ACROSS, pitch));
+  legBone.quaternion.copy(OWN.copy(FROM_HIPS).multiply(LEG_Q));
+  shinBone.quaternion.copy(OWN.copy(LEG_Q).invert().multiply(SHIN_Q));
+  footBone.quaternion.copy(OWN.copy(SHIN_Q).invert().multiply(FOOT_Q));
+  return thigh;
+}
+
+// One arm: it swings with the opposite leg, the elbow bent, the hand coming in towards the middle in front.
+// `forward` is 1 when this arm is furthest forward and -1 when it is furthest back.
+function poseArm(s, upper, fore, hand, arms, forward) {
+  const G = GAIT;
+  upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * arms * 0.08);
+  if (fore.rotation.order !== 'YXZ') fore.rotation.order = 'YXZ';
+  fore.rotation.set(-arms * (G.elbow + G.elbowPump * forward), -s * arms * 0.12, 0);
+  hand.rotation.x = -arms * 0.2;
+}
+
 // Pose the traveller.
 //   step, run: see the top of this file.
 //   arms: how much the arms swing (0 to 1).
 //   lean: he leans forward (+) or back (-) as he speeds up or brakes, in radians.   dip: how far he sinks, in metres.
 //   bank: he leans into a turn, in radians (above 0 leans to his right).
 //   feet: { L, R }, where each foot is, when the Runner below is placing them. Each is { x, z, yaw, lift, pitch, down }
-//         in the traveller's own space. Left out, the feet are those of the steady run.
+//         in the traveller's own space. Left out, the feet are those of the steady run. (The pose writes back into
+//         them: `used`, the tilt the foot ended up with, and a lower `lift` where the thigh could not come up that far.)
 export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip = 0, bank = 0, feet = null } = {}) {
-  const G = GAIT, b = t.bone, gait = t.gait || PLAIN;
+  pose(t, step, run, arms, lean, dip, bank, feet);
+}
+// The same, without the bag of options: the Runner calls this every frame, and makes nothing new to do it.
+function pose(t, step, run, arms, lean, dip, bank, feet) {
+  const G = GAIT, B = t.bones, gait = t.gait || PLAIN;
   const uL = frac(step), uR = frac(step + 0.5);
   const low = G.ground * 0.45;                                   // he is lowest just before the middle of a footfall
   const bob = Math.cos(2 * TAU * (uL - low));
@@ -152,7 +225,7 @@ export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip 
   // the pelvis: turns with the leading leg, tips towards the leg in the air, leans forward
   const turn = Math.cos(TAU * (uL + 0.05));                      // +1: left leg forward
   const side = Math.cos(TAU * (uL - G.ground / 2));              // +1: standing on the left leg
-  const hips = b('hips');
+  const hips = B.hips;
   const tilt = lean * 0.3;                                       // leaning as a whole: the hips go out over the feet, the feet stay
   const hipsPitch = run * G.leanBody * 0.35 + lean * 0.25 + tilt;
   const hipsYaw = -run * G.hipTurn * gait.stride * turn;
@@ -162,90 +235,59 @@ export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip 
   let hipY = HIP - run * (G.crouch + G.bounce * bob) - dip;
 
   const width = HIP_X * (1 - G.narrow * run);
-  const both = [
-    ['L', 1, feet ? feet.L : { ...footAt(uL, run, gait), x: width }],
-    ['R', -1, feet ? feet.R : { ...footAt(uR, run, gait), x: -width }],
-  ];
+  const fL = feet ? feet.L : footAt(uL, run, gait, width, STEADY_L);
+  const fR = feet ? feet.R : footAt(uR, run, gait, -width, STEADY_R);
   // Standing, the legs are straight. Running, a knee is never quite straight: a straight knee snaps.
   const stretch = LEG * (1 - 0.015 * clamp(run * 4, 0, 1));
-  // A foot on the ground that the leg cannot reach: if it is behind him the heel comes up, as far as it takes.
-  // If that is not enough, or the foot is in front, the hips come down.
-  for (const [, s, f] of both) {
-    f.used = f.pitch;
-    if (!f.down) continue;
-    J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion); J.x += hipX; J.y += hipY; J.z += hipZ;
-    if (ankleOf(f, f.used, A).distanceTo(J) <= stretch) continue;
-    if ((J.x - f.x) * Math.sin(f.yaw) + (J.z - f.z) * Math.cos(f.yaw) > 0) {
-      let lo = Math.max(0, f.used), hi = 1;
-      if (ankleOf(f, hi, A).distanceTo(J) <= stretch) {
-        for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; if (ankleOf(f, mid, A).distanceTo(J) > stretch) lo = mid; else hi = mid; }
-      }
-      f.used = hi; ankleOf(f, hi, A);
-    }
-    const flat = Math.hypot(A.x - J.x, A.z - J.z);
-    if (A.distanceTo(J) > stretch && flat < stretch) hipY -= Math.min(0.07, J.y - (A.y + Math.sqrt(stretch * stretch - flat * flat)));
-  }
+  hipY = reachFoot(fL, 1, hips, hipX, hipY, hipZ, stretch);
+  hipY = reachFoot(fR, -1, hips, hipX, hipY, hipZ, stretch);
   hips.position.set(hipX, hipY, hipZ);
 
   // the trunk: leans into the run, the shoulders turn against the hips, and it nods a little on each footfall
   const twist = run * (G.hipTurn * gait.stride + G.shoulderTurn * arms) * turn;
   const spinePitch = run * G.leanBody * 0.4 + lean * 0.45 + run * 0.035 * bob;
   const chestPitch = run * G.leanBody * 0.25 + lean * 0.3;
-  b('spine').rotation.set(spinePitch, twist * 0.5, -sway * 0.7);
-  b('chest').rotation.set(chestPitch, twist * 0.5, -sway * 0.5);
+  B.spine.rotation.set(spinePitch, twist * 0.5, -sway * 0.7);
+  B.chest.rotation.set(chestPitch, twist * 0.5, -sway * 0.5);
   // the head stays nearly level and keeps facing where he is going, so the face can be read
-  b('head').rotation.set(-(hipsPitch + spinePitch + chestPitch) * 0.8, -(hipsYaw + twist) * 0.85, sway * 0.2 - bank * 0.6);
+  B.head.rotation.set(-(hipsPitch + spinePitch + chestPitch) * 0.8, -(hipsYaw + twist) * 0.85, sway * 0.2 - bank * 0.6);
 
-  // the legs: from each hip joint to its ankle, with the knee bent by what is left over
+  // the legs
   FROM_HIPS.copy(hips.quaternion).invert();
-  const thighs = { L: 0, R: 0 };
-  for (const [k, s, f] of both) {
-    J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion).add(hips.position);
-    const kneeYaw = s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);            // the knee turns a little with the foot, and hardly inwards: the knees must not cross
-    let thigh = bendLeg(f, kneeYaw);
-    // A foot in the air is carried no higher than the thigh can come up (`thigh` in the gait). In the steady
-    // run it never gets there. It matters in a sharp turn, where the foot can be in front of him and lifted.
-    if (!f.down && thigh > gait.thigh && f.lift > 0) {
-      let lo = 0, hi = f.lift;
-      for (let i = 0; i < 8; i++) { f.lift = (lo + hi) / 2; if (bendLeg(f, kneeYaw) > gait.thigh) hi = f.lift; else lo = f.lift; }
-      f.lift = lo; thigh = bendLeg(f, kneeYaw);
-    }
-    aim(LEG_Q, H, THIGH_DIR); aim(SHIN_Q, H, SHIN_DIR);
-    // The ankle only bends so far. A foot in the air hangs from the shin with the toes down, it is not held
-    // level. But the toes never dip into the floor.
-    const shinBack = Math.atan2(-(SHIN_DIR.x * Math.sin(f.yaw) + SHIN_DIR.z * Math.cos(f.yaw)), -SHIN_DIR.y);
-    const floor = Math.asin(Math.min(1, A.y / SOLE_REACH)) - SOLE_ANGLE;
-    const pitch = Math.max(f.used, Math.min(shinBack - ANKLE_UP, floor));
-    FOOT_Q.setFromAxisAngle(UP, f.yaw).multiply(Q.setFromAxisAngle(ACROSS, pitch));
-    b('leg' + k).quaternion.copy(hips.quaternion).invert().multiply(LEG_Q);
-    b('shin' + k).quaternion.copy(LEG_Q).invert().multiply(SHIN_Q);
-    b('foot' + k).quaternion.copy(SHIN_Q).invert().multiply(FOOT_Q);
-    thighs[k] = thigh;
-  }
+  const thighL = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait);
+  const thighR = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait);
   // Cloth that hangs over the legs (a skirt, the skirt of a coat): a leg pushes the cloth in front of it forward
   // and the cloth behind it back, and never pulls cloth along. Otherwise the cloth hangs straight down. (All
   // seen from the hips, because the cloth is sewn to the hips.) A narrow skirt is one piece across both legs,
   // so its front goes with the leg that is furthest forward and its back with the leg that is furthest back.
   V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);
-  for (const k of ['L', 'R']) {
-    const other = thighs[k === 'L' ? 'R' : 'L'];
-    b('clothF' + k).rotation.x = -Math.max(hang, thighs[k], gait.taut ? other : hang);
-    b('clothB' + k).rotation.x = -Math.min(hang, thighs[k], gait.taut ? other : hang);
-  }
+  const withL = gait.taut ? thighR : hang, withR = gait.taut ? thighL : hang;   // what the cloth on each side also goes with
+  B.clothFL.rotation.x = -Math.max(hang, thighL, withL);
+  B.clothBL.rotation.x = -Math.min(hang, thighL, withL);
+  B.clothFR.rotation.x = -Math.max(hang, thighR, withR);
+  B.clothBR.rotation.x = -Math.min(hang, thighR, withR);
 
-  // the arms: each swings with the opposite leg, elbows bent, hands coming in towards the middle in front
-  for (const [k, s] of [['L', 1], ['R', -1]]) {
-    const swing = Math.cos(TAU * (uL + 0.03)) * -s;              // +1: this arm is forward
-    const fore = b('fore' + k);
-    b('arm' + k).rotation.set(-arms * (G.armSwing * swing - G.armBack), 0, -s * arms * 0.08);
-    fore.rotation.order = 'YXZ';
-    fore.rotation.set(-arms * (G.elbow + G.elbowPump * swing), -s * arms * 0.12, 0);
-    b('hand' + k).rotation.x = -arms * 0.2;
-  }
+  // the arms
+  const beat = Math.cos(TAU * (uL + 0.03));                      // +1: the right arm is forward
+  poseArm(1, B.armL, B.foreL, B.handL, arms, beat * -1);
+  poseArm(-1, B.armR, B.foreR, B.handR, arms, beat * 1);
 }
 
 // ---------------------------------------------------------------- one traveller moving about on flat ground
 //   const r = new Runner(traveller);   r.goTo(x, z);   every frame: r.update(secondsSinceLastFrame);
+//
+// While he runs, nothing new is made from one frame to the next: the answers of the small sums below are
+// written into these few objects, which are used again and again. (So an answer is only good until the next
+// sum of the same kind. Where two are needed at once, each gets its own.)
+const HOME = { x: 0, z: 0 };
+const PLACE = { side: 0, ahead: 0, turn: 0 }, PLACE_2 = { side: 0, ahead: 0, turn: 0 };
+// how far a foot is from where it belongs, as one number
+const astray = (p) => Math.hypot(p.side, p.ahead) + Math.abs(p.turn) * 0.2;
+// where a foot is in its cycle: 0 as it lands, GAIT.ground when it may be lifted, 1 as it lands again
+const phaseOf = (f) => (f.air ? GAIT.ground + (1 - GAIT.ground) * f.k : GAIT.ground - clamp(f.wait, 0, GAIT.ground));
+// one step of a damped spring: how fast the value is changing after `dt` seconds
+const springRate = (value, rate, goal, stiff, damp, dt) => rate + (stiff * stiff * (goal - value) - 2 * damp * stiff * rate) * dt;
+
 export class Runner {
   constructor(traveller, { x = 0, z = 0, facing = 0 } = {}) {
     this.t = traveller;
@@ -260,8 +302,10 @@ export class Runner {
     this.still = true;                                // standing exactly as built
     // a foot: where it is on the floor and which way it points, whether it is in the air (and how far through its
     // step, k), how long it has been down (since) and how long until it may be lifted again (wait), in cycles
-    const foot = (s) => ({ s, ...this.homeOf(s), yaw: facing, air: false, quick: false, k: 0, since: 9, wait: 0, lift: 0, pitch: 0, used: 0, from: null });
+    // (from: where it was and how it was turned when it was last lifted)
+    const foot = (s) => { const h = this.homeOf(s); return { s, x: h.x, z: h.z, yaw: facing, air: false, quick: false, k: 0, since: 9, wait: 0, lift: 0, pitch: 0, used: 0, from: { x: 0, z: 0, yaw: 0, pitch: 0 } }; };
     this.feet = { L: foot(1), R: foot(-1) };
+    this.seen = { L: newFoot(), R: newFoot() };       // the two feet as seen from him, for the pose (see place)
     this.place();
   }
 
@@ -274,11 +318,20 @@ export class Runner {
   // Call this every frame with the seconds since the last frame. A long frame is worked through in short
   // pieces, so he moves the same on a phone that draws slowly, and after a long pause he carries on from where
   // he was instead of jumping.
+  // While he stands still and has not been sent anywhere, there is nothing to work out and nothing to place:
+  // a crowd of standing travellers costs next to nothing. Only the clocks of his two feet run on (how long
+  // each has been down), so that setting off again is the same however long he stood.
+  // (To move him by hand, set x, z and facing and call place().)
   update(dt) {
     dt = clamp(dt, 0, 0.25);
     if (!(dt > 0)) return;
-    const pieces = Math.ceil(dt / 0.034);
-    for (let i = 0; i < pieces; i++) this.advance(dt / pieces);
+    const pieces = Math.ceil(dt / 0.034), piece = dt / pieces;
+    if (this.still && this.target === null) {
+      const L = this.feet.L, R = this.feet.R, tick = this.cadence * 1.5 * piece;
+      for (let i = 0; i < pieces; i++) { L.since += tick; L.wait -= tick; R.since += tick; R.wait -= tick; }
+      return;
+    }
+    for (let i = 0; i < pieces; i++) this.advance(piece);
     this.place();
   }
   advance(dt) {
@@ -323,32 +376,37 @@ export class Runner {
     // the body answers to speeding up and slowing down: it leans in when he sets off, rocks back and sinks a
     // little when he brakes, and settles. Two small springs.
     const push = (speed - before) / dt;
-    const spring = (value, rate, goalValue, stiff, damp) => { rate += (stiff * stiff * (goalValue - value) - 2 * damp * stiff * rate) * dt; return [value + rate * dt, rate]; };
-    [this.lean, this.leanSpeed] = spring(this.lean, this.leanSpeed, clamp(push * 0.011, -0.2, 0.2), 17, 0.5);
-    [this.dip, this.dipSpeed] = spring(this.dip, this.dipSpeed, clamp(-push * 0.0016, 0, 0.03), 20, 0.55);
-    this.dip = Math.max(this.dip, -0.004);
+    this.leanSpeed = springRate(this.lean, this.leanSpeed, clamp(push * 0.011, -0.2, 0.2), 17, 0.5, dt);
+    this.lean += this.leanSpeed * dt;
+    this.dipSpeed = springRate(this.dip, this.dipSpeed, clamp(-push * 0.0016, 0, 0.03), 20, 0.55, dt);
+    this.dip = Math.max(this.dip + this.dipSpeed * dt, -0.004);
     this.bank += (clamp(-0.011 * turnRate * (speed / RUN_SPEED), -0.2, 0.2) - this.bank) * (1 - Math.exp(-dt * 18));   // lean into a turn
 
     // has everything come to rest? Then he stands exactly as built.
-    const home = (f) => { const p = this.placeOf(f); return !f.air && Math.hypot(p.side, p.ahead) < 0.0005 && Math.abs(p.turn) < 0.002; };
     const calm = Math.abs(this.lean) + Math.abs(this.leanSpeed) * 0.05 + Math.abs(this.dip) + Math.abs(this.bank) + this.arms < 0.002;
-    this.still = !this.moving && this.run === 0 && home(L) && home(R) && calm;
+    this.still = !this.moving && this.run === 0 && this.atHome(L) && this.atHome(R) && calm;
     if (this.still) {
       this.lean = this.leanSpeed = this.dip = this.dipSpeed = this.bank = this.arms = 0;
-      for (const f of [L, R]) { Object.assign(f, this.homeOf(f.s)); f.yaw = this.facing; f.lift = f.pitch = 0; }
+      this.bringHome(L); this.bringHome(R);
     }
   }
 
   // where a foot belongs: under its hip, or `ahead` metres in front of there
   homeOf(s, ahead = 0) {
     const c = Math.cos(this.facing), n = Math.sin(this.facing), side = s * HIP_X * (1 - GAIT.narrow * this.run);
-    return { x: this.x + side * c + ahead * n, z: this.z - side * n + ahead * c };
+    HOME.x = this.x + side * c + ahead * n; HOME.z = this.z - side * n + ahead * c;
+    return HOME;
   }
   // where a foot is, seen from where it belongs: to his left (side), in front (ahead), and turned (turn)
-  placeOf(f) {
+  placeOf(f, out = PLACE) {
     const h = this.homeOf(f.s), dx = f.x - h.x, dz = f.z - h.z, c = Math.cos(this.facing), n = Math.sin(this.facing);
-    return { side: dx * c - dz * n, ahead: dx * n + dz * c, turn: wrap(f.yaw - this.facing) };
+    out.side = dx * c - dz * n; out.ahead = dx * n + dz * c; out.turn = wrap(f.yaw - this.facing);
+    return out;
   }
+  // is this foot on the ground, exactly where it belongs?
+  atHome(f) { const p = this.placeOf(f); return !f.air && Math.hypot(p.side, p.ahead) < 0.0005 && Math.abs(p.turn) < 0.002; }
+  // put it exactly where it belongs
+  bringHome(f) { const h = this.homeOf(f.s); f.x = h.x; f.z = h.z; f.yaw = this.facing; f.lift = f.pitch = 0; }
 
   // The feet. Each is either on its spot on the floor or in the air on its way to the next spot.
   // Running, a foot stays down for its share of the cycle and is then lifted, and the two feet keep half a cycle
@@ -357,51 +415,51 @@ export class Runner {
   stepFeet(dt, clock, starting, speed) {
     const G = GAIT, L = this.feet.L, R = this.feet.R, moving = this.run > 0.02;
     const width = HIP_X * (1 - G.narrow * this.run);             // how far from the middle the feet belong
-    // where a foot is in its cycle: 0 as it lands, G.ground when it may be lifted, 1 as it lands again
-    const phase = (f) => (f.air ? G.ground + (1 - G.ground) * f.k : G.ground - clamp(f.wait, 0, G.ground));
-    const astray = (p) => Math.hypot(p.side, p.ahead) + Math.abs(p.turn) * 0.2;
     if (starting) {
       const a = this.lead > 0 ? L : R, b = a === L ? R : L;
       if (!a.air) this.lift(a);
       a.quick = false;
       if (!b.air) b.wait = G.ground;                             // the other foot pushes off first
     }
-    for (const f of [L, R]) {
-      const other = f === L ? R : L;
-      if (!f.air) {
-        f.since += clock * dt; f.wait -= clock * dt;
-        const p = this.placeOf(f);
-        const lo = NEAR - width, hi = this.gait.wide - width, outward = f.s * p.side;
-        const toeOut = f.s * p.turn;
-        const out = p.ahead < -0.46 || p.ahead > 0.3 || outward < lo || outward > hi || toeOut < -TOE_IN || toeOut > TOE_OUT;   // further than the leg should reach
-        const wrong = Math.hypot(p.side, p.ahead) > 0.02 || Math.abs(p.turn) > 0.1;                        // not where it belongs
-        const may = !other.air || (speed > 0.6 && other.k > 0.6);   // both feet are only in the air when he is running, and never for long
-        if (moving && (f.wait <= 0 || out) && may) this.lift(f);
-        else if (!moving && wrong && !other.air && astray(p) >= astray(this.placeOf(other))) { this.lift(f); f.quick = true; }
-        else if (out) {
-          // it cannot be lifted yet: it turns and shuffles on the spot to stay within reach
-          const h = this.homeOf(f.s), c = Math.cos(this.facing), n = Math.sin(this.facing);
-          const side = f.s * clamp(outward, lo, hi), ahead = clamp(p.ahead, -0.46, 0.3);
-          f.x = h.x + side * c + ahead * n; f.z = h.z - side * n + ahead * c; f.yaw = this.facing + f.s * clamp(toeOut, -TOE_IN, TOE_OUT);
-        } else if (!moving && !wrong) {
-          // nearly there (under 2 cm): ease it into place
-          const h = this.homeOf(f.s), a = 1 - Math.exp(-dt * 25);
-          f.x += (h.x - f.x) * a; f.z += (h.z - f.z) * a; f.yaw = wrap(f.yaw + wrap(this.facing - f.yaw) * a);
-        }
-      }
-      if (f.air) {
-        // a running step takes the rest of the cycle. It hurries or dawdles a little to stay half a cycle from the other foot
-        const lead = frac(phase(f) - phase(other));
-        this.swing(f, dt, f.quick ? 5 : (clock / (1 - G.ground)) * clamp(1 + 1.2 * (0.5 - lead), 0.75, 1.35), speed);
-      } else { f.lift = 0; f.pitch = stancePitch(Math.min(1, f.since / G.ground)) * this.run; }
-    }
+    this.stepFoot(L, R, dt, clock, speed, moving, width);
+    this.stepFoot(R, L, dt, clock, speed, moving, width);
     // the beat that the hips, the trunk and the arms move to stays with the left foot
     if (moving || L.air || R.air) {
       this.step += clock * dt;
-      this.step += (frac(phase(L) - this.step + 0.5) - 0.5) * (1 - Math.exp(-dt * 12));
+      this.step += (frac(phaseOf(L) - this.step + 0.5) - 0.5) * (1 - Math.exp(-dt * 12));
     }
   }
-  lift(f) { f.air = true; f.quick = false; f.k = 0; f.from = { x: f.x, z: f.z, yaw: f.yaw, pitch: f.used }; }
+  // one foot `f`, with the `other` foot to go by
+  stepFoot(f, other, dt, clock, speed, moving, width) {
+    const G = GAIT;
+    if (!f.air) {
+      f.since += clock * dt; f.wait -= clock * dt;
+      const p = this.placeOf(f);
+      const lo = NEAR - width, hi = this.gait.wide - width, outward = f.s * p.side;
+      const toeOut = f.s * p.turn;
+      const out = p.ahead < -0.46 || p.ahead > 0.3 || outward < lo || outward > hi || toeOut < -TOE_IN || toeOut > TOE_OUT;   // further than the leg should reach
+      const wrong = Math.hypot(p.side, p.ahead) > 0.02 || Math.abs(p.turn) > 0.1;                        // not where it belongs
+      const may = !other.air || (speed > 0.6 && other.k > 0.6);   // both feet are only in the air when he is running, and never for long
+      if (moving && (f.wait <= 0 || out) && may) this.lift(f);
+      else if (!moving && wrong && !other.air && astray(p) >= astray(this.placeOf(other, PLACE_2))) { this.lift(f); f.quick = true; }
+      else if (out) {
+        // it cannot be lifted yet: it turns and shuffles on the spot to stay within reach
+        const h = this.homeOf(f.s), c = Math.cos(this.facing), n = Math.sin(this.facing);
+        const side = f.s * clamp(outward, lo, hi), ahead = clamp(p.ahead, -0.46, 0.3);
+        f.x = h.x + side * c + ahead * n; f.z = h.z - side * n + ahead * c; f.yaw = this.facing + f.s * clamp(toeOut, -TOE_IN, TOE_OUT);
+      } else if (!moving && !wrong) {
+        // nearly there (under 2 cm): ease it into place
+        const h = this.homeOf(f.s), a = 1 - Math.exp(-dt * 25);
+        f.x += (h.x - f.x) * a; f.z += (h.z - f.z) * a; f.yaw = wrap(f.yaw + wrap(this.facing - f.yaw) * a);
+      }
+    }
+    if (f.air) {
+      // a running step takes the rest of the cycle. It hurries or dawdles a little to stay half a cycle from the other foot
+      const lead = frac(phaseOf(f) - phaseOf(other));
+      this.swing(f, dt, f.quick ? 5 : (clock / (1 - G.ground)) * clamp(1 + 1.2 * (0.5 - lead), 0.75, 1.35), speed);
+    } else { f.lift = 0; f.pitch = stancePitch(Math.min(1, f.since / G.ground)) * this.run; }
+  }
+  lift(f) { const o = f.from; o.x = f.x; o.z = f.z; o.yaw = f.yaw; o.pitch = f.used; f.air = true; f.quick = false; f.k = 0; }
   swing(f, dt, rate, speed) {
     const G = GAIT;
     f.k = Math.min(1, f.k + rate * dt);
@@ -426,14 +484,23 @@ export class Runner {
     const g = this.t.group;
     g.position.set(this.x, 0, this.z);
     g.rotation.set(0, this.facing, 0);
+    const L = this.feet.L, R = this.feet.R;
     let feet = null;
     if (!this.still) {
       const c = Math.cos(this.facing), n = Math.sin(this.facing);
-      // seen from him. A foot is kept on its own side on the way, so a leg never swings through the other leg
-      const own = (f) => { const dx = f.x - this.x, dz = f.z - this.z; return { x: f.s * clamp(f.s * (dx * c - dz * n), NEAR, this.gait.wide), z: dx * n + dz * c, yaw: f.s * clamp(f.s * wrap(f.yaw - this.facing), -TOE_IN, TOE_OUT), lift: f.lift, pitch: f.pitch, down: !f.air }; };
-      feet = { L: own(this.feet.L), R: own(this.feet.R) };
+      feet = this.seen;
+      this.see(L, feet.L, c, n); this.see(R, feet.R, c, n);
     }
-    poseTraveller(this.t, { step: this.step, run: this.run, arms: this.arms, lean: this.lean, dip: Math.max(0, this.dip), bank: this.bank, feet });
-    this.feet.L.used = feet ? feet.L.used : 0; this.feet.R.used = feet ? feet.R.used : 0;
+    pose(this.t, this.step, this.run, this.arms, this.lean, Math.max(0, this.dip), this.bank, feet);
+    L.used = feet ? feet.L.used : 0; R.used = feet ? feet.R.used : 0;
+  }
+  // A foot as seen from him (c and n: the cosine and sine of the way he faces). It is kept on its own side on
+  // the way, so a leg never swings through the other leg.
+  see(f, out, c, n) {
+    const dx = f.x - this.x, dz = f.z - this.z;
+    out.x = f.s * clamp(f.s * (dx * c - dz * n), NEAR, this.gait.wide);
+    out.z = dx * n + dz * c;
+    out.yaw = f.s * clamp(f.s * wrap(f.yaw - this.facing), -TOE_IN, TOE_OUT);
+    out.lift = f.lift; out.pitch = f.pitch; out.down = !f.air;
   }
 }

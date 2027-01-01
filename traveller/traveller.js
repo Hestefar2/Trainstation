@@ -957,7 +957,9 @@ export function makeTraveller(outfit = FIRST_TRAVELLER) {
   group.add(mesh);
   // gait: how this traveller runs. A legs part can ask for its own (each number is explained at the top of run.js).
   const gait = { stride: 1, knee: 1, kick: 1, wide: 0.105, turnout: 0.2, thigh: 1.22, taut: false, ...((PARTS[outfit.legs] && PARTS[outfit.legs].gait) || {}) };
-  return { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], triangles: geometry.index.count / 3, outfit, gait };
+  // bones: every bone by its name (bones.head, bones.legL ...), for code that moves him every frame
+  const byName = {}; for (const o of bones) byName[o.name] = o;
+  return { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], bones: byName, triangles: geometry.index.count / 3, outfit, gait };
 }
 
 export const SLOTS = ['head', 'face', 'top', 'legs'];
