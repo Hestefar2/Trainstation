@@ -164,19 +164,9 @@ const sides = (fn) => { for (const s of [1, -1]) fn(s, s > 0 ? 'L' : 'R'); };
 const FRONT_US = [0, 0.42, 0.56, 0.86, 1]; // the front of the trunk gets the most texture
 const frontMid = (rect) => Math.round(rect[0] + rect[2] * 0.21);
 
-function eyes(g, { lash, brow = '#4f3726', heavy }) {
-  for (const s of [-1, 1]) {
-    const [ex, ey] = facePx(0.075 * s, 1.435).map(Math.round);
-    px(g, ex - 1, ey - 2, 3, 5, '#1c1e28');
-    px(g, ex - 1, ey - 2, 1, 1, '#ffffff');
-    if (lash) { px(g, ex - 2, ey - 3, 5, 1, '#1c1e28'); px(g, ex + (s > 0 ? 3 : -3), ey - 4, 1, 2, '#1c1e28'); }
-    px(g, ex - 3, ey - (lash ? 7 : 6), 6, heavy ? 2 : 1, brow);
-  }
-}
-function mouth(g, color, h = 1, w = 6) {
-  const [mx, my] = facePx(0, 1.275).map(Math.round);
-  px(g, mx - w / 2, my, w, h, color);
-}
+// Face paint helpers. A face is paint only, on the flat face plane: 40 x 52 pixels, eyes about 9 pixels either side of the nose.
+const eyeAt = (s) => facePx(0.078 * s, 1.435).map(Math.round);
+const mouthAt = () => facePx(0, 1.275).map(Math.round);
 
 // long sleeves: shoulder, elbow, cuff
 function sleeves(m, cuffWidth = 0.044) {
@@ -211,15 +201,31 @@ function paintTrousers(g, cloth, dark, shoeColor) {
   fill(g, R.shoe, shoeColor);
 }
 
+// Every part carries tags, and the clues are made from the tags:
+//   is: what the thing is.   has: what you can see on it.   colors: its colours.
+//   gender: 'female' or 'male' when the part is clearly one of them, otherwise 'any'.
+// A traveller never wears a female part and a male part together. A player's avatar may.
 export const PARTS = {
   // ======================================================= set 1: the plain traveller
-  face_plain: {
-    slot: 'face', name: 'Plain face',
-    paint(g) { eyes(g, {}); mouth(g, '#9b5a4c'); },
+  face_freckles: {
+    slot: 'face', name: 'Freckles',
+    tags: { is: 'face', has: ['freckles', 'round eyes', 'smile'], colors: ['brown eyes'], gender: 'any' },
+    paint(g) {
+      const ink = '#3a2a22';
+      for (const s of [-1, 1]) {
+        const [ex, ey] = eyeAt(s);
+        px(g, ex - 1, ey - 2, 3, 4, ink); px(g, ex - 1, ey - 2, 1, 1, '#ffffff');       // small round eyes
+        px(g, ex - 2, ey - 6, 4, 1, '#8a6148');                                          // short light brows
+        for (const [dx, dy] of [[-3, 6], [0, 8], [3, 6], [-1, 4]]) px(g, ex + dx * 1, ey + dy, 1, 1, '#b8744e'); // freckles
+      }
+      const [mx, my] = mouthAt();
+      px(g, mx - 4, my, 8, 1, '#9b5a4c'); px(g, mx - 5, my - 1, 1, 1, '#9b5a4c'); px(g, mx + 4, my - 1, 1, 1, '#9b5a4c'); // smile
+    },
   },
   // Plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
   head_hair: {
     slot: 'head', name: 'Short hair',
+    tags: { is: 'short hair', has: ['short hair', 'bare head'], colors: ['brown hair'], gender: 'any' },
     build(m) {
       const H = { head: 1 };
       const swell = [[-0.125, 1.61, 0.125], [0.125, 1.625, 0.12], [0.205, 1.5, 0], [0.15, 1.47, -0.185], [-0.15, 1.47, -0.185], [-0.205, 1.5, 0]];
@@ -236,6 +242,7 @@ export const PARTS = {
   // A plain long coat. Sloping shoulders, then one straight run down to a wider hem.
   top_coat: {
     slot: 'top', name: 'Long coat',
+    tags: { is: 'coat', has: ['long coat', 'buttons', 'long sleeves'], colors: ['green'], gender: 'any' },
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.6, 0.205, 0.115, 0.178, 0.105)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
@@ -257,6 +264,7 @@ export const PARTS = {
   },
   legs_trousers: {
     slot: 'legs', name: 'Dark trousers',
+    tags: { is: 'trousers', has: ['long trousers', 'flat shoes'], colors: ['dark grey', 'brown shoes'], gender: 'any' },
     build: trousers,
     paint(g) { paintTrousers(g, '#4c4852', '#3a3740', '#3b2d27'); },
   },
@@ -264,16 +272,29 @@ export const PARTS = {
   // ======================================================= set 2: a woman
   face_lashes: {
     slot: 'face', name: 'Lashes and red lips',
+    tags: { is: 'face', has: ['long lashes', 'lipstick', 'eye shadow', 'beauty mark', 'big eyes'], colors: ['blue eyes', 'red lips'], gender: 'female' },
     paint(g) {
-      eyes(g, { lash: true, brow: '#5a2f24' });
-      mouth(g, '#c23a3a', 2, 4);
-      for (const s of [-1, 1]) { const [cx, cy] = facePx(0.1 * s, 1.345).map(Math.round); px(g, cx - 2, cy, 4, 2, '#e89c88'); }
+      const ink = '#1c1e28';
+      for (const s of [-1, 1]) {
+        const [ex, ey] = eyeAt(s);
+        px(g, ex - 3, ey - 6, 7, 3, '#8fb3c9');                                          // eye shadow
+        px(g, ex - 3, ey - 3, 7, 6, '#ffffff');                                          // big eyes
+        px(g, ex - 1, ey - 3, 3, 5, '#2f6f9f'); px(g, ex, ey - 2, 1, 3, ink);
+        px(g, ex - 4, ey - 4, 9, 1, ink);                                                // lash line with a flick
+        px(g, ex + s * 5, ey - 5, 1, 1, ink); px(g, ex + s * 6, ey - 6, 1, 1, ink);
+        px(g, ex - 3, ey - 9, 5, 1, '#3d2f2a'); px(g, ex - 3 + (s > 0 ? 5 : -2), ey - 8, 2, 1, '#3d2f2a'); // thin arched brows
+        px(g, ex - 2 + s * 2, ey + 7, 5, 3, '#eea08c');                                  // blush
+      }
+      const [mx, my] = mouthAt();
+      px(g, mx - 3, my - 1, 6, 1, '#a52a2a'); px(g, mx - 4, my, 8, 2, '#d23c3c'); px(g, mx - 2, my + 2, 4, 1, '#d23c3c'); // full lips
+      px(g, mx + 7, my - 3, 1, 1, ink);                                                  // beauty mark
     },
   },
   // A bob. The same start on the hairline, then a curtain of hair that hangs down to the chin,
   // outside the ears and the jaw, and a straight fringe.
   head_bob: {
     slot: 'head', name: 'Bob',
+    tags: { is: 'bob', has: ['long hair', 'fringe', 'bare head'], colors: ['black hair'], gender: 'female' },
     build(m) {
       const H = { head: 1 };
       const swell = [[-0.13, 1.625, 0.125], [0.13, 1.625, 0.125], [0.228, 1.5, 0], [0.165, 1.47, -0.195], [-0.165, 1.47, -0.195], [-0.228, 1.5, 0]];
@@ -294,6 +315,7 @@ export const PARTS = {
   // A short fitted blouse with sleeves to the elbow. The bare forearms come with the part.
   top_blouse: {
     slot: 'top', name: 'Blouse',
+    tags: { is: 'blouse', has: ['collar', 'buttons', 'short sleeves', 'bare arms'], colors: ['red', 'white collar'], gender: 'female' },
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.082, 0.138, 0.07), ring(0.8, 0.128, 0.08, 0.122, 0.076)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.45, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
@@ -325,6 +347,7 @@ export const PARTS = {
   // A skirt to below the knee. The stockinged lower legs and the shoes come with the part.
   legs_skirt: {
     slot: 'legs', name: 'Skirt',
+    tags: { is: 'skirt', has: ['pleats', 'bare legs', 'flat shoes'], colors: ['blue', 'red shoes'], gender: 'female' },
     build(m) {
       m.skin({ loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.4, 0.215, 0.135, 0.195, 0.125)], rect: R.skirt, us: FRONT_US, w: [{ hips: 1 }, { hips: 1 }] });
       sides((s, k) => {
@@ -348,16 +371,25 @@ export const PARTS = {
   // ======================================================= set 3: someone with a hat
   face_moustache: {
     slot: 'face', name: 'Moustache',
+    tags: { is: 'face', has: ['moustache', 'heavy eyebrows', 'narrow eyes'], colors: ['black moustache'], gender: 'male' },
     paint(g) {
-      eyes(g, { brow: '#2b2420', heavy: true });
-      const [mx, my] = facePx(0, 1.305).map(Math.round);
-      px(g, mx - 6, my, 12, 2, '#2b2420'); px(g, mx - 8, my + 1, 3, 2, '#2b2420'); px(g, mx + 5, my + 1, 3, 2, '#2b2420');
-      mouth(g, '#9b5a4c', 1, 4);
+      const ink = '#1c1a19', hair = '#2b2420';
+      for (const s of [-1, 1]) {
+        const [ex, ey] = eyeAt(s);
+        px(g, ex - 2, ey - 1, 5, 2, ink);                                                // narrow eyes
+        px(g, ex - 2, ey + 2, 5, 1, '#c98f6b');                                          // bags under them
+        px(g, ex - 4, ey - 5, 8, 2, hair); px(g, ex - 4 + (s > 0 ? 0 : 5), ey - 3, 3, 1, hair); // heavy brows, low at the nose
+      }
+      const [mx, my] = mouthAt();
+      px(g, mx - 8, my - 5, 16, 3, hair); px(g, mx - 10, my - 3, 5, 3, hair); px(g, mx + 5, my - 3, 5, 3, hair); // wide drooping moustache
+      px(g, mx - 11, my, 2, 2, hair); px(g, mx + 9, my, 2, 2, hair);
+      px(g, mx - 3, my + 1, 6, 1, '#8a4e42');
     },
   },
   // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
   head_fedora: {
     slot: 'head', name: 'Fedora',
+    tags: { is: 'fedora', has: ['hat', 'hat band', 'short hair'], colors: ['brown hat', 'black hair'], gender: 'male' },
     build(m) {
       const H = { head: 1 };
       const sit = [[-0.112, 1.59, 0.102], [0.112, 1.59, 0.102], [0.172, 1.55, 0], [0.128, 1.535, -0.16], [-0.128, 1.535, -0.16], [-0.172, 1.55, 0]];
@@ -377,6 +409,7 @@ export const PARTS = {
   // A suit jacket with a shirt and tie.
   top_suit: {
     slot: 'top', name: 'Suit jacket and tie',
+    tags: { is: 'suit jacket', has: ['tie', 'shirt', 'collar', 'pocket square', 'long sleeves'], colors: ['brown', 'red tie', 'white shirt'], gender: 'male' },
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.18, 0.074, 0.17, 0.068), ring(0.68, 0.19, 0.105, 0.17, 0.098)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
@@ -404,13 +437,14 @@ export const PARTS = {
   },
   legs_slacks: {
     slot: 'legs', name: 'Grey slacks',
+    tags: { is: 'slacks', has: ['long trousers', 'flat shoes'], colors: ['light grey', 'black shoes'], gender: 'any' },
     build: trousers,
     paint(g) { paintTrousers(g, '#8b8478', '#6f695f', '#1f1b1a'); },
   },
 };
 
 export const SETS = [
-  { head: 'head_hair', face: 'face_plain', top: 'top_coat', legs: 'legs_trousers' },
+  { head: 'head_hair', face: 'face_freckles', top: 'top_coat', legs: 'legs_trousers' },
   { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },
   { head: 'head_fedora', face: 'face_moustache', top: 'top_suit', legs: 'legs_slacks' },
 ];
@@ -455,4 +489,21 @@ export function makeTraveller(outfit = FIRST_TRAVELLER) {
   const group = new T.Group();
   group.add(mesh);
   return { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], triangles: geometry.index.count / 3 };
+}
+
+export const SLOTS = ['head', 'face', 'top', 'legs'];
+// Is this outfit allowed on a traveller? (Players may wear anything.)
+export function travellerMayWear(outfit) {
+  const g = new Set(SLOTS.map((k) => PARTS[outfit[k]].tags.gender));
+  return !(g.has('female') && g.has('male'));
+}
+// A random outfit. For a traveller: pick a gender first, then only parts of that gender or 'any'.
+export function randomOutfit(forTraveller = true, rnd = Math.random) {
+  const gender = rnd() < 0.5 ? 'female' : 'male';
+  const outfit = {};
+  for (const slot of SLOTS) {
+    const ok = Object.keys(PARTS).filter((k) => PARTS[k].slot === slot && (!forTraveller || ['any', gender].includes(PARTS[k].tags.gender)));
+    outfit[slot] = ok[Math.floor(rnd() * ok.length)];
+  }
+  return outfit;
 }

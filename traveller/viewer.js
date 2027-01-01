@@ -1,6 +1,6 @@
 // A small page for looking at the Traveller and his parts from every side.
 import * as T from './vendor/three.module.js';
-import { makeTraveller, SETS, PARTS } from './traveller.js';
+import { makeTraveller, SETS, PARTS, SLOTS, randomOutfit, travellerMayWear } from './traveller.js';
 
 const canvas = document.getElementById('view');
 const renderer = new T.WebGLRenderer({ canvas, antialias: false });
@@ -49,23 +49,28 @@ function show() {
   const names = document.getElementById('names');
   names.textContent = '';
   outfits.forEach((o) => {
-    const d = document.createElement('div');
-    d.textContent = ['head', 'face', 'top', 'legs'].map((k) => PARTS[o[k]].name).join(', ');
-    names.appendChild(d);
+    const col = document.createElement('div');
+    const who = document.createElement('b');
+    who.textContent = travellerMayWear(o) ? 'Traveller or player' : 'Player only';
+    col.appendChild(who);
+    for (const k of SLOTS) {
+      const part = PARTS[o[k]], t = part.tags;
+      const p = document.createElement('p');
+      const n = document.createElement('span'); n.className = 'part'; n.textContent = part.name;
+      const g = document.createElement('span'); g.className = 'g ' + t.gender; g.textContent = t.gender;
+      const tg = document.createElement('span'); tg.className = 'tags'; tg.textContent = [...t.has, ...t.colors].join(', ');
+      p.append(n, ' ', g, document.createElement('br'), tg);
+      col.appendChild(p);
+    }
+    names.appendChild(col);
   });
   const tris = shown.map((t) => t.triangles);
   document.getElementById('facts').textContent = `${Math.min(...tris)} to ${Math.max(...tris)} triangles each`;
 }
 show();
-// Mix: deal the three parts of every slot out again, so each part is still worn by someone.
-document.getElementById('mix').addEventListener('click', () => {
-  const next = [{}, {}, {}];
-  for (const slot of ['head', 'face', 'top', 'legs']) {
-    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
-    order.forEach((from, to) => { next[to][slot] = SETS[from][slot]; });
-  }
-  outfits = next; show();
-});
+// Travellers never mix female and male parts. Players can wear anything.
+document.getElementById('mix').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); show(); });
+document.getElementById('mixp').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); show(); });
 document.getElementById('sets').addEventListener('click', () => { outfits = SETS.map((s) => ({ ...s })); show(); });
 
 let yaw = -0.5, dragging = false, lastX = 0, pixels = true;
