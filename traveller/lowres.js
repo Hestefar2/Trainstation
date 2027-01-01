@@ -4,7 +4,7 @@ import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, randomOutfit } from './traveller.js';
 
 const WIDTHS = [160, 200, 256, 320];     // how many pixels across the whole screen is
-let W = 320, H = 693;
+let W = 256, H = 555;
 
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
