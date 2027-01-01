@@ -1,0 +1,117 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "leaves": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the top of a hedge or the crown of a tree"
+  },
+  "hedge-front": {
+   "w": 128,
+   "h": 40,
+   "metres_wide": 4.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "the side of a hedge, seen from the front"
+  },
+  "bush-a": {
+   "w": 44,
+   "h": 38,
+   "metres_wide": 1.375,
+   "metres_tall": 1.1875,
+   "repeat": "no",
+   "use": "a bush"
+  },
+  "bush-b": {
+   "w": 30,
+   "h": 26,
+   "metres_wide": 0.9375,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a bush"
+  },
+  "earth": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "bare soil: flower beds, under trees"
+  },
+  "gravel-path": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a park path of fine pale gravel"
+  },
+  "flower-bed": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a bed full of flowers"
+  },
+  "water": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the water of a pond or a fountain"
+  },
+  "fence-picket": {
+   "w": 64,
+   "h": 44,
+   "metres_wide": 2.0,
+   "metres_tall": 1.375,
+   "repeat": "sideways",
+   "use": "a white picket fence, seen from the front"
+  },
+  "rock-a": {
+   "w": 34,
+   "h": 26,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a rock with moss on it"
+  },
+  "rock-b": {
+   "w": 22,
+   "h": 18,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a rock with moss on it"
+  },
+  "log": {
+   "w": 52,
+   "h": 22,
+   "metres_wide": 1.625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a fallen log"
+  },
+  "stump": {
+   "w": 26,
+   "h": 22,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a tree stump"
+  },
+  "lily-pads": {
+   "w": 30,
+   "h": 24,
+   "metres_wide": 0.9375,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "lily pads for the pond"
+  }
+ }
+}

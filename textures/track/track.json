@@ -1,0 +1,109 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "ballast": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the gravel bed beside and between tracks"
+  },
+  "track-across": {
+   "w": 128,
+   "h": 96,
+   "metres_wide": 4.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "a track whose rails run left to right, 3 metres deep"
+  },
+  "track-along": {
+   "w": 96,
+   "h": 128,
+   "metres_wide": 3.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a track whose rails run up and down, 3 metres wide"
+  },
+  "track-across-boards": {
+   "w": 64,
+   "h": 96,
+   "metres_wide": 2.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "the same track with planks laid in it, to walk across"
+  },
+  "platform-slabs": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the floor of the platform: big concrete slabs"
+  },
+  "platform-edge-top": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the edge of the platform when the track is beyond it: edge stones, then the white line"
+  },
+  "platform-edge-bottom": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the edge of the platform when the track is in front of it"
+  },
+  "platform-wall": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the side of the platform, seen from the track"
+  },
+  "gravel-edge-top": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the ragged far edge of a gravel bed, laid over the ground beside it"
+  },
+  "gravel-edge-bottom": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the ragged near edge of a gravel bed"
+  },
+  "gravel-spill": {
+   "w": 40,
+   "h": 24,
+   "metres_wide": 1.25,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "a few stones that have rolled off the gravel bed"
+  },
+  "weeds-a": {
+   "w": 18,
+   "h": 15,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.46875,
+   "repeat": "no",
+   "use": "a weed between the sleepers"
+  },
+  "weeds-b": {
+   "w": 24,
+   "h": 17,
+   "metres_wide": 0.75,
+   "metres_tall": 0.53125,
+   "repeat": "no",
+   "use": "a wider weed"
+  }
+ }
+}
