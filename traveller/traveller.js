@@ -523,14 +523,288 @@ export const PARTS = {
     build: trousers,
     paint(g) { paintTrousers(g, '#8b8478', '#6f695f', '#1f1b1a'); },
   },
+
+  // ======================================================= set 4: a young man in shirt and braces
+  face_stubble: {
+    slot: 'face', name: 'Stubble',
+    tags: { is: 'face', has: ['stubble', 'heavy eyelids', 'slanted eyebrows'], colors: ['dark stubble', 'brown eyes', 'brown eyebrows'], gender: 'male' },
+    paint(g) {
+      const stubble = '#c09a80', brow = '#3a2a22';
+      c(g, -10, 15, 20, 11, stubble); c(g, -5, 14, 10, 1, stubble);     // a shadow over the jaw, the chin and the upper lip
+      both(g, 3, 9, 4, 1, '#bd8762');                                   // heavy lids
+      both(g, 3, 10, 4, 2, '#ffffff'); both(g, 4, 10, 2, 2, '#4a3020'); // half-open eyes
+      both(g, 5, 6, 4, 2, brow); both(g, 2, 7, 3, 2, brow);             // brows that slant down to the nose
+      c(g, -3, 19, 6, 1, '#6e3128');                                    // a wide flat mouth
+    },
+  },
+  // A quiff: short at the back and sides, and a wedge of hair pushed up and forward over the forehead.
+  head_quiff: {
+    slot: 'head', name: 'Quiff',
+    tags: { is: 'quiff', has: ['short hair', 'quiff', 'bare head'], colors: ['blond hair'], gender: 'male' },
+    build(m) {
+      const H = { head: 1 };
+      const swell = [[-0.125, 1.655, 0.165], [0.125, 1.67, 0.16], [0.2, 1.5, 0], [0.148, 1.47, -0.182], [-0.148, 1.47, -0.182], [-0.2, 1.5, 0]];
+      const top = [[-0.075, 1.725, 0.09], [0.1, 1.735, 0.085], [0.125, 1.67, -0.03], [0.085, 1.645, -0.14], [-0.085, 1.645, -0.14], [-0.12, 1.665, -0.03]];
+      m.skin({ loops: [top, swell, HAIRLINE], rect: R.hair, w: H });
+      m.face(top, R.hairTop, H);
+    },
+    paint(g) {
+      fill(g, R.hair, '#dcb45e'); fill(g, R.hairTop, '#e8c878');
+      px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#c29a48');
+    },
+  },
+  // A shirt with braces and a tie. The sleeves are rolled up to the elbow, so the bare forearms come with the part.
+  top_braces: {
+    slot: 'top', name: 'Shirt and braces',
+    tags: { is: 'shirt', has: ['braces', 'tie', 'shirt', 'collar', 'rolled-up sleeves', 'bare arms'], colors: ['white', 'brown tie', 'black braces'], gender: 'male' },
+    build(m) {
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.8, 0.138, 0.086, 0.128, 0.08)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
+      m.face(loops[0], R.collar, { chest: 1 });
+      sides((s, k) => {
+        m.skin({ // sleeve, ending in a thick roll at the elbow
+          loops: [box4(0.165 * s, 1.105, 0, 0.036, 0.042), box4(0.218 * s, 0.93, 0, 0.044, 0.048)],
+          rect: R.sleeve, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.6, ['fore' + k]: 0.4 }],
+        });
+        m.skin({ // forearm
+          loops: [box4(0.205 * s, 0.98, 0, 0.028, 0.03), box4(0.225 * s, 0.9, 0, 0.028, 0.03), box4(0.272 * s, 0.7, 0, 0.022, 0.027)],
+          rect: R.skin, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.5, ['fore' + k]: 0.5 }, { ['fore' + k]: 1 }],
+        });
+      });
+    },
+    paint(g) {
+      const shirt = '#f3ead8', fold = '#d6c9b0', brace = '#2f2a2c', tie = '#6b4a2f', clip = '#9a6a3a';
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
+      fill(g, R.torso, shirt);
+      px(g, F - 6, y + 4, 5, 2, fold); px(g, F + 1, y + 4, 5, 2, fold);     // collar points
+      for (const bx of [F - 9, F + 7, x + 40, x + 49]) { px(g, bx, y + 5, 2, 38, brace); px(g, bx, y + 43, 2, 3, clip); }   // braces, front and back
+      px(g, F - 2, y + 5, 4, 3, tie); px(g, F - 1, y + 8, 2, 12, tie); px(g, F - 2, y + 20, 4, 11, tie); px(g, F - 1, y + 31, 2, 2, tie);
+      px(g, x, y + 46, w, 2, fold);
+      fill(g, R.sleeve, shirt); px(g, R.sleeve[0], R.sleeve[1] + 24, R.sleeve[2], 8, fold); px(g, R.sleeve[0], R.sleeve[1] + 24, R.sleeve[2], 1, '#b8ab92');
+      fill(g, R.collar, shirt);
+    },
+  },
+  // Wide trousers worn high, in a check, with turn-ups.
+  legs_checked: {
+    slot: 'legs', name: 'Checked trousers',
+    tags: { is: 'trousers', has: ['long trousers', 'wide trousers', 'checks', 'turn-ups', 'flat shoes'], colors: ['brown', 'black shoes'], gender: 'any' },
+    build(m) {
+      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.15, 0.092)];
+      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
+      m.face(seat[1], R.leg, { hips: 1 });
+      sides((s, k) => {
+        const x = 0.08 * s;
+        m.skin({
+          loops: [box4(x, 0.68, 0, 0.068, 0.074), box4(x, 0.36, 0, 0.064, 0.07), box4(x, 0.045, 0, 0.066, 0.072)],
+          rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+        });
+        shoe(m, s, k, 0.048, 0.07, 0.15);
+      });
+    },
+    paint(g) {
+      const cloth = '#8c6b4c', dark = '#6f5239', light = '#a8855f';
+      const [x, y, w, h] = R.leg;
+      fill(g, R.leg, cloth);
+      for (let i = 2; i < w; i += 8) { px(g, x + i, y, 2, h, dark); px(g, x + i + 4, y, 1, h, light); }
+      for (let j = 4; j < h; j += 8) { px(g, x, y + j, w, 2, dark); px(g, x, y + j + 4, w, 1, light); }
+      px(g, x, y, w, 2, dark);                                    // waistband
+      px(g, x, y + 27, w, 1, dark); px(g, x, y + 28, w, 4, light); // turn-ups
+      fill(g, R.shoe, '#1f1b1a');
+    },
+  },
+
+  // ======================================================= set 5: a woman in a suit and a hat
+  face_eyeshadow: {
+    slot: 'face', name: 'Blue eyeshadow',
+    tags: { is: 'face', has: ['eyeshadow', 'lipstick', 'big smile', 'beauty spot'], colors: ['blue eyeshadow', 'brown eyes', 'red lips'], gender: 'female' },
+    paint(g) {
+      const ink = '#1c1e28', blue = '#4f86c6', red = '#c62f3a', brow = '#3a2a22';
+      both(g, 3, 7, 5, 2, blue);                                        // a band of eyeshadow
+      both(g, 3, 9, 5, 1, ink); both(g, 8, 8, 1, 1, ink);               // lash line with a flick
+      both(g, 3, 10, 4, 2, '#ffffff'); both(g, 4, 10, 2, 2, '#6b4424'); // low wide eyes
+      both(g, 3, 5, 3, 1, brow); both(g, 5, 4, 3, 1, brow);             // arched brows
+      c(g, 6, 15, 1, 1, '#3a2418');                                     // a beauty spot, on one cheek only
+      c(g, -4, 17, 8, 1, red); c(g, -4, 18, 8, 1, red); c(g, -3, 19, 6, 1, red); both(g, 4, 16, 1, 1, red);   // a big smile, turned up at the ends
+      c(g, -3, 18, 6, 1, '#ffffff');                                    // that shows the teeth
+    },
+  },
+  // A pillbox hat: a small flat drum on top of the hair. The hair is pinned up in a bun at the back.
+  head_pillbox: {
+    slot: 'head', name: 'Pillbox hat',
+    tags: { is: 'pillbox hat', has: ['hat', 'hat band', 'hair bun'], colors: ['grey hat', 'brown hair'], gender: 'female' },
+    build(m) {
+      const H = { head: 1 };
+      const swell = [[-0.125, 1.615, 0.122], [0.125, 1.615, 0.122], [0.205, 1.5, 0], [0.152, 1.47, -0.187], [-0.152, 1.47, -0.187], [-0.205, 1.5, 0]];
+      const top = [[-0.085, 1.67, 0.06], [0.085, 1.67, 0.06], [0.125, 1.66, -0.03], [0.085, 1.64, -0.14], [-0.085, 1.64, -0.14], [-0.125, 1.66, -0.03]];
+      m.skin({ loops: [top, swell, HAIRLINE], rect: R.hair, w: H });
+      m.face(top, R.hairTop, H);
+      const bun = [box4(0, 1.52, -0.2, 0.05, 0.04), box4(0, 1.465, -0.215, 0.072, 0.058), box4(0, 1.41, -0.2, 0.05, 0.04)];
+      m.skin({ loops: bun, rect: R.hairTop, w: H });
+      m.face(bun[0], R.hairTop, H); m.face(bun[2], R.hair, H, () => [R.hair[0] + 4, R.hair[1] + 15]);
+      const base = [[-0.088, 1.62, 0.108], [0.088, 1.62, 0.108], [0.146, 1.63, 0], [0.088, 1.625, -0.112], [-0.088, 1.625, -0.112], [-0.146, 1.63, 0]];
+      const lid = base.map((p) => [p[0] * 0.96, 1.73, p[2] * 0.96]);
+      m.skin({ loops: [lid, base], rect: R.crown, w: H });
+      m.face(lid, R.brim, H);
+    },
+    paint(g) {
+      fill(g, R.hair, '#5b3a26'); fill(g, R.hairTop, '#6c4730');
+      px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#4a2e1e');
+      fill(g, R.crown, '#9d968d'); px(g, R.crown[0], R.crown[1] + 10, R.crown[2], 6, '#3a3534'); // hat band
+      fill(g, R.brim, '#aaa39a');
+    },
+  },
+  // A short fitted jacket: nipped in at the waist with a belt, and flaring out over the hips.
+  top_jacket: {
+    slot: 'top', name: 'Fitted jacket',
+    tags: { is: 'jacket', has: ['jacket', 'collar', 'buttons', 'belt', 'long sleeves'], colors: ['grey', 'black collar', 'black belt'], gender: 'female' },
+    build(m) {
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.084, 0.138, 0.07),
+        ring(0.87, 0.122, 0.078, 0.116, 0.074), ring(0.74, 0.185, 0.12, 0.17, 0.11)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.42, 0.74, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
+      m.face(loops[0], R.collar, { chest: 1 });
+      sleeves(m, 0.036);
+    },
+    paint(g) {
+      const cloth = '#a59d93', dark = '#877f76', black = '#2a2627';
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
+      fill(g, R.torso, cloth);
+      px(g, x, y, w, 4, black); px(g, F - 7, y + 4, 6, 3, black); px(g, F + 1, y + 4, 6, 3, black);   // round black collar
+      px(g, F, y + 7, 1, 41, dark);
+      for (const by of [11, 18, 25]) px(g, F - 1, y + by, 3, 3, black);
+      px(g, x, y + 34, w, 3, black); px(g, F - 1, y + 34, 3, 3, '#d9c9a0');                           // belt and buckle
+      px(g, x, y + 46, w, 2, dark);
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark);
+      fill(g, R.collar, black);
+    },
+  },
+  // A full skirt: a wide bell down to the calf. The lower legs and the heeled shoes come with the part.
+  legs_fullskirt: {
+    slot: 'legs', name: 'Full skirt',
+    tags: { is: 'skirt', has: ['full skirt', 'bare legs', 'high heels'], colors: ['grey', 'black shoes'], gender: 'female' },
+    build(m) {
+      m.skin({
+        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.72, 0.165, 0.108, 0.155, 0.102), ring(0.34, 0.3, 0.215, 0.28, 0.205)],
+        rect: R.skirt, us: FRONT_US, vs: [0, 0.22, 1], w: [{ hips: 1 }, { hips: 1 }, { hips: 1 }],
+      });
+      sides((s, k) => {
+        const x = 0.075 * s;
+        m.skin({
+          loops: [box4(x, 0.45, 0, 0.038, 0.04), box4(x, 0.36, 0, 0.036, 0.038), box4(x, 0.05, 0, 0.028, 0.03)],
+          rect: R.skinShade, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+        });
+        shoe(m, s, k, 0.036, 0.095, 0.125);
+      });
+    },
+    paint(g) {
+      const cloth = '#a59d93', dark = '#877f76', light = '#b6aea4';
+      const [x, y, w, h] = R.skirt;
+      fill(g, R.skirt, cloth);
+      for (let i = 3; i < w; i += 8) { px(g, x + i, y + 7, 1, h - 7, dark); px(g, x + i + 1, y + 12, 2, h - 12, light); }   // soft folds
+      px(g, x, y, w, 2, dark); px(g, x, y + h - 2, w, 2, dark);
+      fill(g, R.shoe, '#1f1b1a');
+    },
+  },
+
+  // ======================================================= set 6: a woman dressed for a day out
+  face_round: {
+    slot: 'face', name: 'Round glasses',
+    tags: { is: 'face', has: ['glasses', 'round glasses', 'open mouth'], colors: ['black glasses', 'dark eyes'], gender: 'any' },
+    paint(g) {
+      const ink = '#1c1a19';
+      both(g, 2, 7, 6, 6, ink); both(g, 3, 8, 4, 4, '#ffffff');         // two big frames with white glass
+      for (const [cx, cy] of [[2, 7], [7, 7], [2, 12], [7, 12]]) both(g, cx, cy, 1, 1, SKIN);   // corners off: the frames are round
+      both(g, 4, 9, 2, 2, ink);                                         // small dot eyes
+      c(g, -2, 9, 4, 1, ink); both(g, 8, 9, 2, 1, ink);                 // bridge and arms
+      both(g, 3, 5, 4, 1, '#6b4a34');                                   // brows held high
+      c(g, -1, 17, 2, 3, '#7a3a30'); c(g, -2, 18, 4, 1, '#7a3a30');     // a small round open mouth
+    },
+  },
+  // Set hair: height on top, a roll over the forehead, and a thick roll that curls under round the sides and back.
+  head_curls: {
+    slot: 'head', name: 'Rolled hair',
+    tags: { is: 'rolled hair', has: ['rolled hair', 'bare head'], colors: ['red hair'], gender: 'female' },
+    build(m) {
+      const H = { head: 1 };
+      const swell = [[-0.13, 1.63, 0.13], [0.13, 1.63, 0.13], [0.225, 1.52, 0], [0.16, 1.48, -0.19], [-0.16, 1.48, -0.19], [-0.225, 1.52, 0]];
+      const top = [[-0.09, 1.7, 0.06], [0.09, 1.7, 0.06], [0.13, 1.69, -0.03], [0.09, 1.67, -0.14], [-0.09, 1.67, -0.14], [-0.13, 1.69, -0.03]];
+      m.skin({ loops: [top, swell, HAIRLINE], rect: R.hair, w: H });
+      m.face(top, R.hairTop, H);
+      // the roll: from the right temple, round the back, to the left temple. Out, then tucked under.
+      const upper = [[0.13, 1.59, 0.12], swell[2], swell[3], swell[4], swell[5], [-0.13, 1.59, 0.12]];
+      const half = [[0.215, 1.44, 0.135], [0.285, 1.42, -0.01], [0.2, 1.4, -0.235]];
+      const under = [[0.17, 1.32, 0.09], [0.21, 1.31, -0.01], [0.15, 1.3, -0.17]];
+      const mid = [...half, ...mirror(half).reverse()], lower = [...under, ...mirror(under).reverse()];
+      const shade = () => [R.hair[0] + 4, R.hair[1] + 15];
+      for (let i = 0; i < 5; i++) {
+        m.face([upper[i], upper[i + 1], mid[i + 1], mid[i]], i === 2 ? R.hair : R.hairTop, H, i === 2 ? () => [R.hair[0] + 4, R.hair[1] + 4] : undefined);
+        m.face([mid[i], mid[i + 1], lower[i + 1], lower[i]], R.hair, H, shade);
+      }
+      m.face([swell[0], swell[1], [0.115, 1.53, 0.152], [-0.115, 1.53, 0.152]], R.hairTop, H); // the roll over the forehead
+    },
+    paint(g) {
+      fill(g, R.hair, '#a04e2c'); fill(g, R.hairTop, '#b8603a');
+      px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#82391f');
+    },
+  },
+  // A pullover with the shirt collar and cuffs showing.
+  top_sweater: {
+    slot: 'top', name: 'Sweater',
+    tags: { is: 'sweater', has: ['sweater', 'collar', 'long sleeves'], colors: ['blue', 'white collar'], gender: 'any' },
+    build(m) {
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.172, 0.074, 0.162, 0.068), ring(0.78, 0.152, 0.094, 0.14, 0.088)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.5, hips: 0.5 }] });
+      m.face(loops[0], R.collar, { chest: 1 });
+      sleeves(m, 0.04);
+    },
+    paint(g) {
+      const wool = '#34466b', dark = '#27365a', white = '#f3ead8';
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
+      fill(g, R.torso, wool);
+      px(g, x, y, w, 3, dark);                                    // neck rib
+      px(g, F - 7, y + 3, 6, 3, white); px(g, F + 1, y + 3, 6, 3, white); px(g, F - 5, y + 6, 3, 1, white); px(g, F + 2, y + 6, 3, 1, white);   // shirt collar
+      px(g, x, y + 42, w, 6, dark);                               // waist rib
+      for (let i = 1; i < w; i += 3) px(g, x + i, y + 43, 1, 5, wool);
+      fill(g, R.sleeve, wool); px(g, R.sleeve[0], R.sleeve[1] + 25, R.sleeve[2], 4, dark); px(g, R.sleeve[0], R.sleeve[1] + 29, R.sleeve[2], 3, white);
+      fill(g, R.collar, white);
+    },
+  },
+  // Capri trousers: tight, and ending on the calf. The bare ankles come with the part.
+  legs_capri: {
+    slot: 'legs', name: 'Capri trousers',
+    tags: { is: 'capri trousers', has: ['capri trousers', 'bare ankles', 'flat shoes'], colors: ['red', 'black shoes'], gender: 'female' },
+    build(m) {
+      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.13, 0.08)];
+      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
+      m.face(seat[1], R.leg, { hips: 1 });
+      sides((s, k) => {
+        const x = 0.075 * s;
+        m.skin({
+          loops: [box4(x, 0.68, 0, 0.054, 0.058), box4(x, 0.36, 0, 0.042, 0.044), box4(x, 0.23, 0, 0.038, 0.04)],
+          rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+        });
+        m.skin({ loops: [box4(x, 0.26, 0, 0.03, 0.032), box4(x, 0.05, 0, 0.027, 0.029)], rect: R.skinShade, w: { ['shin' + k]: 1 } });
+        shoe(m, s, k, 0.04, 0.05, 0.13);
+      });
+    },
+    paint(g) {
+      fill(g, R.leg, '#c23b32'); px(g, R.leg[0], R.leg[1], R.leg[2], 2, '#9c2c26'); px(g, R.leg[0], R.leg[1] + 28, R.leg[2], 4, '#9c2c26');
+      fill(g, R.shoe, '#1f1b1a');
+    },
+  },
 };
 
 // The faces, in the order they were made. The viewer can put faces 4 to 6 on the three sets.
-export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_sunglasses', 'face_cateye', 'face_beard'];
+export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_sunglasses', 'face_cateye', 'face_beard', 'face_stubble', 'face_eyeshadow', 'face_round'];
 export const SETS = [
   { head: 'head_hair', face: 'face_freckles', top: 'top_coat', legs: 'legs_trousers' },
   { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },
   { head: 'head_fedora', face: 'face_moustache', top: 'top_suit', legs: 'legs_slacks' },
+];
+// Sets 4 to 6, made from pictures of clothes of the 1950s.
+export const SETS_2 = [
+  { head: 'head_quiff', face: 'face_stubble', top: 'top_braces', legs: 'legs_checked' },
+  { head: 'head_pillbox', face: 'face_eyeshadow', top: 'top_jacket', legs: 'legs_fullskirt' },
+  { head: 'head_curls', face: 'face_round', top: 'top_sweater', legs: 'legs_capri' },
 ];
 export const FIRST_TRAVELLER = SETS[0];
 

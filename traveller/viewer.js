@@ -3,7 +3,7 @@
 // buttons are all drawn into it. Every game pixel is an exact block of k x k real screen pixels, so nothing is
 // stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
-import { makeTraveller, SETS, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
+import { makeTraveller, SETS, SETS_2, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
 import { FONT_DATA } from './fonts.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -39,8 +39,9 @@ const shadowGeo = new T.CircleGeometry(0.24, 8);
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 const row = new T.Group();
 scene.add(row);
-const newFaces = () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] }));   // the three sets wearing faces 4 to 6
-let outfits = newFaces(), which = 'new';
+// what the page can show: sets 1 to 3, the same three wearing faces 4 to 6, and sets 4 to 6
+const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
+let outfits = PAGES.second(), which = 'second';
 let shown = [];
 function show() {
   row.clear();
@@ -242,12 +243,11 @@ function frame() {
   buttonRow(y, BTN, [['Mix as travellers', which === 'mix', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); which = 'mix'; show(); }],
     ['Mix as players', which === 'mixp', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); which = 'mixp'; show(); }]]);
   y += BTN + 4;
-  buttonRow(y, BTN, [['New faces', which === 'new', () => { outfits = newFaces(); which = 'new'; show(); }],
-    ['First faces', which === 'first', () => { outfits = SETS.map((s) => ({ ...s })); which = 'first'; show(); }],
-    ['Far away', far, () => { far = !far; resize(); }]]);
+  const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
+  buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second'), ['Far', far, () => { far = !far; resize(); }]]);
   requestAnimationFrame(frame);
 }
 show();
 resize();
 requestAnimationFrame(frame);
-window.__viewer = { setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
