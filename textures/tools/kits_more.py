@@ -134,38 +134,6 @@ def more_track(K):
         L.a = L.a * worn(L, 4, 3, 0.86)
         K.save(f'platform-number-{ch}', L, 4, f'the number {ch} painted on the platform', 'no')
 
-    L = sprite(48, 32, 237)                                            # spare sleepers in a pile, from above
-    for i in range(4):
-        plate(L, 2 + L.rng.uniform(-1, 1), 2 + i * 7.2, 46 + L.rng.uniform(-1, 1), 9 + i * 7.2, SL, 0.8)
-    for x in (12, 32):
-        plate(L, x, 0.5, x + 7, 31.5, [SL[0], SL[2], SL[3], SL[3]], 0.8)
-    K.save('sleeper-stack', L, 8, 'a pile of spare sleepers', 'no')
-
-    L = sprite(48, 11, 238)
-    plate(L, 1, 1.5, 47, 9.5, SL, 0.8)
-    for i in range(6):
-        x = L.rng.uniform(5, 36)
-        L.stroke(x, L.rng.uniform(3.5, 7.5), x + L.rng.uniform(4, 9), L.rng.uniform(3.5, 7.5), 0.7, SL[0], 0.5)
-    K.save('sleeper-single', L, 6, 'one old sleeper lying loose', 'no')
-
-    L = sprite(72, 16, 239)
-    for i in range(3):
-        y = 2.5 + i * 4.5
-        band(L, 2 + i * 2, y - 1.8, 68 + i * 1.5, y + 1.8, RUST[0], 1, 0.5); band(L, 2 + i * 2, y - 1.8, 68 + i * 1.5, y + 0.6, RUST[2], 1, 0.4); band(L, 2 + i * 2, y - 1.8, 68 + i * 1.5, y - 0.9, RUST[3], 1, 0.3)
-    K.save('rail-stack', L, 6, 'spare rails, rusty, lying beside the track', 'no')
-
-    L = sprite(52, 40, 240)                                            # a buffer stop, seen from the front
-    for x in (7, 37):
-        plate(L, x, 10, x + 8, 40, SL, 0.6)
-    L.stroke(11, 38, 26, 18, 3.2, SL[0]); L.stroke(41, 38, 26, 18, 3.2, SL[0]); L.stroke(11, 38, 26, 18, 1.6, SL[2]); L.stroke(41, 38, 26, 18, 1.6, SL[2])
-    band(L, 1, 6, 51, 18, RED[0], 1, 1.0)
-    for i in range(6):
-        band(L, 2 + i * 8, 7, 10 + i * 8, 17, RED[2] if i % 2 == 0 else WHITE[2])
-    band(L, 2, 7, 50, 8.2, WHITE[3], 0.5)
-    for x in (13, 39):
-        disc(L, x, 12, 5.2, RAIL)
-    K.save('buffer-stop', L, 12, 'the buffer stop at the end of a track, seen from the front', 'no')
-
     L = sprite(40, 26, 241)
     r = np.hypot((L.X - 20) / 20, (L.Y - 13) / 13)
     gravel(L, [DARK, RAIL[0], RAIL[0], RAIL[1]], 1.3, 2.6, 5, see_through=True, dens=1 - ramp(r, 0.25, 0.9))
@@ -175,6 +143,45 @@ def more_track(K):
     d = (np.hypot((L.X - 17) / 14, (L.Y - 11) / 8) - 1) * 8 + (L.noise(7, 1) - 0.5) * 7
     L.paint(d < 0, rgb(TB[0])); L.paint(d < -2.5, rgb(RAIL[0])); L.paint((d < -3.5) & (L.noise(4, 2) > 0.6), rgb(RAIL[1]))
     K.save('oil-stain', L, 4, 'a stain of oil on the ground', 'no')
+
+
+
+    L = Layer(64, 16, 245)                                             # surfaces for the track as a model
+    fill(L, np.where((tnoise_wide(L, 26, 3, 3) > 0.62)[..., None], rgb(SL[2]), rgb(SL[1])))
+    for i in range(16):
+        x, y = L.rng.uniform(0, 64), L.rng.uniform(1, 15)
+        L.stroke(x, y, x + L.rng.uniform(5, 14), y + L.rng.uniform(-0.4, 0.4), 0.7, [SL[0], SL[3]][i % 3 == 0], 0.5)
+    crack_line(L, 20, 5, 12, SL[0], SL[3], False)
+    K.save('sleeper-wood', L, 8, 'the tarred wood of a sleeper, for sleepers that are built and not painted on the ground')
+
+    L = Layer(64, 6, 246, wrap=(True, False))
+    fill(L, RAIL[2])
+    L.paint(L.Y < 2.2, rgb(RAIL[3])); L.paint(L.Y > 4.2, rgb(RAIL[1])); L.paint(L.Y > 5.2, rgb(RAIL[0]))
+    specks(L, 14, [RAIL[1]], 0.4, 0.6, 0.5)
+    K.save('rail-steel', L, 6, 'the steel of a rail: shining on top, dull on its side', 'sideways')
+
+    L = Layer(64, 16, 247, wrap=(True, False))
+    d = (L.X + L.Y) % 16
+    fill(L, np.where((d < 8)[..., None], rgb(RED[2]), rgb(WHITE[2])))
+    L.paint(L.Y < 1.5, np.where((d < 8)[..., None], rgb(RED[3]), rgb(WHITE[3]))); L.paint(L.Y > 14.4, np.where((d < 8)[..., None], rgb(RED[1]), rgb(WHITE[0])))
+    L.a = L.a * 1.0
+    K.save('buffer-stripes', L, 6, 'red and white warning paint, for the beam of a buffer stop or a barrier', 'sideways')
+
+    L = Layer(128, 128, 248)
+    fill(L, CON[1])
+    L.paint(L.noise(16, 2) > 0.62, mix(rgb(CON[1]), rgb(CON[2]), 0.6))
+    specks(L, 1300, [CON[0], CON[2], CON[2], CON[3]], 0.4, 0.9, 0.7)
+    for i in range(4):
+        crack_line(L, L.rng.uniform(10, 118), L.rng.uniform(10, 90), L.rng.uniform(12, 26), CON[0], CON[3], i % 2 == 0)
+    K.save('platform-asphalt', L, 10, 'an asphalt platform, for a small halt')
+
+    L = Layer(64, 64, 249)
+    v = L.Y % 8
+    fill(L, CON[2])
+    L.paint(L.noise(10, 2) > 0.64, mix(rgb(CON[2]), rgb(CON[1]), 0.5))
+    L.paint(v < 1.6, rgb(CON[0])); L.paint((v >= 1.6) & (v < 2.8), rgb(CON[3]))
+    specks(L, 90, [CON[1], CON[3]], 0.4, 0.8, 0.5)
+    K.save('platform-ramp', L, 8, 'ribbed concrete, for the ramp at the end of a platform')
 
 
 # ---------------------------------------------------------------- 2. streets, more
@@ -350,16 +357,6 @@ def more_buildings(K):
     def sill(L, x0, x1, y):
         band(L, x0, y, x1, y + 5, BASE[3], 1, 0.8); band(L, x0, y + 3.5, x1, y + 5.5, BASE[1], 1, 0.5)
 
-    def flower_box(L, x0, x1, y, seed=0):
-        band(L, x0, y, x1, y + 8, WOOD[0], 1, 0.8); band(L, x0 + 1, y + 1, x1 - 1, y + 7, WOOD[2], 1, 0.5); band(L, x0 + 1, y + 1, x1 - 1, y + 2.2, WOOD[3])
-        for i in range(int((x1 - x0) * 1.1)):
-            x = L.rng.uniform(x0 + 1, x1 - 1)
-            L.dot(x, y - L.rng.uniform(-1, 4.5), L.rng.uniform(1.4, 2.4), LEAF[L.rng.randint(0, 3)])
-        for i in range(int((x1 - x0) / 3.2)):
-            x = x0 + 2.5 + i * 3.2 + L.rng.uniform(-0.8, 0.8)
-            yy = y - L.rng.uniform(1, 5)
-            L.dot(x, yy, 1.5, [RED[2], FLOWER[1], FLOWER[0]][(i + seed) % 3]); L.dot(x - 0.4, yy - 0.4, 0.6, [RED[3], WHITE[3], FLOWER[1]][(i + seed) % 3])
-
     L = sprite(44, 78, 421)                                            # a tall arched window
     arch = lambda inset: (np.abs(L.X - 22) < 20 - inset) & (L.Y < 72) & (L.Y > inset) & ((L.Y > 20) | (np.hypot(L.X - 22, L.Y - 20) < 20 - inset))
     L.paint(arch(0), rgb(BASE[1])); L.paint(arch(0) & (L.X + L.Y < 80) & ~arch(1.2), rgb(BASE[3])); L.paint(arch(1.2) & ~arch(4), rgb(BASE[2]))
@@ -384,16 +381,6 @@ def more_buildings(K):
     L.paint((r < 8.6) & ((np.abs(L.X - 13) < 0.9) | (np.abs(L.Y - 13) < 0.9)), rgb(CREAM[3]))
     K.save('window-round', L, 10, 'a small round window, for a gable', 'no')
 
-    L = sprite(44, 64, 423)
-    band(L, 4, 0, 40, 48, CREAM[1], 1, 1.0); band(L, 4, 0, 39, 47, CREAM[3], 1, 1.0)
-    glass(L, 7, 3, 37, 45)
-    inside = (L.X > 8) & (L.X < 37) & (L.Y > 4) & (L.Y < 45)
-    L.paint(inside & (L.Y < 30) & (np.abs(L.X - 22.5) > 8 + (L.Y - 4) * 0.22), rgb(WHITE[2]))            # curtains, held back
-    L.paint(inside & (L.Y < 30) & (np.abs(np.abs(L.X - 22.5) - (8 + (L.Y - 4) * 0.22)) < 0.8), rgb(WHITE[0]))
-    bars(L, 7, 3, 37, 45, 1, 1)
-    sill(L, 2, 42, 47)
-    flower_box(L, 3, 41, 53)
-    K.save('window-flower-box', L, 16, 'a window with curtains and a box of flowers', 'no')
 
     L = sprite(100, 66, 424)                                           # a shop window
     plate(L, 0, 0, 100, 62, GREEN, 1.0)
@@ -473,20 +460,6 @@ def more_buildings(K):
     L.paint((L.X % 32 > 14) & (L.X % 32 < 17.5), rgb(GREEN[0]))
     K.save('eaves-gutter', L, 6, 'the gutter along the foot of a roof', 'sideways')
 
-    L = sprite(30, 50, 432)                                            # a chimney
-    st = Stones(L)
-    for r in range(5):
-        for i in range(-1, 3):
-            st.box(3 + i * 12 + 6 + (6 if r % 2 else 0), 18 + r * 6.4 + 3.2, 12 - 1.0, 6.4 - 1.0, 0.6)
-    st.D = np.where((L.X > 3) & (L.X < 27) & (L.Y > 18), st.D, 9.0)
-    band(L, 3, 18, 27, 50, PAL['Pale stone'][1])
-    shade(L, st.D, st.ID, st.n, [BRICK[1], BRICK[2], BRICK[2], BRICK[3], BRICK[1]], None, rim=1.1, light=0.07, dark=0.11, tone=0.03, wob=0.4, blotch=0.7)
-    band(L, 21, 18, 27, 50, BRICK[0], 0.35)
-    plate(L, 0.5, 12, 29.5, 19, [BASE[0], BASE[1], BASE[2], BASE[3]], 0.8)
-    for x in (9.5, 20.5):
-        band(L, x - 4, 1, x + 4, 12.5, ROOF[0], 1, 1.2); band(L, x - 3.2, 1.8, x + 3.2, 12.5, ROOF[2], 1, 1.0); band(L, x - 3.2, 1.8, x - 1, 12.5, ROOF[3], 1, 0.8)
-        band(L, x - 4.6, 0.6, x + 4.6, 3.6, ROOF[0], 1, 1.0); band(L, x - 3.8, 1.2, x + 3.8, 3, ROOF[3], 1, 0.8)
-    K.save('chimney', L, 14, 'a brick chimney with two pots', 'no')
 
     L = Layer(64, 36, 433, wrap=(True, False))                         # the awning again, in green
     cloth = (L.Y < 29) | (np.hypot((L.X % 8) - 4, L.Y - 29) < 4)
@@ -527,11 +500,6 @@ def more_buildings(K):
         band(L, x0, y0, x1, y1, BRASS[2])
     K.save('sign-board', L, 8, 'the board over a shop, with a golden line; its name is written on it with the game\'s letters', 'no')
 
-    L = sprite(18, 30, 438)                                            # a lamp on a wall
-    L.stroke(1, 6, 10, 6, 1.6, RAIL[0]); L.stroke(2, 13, 9, 7, 1.2, RAIL[0]); L.stroke(10, 6, 10, 9, 1.4, RAIL[0])
-    band(L, 5, 9, 15, 11.5, RAIL[0], 1, 0.6); band(L, 6, 11.5, 14, 23, BRASS[0]); band(L, 6.8, 11.5, 13.2, 22.2, BRASS[3]); band(L, 8.5, 13, 11.5, 20, WHITE[3], 1, 1.2)
-    band(L, 9.5, 11.5, 10.5, 23, RAIL[0]); band(L, 5.4, 22.4, 14.6, 24.6, RAIL[0], 1, 0.6); band(L, 8.5, 24.6, 11.5, 26.4, RAIL[0], 1, 0.6)
-    K.save('wall-lamp', L, 8, 'a lantern on an iron arm', 'no')
 
     L = sprite(44, 36, 439)                                            # plaster fallen off, and the bricks behind it
     d = (np.hypot((L.X - 22) / 19, (L.Y - 18) / 14) - 1) * 12 + (L.noise(8, 1) - 0.5) * 12 + (L.noise(3.5, 2) - 0.5) * 4
@@ -747,23 +715,6 @@ def more_inside(K):
     L.paint(L.Y < 5, rgb(BRASS[1])); L.paint(L.Y < 2.2, rgb(BRASS[3])); L.paint((L.Y > 5) & (L.Y < 6.5), rgb(ROOF[0]))
     K.save('curtain', L, 8, 'a heavy red curtain on a brass rod', 'sideways')
 
-    L = sprite(76, 52, 537)                                            # a radiator
-    for x in np.arange(3, 72, 7):
-        band(L, x, 2, x + 6.4, 46, WHITE[0], 1, 2.5); band(L, x + 0.8, 2.8, x + 5.6, 45.2, WHITE[2], 1, 2.0); band(L, x + 0.8, 2.8, x + 2.6, 45.2, WHITE[3], 1, 1.2); band(L, x + 4.4, 6, x + 5.6, 44, WHITE[1], 1, 0.6)
-    for x in (6, 64):
-        band(L, x, 46, x + 5, 52, WHITE[0], 1, 0.6); band(L, x + 0.8, 46, x + 4.2, 51.2, WHITE[1], 1, 0.5)
-    disc(L, 3.6, 40, 3.2, [BRASS[0], BRASS[1], BRASS[2], BRASS[3]], 0.8)
-    K.save('radiator', L, 8, 'a radiator under a window', 'no')
-
-    L = sprite(34, 34, 538)                                            # a clock
-    disc(L, 17, 17, 16.5, WOOD, 1.2)
-    L.dot(17, 17, 12.5, WOOD[0]); L.dot(17, 17, 11.5, WHITE[3]); L.dot(18, 18, 10.5, WHITE[2], 0.0)
-    for k in range(12):
-        a = k * np.pi / 6
-        L.dot(17 + np.sin(a) * 9.3, 17 - np.cos(a) * 9.3, 1.0 if k % 3 == 0 else 0.6, INK[0])
-    L.stroke(17, 17, 17 + 5.5, 17 - 3.2, 1.5, INK[0]); L.stroke(17, 17, 17 - 2.2, 17 - 8, 1.1, INK[0]); L.dot(17, 17, 1.4, BRASS[1])
-    K.save('wall-clock', L, 10, 'a clock in a wooden case', 'no')
-
     L = sprite(50, 40, 539)                                            # a picture in a frame
     plate(L, 0, 0, 50, 40, [BRASS[0], BRASS[1], BRASS[2], BRASS[3]], 1.0, 1.2)
     band(L, 5, 5, 45, 35, BRASS[0]); band(L, 6, 6, 45, 35, WATER[3])
@@ -794,13 +745,6 @@ def more_inside(K):
         L.dot(x, y - h / 2 + 2, 1.3, RED[2]); L.dot(x - 0.3, y - h / 2 + 1.7, 0.5, RED[3])
     K.save('notice-board', L, 16, 'a board with notices pinned to it', 'no')
 
-    L = Layer(64, 22, 542, wrap=(True, False))                         # hooks for coats
-    L.paint((L.Y > 1) & (L.Y < 11), rgb(WOOD[0])); L.paint((L.Y > 2) & (L.Y < 10), rgb(WOOD[2])); L.paint((L.Y > 2) & (L.Y < 3.4), rgb(WOOD[3]))
-    for x in (16, 48):
-        L.dot(x, 6, 2.2, BRASS[0]); L.dot(x, 6, 1.5, BRASS[2])
-        L.stroke(x, 6, x, 16, 2.0, BRASS[0]); L.stroke(x, 16, x + 4, 18, 2.0, BRASS[0]); L.stroke(x + 4, 18, x + 5, 14, 2.0, BRASS[0])
-        L.stroke(x, 6, x, 16, 0.9, BRASS[2]); L.stroke(x, 16, x + 4, 18, 0.9, BRASS[2]); L.stroke(x + 4, 18, x + 5, 14, 0.9, BRASS[3])
-    K.save('coat-hooks', L, 8, 'a rail of brass hooks for coats and hats', 'sideways')
 
     L = sprite(36, 50, 543)                                            # a mirror
     oval = lambda k: np.hypot((L.X - 18) / (17.5 - k), (L.Y - 25) / (24.5 - k)) < 1
@@ -827,7 +771,6 @@ MORE['inside'] = more_inside
 def more_park(K):
     LEAF, EARTH, PALE, WATER, WHITE, BASE, WOOD, GRASS, RED, BRICK, RAIL = PAL['Leaves'], PAL['Earth'], PAL['Pale stone'], PAL['Water'], PAL['White paint'], PAL['Stone base'], PAL['Wood'], PAL['Grass'], PAL['Signal red'], PAL['Red brick'], PAL['Rail']
     FLOWER, ROSE, BRASS, ROOF, GREEN = PAL['Flowers, leaves'], PAL['Plaster rose'], PAL['Brass'], PAL['Roof tile'], PAL['Green paint']
-    foliage = K.fn['foliage']
 
     L = Layer(128, 128, 621)                                           # long grass
     grass(L, np.full((L.H, L.W), 2.0), 0.3)
@@ -851,14 +794,6 @@ def more_park(K):
         L.dot(x, y, 1.7, WHITE[1]); L.dot(x - 0.4, y - 0.4, 1.0, FLOWER[0])
     K.save('clover', L, 8, 'a patch of clover in flower', 'no')
 
-    for name, seed, w, h in (('tree-crown-a', 623, 88, 84), ('tree-crown-b', 624, 60, 58)):
-        L = sprite(w, h, seed)
-        lumps = [(w / 2, h / 2, 0.8)] + [(w / 2 + np.cos(a) * w * 0.27, h / 2 + np.sin(a) * h * 0.27, L.rng.uniform(0.42, 0.55)) for a in np.arange(0.3, 6.28, 0.9)]
-        r = np.min([np.hypot((L.X - x) / (w / 2 * k), (L.Y - y) / (h / 2 * k)) for x, y, k in lumps], axis=0)
-        L.paint(r < 0.93, rgb(LEAF[0]))
-        foliage(L, 1 - ramp(r, 0.7, 1.0), int(w * h / 5))
-        tint(L, 1 + 0.07 * (1 - ramp((L.X / w + L.Y / h), 0.45, 0.8)) - 0.13 * ramp((L.X / w + L.Y / h), 1.1, 1.6))
-        K.save(name, L, 12, 'the crown of a tree, seen from above and in front', 'no')
 
     L = Layer(32, 64, 625)                                             # the bark of a tree
     n = tnoise_wide(L, 4.5, 26, 3)
@@ -881,17 +816,6 @@ def more_park(K):
             band(L, x - 1.7, y - 9.6, x + 1.7, y - 5.6, c[0], 1, 1.4); L.dot(x - 0.6, y - 8.4, 0.8, c[1])
     K.save('flower-bed-tulips', L, 14, 'a bed of tulips planted in rows')
 
-    L = sprite(44, 40, 627)                                            # a rose bush
-    r = np.hypot((L.X - 22) / 22, (L.Y - 20) / 20)
-    L.paint(r < 0.78, rgb(LEAF[0]))
-    foliage(L, 1 - ramp(r, 0.55, 0.95), 350)
-    tint(L, 1 - 0.1 * ramp((L.X / 44 + L.Y / 40), 1.1, 1.7))
-    for i in range(11):
-        a, d = L.rng.uniform(0, 6.28), np.sqrt(L.rng.uniform(0.03, 0.5))
-        x, y = 22 + np.cos(a) * d * 20, 20 + np.sin(a) * d * 18
-        c = [(RED[1], RED[2], RED[3]), (ROSE[0], ROSE[2], WHITE[3])][i % 3 == 0]
-        L.dot(x, y, 2.5, c[0]); L.dot(x - 0.3, y - 0.3, 1.9, c[1]); L.dot(x - 0.7, y - 0.8, 0.8, c[2])
-    K.save('rose-bush', L, 12, 'a rose bush in flower', 'no')
 
     L = sprite(34, 100, 628)                                           # stepping stones
     st = Stones(L)
@@ -932,16 +856,6 @@ def more_park(K):
         shade(L, st.D, st.ID, st.n, [BASE[1], BASE[2], BASE[3], BASE[2]], None, rim=2.4, light=0.12, dark=0.2, wob=0.9, blotch=0.7, moss=L.noise(9, 4) * 0.6)
         K.save(name, L, 12, 'rough stones round a pond', 'sideways' if not upright else 'up and down')
 
-    L = sprite(32, 50, 637)                                            # reeds
-    for i in range(16):
-        x = L.rng.uniform(5, 27)
-        lean = L.rng.uniform(-5, 5)
-        top = L.rng.uniform(4, 22)
-        L.stroke(x, 49, x + lean * 0.4, (49 + top) / 2, 1.8, LEAF[0]); L.stroke(x + lean * 0.4, (49 + top) / 2, x + lean, top, 1.3, LEAF[0])
-        L.stroke(x, 49, x + lean * 0.4, (49 + top) / 2, 1.0, LEAF[1 + i % 2]); L.stroke(x + lean * 0.4, (49 + top) / 2, x + lean, top, 0.8, LEAF[2 + i % 2])
-        if i % 4 == 0:
-            band(L, x + lean - 1.5, top - 1, x + lean + 1.5, top + 8, WOOD[0], 1, 1.4); band(L, x + lean - 1.5, top - 1, x + lean + 0.5, top + 7, WOOD[1], 1, 1.0)
-    K.save('reeds', L, 8, 'reeds, for the edge of the pond', 'no')
 
     L = Layer(64, 46, 638, wrap=(True, False))                         # an iron park fence
     for y in (10, 38):
@@ -952,29 +866,6 @@ def more_park(K):
         iy, ix, X, Y = L.win(x - 3, -1, x + 3, 7)
         L.paint_win(iy, ix, np.clip(0.5 - ((np.abs(X - x) + (6 - Y) * 0.45) - 2.4) * S, 0, 1) * (Y < 6), rgb(GREEN[1]))
     K.save('fence-iron', L, 6, 'a green iron park fence, seen from the front', 'sideways')
-
-    L = sprite(24, 18, 639)                                            # toadstools
-    for x, y, k in ((8, 10, 1.0), (16.5, 12, 0.75), (12.5, 14.5, 0.5)):
-        band(L, x - 1.3 * k, y, x + 1.3 * k, y + 5 * k, WHITE[1], 1, 0.8); band(L, x - 1.3 * k, y, x, y + 5 * k, WHITE[3], 1, 0.6)
-        iy, ix, X, Y = L.win(x - 7, y - 7, x + 7, y + 2)
-        cap = (np.hypot((X - x) / (5.2 * k), (Y - y) / (4.6 * k)) < 1) & (Y < y + 0.6)
-        L.paint_win(iy, ix, cap, rgb(RED[1])); L.paint_win(iy, ix, cap & (np.hypot((X - x + 0.6) / (4.4 * k), (Y - y + 0.3) / (3.8 * k)) < 1) & (Y < y - 0.4), rgb(RED[2]))
-        for dx, dy in ((-2.4, -1.4), (0.6, -2.8), (2.6, -1.0)):
-            L.dot(x + dx * k, y + dy * k, 0.75 * k + 0.2, WHITE[3])
-    K.save('toadstools', L, 8, 'three red toadstools', 'no')
-
-    L = sprite(44, 18, 640)                                            # a fallen branch
-    L.stroke(3, 12, 20, 9, 2.6, WOOD[0]); L.stroke(20, 9, 41, 11, 2.0, WOOD[0]); L.stroke(20, 9, 30, 3, 1.6, WOOD[0]); L.stroke(12, 10.5, 16, 15.5, 1.4, WOOD[0])
-    L.stroke(3, 11.6, 20, 8.6, 1.3, WOOD[2]); L.stroke(20, 8.6, 41, 10.6, 1.0, WOOD[2]); L.stroke(20, 8.6, 30, 2.8, 0.8, WOOD[1])
-    for x, y in ((31, 2.5), (35, 4.5), (40, 9), (17, 15.5)):
-        L.dot(x, y, 2.0, LEAF[1]); L.dot(x - 0.5, y - 0.5, 1.0, LEAF[3])
-    K.save('branch', L, 8, 'a fallen branch', 'no')
-
-    L = sprite(28, 18, 641)                                            # a molehill
-    d = np.hypot((L.X - 14) / 12.5, (L.Y - 11) / 6.5) + (L.noise(4, 1) - 0.5) * 0.3
-    L.paint(d < 1, rgb(EARTH[0])); L.paint((d < 0.92) & (L.Y < 14.5), rgb(EARTH[1])); L.paint(np.hypot((L.X - 12) / 8, (L.Y - 8.5) / 3.5) < 1, rgb(EARTH[2]))
-    specks(L, 26, [EARTH[0], EARTH[3]], 0.5, 0.9, 0.8, where=d < 0.85)
-    K.save('molehill', L, 6, 'a molehill', 'no')
 
     L = Layer(64, 64, 642)                                             # a kitchen garden
     fill(L, patches(L, [EARTH[1], EARTH[2]], 9, 1, [0.6]))
@@ -997,18 +888,6 @@ def more_park(K):
     specks(L, 520, [EARTH[2], PAL['Plaster cream'][2], EARTH[2]], 0.4, 0.8, 0.7)
     K.save('sand', L, 8, 'sand, for a sandpit or a beach')
 
-    L = sprite(44, 32, 644)                                            # a heap of fallen leaves
-    r = np.hypot((L.X - 22) / 21, (L.Y - 17) / 14)
-    cols = [FLOWER[3], BRASS[1], ROOF[2], BRASS[2], EARTH[1], FLOWER[3], ROOF[1]]
-    L.paint(r + (L.noise(5, 1) - 0.5) * 0.3 < 0.72, rgb(EARTH[0]))
-    for i in range(420):
-        x, y = L.rng.uniform(2, 42), L.rng.uniform(3, 30)
-        if L.rng.rand() < 1.5 - r[int(y * S), int(x * S)] * 1.6:
-            a = L.rng.uniform(0, 3.14)
-            c = cols[L.rng.randint(len(cols))]
-            L.stroke(x - np.cos(a) * 2 + 0.5, y - np.sin(a) * 2 + 0.6, x + np.cos(a) * 2 + 0.5, y + np.sin(a) * 2 + 0.6, 2.4, EARTH[0])
-            L.stroke(x - np.cos(a) * 2, y - np.sin(a) * 2, x + np.cos(a) * 2, y + np.sin(a) * 2, 2.2, c)
-    K.save('leaf-pile', L, 12, 'a heap of raked autumn leaves', 'no')
 
     L = Layer(64, 64, 645)                                             # daisies, to lay over a lawn
     for i in range(16):
@@ -1018,13 +897,6 @@ def more_park(K):
         L.dot(x, y, 0.9, FLOWER[1])
     K.save('daisies', L, 4, 'daisies, to lay over a lawn')
 
-    L = sprite(32, 30, 646)                                            # a bird bath
-    oval = lambda k: np.hypot((L.X - 16) / (15.5 - k), (L.Y - 13) / (11 - k * 0.8)) < 1
-    band(L, 11, 18, 21, 30, BASE[0], 1, 1.5); band(L, 12, 18, 20, 29, BASE[2], 1, 1.2); band(L, 12, 18, 15, 29, BASE[3], 1, 1.0)
-    L.paint(np.hypot((L.X - 16) / 15.5, (L.Y - 15) / 11) < 1, rgb(BASE[0]))
-    L.paint(oval(0), rgb(BASE[1])); L.paint(oval(1.2), rgb(BASE[3])); L.paint(oval(3.2), rgb(BASE[0])); L.paint(oval(4.2), rgb(WATER[1]))
-    L.paint(oval(4.2) & (L.Y < 11), rgb(WATER[0])); L.stroke(12, 15, 18, 15, 1.0, WATER[3]); L.stroke(17, 17.5, 21, 17.5, 1.0, WATER[3])
-    K.save('bird-bath', L, 10, 'a stone bird bath', 'no')
 
     L = Layer(32, 32, 647)                                             # a trellis
     d1, d2 = (L.X + L.Y) % 16, (L.X - L.Y) % 16
@@ -1033,7 +905,95 @@ def more_park(K):
     K.save('trellis', L, 6, 'a white trellis, for plants to climb; see-through')
 
 
+
+    def leafy(seed, cols, joint, blossoms=None):
+        L = Layer(64, 64, seed)
+        st = Stones(L)
+        for i in range(int(64 * 64 / 9)):
+            s_ = L.rng.uniform(3.5, 6.0)
+            st.box(L.rng.uniform(0, 64), L.rng.uniform(0, 64), s_, s_ * 0.85, s_ * 0.42, L.rng.uniform(-1, 1))
+        shade(L, st.D, st.ID, st.n, cols, joint, rim=1.3, light=0.12, dark=0.22, tone=0.04, wob=0.5, blotch=0.5, shadow=0.85)
+        for i in range(blossoms[0] if blossoms else 0):
+            x, y = L.rng.uniform(0, 64), L.rng.uniform(0, 64)
+            c = blossoms[1][i % len(blossoms[1])]
+            L.dot(x, y, 1.9, c[0]); L.dot(x - 0.4, y - 0.4, 0.9, c[1])
+        return L
+
+    K.save('leaves-dark', leafy(651, [LEAF[0], LEAF[1], LEAF[1], LEAF[2], LEAF[0]], GREEN[1]), 10, 'darker leaves: firs, yews, the shady side of a tree')
+    K.save('leaves-blossom', leafy(652, [LEAF[1], LEAF[2], LEAF[2], LEAF[3], LEAF[1]], LEAF[0], (46, [(ROSE[1], ROSE[3]), (WHITE[2], WHITE[3]), (ROSE[2], WHITE[3])])), 14, 'leaves in blossom: a fruit tree, a rose bush')
+    K.save('leaves-autumn', leafy(653, [BRASS[1], FLOWER[3], BRASS[2], ROOF[2], FLOWER[3]], ROOF[0]), 12, 'autumn leaves, for a tree in October')
+
+    for name, seed, moss in (('rock', 654, None), ('rock-mossy', 655, True)):
+        L = Layer(64, 64, seed)
+        fill(L, BASE[1])
+        st = Stones(L)
+        for i in range(34):
+            s_ = L.rng.uniform(12, 24)
+            st.box(L.rng.uniform(0, 64), L.rng.uniform(0, 64), s_, s_ * L.rng.uniform(0.6, 0.9), s_ * 0.3, L.rng.uniform(-0.8, 0.8))
+        shade(L, st.D, st.ID, st.n, [BASE[1], BASE[2], BASE[3], BASE[2]], BASE[0], rim=3.2, light=0.14, dark=0.24, wob=1.5, blotch=0.9, moss=(L.noise(12, 4) * 0.85 if moss else None))
+        for i in range(5):
+            crack_line(L, L.rng.uniform(4, 60), L.rng.uniform(4, 40), L.rng.uniform(8, 16), BASE[0], BASE[3], i % 2 == 0)
+        K.save(name, L, 12, 'the surface of a rock' + (' with moss on it' if moss else ''))
+
+    L = sprite(32, 32, 656)                                            # the sawn end of a log
+    r = np.hypot(L.X - 16, L.Y - 16) + (L.noise(6, 1) - 0.5) * 1.6
+    L.paint(r < 15.6, rgb(WOOD[0])); L.paint(r < 14.2, rgb(WOOD[3]))
+    L.paint((r < 14.2) & ((r % 3.4) < 1.0), rgb(WOOD[2])); L.paint(r < 1.6, rgb(WOOD[1]))
+    L.stroke(16, 16, 24, 9, 0.8, WOOD[1], 0.8); L.stroke(16, 16, 9, 22, 0.8, WOOD[1], 0.7)
+    K.save('log-end', L, 8, 'the sawn end of a log or the top of a stump, with its rings', 'no')
+
+    L = Layer(64, 64, 657)
+    fill(L, patches(L, [LEAF[1], GRASS[0]], 8, 1, [0.55]))
+    L.paint(L.noise(5, 2) > 0.7, rgb(GRASS[1]))
+    specks(L, 500, [LEAF[0], GRASS[1], LEAF[2], GRASS[2]], 0.5, 1.0, 0.8)
+    K.save('moss', L, 8, 'moss: a shady corner, the north side of a roof or a rock')
+
+    L = Layer(128, 128, 658)
+    fill(L, EARTH[2])
+    L.paint(L.noise(8, 1) > 0.62, mix(rgb(EARTH[2]), rgb(EARTH[3]), 0.5)); L.paint(L.noise(6, 2) > 0.76, mix(rgb(EARTH[2]), rgb(EARTH[1]), 0.4))
+    specks(L, 900, [EARTH[1], EARTH[3], EARTH[2]], 0.4, 0.9, 0.7)
+    st = Stones(L)
+    for i in range(120):
+        s_ = L.rng.uniform(2.2, 4.2)
+        st.box(L.rng.uniform(0, 128), L.rng.uniform(0, 128), s_, s_ * 0.8, s_ * 0.4, L.rng.uniform(-1, 1))
+    shade(L, st.D, st.ID, st.n, [EARTH[1], EARTH[3], EARTH[2]], None, rim=1.0, light=0.08, dark=0.14, wob=0.4, blotch=0.2)
+    K.save('dirt-path', L, 10, 'a trodden earth path')
+
+    L = Layer(128, 64, 659)                                            # a dry stone wall
+    st = Stones(L)
+    courses(L, st, False, [13, 11, 14, 12, 14], 12, 30, 1.3, 2.6)
+    shade(L, st.D, st.ID, st.n, [BASE[1], BASE[2], BASE[2], BASE[3], BASE[1]], BASE[0], rim=2.2, light=0.1, dark=0.18, wob=1.1, blotch=0.8, moss=L.noise(12, 51) * 0.55)
+    pits(L, st.D, 40, BASE[0], BASE[3])
+    K.save('stone-wall', L, 14, 'a wall of rough stones laid without mortar, two metres tall')
+
+    L = Layer(128, 12, 660, wrap=(True, False))
+    st = Stones(L)
+    courses(L, st, False, [12], 14, 22, 1.0, 3.4)
+    shade(L, st.D, st.ID, st.n, [BASE[2], BASE[3], BASE[2]], BASE[0], rim=2.6, light=0.12, dark=0.2, wob=0.9, blotch=0.7, moss=L.noise(9, 4) * 0.6)
+    K.save('stone-wall-top', L, 10, 'the stones along the top of that wall', 'sideways')
+
+
 MORE['park'] = more_park
+
+
+
+def metal(L, C, seam=32, rivets=8):
+    """Painted or bare metal plate: seams with a row of rivets beside them, a few chips, soft stains."""
+    fill(L, C[2])
+    L.paint(L.noise(9, 4) > 0.66, mix(rgb(C[2]), rgb(C[1]), 0.5))
+    specks(L, int(L.w * L.h / 40), [C[1], C[3], C[1]], 0.4, 0.8, 0.6)
+    L.paint(L.X % seam < 1.0, rgb(C[0])); L.paint((L.X % seam >= 1.0) & (L.X % seam < 2.0), rgb(C[3]))
+    L.paint(L.Y % seam < 1.0, rgb(C[0])); L.paint((L.Y % seam >= 1.0) & (L.Y % seam < 2.0) & (L.X % seam >= 2.0), rgb(C[3]))
+    for x in np.arange(4.5, L.w, seam):
+        for y in np.arange(rivets / 2 + 1, L.h, rivets):
+            L.dot(x + 0.4, y + 0.4, 0.8, C[0]); L.dot(x, y, 0.7, C[3])
+
+
+def round_metal(L, C):
+    """Metal that goes round a pipe, a churn or a pillar: a light streak on the left, shade on the right."""
+    fill(L, C[2])
+    L.paint((L.X > L.w * 0.14) & (L.X < L.w * 0.3), rgb(C[3])); L.paint(L.X > L.w * 0.7, rgb(C[1])); L.paint(L.X > L.w * 0.93, rgb(C[0]))
+    specks(L, int(L.w * L.h / 50), [C[1], C[3]], 0.4, 0.7, 0.5)
 
 
 # ---------------------------------------------------------------- 6. the train
@@ -1131,9 +1091,6 @@ def kit_train(K):
     L.paint((L.X % 32 < 1.1), rgb(BASE[0])); L.paint((L.X % 32 >= 1.1) & (L.X % 32 < 2.1) & (L.Y < 36), rgb(BASE[3]))
     K.save('carriage-roof', L, 8, 'the rounded roof of a carriage, seen from the platform side', 'sideways')
 
-    L = sprite(16, 12, 713)
-    band(L, 1, 5, 15, 11.5, EB[0], 1, 2.0); band(L, 2, 3, 14, 10, BASE[1], 1, 2.6); band(L, 3, 3.6, 11, 6, BASE[3], 1, 1.2); band(L, 5.5, 0.5, 10.5, 4, BASE[0], 1, 1.0); band(L, 6.2, 1, 9.8, 3.4, BASE[2], 1, 0.8)
-    K.save('roof-vent', L, 6, 'a vent on the roof of a carriage', 'no')
 
     L = sprite(50, 86, 714)                                            # the end of a carriage, with the bellows to the next one
     band(L, 0, 0, 50, 84, GREEN[0], 1, 3.0); band(L, 1, 1, 49, 83, GREEN[2], 1, 2.4); band(L, 1, 1, 12, 83, GREEN[3], 1, 2.0); band(L, 2.4, 2.4, 49, 83, GREEN[2], 1, 2.0); band(L, 40, 2, 49, 83, GREEN[1], 1, 1.5)
@@ -1142,41 +1099,21 @@ def kit_train(K):
         band(L, x, 11.5, x + 1.8, 84, EB[2 if int(x) % 2 else 1])
     band(L, 17, 18, 33, 84, EB[0]); band(L, 18.2, 19.2, 33, 84, WOOD[1]); glass(L, 20, 24, 31, 42); band(L, 28.6, 52, 31.4, 55, BR[2], 1, 0.8)
     band(L, 2, 84, 48, 86, EB[0])
-    K.save('carriage-end', L, 12, 'the end of a green carriage, with the bellows and the door through to the next one', 'no')
+    K.save('carriage-end', L, 12, 'the end wall of a green carriage, with the bellows and the door through to the next one', 'no')
 
-    L = Layer(128, 18, 715, wrap=(True, False))                        # what hangs under the floor of a carriage
-    L.paint(L.Y < 5, rgb(EB[1])); L.paint(L.Y < 1.2, rgb(EB[3])); L.paint((L.Y >= 4) & (L.Y < 5), rgb(EB[0]))
-    band(L, 40, 5, 88, 15, EB[0], 1, 0.8); band(L, 41, 5, 87, 14, EB[1], 1, 0.6); band(L, 41, 5, 87, 6.4, EB[2])
-    for x in (52, 64, 76):
-        band(L, x - 0.6, 6.4, x + 0.6, 14, EB[0])
-    L.stroke(0, 5, 24, 15, 1.6, EB[1]); L.stroke(24, 15, 40, 15, 1.6, EB[1]); L.stroke(88, 15, 104, 15, 1.6, EB[1]); L.stroke(104, 15, 128, 5, 1.6, EB[1])
-    band(L, 23, 5, 25, 15, EB[2]); band(L, 103, 5, 105, 15, EB[2])
-    K.save('underframe', L, 8, 'the frame, the rods and the battery box under a carriage', 'sideways')
+    L = Layer(64, 18, 715, wrap=(True, False))                         # the iron frame under the floor of a carriage
+    fill(L, EB[1])
+    L.paint(L.Y < 1.2, rgb(EB[3])); L.paint((L.Y >= 4) & (L.Y < 5), rgb(EB[0])); L.paint((L.Y >= 5) & (L.Y < 6), rgb(EB[2])); L.paint(L.Y > 16.4, rgb(EB[0]))
+    L.paint((L.X % 32 < 1.2) & (L.Y > 5), rgb(EB[0])); L.paint((L.X % 32 >= 1.2) & (L.X % 32 < 2.2) & (L.Y > 6) & (L.Y < 16.4), rgb(EB[2]))
+    for x in np.arange(4, 64, 8):
+        L.dot(x + 0.4, 2.9, 0.8, EB[0]); L.dot(x, 2.5, 0.7, EB[3])
+    K.save('underframe', L, 6, 'the riveted iron frame under the floor of a carriage or a wagon', 'sideways')
 
-    L = sprite(88, 26, 716)                                            # a bogie: two wheels in their frame
-    for x in (18, 70):
-        wheel(L, x, 14, 11.5, EB, 0)
-    band(L, 4, 8, 84, 14, EB[0], 1, 2.0); band(L, 5, 9, 83, 13, EB[2], 1, 1.4); band(L, 5, 9, 83, 10.2, EB[3], 1, 0.6)
-    for x in (18, 70):
-        band(L, x - 5, 10, x + 5, 19, EB[0], 1, 1.0); band(L, x - 4, 11, x + 4, 18, EB[1], 1, 0.8); L.dot(x, 14.5, 2.0, RAIL[2]); L.dot(x - 0.4, 14.1, 0.8, RAIL[3])
-    for k in range(5):                                                 # the spring between them
-        band(L, 34 + k * 0.9, 13.5 + k * 1.3, 54 - k * 0.9, 14.6 + k * 1.3, EB[2 if k % 2 == 0 else 0])
-    K.save('bogie', L, 10, 'the two wheels at each end of a carriage, in their frame', 'no')
 
     L = sprite(24, 24, 717)
     wheel(L, 12, 12, 11.5, EB, 0)
     L.dot(12, 12, 4, EB[0]); L.dot(12, 12, 3, RAIL[2]); L.dot(11.5, 11.5, 1.2, RAIL[3])
-    K.save('wheel', L, 8, 'one plain wheel, for a wagon', 'no')
-
-    L = sprite(18, 14, 718)
-    band(L, 0, 4, 9, 10, EB[0], 1, 0.8); band(L, 0, 5, 9, 9, EB[2]); band(L, 0, 5, 9, 6.2, EB[3])
-    band(L, 9, 0.5, 14, 13.5, EB[0], 1, 2.0); band(L, 10, 1.5, 13, 12.5, RAIL[2], 1, 1.4); band(L, 10, 1.5, 11.4, 12.5, RAIL[3], 1, 0.8)
-    K.save('buffer', L, 6, 'a buffer, seen from the side; it points right', 'no')
-
-    L = sprite(28, 14, 719)
-    band(L, 0, 3, 7, 9, EB[0], 1, 0.8); band(L, 0, 4, 6, 8, EB[2])
-    L.stroke(6, 6, 11, 6, 2.4, EB[0]); ring(L, 13, 8, 3.0, 1.5, EB[1]); ring(L, 18, 8.5, 3.0, 1.5, EB[2]); ring(L, 23, 8, 3.0, 1.5, EB[1])
-    K.save('coupling', L, 6, 'the hook and chain between two carriages', 'no')
+    K.save('wheel', L, 8, 'the face of a plain wheel, for a carriage or a wagon', 'no')
 
     L = Layer(64, 6, 720, wrap=(True, False))
     fill(L, SL[2]); L.paint(L.Y < 1.5, rgb(SL[3])); L.paint(L.Y > 4.4, rgb(SL[0])); L.paint((L.X % 32 > 14) & (L.X % 32 < 17) & (L.Y > 1.5), rgb(EB[1]))
@@ -1191,10 +1128,6 @@ def kit_train(K):
     plate(L, 0, 0, 60, 12, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 0.6)
     K.save('destination-board', L, 6, 'the white board on the side of a carriage that says where it goes; the name is written with the game\'s letters', 'no')
 
-    L = sprite(12, 16, 725)
-    band(L, 4, 0, 8, 4, EB[0], 1, 1.0); band(L, 1, 3, 11, 15, EB[0], 1, 1.4); band(L, 2, 4, 10, 14, RED[0], 1, 1.0)
-    L.dot(6, 9, 3.6, RED[1]); L.dot(6, 9, 2.8, RED[2]); L.dot(5.2, 8.2, 1.2, RED[3])
-    K.save('tail-lamp', L, 6, 'the red lamp at the back of the train', 'no')
 
     # --- the locomotive
     for n_, (name, C) in enumerate((('green', GREEN), ('black', EB))):
@@ -1214,7 +1147,7 @@ def kit_train(K):
         for x0, y0, x1, y1 in ((8, 46, 52, 47.2), (8, 70, 52, 71.2), (8, 46, 9.2, 71.2), (50.8, 46, 52, 71.2)):
             band(L, x0, y0, x1, y1, BRASS[2])
         plate(L, 20, 52, 40, 64, BR, 1.2); band(L, 22.4, 54.4, 37.6, 61.6, RED[1]); band(L, 25, 57, 35, 59, BR[3])
-        K.save(f'engine-cab-{name}', L, 14, f'the cab of a {name} engine, with its brass number plate', 'no')
+        K.save(f'engine-cab-{name}', L, 14, f'the side wall of the cab of a {name} engine, with its brass number plate', 'no')
 
         L = Layer(64, 48, 730 + n_, wrap=(True, False))                # the tender
         fill(L, C[2])
@@ -1228,29 +1161,10 @@ def kit_train(K):
 
     L = sprite(48, 48, 732)
     wheel(L, 24, 24, 23.5, RED, 10)
-    K.save('engine-wheel', L, 12, 'a big driving wheel with red spokes, a metre and a half across', 'no')
+    K.save('engine-wheel', L, 12, 'the face of a big driving wheel with red spokes, a metre and a half across', 'no')
     L = sprite(26, 26, 733)
     wheel(L, 13, 13, 12.5, RED, 8)
-    K.save('engine-wheel-small', L, 10, 'a small engine wheel with red spokes', 'no')
-
-    L = sprite(112, 12, 734)                                           # the rod that joins the driving wheels
-    band(L, 4, 3.5, 108, 8.5, EB[0], 1, 1.5); band(L, 5, 4.4, 107, 7.6, RAIL[2], 1, 1.0); band(L, 5, 4.4, 107, 5.4, RAIL[3], 1, 0.5)
-    for x in (6, 56, 106):
-        L.dot(x, 6, 5.6, EB[0]); L.dot(x, 6, 4.6, RAIL[2]); L.dot(x - 0.6, 5.4, 2.6, RAIL[3]); L.dot(x, 6, 1.8, EB[1])
-    K.save('connecting-rod', L, 8, 'the steel rod that joins the driving wheels', 'no')
-
-    L = sprite(24, 34, 735)
-    band(L, 5, 6, 19, 34, EB[0], 1, 1.0); band(L, 6, 6, 18, 34, EB[1]); band(L, 7, 6, 11, 34, EB[3]); band(L, 11, 6, 14, 34, EB[2])
-    band(L, 2, 0.5, 22, 8, EB[0], 1, 2.5); band(L, 3, 1.5, 21, 7, BR[1], 1, 2.0); band(L, 4, 1.5, 12, 4, BR[3], 1, 1.2)
-    band(L, 2.5, 29, 21.5, 34, EB[0], 1, 1.0); band(L, 3.5, 30, 20.5, 34, EB[2], 1, 0.6)
-    K.save('engine-chimney', L, 10, 'the chimney of the engine, with a brass rim', 'no')
-
-    L = sprite(28, 24, 736)
-    dome = (np.hypot((L.X - 14) / 12, (L.Y - 14) / 13) < 1) & (L.Y < 20)
-    L.paint(dome | ((np.abs(L.X - 14) < 13.5) & (L.Y >= 19) & (L.Y < 24)), rgb(BR[0]))
-    L.paint((np.hypot((L.X - 14) / 11, (L.Y - 14) / 12) < 1) & (L.Y < 20), rgb(BR[2])); L.paint((np.hypot((L.X - 10.5) / 5, (L.Y - 9) / 6) < 1), rgb(BR[3])); L.paint((np.hypot((L.X - 14) / 11, (L.Y - 14) / 12) < 1) & (L.X > 19) & (L.Y < 20), rgb(BR[1]))
-    band(L, 1.5, 20, 26.5, 23, BR[1]); band(L, 1.5, 20, 26.5, 21, BR[3])
-    K.save('engine-dome', L, 8, 'the brass dome on top of the boiler', 'no')
+    K.save('engine-wheel-small', L, 10, 'the face of a small engine wheel with red spokes', 'no')
 
     L = sprite(64, 64, 737)                                            # the round front of the boiler
     disc(L, 32, 32, 31.5, EB, 1.4)
@@ -1261,24 +1175,15 @@ def kit_train(K):
     for k in range(16):
         a = k * np.pi / 8
         L.dot(32 + np.cos(a) * 28.8, 32 + np.sin(a) * 28.8, 0.8, EB[3])
-    K.save('engine-front', L, 10, 'the round door at the front of the boiler', 'no')
+    K.save('engine-front', L, 10, 'the round front face of the boiler, with its door', 'no')
 
-    L = sprite(84, 22, 738)                                            # the red beam across the front, with the buffers
-    plate(L, 0, 5, 84, 19, RED, 0.8)
-    for x in (14, 70):
-        L.dot(x, 12, 9.4, EB[0]); L.dot(x, 12, 8.4, RAIL[2]); L.dot(x - 1.4, 10.6, 4.6, RAIL[3]); L.dot(x, 12, 2.2, EB[1])
-    band(L, 38, 9, 46, 15, EB[0], 1, 1.0); L.stroke(42, 12, 42, 21, 2.2, EB[0]); ring(L, 42, 19, 2.2, 1.3, EB[2])
-    band(L, 24, 8, 31, 9.2, WHITE[2]); band(L, 53, 8, 60, 9.2, WHITE[2])
-    K.save('buffer-beam', L, 10, 'the red beam across the front of the engine, with its two buffers and the hook', 'no')
-
-    L = sprite(14, 18, 739)
-    band(L, 5, 0, 9, 4, EB[0], 1, 1.0); band(L, 1, 3, 13, 15, EB[0], 1, 1.4); band(L, 2, 4, 12, 14, EB[2], 1, 1.0); band(L, 3.5, 15, 10.5, 18, EB[0])
-    L.dot(7, 9, 4.0, BR[1]); L.dot(7, 9, 3.0, BRASS[3]); L.dot(6.2, 8.2, 1.4, WHITE[3])
-    K.save('engine-lamp', L, 8, 'the lamp at the front of the engine', 'no')
-
-    L = sprite(10, 16, 740)
-    band(L, 3.5, 6, 6.5, 16, BR[0]); band(L, 3.5, 6, 5, 16, BR[2]); band(L, 1.5, 0.5, 8.5, 7, BR[0], 1, 2.0); band(L, 2.3, 1.3, 7.7, 6.2, BR[2], 1, 1.5); band(L, 2.6, 1.6, 5, 4, BR[3], 1, 1.0)
-    K.save('engine-whistle', L, 6, 'the brass whistle', 'no')
+    L = sprite(84, 16, 738)                                            # the face of the red beam across the front
+    plate(L, 0, 0, 84, 16, RED, 0.8)
+    band(L, 2, 2, 82, 3.2, WHITE[2]); band(L, 37, 4.5, 47, 12.5, EB[0], 1, 1.0); band(L, 38, 5.5, 46, 11.5, EB[2], 1, 0.8)
+    for x in (6, 22, 62, 78):
+        for y in (6, 12):
+            L.dot(x + 0.4, y + 0.4, 0.8, RED[0]); L.dot(x, y, 0.7, RED[3])
+    K.save('buffer-beam', L, 8, 'the face of the red beam across the front of the engine', 'no')
 
     L = Layer(64, 64, 741)                                             # coal
     gravel(L, [EB[0], EB[0], EB[1], EB[2]], 1.0, 5, 9)
@@ -1287,13 +1192,6 @@ def kit_train(K):
         L.stroke(x, y, x + L.rng.uniform(1.5, 3), y - L.rng.uniform(0, 1.5), 0.9, EB[3], 0.9)
     K.save('coal', L, 8, 'the coal in the tender, or in a coal wagon')
 
-    for name, seed, w, h in (('steam-a', 742, 46, 38), ('steam-b', 743, 30, 26)):
-        L = sprite(w, h, seed)
-        lumps = [(w / 2, h * 0.58, 0.62)] + [(w / 2 + np.cos(a) * w * 0.26, h * 0.55 + np.sin(a) * h * 0.24, L.rng.uniform(0.36, 0.5)) for a in np.arange(0.4, 6.28, 1.05)]
-        r = np.min([np.hypot((L.X - x) / (w / 2 * k), (L.Y - y) / (h / 2 * k)) for x, y, k in lumps], axis=0)
-        r2 = np.min([np.hypot((L.X - x + 1.5) / (w / 2 * k), (L.Y - y + 2) / (h / 2 * k)) for x, y, k in lumps], axis=0)
-        L.paint(r < 1, rgb(WHITE[0])); L.paint((r < 1) & (r2 < 0.98), rgb(WHITE[2])); L.paint((r2 < 0.66), rgb(WHITE[3]))
-        K.save(name, L, 4, 'a puff of steam', 'no')
 
     # --- goods wagons
     L = Layer(64, 48, 744, wrap=(True, False))                         # the boarded side of a goods wagon
@@ -1345,98 +1243,75 @@ def kit_train(K):
     K.save('tarpaulin', L, 8, 'a green tarpaulin roped over the load of a wagon', 'sideways')
 
 
+
+    L = Layer(32, 32, 750)                                             # metal for what is built and not painted: chimney, dome, buffers, lamps
+    metal(L, EB)
+    K.save('iron-black', L, 8, 'black iron plate with rivets: the chimney, the frame, the buffers')
+
+    L = Layer(32, 32, 751, wrap=(False, True))
+    round_metal(L, BR)
+    for i in range(7):
+        y = L.rng.uniform(0, 32)
+        L.stroke(L.rng.uniform(2, 14), y, L.rng.uniform(16, 30), y, 0.6, BR[1], 0.45)
+    K.save('brass', L, 6, 'polished brass that goes round a thing: the dome, the whistle, the rim of the chimney, handles', 'up and down')
+
+
 NEW['train'] = kit_train
 
 
-# ---------------------------------------------------------------- 7. the things that stand about a station
+# ---------------------------------------------------------------- 7. textures for the things of a station: faces and materials
 def kit_station(K):
     GREEN, WOOD, EB, RAIL, BRASS, RED, WHITE, CREAM, BASE, INK, SL, EARTH, LEAF, WATER, GLASS, MAROON = PAL['Green paint'], PAL['Wood'], PAL['Engine black'], PAL['Rail'], PAL['Brass'], PAL['Signal red'], PAL['White paint'], PAL['Plaster cream'], PAL['Stone base'], PAL['Ink and paper'], PAL['Sleeper'], PAL['Earth'], PAL['Leaves'], PAL['Water'], PAL['Glass'], PAL['Carriage maroon']
     FLOWER, GRASS, ROSE = PAL['Flowers, leaves'], PAL['Grass'], PAL['Plaster rose']
     BR = [BRASS[0], BRASS[1], BRASS[2], BRASS[3]]
     STEEL = [RAIL[0], RAIL[1], RAIL[2], RAIL[3]]
 
-    def post(L, x, y0, y1, C, w=2.0):
-        band(L, x - w / 2 - 0.6, y0, x + w / 2 + 0.6, y1, C[0]); band(L, x - w / 2, y0, x + w / 2, y1, C[2]); band(L, x - w / 2, y0, x - w / 2 + max(0.7, w * 0.35), y1, C[3])
 
-    L = sprite(64, 34, 801)                                            # a bench
-    for x in (7, 57):
-        post(L, x, 2, 33, EB, 2.2)
-        band(L, x - 3.5, 31, x + 3.5, 34, EB[0], 1, 0.8)
-    for y in (2, 7, 12):
-        band(L, 2, y, 62, y + 4.2, WOOD[0], 1, 0.8); band(L, 2.8, y + 0.7, 61.2, y + 3.5, WOOD[2], 1, 0.5); band(L, 2.8, y + 0.7, 61.2, y + 1.7, WOOD[3], 1, 0.4)
-    band(L, 1, 19, 63, 24.5, WOOD[0], 1, 1.0); band(L, 1.8, 19.8, 62.2, 23.6, WOOD[2], 1, 0.8); band(L, 1.8, 19.8, 62.2, 21, WOOD[3], 1, 0.5)
-    for x in (2, 58):
-        band(L, x, 14, x + 4, 16.4, EB[0], 1, 0.8); band(L, x, 14, x + 4, 15, EB[3], 1, 0.5)
-    K.save('bench', L, 10, 'a platform bench, seen from the front', 'no')
-
-    L = Layer(64, 18, 802, wrap=(True, False))                         # its seat from above
+    L = Layer(64, 18, 802, wrap=(True, False))                         # the slats of a bench
     v = L.Y % 6
     fill(L, np.where((tnoise_wide(L, 26, 2.5, 3) > 0.62)[..., None], rgb(WOOD[3]), rgb(WOOD[2])))
     L.paint(v < 1.0, rgb(WOOD[0])); L.paint(v > 5.0, rgb(WOOD[1]))
-    K.save('bench-slats', L, 8, 'the slats of a bench seat, seen from above', 'sideways')
+    K.save('bench-slats', L, 8, 'the slats of a bench, for its seat and its back', 'sideways')
 
-    L = sprite(26, 124, 803)                                           # a lamp post
-    post(L, 13, 30, 118, GREEN, 3.0)
-    band(L, 8, 110, 18, 124, GREEN[0], 1, 1.5); band(L, 9, 111, 17, 124, GREEN[2], 1, 1.0); band(L, 9, 111, 11.5, 124, GREEN[3], 1, 0.8); band(L, 6, 120, 20, 124, GREEN[0], 1, 1.0); band(L, 7, 121, 19, 123.2, GREEN[1])
-    band(L, 10, 58, 16, 61, GREEN[0], 1, 1.0); band(L, 10.6, 58.6, 15.4, 60.4, GREEN[3], 1, 0.6)
-    L.stroke(13, 34, 4, 31, 1.4, GREEN[0]); L.stroke(13, 34, 22, 31, 1.4, GREEN[0])
-    lamp = (np.abs(L.X - 13) < 4.5 + (30 - L.Y) * 0.22) & (L.Y > 10) & (L.Y < 30)
-    L.paint((np.abs(L.X - 13) < 5.6 + (30 - L.Y) * 0.22) & (L.Y > 9) & (L.Y < 31), rgb(GREEN[0])); L.paint(lamp, rgb(BRASS[3])); L.paint(lamp & (np.abs(L.X - 13) < 2.4) & (L.Y > 14) & (L.Y < 27), rgb(WHITE[3]))
-    L.paint(lamp & (np.abs(L.X - 13) < 0.6), rgb(GREEN[0]))
-    roof = (np.abs(L.X - 13) < (L.Y - 2) * 1.35) & (L.Y > 3) & (L.Y <= 10)
-    L.paint(roof, rgb(GREEN[0])); L.paint(roof & (np.abs(L.X - 13) < (L.Y - 3.4) * 1.2) & (L.Y < 9.2), rgb(GREEN[2])); L.paint(roof & (L.X < 13) & (np.abs(L.X - 13) < (L.Y - 3.4) * 1.2) & (L.Y < 9.2), rgb(GREEN[3]))
-    L.dot(13, 2.6, 1.6, GREEN[0])
-    K.save('lamp-post', L, 10, 'a gas lamp on its post, nearly four metres tall', 'no')
 
     L = sprite(112, 28, 804)                                           # the board with the name of the station
     plate(L, 0, 0, 112, 28, GREEN, 1.5)
     for x0, y0, x1, y1 in ((4, 4, 108, 5.4), (4, 22.6, 108, 24), (4, 4, 5.4, 24), (106.6, 4, 108, 24)):
         band(L, x0, y0, x1, y1, WHITE[2])
-    K.save('station-sign', L, 8, 'the board with the name of the station; the name is written on it with the game\'s letters', 'no')
+    K.save('sign-face-station', L, 8, 'the face of the board with the name of the station; the name is written on it with the game\'s letters', 'no')
 
-    L = Layer(8, 64, 805, wrap=(False, True))
-    post(L, 4, -2, 66, GREEN, 3.4)
-    K.save('sign-post', L, 6, 'a green iron post, for signs and for the canopy', 'up and down')
 
     for ch in '123':
-        L = sprite(26, 34, 805 + int(ch))
-        for x in (6, 20):
-            L.stroke(x, 0, x, 9, 1.0, EB[1])
-        plate(L, 0, 8, 26, 34, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 1.0)
-        band(L, 0, 8, 26, 9.4, GREEN[1]); band(L, 0, 32.6, 26, 34, GREEN[1]); band(L, 0, 8, 1.4, 34, GREEN[1]); band(L, 24.6, 8, 26, 34, GREEN[1])
-        glyph(L, ch, 8, 14, 2, GREEN[0])
-        K.save(f'platform-sign-{ch}', L, 8, f'the hanging sign of platform {ch}', 'no')
+        L = sprite(26, 26, 805 + int(ch))
+        plate(L, 0, 0, 26, 26, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 1.0)
+        band(L, 0, 0, 26, 1.4, GREEN[1]); band(L, 0, 24.6, 26, 26, GREEN[1]); band(L, 0, 0, 1.4, 26, GREEN[1]); band(L, 24.6, 0, 26, 26, GREEN[1])
+        glyph(L, ch, 8, 6, 2, GREEN[0])
+        K.save(f'sign-face-platform-{ch}', L, 8, f'the face of the sign of platform {ch}', 'no')
 
-    for name, seed, flip in (('sign-arrow-left', 809, True), ('sign-arrow-right', 810, False)):
+    for name, seed, flip in (('sign-face-arrow-left', 809, True), ('sign-face-arrow-right', 810, False)):
         L = sprite(46, 16, seed)
         plate(L, 0, 0, 46, 16, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 1.0)
         gx = 46 - L.X if flip else L.X
         L.paint(((gx > 8) & (gx < 30) & (np.abs(L.Y - 8) < 1.8)) | ((gx >= 28) & (gx < 38) & (np.abs(L.Y - 8) < (38 - gx) * 0.55)), rgb(GREEN[1]))
-        K.save(name, L, 6, 'a sign with an arrow, to show the way', 'no')
+        K.save(name, L, 6, 'the face of a sign with an arrow, to show the way', 'no')
 
-    L = sprite(44, 50, 811)                                            # the station clock
-    band(L, 19, 0, 25, 8, EB[0], 1, 1.0); band(L, 20, 0, 22, 8, EB[2])
-    disc(L, 22, 28, 21.5, EB, 1.4)
-    L.dot(22, 28, 17.4, EB[0]); L.dot(22, 28, 16.4, WHITE[3]); L.dot(23, 29, 15.4, WHITE[2], 0.0)
+    L = sprite(36, 36, 811)                                            # the face of the station clock; the hands are the game's
+    L.dot(18, 18, 17.6, EB[0]); L.dot(18, 18, 16.4, WHITE[3]); L.paint((np.hypot(L.X - 18, L.Y - 18) < 16.4) & (np.hypot(L.X - 17, L.Y - 17) > 15.2), rgb(WHITE[1]))
     for k in range(12):
         a = k * np.pi / 6
         if k % 3 == 0:
-            L.stroke(22 + np.sin(a) * 11.5, 28 - np.cos(a) * 11.5, 22 + np.sin(a) * 14.6, 28 - np.cos(a) * 14.6, 1.6, INK[0])
+            L.stroke(18 + np.sin(a) * 11.5, 18 - np.cos(a) * 11.5, 18 + np.sin(a) * 14.6, 18 - np.cos(a) * 14.6, 1.6, INK[0])
         else:
-            L.dot(22 + np.sin(a) * 13.6, 28 - np.cos(a) * 13.6, 0.8, INK[0])
-    L.stroke(22, 28, 22 + 7.5, 28 - 4.4, 2.0, INK[0]); L.stroke(22, 28, 22 - 3.2, 28 - 11.5, 1.4, INK[0]); L.dot(22, 28, 1.8, BR[1])
-    K.save('clock', L, 10, 'the station clock, hanging from the canopy', 'no')
+            L.dot(18 + np.sin(a) * 13.6, 18 - np.cos(a) * 13.6, 0.8, INK[0])
+    K.save('clock-face', L, 6, 'the face of the station clock, without its hands', 'no')
 
-    L = sprite(54, 76, 812)                                            # the timetable on its stand
-    for x in (8, 46):
-        post(L, x, 50, 76, GREEN, 2.0)
-    plate(L, 0, 0, 54, 56, GREEN, 1.0, 1.2)
-    band(L, 4.5, 4.5, 49.5, 51.5, INK[2]); band(L, 4.5, 4.5, 49.5, 11, GREEN[1]); band(L, 13, 6.6, 41, 8.8, INK[3])
-    band(L, 26.5, 13, 27.5, 50, INK[0], 0.5)
-    for y in np.arange(14.5, 49, 4.2):
-        for x0 in (7, 30):
+    L = sprite(48, 50, 812)                                            # the sheet of the timetable
+    band(L, 0, 0, 48, 50, INK[1]); band(L, 0.8, 0.8, 47.2, 49.2, INK[2]); band(L, 0.8, 0.8, 47.2, 8, GREEN[1]); band(L, 10, 3.4, 38, 5.6, INK[3])
+    band(L, 23.5, 10, 24.5, 47, INK[0], 0.5)
+    for y in np.arange(11.5, 46, 4.2):
+        for x0 in (4, 27):
             band(L, x0, y, x0 + 5, y + 1.4, RED[1], 0.9); band(L, x0 + 7, y, x0 + 7 + L.rng.uniform(5, 10), y + 1.4, INK[0], 0.75)
-    K.save('timetable', L, 12, 'the timetable on its stand', 'no')
+    K.save('timetable-sheet', L, 10, 'the printed sheet of the timetable, for a board or a wall', 'no')
 
     def poster(seed, kind):
         L = sprite(36, 50, seed)
@@ -1465,195 +1340,6 @@ def kit_station(K):
     K.save('poster-mountains', poster(814, 'mountain'), 14, 'a travel poster: the mountains', 'no')
     K.save('poster-train', poster(815, 'train'), 14, 'a poster of the railway', 'no')
 
-    def case(L, x0, y0, x1, y1, C, straps=True):
-        band(L, (x0 + x1) / 2 - 4, y0 - 3.4, (x0 + x1) / 2 + 4, y0 + 1, C[0], 1, 1.4); band(L, (x0 + x1) / 2 - 2.6, y0 - 2.1, (x0 + x1) / 2 + 2.6, y0 + 1, C[0], 0.0)
-        plate(L, x0, y0, x1, y1, C, 1.6)
-        band(L, x0 + 1, (y0 + y1) / 2 - 0.5, x1 - 1, (y0 + y1) / 2 + 0.5, C[1])
-        if straps:
-            for x in (x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75):
-                band(L, x - 1.3, y0 + 0.8, x + 1.3, y1 - 0.8, WOOD[0]); band(L, x - 0.8, y0 + 0.8, x + 0.4, y1 - 0.8, WOOD[1]); L.dot(x, (y0 + y1) / 2, 0.9, BRASS[3])
-        else:
-            for x in (x0 + (x1 - x0) * 0.3, x0 + (x1 - x0) * 0.7):
-                band(L, x - 1.2, (y0 + y1) / 2 - 2.2, x + 1.2, (y0 + y1) / 2 + 0.6, BRASS[2]); L.dot(x - 0.3, (y0 + y1) / 2 - 1.4, 0.5, BRASS[3])
-        for x, y in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
-            sx, sy = (1 if x == x0 else -1), (1 if y == y0 else -1)
-            band(L, min(x, x + sx * 3.4), min(y, y + sy * 3.4), max(x, x + sx * 3.4), max(y, y + sy * 3.4), BRASS[1], 1, 1.2)
-            L.dot(x + sx * 1.6, y + sy * 1.6, 0.6, BRASS[3])
-
-    L = sprite(30, 24, 816); case(L, 1, 4, 29, 23, WOOD)
-    K.save('suitcase-brown', L, 10, 'a brown leather suitcase with straps', 'no')
-    L = sprite(26, 21, 817); case(L, 1, 4, 25, 20, GREEN, False)
-    K.save('suitcase-green', L, 10, 'a green suitcase', 'no')
-    L = sprite(22, 19, 818); case(L, 1, 4, 21, 18, MAROON, False)
-    K.save('suitcase-maroon', L, 10, 'a small maroon suitcase', 'no')
-
-    L = sprite(44, 30, 819)                                            # a trunk
-    plate(L, 1, 2, 43, 29, SL, 1.6)
-    band(L, 1, 10, 43, 11.2, SL[0])
-    for x in (8, 22, 36):
-        band(L, x - 2, 2.5, x + 2, 28.5, WOOD[0]); band(L, x - 1.4, 2.5, x + 1.4, 28.5, WOOD[2]); band(L, x - 1.4, 2.5, x - 0.4, 28.5, WOOD[3])
-    band(L, 19.5, 8.5, 24.5, 14, BR[0], 1, 0.8); band(L, 20.2, 9.2, 23.8, 13.2, BR[2], 1, 0.6); L.dot(22, 11.6, 0.8, BR[0])
-    for x, y in ((1, 2), (39.6, 2), (1, 25.6), (39.6, 25.6)):
-        band(L, x, y, x + 3.4, y + 3.4, BR[1], 1, 1.2)
-    K.save('trunk', L, 12, 'a big travelling trunk', 'no')
-
-    L = sprite(20, 20, 820)                                            # a hat box
-    band(L, 9, 0.5, 11, 4, ROSE[0]); ring(L, 10, 2.8, 2.2, 1.0, ROSE[0])
-    band(L, 1, 6, 19, 19.5, CREAM[0], 1, 2.0); band(L, 2, 7, 18, 18.5, CREAM[2], 1, 1.5); band(L, 2, 7, 6, 18.5, CREAM[3], 1, 1.2)
-    band(L, 0.4, 4, 19.6, 9, CREAM[0], 1, 1.6); band(L, 1.2, 4.8, 18.8, 8.2, CREAM[3], 1, 1.2)
-    band(L, 8.8, 4.8, 11.2, 18.5, ROSE[1]); band(L, 8.8, 4.8, 9.6, 18.5, ROSE[3])
-    K.save('hat-box', L, 8, 'a hat box with a ribbon', 'no')
-
-    L = sprite(22, 26, 821)                                            # a sack
-    sack = (np.hypot((L.X - 11) / 9.5, (L.Y - 16) / 9.5) < 1) | ((np.abs(L.X - 11) < 3.2 + (L.Y - 6) * 0.3) & (L.Y > 3) & (L.Y < 12))
-    sack_in = (np.hypot((L.X - 11) / 8.5, (L.Y - 16) / 8.5) < 1) | ((np.abs(L.X - 11) < 2.2 + (L.Y - 6) * 0.3) & (L.Y > 4) & (L.Y < 12))
-    L.paint(sack, rgb(EARTH[0])); L.paint(sack_in, rgb(EARTH[2])); L.paint(sack_in & (L.X + L.Y < 24), rgb(EARTH[3])); L.paint(sack_in & (L.X + L.Y > 33), rgb(EARTH[1]))
-    band(L, 7.5, 7.4, 14.5, 9, WOOD[0]); L.stroke(9, 15, 8, 21, 0.8, EARTH[1], 0.8); L.stroke(14, 14, 15, 20, 0.8, EARTH[1], 0.8)
-    K.save('sack', L, 8, 'a sack of mail or of potatoes', 'no')
-
-    L = sprite(30, 28, 822)                                            # a crate
-    plate(L, 0.5, 0.5, 29.5, 27.5, WOOD, 0.6)
-    for y in (7.2, 14, 20.8):
-        band(L, 1.5, y - 0.5, 28.5, y + 0.5, WOOD[0])
-    L.stroke(4, 24, 26, 4, 4.2, WOOD[0]); L.stroke(4, 24, 26, 4, 2.8, WOOD[3])
-    for x0, y0, x1, y1 in ((0.5, 0.5, 29.5, 4.5), (0.5, 23.5, 29.5, 27.5), (0.5, 0.5, 4.5, 27.5), (25.5, 0.5, 29.5, 27.5)):
-        band(L, x0, y0, x1, y1, WOOD[0]); band(L, x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, WOOD[3]); band(L, x0 + 1.5, y0 + 1.5, x1 - 0.7, y1 - 0.7, WOOD[2])
-    for x, y in ((2.5, 2.5), (27.5, 2.5), (2.5, 25.5), (27.5, 25.5)):
-        L.dot(x, y, 0.7, WOOD[0])
-    K.save('crate', L, 8, 'a wooden crate', 'no')
-
-    L = sprite(26, 32, 823)                                            # a barrel
-    bulge = 11.5 - 2.5 * ((L.Y - 16) / 15) ** 2
-    body = (np.abs(L.X - 13) < bulge) & (L.Y > 1) & (L.Y < 31)
-    L.paint((np.abs(L.X - 13) < bulge + 1) & (L.Y > 0.4) & (L.Y < 31.6), rgb(WOOD[0])); L.paint(body, rgb(WOOD[2]))
-    L.paint(body & (L.X - 13 < -bulge * 0.45), rgb(WOOD[3])); L.paint(body & (L.X - 13 > bulge * 0.5), rgb(WOOD[1]))
-    for k in (-0.62, -0.2, 0.25, 0.68):
-        L.paint(body & (np.abs(L.X - 13 - bulge * k) < 0.5), rgb(WOOD[0]))
-    for y in (5, 11, 21, 27):
-        L.paint((np.abs(L.X - 13) < bulge + 1) & (np.abs(L.Y - y) < 1.4), rgb(EB[1])); L.paint((np.abs(L.X - 13) < bulge + 1) & (L.X < 9) & (np.abs(L.Y - y + 0.5) < 0.6), rgb(EB[3]))
-    K.save('barrel', L, 10, 'a barrel', 'no')
-
-    L = sprite(18, 28, 824)                                            # a milk churn
-    w_ = np.where(L.Y < 8, 4.2, np.where(L.Y < 12, 4.2 + (L.Y - 8) * 0.9, 7.8))
-    body = (np.abs(L.X - 9) < w_) & (L.Y > 2) & (L.Y < 27)
-    L.paint((np.abs(L.X - 9) < w_ + 1) & (L.Y > 1.2) & (L.Y < 27.8), rgb(STEEL[0])); L.paint(body, rgb(STEEL[2])); L.paint(body & (L.X - 9 < -w_ * 0.35), rgb(STEEL[3])); L.paint(body & (L.X - 9 > w_ * 0.45), rgb(STEEL[1]))
-    band(L, 3.4, 0.6, 14.6, 3.6, STEEL[0], 1, 1.0); band(L, 4.2, 1.2, 13.8, 3, STEEL[3], 1, 0.6)
-    L.paint(body & (np.abs(L.Y - 14) < 0.6), rgb(STEEL[1])); L.paint(body & (np.abs(L.Y - 24) < 0.6), rgb(STEEL[1]))
-    K.save('milk-churn', L, 8, 'a milk churn waiting for the morning train', 'no')
-
-    L = sprite(72, 44, 825)                                            # a luggage trolley
-    post(L, 64, 2, 30, GREEN, 2.0); L.stroke(64, 3, 70, 3, 2.2, GREEN[0]); L.stroke(64, 18, 58, 30, 1.6, GREEN[0])
-    post(L, 4, 14, 30, GREEN, 2.0)
-    band(L, 1, 28, 67, 34, GREEN[0], 1, 1.0); band(L, 2, 29, 66, 33, WOOD[2], 1, 0.6); band(L, 2, 29, 66, 30.2, WOOD[3])
-    for x in (14, 52):
-        ring(L, x, 37, 5.2, 1.8, EB[0]); ring(L, x, 37, 5.2, 0.8, RAIL[2])
-        for a in np.arange(0, 3.14, 0.785):
-            L.stroke(x - np.cos(a) * 4.6, 37 - np.sin(a) * 4.6, x + np.cos(a) * 4.6, 37 + np.sin(a) * 4.6, 0.8, GREEN[1])
-        L.dot(x, 37, 1.5, GREEN[3])
-    K.save('luggage-trolley', L, 10, 'the porter\'s trolley, empty', 'no')
-
-    L = sprite(50, 46, 826)                                            # a pile of luggage
-    plate(L, 2, 24, 48, 45, SL, 1.6)
-    for x in (10, 25, 40):
-        band(L, x - 1.6, 24.5, x + 1.6, 44.5, WOOD[0]); band(L, x - 1.1, 24.5, x + 0.5, 44.5, WOOD[2])
-    case(L, 5, 11, 31, 25, WOOD)
-    case(L, 28, 14, 46, 25, GREEN, False)
-    case(L, 11, 3, 27, 12, MAROON, False)
-    K.save('luggage-pile', L, 16, 'a pile of luggage waiting on the platform', 'no')
-
-    L = sprite(24, 50, 827)                                            # a post box
-    band(L, 2, 44, 22, 50, EB[0], 1, 1.0); band(L, 3, 45, 21, 49, EB[2], 1, 0.6)
-    band(L, 3, 6, 21, 45, RED[0], 1, 1.0); band(L, 4, 6, 20, 45, RED[2]); band(L, 4, 6, 8, 45, RED[3]); band(L, 16, 6, 20, 45, RED[1])
-    dome = (np.hypot((L.X - 12) / 10.5, (L.Y - 8) / 7.5) < 1) & (L.Y < 8.5)
-    L.paint(dome, rgb(RED[0])); L.paint((np.hypot((L.X - 12) / 9.5, (L.Y - 8) / 6.5) < 1) & (L.Y < 8), rgb(RED[2])); L.paint((np.hypot((L.X - 9) / 4, (L.Y - 5) / 2.4) < 1), rgb(RED[3]))
-    band(L, 2, 8, 22, 10.4, RED[0], 1, 0.8)
-    band(L, 6, 14, 18, 17, DARK, 1, 0.8); band(L, 7, 21, 17, 29, WHITE[1], 1, 0.6); band(L, 7, 21, 16.4, 28.4, WHITE[3], 1, 0.6)
-    for y in (23, 25, 27):
-        band(L, 8.5, y, 15, y + 0.8, INK[0], 0.6)
-    K.save('post-box', L, 10, 'a red post box', 'no')
-
-    L = sprite(20, 26, 828)                                            # a waste bin
-    w_ = 6.5 + (26 - L.Y) * 0.1
-    body = (np.abs(L.X - 10) < w_) & (L.Y > 4) & (L.Y < 25)
-    L.paint((np.abs(L.X - 10) < w_ + 1) & (L.Y > 3) & (L.Y < 26), rgb(GREEN[0])); L.paint(body, rgb(GREEN[1]))
-    L.paint(body & ((L.X + L.Y) % 4 < 1.2), rgb(GREEN[3])); L.paint(body & ((L.X - L.Y) % 4 < 1.0), rgb(GREEN[2]))
-    band(L, 0.6, 2, 19.4, 5.4, GREEN[0], 1, 1.2); band(L, 1.4, 2.7, 18.6, 4.6, GREEN[3], 1, 0.8)
-    K.save('waste-bin', L, 8, 'a wire waste bin', 'no')
-
-    def blooms(L, x0, x1, y, n, spread=6):
-        for i in range(n * 3):
-            x = L.rng.uniform(x0, x1)
-            L.dot(x, y - L.rng.uniform(-1.5, spread), L.rng.uniform(1.8, 3.0), LEAF[L.rng.randint(0, 3)])
-        for i in range(n):
-            x, yy = L.rng.uniform(x0 + 1, x1 - 1), y - L.rng.uniform(0, spread)
-            c = [(RED[2], RED[3]), (FLOWER[1], WHITE[3]), (FLOWER[0], FLOWER[1]), (ROSE[1], ROSE[3])][i % 4]
-            L.dot(x, yy, 1.7, c[0]); L.dot(x - 0.4, yy - 0.4, 0.7, c[1])
-
-    L = sprite(34, 34, 829)                                            # a tub of flowers
-    w_ = 13.5 - (L.Y - 16) * 0.14
-    body = (np.abs(L.X - 17) < w_) & (L.Y > 16) & (L.Y < 33)
-    L.paint((np.abs(L.X - 17) < w_ + 1) & (L.Y > 15) & (L.Y < 34), rgb(WOOD[0])); L.paint(body, rgb(WOOD[2])); L.paint(body & (L.X < 10), rgb(WOOD[3])); L.paint(body & (L.X > 25), rgb(WOOD[1]))
-    for x in (11, 17, 23):
-        L.paint(body & (np.abs(L.X - x) < 0.5), rgb(WOOD[0]))
-    for y in (19, 29):
-        L.paint((np.abs(L.X - 17) < w_ + 1) & (np.abs(L.Y - y) < 1.2), rgb(EB[1]))
-    blooms(L, 5, 29, 14, 12, 8)
-    K.save('flower-tub', L, 14, 'half a barrel planted with flowers', 'no')
-
-    L = sprite(30, 40, 830)                                            # a hanging basket
-    for x in (7, 23):
-        L.stroke(15, 0, x, 20, 0.9, EB[1])
-    L.stroke(15, 0, 15, 20, 0.9, EB[1])
-    bowl = (np.hypot((L.X - 15) / 11, (L.Y - 20) / 10) < 1) & (L.Y > 20)
-    L.paint((np.hypot((L.X - 15) / 12, (L.Y - 20) / 11) < 1) & (L.Y > 19.5), rgb(EARTH[0])); L.paint(bowl, rgb(EARTH[1])); L.paint(bowl & ((L.X + L.Y) % 3 < 1), rgb(EARTH[2]))
-    blooms(L, 4, 26, 20, 12, 7)
-    for x in (4, 9, 22, 27):
-        ln = L.rng.uniform(8, 15)
-        L.stroke(x, 21, x + L.rng.uniform(-2, 2), 21 + ln, 1.4, LEAF[1]); L.dot(x, 21 + ln, 1.6, LEAF[2]); L.dot(x + 0.6, 21 + ln * 0.5, 1.6, LEAF[3])
-    K.save('hanging-basket', L, 14, 'a basket of flowers hanging from the canopy', 'no')
-
-    L = sprite(64, 40, 831)                                            # a bicycle
-    for x in (13, 51):
-        ring(L, x, 27, 11, 2.0, EB[0]); ring(L, x, 27, 11, 0.8, EB[2])
-        for a in np.arange(0, 3.14, 0.52):
-            L.stroke(x - np.cos(a) * 10, 27 - np.sin(a) * 10, x + np.cos(a) * 10, 27 + np.sin(a) * 10, 0.5, RAIL[2], 0.7)
-        L.dot(x, 27, 1.4, RAIL[3])
-    frame = ((13, 27, 28, 27), (28, 27, 22, 11), (22, 11, 45, 12), (45, 12, 28, 27), (45, 12, 51, 27), (22, 11, 13, 27), (45, 12, 44, 6), (22, 11, 21, 7))
-    for x0, y0, x1, y1 in frame:
-        L.stroke(x0, y0, x1, y1, 2.4, GREEN[0])
-    for x0, y0, x1, y1 in frame:
-        L.stroke(x0, y0 - 0.2, x1, y1 - 0.2, 1.1, GREEN[2])
-    band(L, 16, 4.6, 25, 7.6, WOOD[0], 1, 1.4); band(L, 16.8, 5.2, 24, 6.6, WOOD[2], 1, 0.8)
-    L.stroke(44, 6, 49, 4.4, 1.8, EB[0]); L.stroke(44, 6, 40, 5, 1.8, EB[0]); L.dot(28, 27, 2.6, EB[0]); L.dot(28, 27, 1.5, RAIL[2])
-    L.stroke(28, 27, 31.5, 31, 1.2, EB[0]); band(L, 30, 30.6, 34, 32, EB[0])
-    K.save('bicycle', L, 12, 'a bicycle leaning on its stand', 'no')
-
-    L = sprite(44, 124, 832)                                           # a signal
-    post(L, 12, 10, 120, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 3.4)
-    band(L, 9.4, 96, 14.6, 120, EB[0]); band(L, 10, 96, 14, 120, EB[1]); band(L, 10, 96, 11.2, 120, EB[3])
-    band(L, 6, 118, 18, 124, EB[0], 1, 1.0); band(L, 7, 119, 17, 123.2, EB[2], 1, 0.6)
-    iy, ix, X, Y = L.win(0, 0, 44, 40)
-    d = sd_box(X, Y, 26, 14, 30, 7, 0.8, -0.5)
-    L.paint_win(iy, ix, np.clip(0.5 - d * S, 0, 1), rgb(RED[0])); L.paint_win(iy, ix, np.clip(0.5 - (d + 0.9) * S, 0, 1), rgb(RED[2]))
-    d2 = sd_box(X, Y, 33, 10.2, 3.2, 7, 0.1, -0.5)
-    L.paint_win(iy, ix, np.clip(0.5 - (d2 + 0.6) * S, 0, 1) * (d < -0.9), rgb(WHITE[3]))
-    disc(L, 9.5, 22.5, 4.4, EB, 0.9); L.dot(9.5, 22.5, 2.4, RED[2]); L.dot(9, 22, 0.9, RED[3])
-    disc(L, 6.5, 29.5, 4.0, EB, 0.9); L.dot(6.5, 29.5, 2.1, GREEN[3]); L.dot(6, 29, 0.8, WHITE[3])
-    L.dot(12, 21, 2.2, EB[0]); L.dot(12, 8.6, 2.4, EB[0]); L.dot(12, 6.2, 1.4, EB[1])
-    for y in np.arange(44, 118, 7):                                    # the ladder
-        band(L, 18, y, 24, y + 1.0, EB[1])
-    band(L, 17.4, 40, 18.6, 120, EB[1]); band(L, 23.4, 40, 24.6, 120, EB[1])
-    K.save('signal', L, 12, 'a signal with its red arm up, its lamps and its ladder', 'no')
-
-    L = sprite(120, 36, 833)                                           # the gate of a level crossing
-    for y in (4, 14, 24):
-        band(L, 6, y, 118, y + 4.4, WHITE[0], 1, 0.6); band(L, 6, y + 0.6, 118, y + 3.8, WHITE[2], 1, 0.4); band(L, 6, y + 0.6, 118, y + 1.6, WHITE[3], 1, 0.3)
-    L.stroke(8, 27, 116, 5, 2.6, WHITE[0]); L.stroke(8, 26.6, 116, 4.6, 1.5, WHITE[2])
-    for x in (4, 116):
-        post(L, x, 1, 34, [WHITE[0], WHITE[1], WHITE[2], WHITE[3]], 4.0)
-    disc(L, 60, 16, 10, [RED[0], RED[1], RED[2], RED[3]], 1.2); L.dot(60, 16, 6.8, RED[2])
-    K.save('crossing-gate', L, 10, 'the white gate of a level crossing, with its red disc', 'no')
-
     L = Layer(64, 32, 834, wrap=(True, False))                         # a white rail fence with crossed braces
     d1 = np.abs(((L.X + (L.Y - 6) * 1.32) % 32) - 16); d2 = np.abs(((L.X - (L.Y - 6) * 1.32) % 32) - 16)
     between = (L.Y > 6) & (L.Y < 28)
@@ -1670,15 +1356,6 @@ def kit_station(K):
     L.paint((L.Y % 64 < 4), rgb(GREEN[1])); L.paint((L.Y % 64 < 1.2), rgb(GREEN[3])); L.paint((L.Y % 64 >= 4) & (L.Y % 64 < 5.2), rgb(GLASS[2]))
     K.save('canopy-glass', L, 8, 'the glass roof over the platform, with its green iron bars')
 
-    L = sprite(20, 120, 836)                                           # a column of the canopy
-    post(L, 10, 16, 108, GREEN, 4.4)
-    for y in (30, 96):
-        band(L, 6, y, 14, y + 2.6, GREEN[0], 1, 0.8); band(L, 6.6, y + 0.5, 13.4, y + 1.6, GREEN[3], 1, 0.5)
-    band(L, 4, 106, 16, 120, GREEN[0], 1, 1.2); band(L, 5, 107, 15, 120, GREEN[2], 1, 0.8); band(L, 5, 107, 8, 120, GREEN[3], 1, 0.6); band(L, 2.5, 116, 17.5, 120, GREEN[0], 1, 0.8); band(L, 3.4, 116.8, 16.6, 119.2, GREEN[1])
-    cap = (np.abs(L.X - 10) < 3 + (18 - L.Y) * 0.45) & (L.Y > 4) & (L.Y < 18)
-    L.paint((np.abs(L.X - 10) < 4 + (18 - L.Y) * 0.45) & (L.Y > 3) & (L.Y < 18.6), rgb(GREEN[0])); L.paint(cap, rgb(GREEN[2])); L.paint(cap & (L.X < 8), rgb(GREEN[3]))
-    band(L, 0.5, 0, 19.5, 4.6, GREEN[0], 1, 0.8); band(L, 1.3, 0.8, 18.7, 3.6, BRASS[2], 1, 0.5); band(L, 1.3, 0.8, 18.7, 1.8, BRASS[3], 1, 0.4)
-    K.save('canopy-column', L, 8, 'a cast iron column that holds the canopy up', 'no')
 
     L = Layer(64, 20, 837, wrap=(True, False))                         # the wooden edge of the canopy
     tooth = 12 + 7 * np.abs(((L.X % 8) - 4) / 4)
@@ -1699,29 +1376,6 @@ def kit_station(K):
     L.paint(np.abs(L.Y - sag) < 0.6, rgb(WHITE[1]))
     K.save('bunting', L, 8, 'a string of little flags, for a feast day', 'sideways')
 
-    L = sprite(20, 28, 839)                                            # the station bell
-    L.stroke(0, 3, 12, 3, 1.8, EB[0]); L.stroke(2, 11, 9, 4, 1.2, EB[0]); L.stroke(12, 3, 12, 7, 1.4, EB[0])
-    bell = (np.abs(L.X - 12) < 2.5 + (L.Y - 7) * 0.42 + 2.2 * (L.Y > 19)) & (L.Y > 7) & (L.Y < 22)
-    L.paint((np.abs(L.X - 12) < 3.5 + (L.Y - 7) * 0.42 + 2.2 * (L.Y > 19)) & (L.Y > 6) & (L.Y < 23), rgb(BR[0])); L.paint(bell, rgb(BR[2])); L.paint(bell & (L.X < 10.5), rgb(BR[3])); L.paint(bell & (L.X > 15), rgb(BR[1]))
-    L.dot(12, 24, 1.8, BR[0]); L.dot(11.6, 23.6, 0.9, BR[2])
-    K.save('station-bell', L, 8, 'the brass bell that is rung when a train is due', 'no')
-
-    L = sprite(24, 18, 840)                                            # a loudspeaker
-    horn = (np.abs(L.Y - 9) < 2 + (L.X - 6) * 0.42) & (L.X > 5) & (L.X < 21)
-    L.paint((np.abs(L.Y - 9) < 3 + (L.X - 6) * 0.42) & (L.X > 4) & (L.X < 22), rgb(STEEL[0])); L.paint(horn, rgb(STEEL[2])); L.paint(horn & (L.Y < 8), rgb(STEEL[3])); L.paint(horn & (L.Y > 12), rgb(STEEL[1]))
-    L.paint((np.hypot((L.X - 21) / 2.2, (L.Y - 9) / 8.4) < 1), rgb(STEEL[0])); L.paint((np.hypot((L.X - 21) / 1.3, (L.Y - 9) / 7.2) < 1), rgb(EB[0]))
-    band(L, 0, 6.5, 6, 11.5, STEEL[0], 1, 1.0); band(L, 0.8, 7.3, 5.2, 10.7, STEEL[1], 1, 0.6)
-    K.save('loudspeaker', L, 8, 'the loudspeaker that calls out the trains', 'no')
-
-    L = sprite(18, 22, 841)                                            # a fire bucket
-    ring(L, 9, 6, 5.5, 1.1, EB[1])
-    w_ = 7.2 - (L.Y - 7) * 0.16
-    body = (np.abs(L.X - 9) < w_) & (L.Y > 7) & (L.Y < 21)
-    L.paint((np.abs(L.X - 9) < w_ + 1) & (L.Y > 6) & (L.Y < 22), rgb(RED[0])); L.paint(body, rgb(RED[2])); L.paint(body & (L.X < 5.5), rgb(RED[3])); L.paint(body & (L.X > 12.5), rgb(RED[1]))
-    band(L, 0.8, 6, 17.2, 8.6, RED[0], 1, 1.0); band(L, 1.6, 6.6, 16.4, 7.8, RED[3], 1, 0.6)
-    band(L, 5.5, 12, 12.5, 16, WHITE[3], 1, 0.5)
-    K.save('fire-bucket', L, 8, 'a red fire bucket', 'no')
-
     L = sprite(46, 50, 842)                                            # the newspaper rack of the kiosk
     plate(L, 0, 0, 46, 50, GREEN, 0.8)
     covers = [WHITE[3], INK[2], ROSE[2], WHITE[2], PAL['Plaster blue'][2], INK[3], BRASS[3], WHITE[3], PAL['Plaster green'][2]]
@@ -1735,35 +1389,187 @@ def kit_station(K):
             for k in range(3):
                 band(L, x + 1.5, y + 5.6 + k * 2.2, x + 9.8 - k, y + 6.4 + k * 2.2, INK[0], 0.55)
         band(L, 2.5, y + 10.5, 43.5, y + 12, GREEN[2]); band(L, 2.5, y + 12, 43.5, y + 13.5, GREEN[1])
-    K.save('newspaper-rack', L, 16, 'the rack of papers and magazines on the kiosk', 'no')
+    K.save('newspaper-rack', L, 16, 'the front of the rack of papers and magazines on the kiosk', 'no')
 
-    L = sprite(24, 50, 843)                                            # a chocolate machine
-    plate(L, 1, 0, 23, 46, MAROON, 1.0, 1.2)
-    band(L, 4, 46, 8, 50, EB[0]); band(L, 16, 46, 20, 50, EB[0])
-    band(L, 5, 4, 19, 12, WHITE[1], 1, 0.6); band(L, 5, 4, 18.4, 11.4, WHITE[3], 1, 0.6); band(L, 7, 6.4, 17, 7.6, MAROON[1]); band(L, 8.5, 9, 15.5, 9.9, INK[0], 0.6)
-    glass(L, 5, 15, 19, 28)
-    for x in (7, 11.2, 15.4):
-        band(L, x, 19, x + 2.6, 27, [WOOD[1], BRASS[2], WOOD[2]][int(x) % 3])
-    band(L, 8, 31.5, 16, 33.5, BR[1]); band(L, 10.5, 32, 13.5, 33, DARK); disc(L, 18, 36.5, 2.2, BR, 0.7)
-    band(L, 6, 38, 18, 43, DARK, 1, 0.8); band(L, 6, 42, 18, 43.4, BR[2])
-    K.save('chocolate-machine', L, 12, 'a machine that sells bars of chocolate', 'no')
 
-    L = sprite(40, 124, 844)                                           # a telegraph pole
-    post(L, 20, 4, 124, SL, 3.4)
-    for y in (12, 24):
-        band(L, 2, y, 38, y + 3.6, SL[0], 1, 0.6); band(L, 2.6, y + 0.6, 37.4, y + 3, SL[2], 1, 0.4); band(L, 2.6, y + 0.6, 37.4, y + 1.4, SL[3], 1, 0.3)
-        for x in (5, 12, 28, 35):
-            band(L, x - 1.3, y - 4.4, x + 1.3, y, WHITE[0], 1, 1.0); band(L, x - 1.3, y - 4.4, x + 0.4, y - 0.6, WHITE[3], 1, 0.8)
-    L.stroke(20, 34, 9, 27.4, 1.2, SL[0]); L.stroke(20, 34, 31, 27.4, 1.2, SL[0])
-    K.save('telegraph-pole', L, 10, 'a telegraph pole; the wires are drawn by the game', 'no')
+    # --- the box: every face a metre square, so one box is built from six of these
+    def planks(L, x0, y0, x1, y1, n, upright, C, seed=0):
+        band(L, x0, y0, x1, y1, C[0])
+        step = ((x1 - x0) if upright else (y1 - y0)) / n
+        for i in range(n):
+            a = (x0 if upright else y0) + i * step
+            c = C[2] if (i + seed) % 3 else mix(rgb(C[2]), rgb(C[1]), 0.5)
+            if upright:
+                band(L, a + 0.4, y0, a + step - 0.4, y1, c); band(L, a + 0.4, y0, a + 1.3, y1, C[3], 0.8)
+            else:
+                band(L, x0, a + 0.4, x1, a + step - 0.4, c); band(L, x0, a + 0.4, x1, a + 1.3, C[3], 0.8)
+            for k in range(3):
+                q, ln = L.rng.uniform(0.1, 0.7), L.rng.uniform(4, 9)
+                if upright:
+                    yy = y0 + q * (y1 - y0); L.stroke(a + step * L.rng.uniform(0.35, 0.8), yy, a + step * L.rng.uniform(0.35, 0.8), yy + ln, 0.7, C[1], 0.5)
+                else:
+                    xx = x0 + q * (x1 - x0); L.stroke(xx, a + step * L.rng.uniform(0.35, 0.8), xx + ln, a + step * L.rng.uniform(0.35, 0.8), 0.7, C[1], 0.5)
 
-    L = sprite(16, 12, 845)                                            # a pigeon
-    body = np.hypot((L.X - 7.5) / 5.2, (L.Y - 6.5) / 3.4) < 1
-    L.paint(np.hypot((L.X - 7.5) / 6, (L.Y - 6.5) / 4.2) < 1, rgb(BASE[0])); L.paint(body, rgb(BASE[2])); L.paint(body & (L.Y < 5.6), rgb(BASE[3]))
-    L.stroke(5, 6, 10, 7.4, 1.2, BASE[0], 0.8)
-    L.dot(12.4, 3.6, 2.4, BASE[0]); L.dot(12.4, 3.6, 1.7, BASE[1]); L.dot(11.6, 5.4, 1.0, GREEN[3]); band(L, 14.2, 3.4, 16, 4.4, BRASS[2]); L.dot(12.9, 3.1, 0.45, DARK)
-    L.stroke(1, 6.4, 4, 7, 1.6, BASE[0]); L.stroke(6.6, 10, 6.6, 12, 0.7, RED[1]); L.stroke(8.8, 10, 8.8, 12, 0.7, RED[1])
-    K.save('pigeon', L, 8, 'a pigeon', 'no')
+    def batten(L, x0, y0, x1, y1, C):
+        band(L, x0, y0, x1, y1, C[0]); band(L, x0 + 0.7, y0 + 0.7, x1 - 0.7, y1 - 0.7, C[3]); band(L, x0 + 1.5, y0 + 1.5, x1 - 0.7, y1 - 0.7, C[2])
+        if x1 - x0 > y1 - y0:
+            band(L, x0, y1, x1, y1 + 1, DARK, 0.3)
+        else:
+            band(L, x1, y0, x1 + 1, y1, DARK, 0.3)
+
+    def crate(seed, kind):
+        L = sprite(32, 32, seed)
+        if kind == 'open':                                             # looking down into it: the rim, and straw
+            band(L, 0, 0, 32, 32, WOOD[0]); band(L, 0.7, 0.7, 31.3, 31.3, WOOD[3]); band(L, 1.6, 1.6, 31.3, 31.3, WOOD[2]); band(L, 3, 3, 29, 29, WOOD[0]); band(L, 4.5, 4.5, 29, 29, SL[1])
+            straw = [PAL['Yellow brick'][2], PAL['Yellow brick'][3], BRASS[3], PAL['Yellow brick'][1]]
+            for i in range(150):
+                x, y, a = L.rng.uniform(5.5, 27.5), L.rng.uniform(5.5, 27.5), L.rng.uniform(0, 3.14)
+                ln = L.rng.uniform(1.5, 3.5)
+                L.stroke(max(4.8, min(28.2, x - np.cos(a) * ln)), max(4.8, min(28.2, y - np.sin(a) * ln)), max(4.8, min(28.2, x + np.cos(a) * ln)), max(4.8, min(28.2, y + np.sin(a) * ln)), 0.9, straw[i % 4])
+            band(L, 3, 3, 29, 4.5, DARK, 0.35); band(L, 3, 3, 4.5, 29, DARK, 0.35)
+            return L
+        C = [WOOD[0], SL[2], WOOD[1], WOOD[2]] if kind == 'bottom' else WOOD
+        planks(L, 0, 0, 32, 32, 4, kind in ('top', 'bottom'), C, seed)
+        if kind == 'brace':
+            L.stroke(5, 27, 27, 5, 4.6, WOOD[0]); L.stroke(5, 27, 27, 5, 3.2, WOOD[3]); L.stroke(5.6, 27.6, 27.6, 5.6, 1.0, WOOD[2])
+        if kind == 'cross':
+            for x0, y0, x1, y1 in ((5, 27, 27, 5), (5, 5, 27, 27)):
+                L.stroke(x0, y0, x1, y1, 4.6, WOOD[0]); L.stroke(x0, y0, x1, y1, 3.2, WOOD[3])
+        if kind == 'label':
+            for x in (7.5, 24.5):                                      # "this side up"
+                L.stroke(x, 26, x, 17, 1.4, WOOD[0], 0.85); L.stroke(x - 2.6, 19.8, x, 16.6, 1.3, WOOD[0], 0.85); L.stroke(x + 2.6, 19.8, x, 16.6, 1.3, WOOD[0], 0.85)
+            band(L, 10.5, 7, 21.5, 14.5, INK[1]); band(L, 11, 7.5, 21, 14, INK[2]); band(L, 12, 9, 20, 10, RED[1], 0.9); band(L, 12, 11.4, 18, 12.2, INK[0], 0.7)
+        if kind in ('top', 'bottom'):
+            for y in ((4, 23.5) if kind == 'top' else (6, 21.5)):
+                batten(L, 0, y, 32, y + 4.5, C)
+        else:
+            batten(L, 0, 0, 32, 4.5, C); batten(L, 0, 27.5, 32, 32, C); batten(L, 0, 4.5, 4.5, 27.5, C); batten(L, 27.5, 4.5, 32, 27.5, C)
+        for x in (2.3, 29.7):
+            for y in ((6.2, 25.8) if kind in ('top', 'bottom') else (2.3, 29.7)):
+                L.dot(x, y, 0.7, C[0])
+        return L
+
+    for n_, (kind, use) in enumerate((('brace', 'a side of the box, with a slanting brace'), ('cross', 'a side of the box, with crossed braces'), ('planks', 'a plain side of the box'),
+                                      ('label', 'a side of the box with its label and the arrows that say which way is up'), ('top', 'the lid of the box'), ('bottom', 'the underside of the box'),
+                                      ('open', 'the box with its lid off, seen from above: straw'))):
+        K.save(f'crate-{"side-" if kind in ("brace", "cross", "planks", "label") else ""}{kind}', crate(850 + n_, kind), 8, use + '; one metre square', 'no')
+
+    def parcel(seed, top):
+        L = sprite(32, 32, seed)
+        band(L, 0, 0, 32, 32, EARTH[0]); band(L, 0.8, 0.8, 31.2, 31.2, EARTH[2]); band(L, 0.8, 0.8, 30, 2, EARTH[3])
+        L.paint((L.noise(9, 2) > 0.64) & (L.X > 1) & (L.X < 31) & (L.Y > 2) & (L.Y < 31), mix(rgb(EARTH[2]), rgb(EARTH[1]), 0.5))
+        for i in range(7):                                             # creases in the paper
+            x, y = L.rng.uniform(3, 24), L.rng.uniform(4, 28)
+            L.stroke(x, y, x + L.rng.uniform(3, 7), y + L.rng.uniform(-2, 2), 0.7, [EARTH[1], EARTH[3]][i % 2], 0.6)
+        for a, b, c, d in ((15.4, 0.8, 16.6, 31.2), (0.8, 15.4, 31.2, 16.6)):
+            band(L, a + 0.8, b + 0.8, c + 0.8, d + 0.8, EARTH[0], 0.6); band(L, a, b, c, d, WHITE[1])
+        if top:
+            L.dot(16, 16, 1.6, WHITE[0]); L.dot(16, 16, 0.9, WHITE[3])
+            band(L, 18.5, 19, 29, 28, INK[1]); band(L, 19, 19.5, 28.5, 27.5, INK[3]); band(L, 20.5, 21.5, 27, 22.4, INK[0], 0.7); band(L, 20.5, 24, 25, 24.9, INK[0], 0.7)
+            band(L, 22, 3, 29, 10.5, WHITE[3]); band(L, 23, 4, 28, 9.5, RED[2]); L.dot(25.5, 6.7, 1.3, WHITE[3])
+        return L
+
+    K.save('parcel-side', parcel(857, False), 8, 'a side of a parcel in brown paper and string; one metre square, or smaller on a smaller box', 'no')
+    K.save('parcel-top', parcel(858, True), 10, 'the top of that parcel, with the knot, the address and the stamp', 'no')
+
+    L = sprite(32, 16, 859)                                            # a slatted fruit box
+    for y in (0.5, 6, 11.5):
+        band(L, 0, y, 32, y + 4, WOOD[1]); band(L, 0.6, y + 0.6, 31.4, y + 3.4, WOOD[3]); band(L, 0.6, y + 2.4, 31.4, y + 3.4, WOOD[2])
+    for x in (0, 28):
+        band(L, x, 0, x + 4, 16, WOOD[0]); band(L, x + 0.7, 0.7, x + 3.3, 15.3, WOOD[2]); band(L, x + 0.7, 0.7, x + 1.6, 15.3, WOOD[3])
+    K.save('fruit-box-side', L, 6, 'a side of a slatted fruit box; one can see between the slats', 'no')
+
+    L = sprite(32, 32, 860)
+    band(L, 0, 0, 32, 32, WOOD[0]); band(L, 0.7, 0.7, 31.3, 31.3, WOOD[3]); band(L, 1.6, 1.6, 31.3, 31.3, WOOD[2]); band(L, 3, 3, 29, 29, SL[0])
+    for r_ in range(4):
+        for i in range(4):
+            x, y = 6.3 + i * 6.5 + (1.2 if r_ % 2 else -0.6), 6.3 + r_ * 6.5
+            c = [RED, RED, [LEAF[0], LEAF[1], LEAF[2], LEAF[3]], RED][(i * 3 + r_) % 4]
+            L.dot(x + 0.5, y + 0.6, 3.3, DARK, 0.5); L.dot(x, y, 3.2, c[1]); L.dot(x - 0.3, y - 0.3, 2.5, c[2]); L.dot(x - 1.1, y - 1.1, 0.9, c[3]); L.dot(x + 0.3, y - 0.2, 0.55, WOOD[0])
+    K.save('fruit-box-top', L, 14, 'a fruit box seen from above, full of apples', 'no')
+
+    # --- what the things of a station are made of
+    for n_, (name, C, use) in enumerate((('brown', WOOD, 'suitcases, straps, satchels'), ('green', GREEN, 'a green suitcase, a seat'), ('maroon', MAROON, 'a maroon suitcase, the seats of a carriage'))):
+        L = Layer(32, 32, 861 + n_)
+        fill(L, C[2])
+        L.paint(L.noise(4.5, 2) > 0.7, mix(rgb(C[2]), rgb(C[1]), 0.3))
+        for i in range(22):
+            x, y, a = L.rng.uniform(0, 32), L.rng.uniform(0, 32), L.rng.uniform(0, 3.14)
+            ln = L.rng.uniform(1.5, 4)
+            L.stroke(x, y, x + np.cos(a) * ln, y + np.sin(a) * ln, 0.6, [C[1], C[1], C[3]][i % 3], 0.5)
+        specks(L, 40, [C[1]], 0.35, 0.6, 0.4)
+        K.save(f'leather-{name}', L, 6, f'{name} leather: {use}')
+
+    L = Layer(32, 7, 864, wrap=(True, False))
+    fill(L, WOOD[1]); L.paint(L.Y < 1, rgb(WOOD[0])); L.paint(L.Y > 6, rgb(WOOD[0])); L.paint((L.Y >= 1) & (L.Y < 2), rgb(WOOD[2]))
+    for x in np.arange(1.5, 32, 3):
+        L.dot(x, 2.4, 0.5, WOOD[3]); L.dot(x, 5.0, 0.5, WOOD[3])
+    for x in (8, 24):
+        L.dot(x, 3.7, 0.9, DARK)
+    K.save('leather-strap', L, 6, 'a stitched strap with holes, to go round a suitcase or a trunk', 'sideways')
+
+    L = Layer(32, 32, 865)                                             # sacking
+    weave = ((L.X % 2 < 1) ^ (L.Y % 2 < 1))
+    fill(L, np.where(weave[..., None], rgb(EARTH[3]), rgb(EARTH[2])))
+    L.paint((L.noise(9, 2) > 0.62) & weave, rgb(EARTH[2])); L.paint((L.noise(9, 2) > 0.62) & ~weave, rgb(EARTH[1]))
+    K.save('sacking', L, 6, 'coarse sacking: mail bags, potato sacks')
+
+    L = Layer(32, 32, 866)
+    metal(L, GREEN)
+    K.save('iron-green', L, 8, 'green painted iron with rivets: lamp posts, columns, the legs of benches, the kiosk')
+
+    L = Layer(32, 32, 867, wrap=(False, True))
+    round_metal(L, RED)
+    K.save('enamel-red', L, 6, 'shining red paint that goes round a thing: the post box, fire buckets', 'up and down')
+
+    L = Layer(32, 32, 868, wrap=(False, True))
+    round_metal(L, STEEL)
+    L.paint((L.Y % 16 > 6) & (L.Y % 16 < 7.2), rgb(STEEL[1])); L.paint((L.Y % 16 >= 7.2) & (L.Y % 16 < 8.2), rgb(STEEL[3]))
+    K.save('tin', L, 6, 'tinned steel that goes round a thing: milk churns, pails', 'up and down')
+
+    L = Layer(64, 32, 869, wrap=(True, False))                         # the staves of a barrel, to go round it
+    st = Stones(L)
+    for i in range(8):
+        st.box(i * 8 + 4, 16, 8 - 0.8, 40, 0.3)
+    shade(L, st.D, st.ID, st.n, [WOOD[1], WOOD[2], WOOD[2], WOOD[3]], WOOD[0], rim=1.0, light=0.07, dark=0.12, tone=0.04, wob=0.2, blotch=0.5)
+    for y in (2.5, 9, 20.5, 27):
+        L.paint((L.Y > y) & (L.Y < y + 2.8), rgb(EB[1])); L.paint((L.Y > y) & (L.Y < y + 0.9), rgb(EB[3])); L.paint((L.Y > y + 2.8) & (L.Y < y + 3.6), rgb(WOOD[0]))
+    K.save('barrel-staves', L, 10, 'the staves and the iron hoops of a barrel, to go round it; one metre tall', 'sideways')
+
+    L = sprite(32, 32, 870)
+    r = np.hypot(L.X - 16, L.Y - 16)
+    planks(L, 0, 0, 32, 32, 5, True, WOOD, 1)
+    L.paint((r > 13) & (r < 15.8), rgb(EB[1])); L.paint((r > 13) & (r < 14) & (L.X + L.Y < 32), rgb(EB[3])); L.paint((r > 12.2) & (r <= 13), rgb(WOOD[0]))
+    L.a = np.where(r < 15.8, L.a, 0.0)
+    K.save('barrel-top', L, 8, 'the round head of a barrel', 'no')
+
+    L = Layer(32, 32, 871)                                             # wickerwork
+    over = ((np.floor(L.X / 8) + np.floor(L.Y / 4)) % 2 < 1)
+    fill(L, np.where(over[..., None], rgb(EARTH[3]), rgb(EARTH[2])))
+    L.paint(L.Y % 4 < 0.9, rgb(EARTH[0])); L.paint((L.X % 8 < 1.4) & ~over, rgb(EARTH[1])); L.paint((L.X % 8 > 6.8) & over, rgb(EARTH[2]))
+    K.save('wicker', L, 6, 'wickerwork: hampers, baskets, a pram')
+
+    L = Layer(32, 32, 872)
+    d1, d2 = (L.X + L.Y) % 8, (L.X - L.Y) % 8
+    L.paint(d1 < 1.3, rgb(GREEN[1])); L.paint(d2 < 1.3, rgb(GREEN[2])); L.paint((d1 < 1.3) & (d2 < 1.3), rgb(GREEN[3]))
+    K.save('wire-mesh', L, 4, 'green wire netting: waste bins, a hen run; one can see through it')
+
+    L = sprite(46, 28, 873)                                            # the labels that hotels and railways stick on luggage
+    L.dot(9, 10, 8.4, WHITE[1]); L.dot(9, 10, 7.4, RED[2]); ring(L, 9, 10, 5.2, 0.9, WHITE[3]); band(L, 5.5, 9.3, 12.5, 10.7, WHITE[3])
+    iy, ix, X, Y = L.win(14, 0, 46, 28)
+    d = sd_box(X, Y, 30, 9, 20, 11, 0.5, -0.12)
+    L.paint_win(iy, ix, np.clip(0.5 - d * S, 0, 1), rgb(WHITE[1])); L.paint_win(iy, ix, np.clip(0.5 - (d + 0.9) * S, 0, 1), rgb(PAL['Navy and blue'][1]))
+    L.paint_win(iy, ix, np.clip(0.5 - (sd_box(X, Y, 30, 7.4, 13, 1.6, 0.2, -0.12)) * S, 0, 1), rgb(WHITE[3])); L.paint_win(iy, ix, np.clip(0.5 - (sd_box(X, Y, 30.4, 11, 9, 1.0, 0.2, -0.12)) * S, 0, 1), rgb(BRASS[3]))
+    dia = np.abs(L.X - 20) / 9.5 + np.abs(L.Y - 20.5) / 7
+    L.paint(dia < 1, rgb(INK[1])); L.paint(dia < 0.86, rgb(BRASS[2])); L.paint((dia < 0.86) & (np.abs(L.Y - 20.5) < 0.8) & (np.abs(L.X - 20) < 5), rgb(INK[0]))
+    band(L, 33, 18, 45, 26.5, INK[1]); band(L, 33.6, 18.6, 44.4, 25.9, INK[3]); band(L, 33.6, 18.6, 44.4, 21, GREEN[1]); band(L, 35, 22.6, 43, 23.4, INK[0], 0.7); band(L, 35, 24.4, 41, 25.1, INK[0], 0.7)
+    K.save('luggage-labels', L, 12, 'four labels of hotels and railways, to stick on suitcases and trunks', 'no')
+
+    L = sprite(48, 34, 874)
+    plate(L, 0, 0, 48, 34, WOOD, 0.8, 1.0)
+    band(L, 3.5, 3.5, 44.5, 30.5, EB[0]); band(L, 4.5, 4.5, 44.5, 30.5, EB[1])
+    L.paint((L.X > 4.5) & (L.X < 44.5) & (L.Y > 4.5) & (L.Y < 30.5) & (tnoise_wide(L, 14, 5, 3) > 0.66), rgb(EB[2]))
+    K.save('chalkboard', L, 6, 'a blackboard with the smears of the sponge; prices and late trains are written on it with the game\'s letters', 'no')
 
 
 NEW['station'] = kit_station

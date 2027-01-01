@@ -650,13 +650,6 @@ def kit_park(root):
     band(L, -2, 37, 130, 40, LEAF[0], 0.7)
     K.save('hedge-front', L, 12, 'the side of a hedge, seen from the front', 'sideways')
 
-    for name, seed, w, h in (('bush-a', 603, 44, 38), ('bush-b', 604, 30, 26)):
-        L = Layer(w, h, seed, wrap=(False, False))
-        r = np.hypot((L.X - w / 2) / (w / 2), (L.Y - h / 2) / (h / 2))
-        L.paint(r < 0.78, rgb(LEAF[0]))
-        foliage(L, 1 - ramp(r, 0.55, 0.95), int(w * h / 5))
-        tint(L, 1 - 0.1 * ramp((L.X / w + L.Y / h), 1.1, 1.7))
-        K.save(name, L, 10, 'a bush', 'no')
 
     L = Layer(128, 128, 605)                                           # bare earth
     fill(L, patches(L, [EARTH[1], EARTH[2]], 12, 1, [0.64]))
@@ -715,29 +708,8 @@ def kit_park(root):
         L.paint_win(iy, ix, np.clip(0.5 - ((np.abs(X - x - 3.2) + (5.5 - Y) * 0.8) - 3.2) * S, 0, 1) * (Y < 5.5), rgb(WHITE[2]))
     K.save('fence-picket', L, 6, 'a white picket fence, seen from the front', 'sideways')
 
-    for name, seed, w, h in (('rock-a', 610, 34, 26), ('rock-b', 611, 22, 18)):
-        L = Layer(w, h, seed, wrap=(False, False))
-        st = Stones(L)
-        st.box(w / 2, h / 2 + 1, w - 6, h - 7, min(w, h) * 0.32, L.rng.uniform(-0.25, 0.25))
-        if w > 30:
-            st.box(w * 0.72, h * 0.7, w * 0.36, h * 0.4, 4, 0.3)
-        moss = ramp(1 - (L.X / w + L.Y / h) / 2, 0.45, 0.75) * 0.5 + L.noise(8, 4) * 0.6
-        shade(L, st.D, st.ID, st.n, [BASE[2], BASE[3], BASE[2]], None, rim=4.0, light=0.16, dark=0.3, wob=1.6, blotch=1.0, moss=moss)
-        K.save(name, L, 10, 'a rock with moss on it', 'no')
 
-    L = Layer(52, 22, 612, wrap=(False, False))                        # a fallen log
-    band(L, 3, 4, 46, 19, WOOD[0], 1, 6)
-    band(L, 3.8, 4.8, 45.2, 18.2, WOOD[1], 1, 5.5)
-    band(L, 5, 5, 44, 10, WOOD[2], 0.9, 2.5)
-    for i in range(9):
-        x = L.rng.uniform(8, 38)
-        L.stroke(x, L.rng.uniform(7, 16), x + L.rng.uniform(3, 8), L.rng.uniform(7, 16), 0.8, WOOD[0], 0.6)
-    L.dot(44, 11.5, 6.6, WOOD[1]); L.dot(44, 11.5, 5.4, WOOD[3]); L.dot(44, 11.5, 3.2, WOOD[2]); L.dot(44, 11.5, 1.3, WOOD[3])
-    K.save('log', L, 8, 'a fallen log', 'no')
 
-    L = Layer(26, 22, 613, wrap=(False, False))                        # a tree stump
-    L.dot(13, 12.5, 9.6, WOOD[0]); L.dot(13, 11, 9.2, WOOD[1]); L.dot(13, 10.4, 7.8, WOOD[3]); L.dot(13, 10.4, 5.4, WOOD[2]); L.dot(13, 10.4, 3.2, WOOD[3]); L.dot(13, 10.4, 1.2, WOOD[2])
-    K.save('stump', L, 8, 'a tree stump', 'no')
 
     L = Layer(30, 24, 614, wrap=(False, False))                        # lily pads
     for x, y, r in ((9, 9, 6.2), (20, 15, 5.4), (21, 5.5, 3.4)):

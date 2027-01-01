@@ -233,38 +233,6 @@
    "repeat": "no",
    "use": "the number 3 painted on the platform"
   },
-  "sleeper-stack": {
-   "w": 48,
-   "h": 32,
-   "metres_wide": 1.5,
-   "metres_tall": 1.0,
-   "repeat": "no",
-   "use": "a pile of spare sleepers"
-  },
-  "sleeper-single": {
-   "w": 48,
-   "h": 11,
-   "metres_wide": 1.5,
-   "metres_tall": 0.34375,
-   "repeat": "no",
-   "use": "one old sleeper lying loose"
-  },
-  "rail-stack": {
-   "w": 72,
-   "h": 16,
-   "metres_wide": 2.25,
-   "metres_tall": 0.5,
-   "repeat": "no",
-   "use": "spare rails, rusty, lying beside the track"
-  },
-  "buffer-stop": {
-   "w": 52,
-   "h": 40,
-   "metres_wide": 1.625,
-   "metres_tall": 1.25,
-   "repeat": "no",
-   "use": "the buffer stop at the end of a track, seen from the front"
-  },
   "coal-spill": {
    "w": 40,
    "h": 26,
@@ -280,6 +248,46 @@
    "metres_tall": 0.6875,
    "repeat": "no",
    "use": "a stain of oil on the ground"
+  },
+  "sleeper-wood": {
+   "w": 64,
+   "h": 16,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5,
+   "repeat": "both ways",
+   "use": "the tarred wood of a sleeper, for sleepers that are built and not painted on the ground"
+  },
+  "rail-steel": {
+   "w": 64,
+   "h": 6,
+   "metres_wide": 2.0,
+   "metres_tall": 0.1875,
+   "repeat": "sideways",
+   "use": "the steel of a rail: shining on top, dull on its side"
+  },
+  "buffer-stripes": {
+   "w": 64,
+   "h": 16,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "red and white warning paint, for the beam of a buffer stop or a barrier"
+  },
+  "platform-asphalt": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "an asphalt platform, for a small halt"
+  },
+  "platform-ramp": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "ribbed concrete, for the ramp at the end of a platform"
   }
  }
 }

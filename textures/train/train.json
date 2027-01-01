@@ -97,37 +97,21 @@
    "repeat": "sideways",
    "use": "the rounded roof of a carriage, seen from the platform side"
   },
-  "roof-vent": {
-   "w": 16,
-   "h": 12,
-   "metres_wide": 0.5,
-   "metres_tall": 0.375,
-   "repeat": "no",
-   "use": "a vent on the roof of a carriage"
-  },
   "carriage-end": {
    "w": 50,
    "h": 86,
    "metres_wide": 1.5625,
    "metres_tall": 2.6875,
    "repeat": "no",
-   "use": "the end of a green carriage, with the bellows and the door through to the next one"
+   "use": "the end wall of a green carriage, with the bellows and the door through to the next one"
   },
   "underframe": {
-   "w": 128,
+   "w": 64,
    "h": 18,
-   "metres_wide": 4.0,
+   "metres_wide": 2.0,
    "metres_tall": 0.5625,
    "repeat": "sideways",
-   "use": "the frame, the rods and the battery box under a carriage"
-  },
-  "bogie": {
-   "w": 88,
-   "h": 26,
-   "metres_wide": 2.75,
-   "metres_tall": 0.8125,
-   "repeat": "no",
-   "use": "the two wheels at each end of a carriage, in their frame"
+   "use": "the riveted iron frame under the floor of a carriage or a wagon"
   },
   "wheel": {
    "w": 24,
@@ -135,23 +119,7 @@
    "metres_wide": 0.75,
    "metres_tall": 0.75,
    "repeat": "no",
-   "use": "one plain wheel, for a wagon"
-  },
-  "buffer": {
-   "w": 18,
-   "h": 14,
-   "metres_wide": 0.5625,
-   "metres_tall": 0.4375,
-   "repeat": "no",
-   "use": "a buffer, seen from the side; it points right"
-  },
-  "coupling": {
-   "w": 28,
-   "h": 14,
-   "metres_wide": 0.875,
-   "metres_tall": 0.4375,
-   "repeat": "no",
-   "use": "the hook and chain between two carriages"
+   "use": "the face of a plain wheel, for a carriage or a wagon"
   },
   "step-board": {
    "w": 64,
@@ -193,14 +161,6 @@
    "repeat": "no",
    "use": "the white board on the side of a carriage that says where it goes; the name is written with the game's letters"
   },
-  "tail-lamp": {
-   "w": 12,
-   "h": 16,
-   "metres_wide": 0.375,
-   "metres_tall": 0.5,
-   "repeat": "no",
-   "use": "the red lamp at the back of the train"
-  },
   "engine-boiler-green": {
    "w": 64,
    "h": 56,
@@ -215,7 +175,7 @@
    "metres_wide": 1.875,
    "metres_tall": 2.4375,
    "repeat": "no",
-   "use": "the cab of a green engine, with its brass number plate"
+   "use": "the side wall of the cab of a green engine, with its brass number plate"
   },
   "tender-side-green": {
    "w": 64,
@@ -239,7 +199,7 @@
    "metres_wide": 1.875,
    "metres_tall": 2.4375,
    "repeat": "no",
-   "use": "the cab of a black engine, with its brass number plate"
+   "use": "the side wall of the cab of a black engine, with its brass number plate"
   },
   "tender-side-black": {
    "w": 64,
@@ -255,7 +215,7 @@
    "metres_wide": 1.5,
    "metres_tall": 1.5,
    "repeat": "no",
-   "use": "a big driving wheel with red spokes, a metre and a half across"
+   "use": "the face of a big driving wheel with red spokes, a metre and a half across"
   },
   "engine-wheel-small": {
    "w": 26,
@@ -263,31 +223,7 @@
    "metres_wide": 0.8125,
    "metres_tall": 0.8125,
    "repeat": "no",
-   "use": "a small engine wheel with red spokes"
-  },
-  "connecting-rod": {
-   "w": 112,
-   "h": 12,
-   "metres_wide": 3.5,
-   "metres_tall": 0.375,
-   "repeat": "no",
-   "use": "the steel rod that joins the driving wheels"
-  },
-  "engine-chimney": {
-   "w": 24,
-   "h": 34,
-   "metres_wide": 0.75,
-   "metres_tall": 1.0625,
-   "repeat": "no",
-   "use": "the chimney of the engine, with a brass rim"
-  },
-  "engine-dome": {
-   "w": 28,
-   "h": 24,
-   "metres_wide": 0.875,
-   "metres_tall": 0.75,
-   "repeat": "no",
-   "use": "the brass dome on top of the boiler"
+   "use": "the face of a small engine wheel with red spokes"
   },
   "engine-front": {
    "w": 64,
@@ -295,31 +231,15 @@
    "metres_wide": 2.0,
    "metres_tall": 2.0,
    "repeat": "no",
-   "use": "the round door at the front of the boiler"
+   "use": "the round front face of the boiler, with its door"
   },
   "buffer-beam": {
    "w": 84,
-   "h": 22,
-   "metres_wide": 2.625,
-   "metres_tall": 0.6875,
-   "repeat": "no",
-   "use": "the red beam across the front of the engine, with its two buffers and the hook"
-  },
-  "engine-lamp": {
-   "w": 14,
-   "h": 18,
-   "metres_wide": 0.4375,
-   "metres_tall": 0.5625,
-   "repeat": "no",
-   "use": "the lamp at the front of the engine"
-  },
-  "engine-whistle": {
-   "w": 10,
    "h": 16,
-   "metres_wide": 0.3125,
+   "metres_wide": 2.625,
    "metres_tall": 0.5,
    "repeat": "no",
-   "use": "the brass whistle"
+   "use": "the face of the red beam across the front of the engine"
   },
   "coal": {
    "w": 64,
@@ -328,22 +248,6 @@
    "metres_tall": 2.0,
    "repeat": "both ways",
    "use": "the coal in the tender, or in a coal wagon"
-  },
-  "steam-a": {
-   "w": 46,
-   "h": 38,
-   "metres_wide": 1.4375,
-   "metres_tall": 1.1875,
-   "repeat": "no",
-   "use": "a puff of steam"
-  },
-  "steam-b": {
-   "w": 30,
-   "h": 26,
-   "metres_wide": 0.9375,
-   "metres_tall": 0.8125,
-   "repeat": "no",
-   "use": "a puff of steam"
   },
   "wagon-boards": {
    "w": 64,
@@ -384,6 +288,22 @@
    "metres_tall": 1.5,
    "repeat": "sideways",
    "use": "a green tarpaulin roped over the load of a wagon"
+  },
+  "iron-black": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "black iron plate with rivets: the chimney, the frame, the buffers"
+  },
+  "brass": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "polished brass that goes round a thing: the dome, the whistle, the rim of the chimney, handles"
   }
  }
 }

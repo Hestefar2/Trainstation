@@ -1,101 +1,77 @@
 {
  "texture_pixels_per_metre": 32,
  "textures": {
-  "bench": {
-   "w": 64,
-   "h": 34,
-   "metres_wide": 2.0,
-   "metres_tall": 1.0625,
-   "repeat": "no",
-   "use": "a platform bench, seen from the front"
-  },
   "bench-slats": {
    "w": 64,
    "h": 18,
    "metres_wide": 2.0,
    "metres_tall": 0.5625,
    "repeat": "sideways",
-   "use": "the slats of a bench seat, seen from above"
+   "use": "the slats of a bench, for its seat and its back"
   },
-  "lamp-post": {
-   "w": 26,
-   "h": 124,
-   "metres_wide": 0.8125,
-   "metres_tall": 3.875,
-   "repeat": "no",
-   "use": "a gas lamp on its post, nearly four metres tall"
-  },
-  "station-sign": {
+  "sign-face-station": {
    "w": 112,
    "h": 28,
    "metres_wide": 3.5,
    "metres_tall": 0.875,
    "repeat": "no",
-   "use": "the board with the name of the station; the name is written on it with the game's letters"
+   "use": "the face of the board with the name of the station; the name is written on it with the game's letters"
   },
-  "sign-post": {
-   "w": 8,
-   "h": 64,
-   "metres_wide": 0.25,
-   "metres_tall": 2.0,
-   "repeat": "up and down",
-   "use": "a green iron post, for signs and for the canopy"
-  },
-  "platform-sign-1": {
+  "sign-face-platform-1": {
    "w": 26,
-   "h": 34,
+   "h": 26,
    "metres_wide": 0.8125,
-   "metres_tall": 1.0625,
+   "metres_tall": 0.8125,
    "repeat": "no",
-   "use": "the hanging sign of platform 1"
+   "use": "the face of the sign of platform 1"
   },
-  "platform-sign-2": {
+  "sign-face-platform-2": {
    "w": 26,
-   "h": 34,
+   "h": 26,
    "metres_wide": 0.8125,
-   "metres_tall": 1.0625,
+   "metres_tall": 0.8125,
    "repeat": "no",
-   "use": "the hanging sign of platform 2"
+   "use": "the face of the sign of platform 2"
   },
-  "platform-sign-3": {
+  "sign-face-platform-3": {
    "w": 26,
-   "h": 34,
+   "h": 26,
    "metres_wide": 0.8125,
-   "metres_tall": 1.0625,
+   "metres_tall": 0.8125,
    "repeat": "no",
-   "use": "the hanging sign of platform 3"
+   "use": "the face of the sign of platform 3"
   },
-  "sign-arrow-left": {
+  "sign-face-arrow-left": {
    "w": 46,
    "h": 16,
    "metres_wide": 1.4375,
    "metres_tall": 0.5,
    "repeat": "no",
-   "use": "a sign with an arrow, to show the way"
+   "use": "the face of a sign with an arrow, to show the way"
   },
-  "sign-arrow-right": {
+  "sign-face-arrow-right": {
    "w": 46,
    "h": 16,
    "metres_wide": 1.4375,
    "metres_tall": 0.5,
    "repeat": "no",
-   "use": "a sign with an arrow, to show the way"
+   "use": "the face of a sign with an arrow, to show the way"
   },
-  "clock": {
-   "w": 44,
+  "clock-face": {
+   "w": 36,
+   "h": 36,
+   "metres_wide": 1.125,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "the face of the station clock, without its hands"
+  },
+  "timetable-sheet": {
+   "w": 48,
    "h": 50,
-   "metres_wide": 1.375,
+   "metres_wide": 1.5,
    "metres_tall": 1.5625,
    "repeat": "no",
-   "use": "the station clock, hanging from the canopy"
-  },
-  "timetable": {
-   "w": 54,
-   "h": 76,
-   "metres_wide": 1.6875,
-   "metres_tall": 2.375,
-   "repeat": "no",
-   "use": "the timetable on its stand"
+   "use": "the printed sheet of the timetable, for a board or a wall"
   },
   "poster-seaside": {
    "w": 36,
@@ -121,150 +97,6 @@
    "repeat": "no",
    "use": "a poster of the railway"
   },
-  "suitcase-brown": {
-   "w": 30,
-   "h": 24,
-   "metres_wide": 0.9375,
-   "metres_tall": 0.75,
-   "repeat": "no",
-   "use": "a brown leather suitcase with straps"
-  },
-  "suitcase-green": {
-   "w": 26,
-   "h": 21,
-   "metres_wide": 0.8125,
-   "metres_tall": 0.65625,
-   "repeat": "no",
-   "use": "a green suitcase"
-  },
-  "suitcase-maroon": {
-   "w": 22,
-   "h": 19,
-   "metres_wide": 0.6875,
-   "metres_tall": 0.59375,
-   "repeat": "no",
-   "use": "a small maroon suitcase"
-  },
-  "trunk": {
-   "w": 44,
-   "h": 30,
-   "metres_wide": 1.375,
-   "metres_tall": 0.9375,
-   "repeat": "no",
-   "use": "a big travelling trunk"
-  },
-  "hat-box": {
-   "w": 20,
-   "h": 20,
-   "metres_wide": 0.625,
-   "metres_tall": 0.625,
-   "repeat": "no",
-   "use": "a hat box with a ribbon"
-  },
-  "sack": {
-   "w": 22,
-   "h": 26,
-   "metres_wide": 0.6875,
-   "metres_tall": 0.8125,
-   "repeat": "no",
-   "use": "a sack of mail or of potatoes"
-  },
-  "crate": {
-   "w": 30,
-   "h": 28,
-   "metres_wide": 0.9375,
-   "metres_tall": 0.875,
-   "repeat": "no",
-   "use": "a wooden crate"
-  },
-  "barrel": {
-   "w": 26,
-   "h": 32,
-   "metres_wide": 0.8125,
-   "metres_tall": 1.0,
-   "repeat": "no",
-   "use": "a barrel"
-  },
-  "milk-churn": {
-   "w": 18,
-   "h": 28,
-   "metres_wide": 0.5625,
-   "metres_tall": 0.875,
-   "repeat": "no",
-   "use": "a milk churn waiting for the morning train"
-  },
-  "luggage-trolley": {
-   "w": 72,
-   "h": 44,
-   "metres_wide": 2.25,
-   "metres_tall": 1.375,
-   "repeat": "no",
-   "use": "the porter's trolley, empty"
-  },
-  "luggage-pile": {
-   "w": 50,
-   "h": 46,
-   "metres_wide": 1.5625,
-   "metres_tall": 1.4375,
-   "repeat": "no",
-   "use": "a pile of luggage waiting on the platform"
-  },
-  "post-box": {
-   "w": 24,
-   "h": 50,
-   "metres_wide": 0.75,
-   "metres_tall": 1.5625,
-   "repeat": "no",
-   "use": "a red post box"
-  },
-  "waste-bin": {
-   "w": 20,
-   "h": 26,
-   "metres_wide": 0.625,
-   "metres_tall": 0.8125,
-   "repeat": "no",
-   "use": "a wire waste bin"
-  },
-  "flower-tub": {
-   "w": 34,
-   "h": 34,
-   "metres_wide": 1.0625,
-   "metres_tall": 1.0625,
-   "repeat": "no",
-   "use": "half a barrel planted with flowers"
-  },
-  "hanging-basket": {
-   "w": 30,
-   "h": 40,
-   "metres_wide": 0.9375,
-   "metres_tall": 1.25,
-   "repeat": "no",
-   "use": "a basket of flowers hanging from the canopy"
-  },
-  "bicycle": {
-   "w": 64,
-   "h": 40,
-   "metres_wide": 2.0,
-   "metres_tall": 1.25,
-   "repeat": "no",
-   "use": "a bicycle leaning on its stand"
-  },
-  "signal": {
-   "w": 44,
-   "h": 124,
-   "metres_wide": 1.375,
-   "metres_tall": 3.875,
-   "repeat": "no",
-   "use": "a signal with its red arm up, its lamps and its ladder"
-  },
-  "crossing-gate": {
-   "w": 120,
-   "h": 36,
-   "metres_wide": 3.75,
-   "metres_tall": 1.125,
-   "repeat": "no",
-   "use": "the white gate of a level crossing, with its red disc"
-  },
   "platform-fence": {
    "w": 64,
    "h": 32,
@@ -280,14 +112,6 @@
    "metres_tall": 2.0,
    "repeat": "both ways",
    "use": "the glass roof over the platform, with its green iron bars"
-  },
-  "canopy-column": {
-   "w": 20,
-   "h": 120,
-   "metres_wide": 0.625,
-   "metres_tall": 3.75,
-   "repeat": "no",
-   "use": "a cast iron column that holds the canopy up"
   },
   "canopy-valance": {
    "w": 64,
@@ -305,61 +129,213 @@
    "repeat": "sideways",
    "use": "a string of little flags, for a feast day"
   },
-  "station-bell": {
-   "w": 20,
-   "h": 28,
-   "metres_wide": 0.625,
-   "metres_tall": 0.875,
-   "repeat": "no",
-   "use": "the brass bell that is rung when a train is due"
-  },
-  "loudspeaker": {
-   "w": 24,
-   "h": 18,
-   "metres_wide": 0.75,
-   "metres_tall": 0.5625,
-   "repeat": "no",
-   "use": "the loudspeaker that calls out the trains"
-  },
-  "fire-bucket": {
-   "w": 18,
-   "h": 22,
-   "metres_wide": 0.5625,
-   "metres_tall": 0.6875,
-   "repeat": "no",
-   "use": "a red fire bucket"
-  },
   "newspaper-rack": {
    "w": 46,
    "h": 50,
    "metres_wide": 1.4375,
    "metres_tall": 1.5625,
    "repeat": "no",
-   "use": "the rack of papers and magazines on the kiosk"
+   "use": "the front of the rack of papers and magazines on the kiosk"
   },
-  "chocolate-machine": {
-   "w": 24,
-   "h": 50,
-   "metres_wide": 0.75,
-   "metres_tall": 1.5625,
+  "crate-side-brace": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
    "repeat": "no",
-   "use": "a machine that sells bars of chocolate"
+   "use": "a side of the box, with a slanting brace; one metre square"
   },
-  "telegraph-pole": {
-   "w": 40,
-   "h": 124,
-   "metres_wide": 1.25,
-   "metres_tall": 3.875,
+  "crate-side-cross": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
    "repeat": "no",
-   "use": "a telegraph pole; the wires are drawn by the game"
+   "use": "a side of the box, with crossed braces; one metre square"
   },
-  "pigeon": {
-   "w": 16,
-   "h": 12,
-   "metres_wide": 0.5,
-   "metres_tall": 0.375,
+  "crate-side-planks": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
    "repeat": "no",
-   "use": "a pigeon"
+   "use": "a plain side of the box; one metre square"
+  },
+  "crate-side-label": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a side of the box with its label and the arrows that say which way is up; one metre square"
+  },
+  "crate-top": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the lid of the box; one metre square"
+  },
+  "crate-bottom": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the underside of the box; one metre square"
+  },
+  "crate-open": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the box with its lid off, seen from above: straw; one metre square"
+  },
+  "parcel-side": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a side of a parcel in brown paper and string; one metre square, or smaller on a smaller box"
+  },
+  "parcel-top": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the top of that parcel, with the knot, the address and the stamp"
+  },
+  "fruit-box-side": {
+   "w": 32,
+   "h": 16,
+   "metres_wide": 1.0,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "a side of a slatted fruit box; one can see between the slats"
+  },
+  "fruit-box-top": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a fruit box seen from above, full of apples"
+  },
+  "leather-brown": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "brown leather: suitcases, straps, satchels"
+  },
+  "leather-green": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "green leather: a green suitcase, a seat"
+  },
+  "leather-maroon": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "maroon leather: a maroon suitcase, the seats of a carriage"
+  },
+  "leather-strap": {
+   "w": 32,
+   "h": 7,
+   "metres_wide": 1.0,
+   "metres_tall": 0.21875,
+   "repeat": "sideways",
+   "use": "a stitched strap with holes, to go round a suitcase or a trunk"
+  },
+  "sacking": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "coarse sacking: mail bags, potato sacks"
+  },
+  "iron-green": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "green painted iron with rivets: lamp posts, columns, the legs of benches, the kiosk"
+  },
+  "enamel-red": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "shining red paint that goes round a thing: the post box, fire buckets"
+  },
+  "tin": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "tinned steel that goes round a thing: milk churns, pails"
+  },
+  "barrel-staves": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the staves and the iron hoops of a barrel, to go round it; one metre tall"
+  },
+  "barrel-top": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the round head of a barrel"
+  },
+  "wicker": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "wickerwork: hampers, baskets, a pram"
+  },
+  "wire-mesh": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "green wire netting: waste bins, a hen run; one can see through it"
+  },
+  "luggage-labels": {
+   "w": 46,
+   "h": 28,
+   "metres_wide": 1.4375,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "four labels of hotels and railways, to stick on suitcases and trunks"
+  },
+  "chalkboard": {
+   "w": 48,
+   "h": 34,
+   "metres_wide": 1.5,
+   "metres_tall": 1.0625,
+   "repeat": "no",
+   "use": "a blackboard with the smears of the sponge; prices and late trains are written on it with the game's letters"
   }
  }
 }

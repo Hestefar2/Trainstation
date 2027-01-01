@@ -7,16 +7,19 @@ a `.json` that lists them (size, metres covered, which way each repeats, what it
 | Kit | For | Pieces | Texture pixels to the metre |
 | --- | --- | --- | --- |
 | `ground` | the floor of the station square: setts, a path, grass and its edges, natural details | 34 | 32 |
-| `track` | rails, sleepers, gravel, sidings, the platform with its edges, steps and numbers, a buffer stop | 35 | 32 |
+| `track` | rails, sleepers, gravel, sidings, the platform with its edges, steps and numbers, wood and steel for a built track | 36 | 32 |
 | `street` | road, cobbles, tram rails, pavements, kerbs, gutters, road paint, covers, chalk | 36 | 32 |
-| `buildings` | walls, roofs, boards, windows, doors, a shop front, awnings, a chimney, pipes, ivy | 38 | 32 |
-| `inside` | floors, a rug, wallpapers, tiles, panelling, counter, shelves, the ticket window, things on the walls | 38 | 64 |
-| `park` | hedge, trees, bushes, earth, paths and their edges, flower beds, water, fences, small finds | 41 | 32 |
-| `train` | carriages in three colours, a green and a black engine with tender, goods wagons, steam | 48 | 32 |
-| `station` | what stands about a station: bench, lamp, signs, clock, posters, luggage, post box, signal, canopy | 45 | 32 |
+| `buildings` | walls, roofs, boards, windows, doors, a shop front, awnings, pipes, ivy | 35 | 32 |
+| `inside` | floors, a rug, wallpapers, tiles, panelling, counter, shelves, the ticket window, flat things on the walls | 35 | 64 |
+| `park` | hedge, leaves, bark, rock, moss, earth, paths and their edges, flower beds, water, fences, a stone wall | 36 | 32 |
+| `train` | the sides, doors, windows and roofs of carriages in three colours, a green and a black engine, goods wagons, iron and brass | 38 | 32 |
+| `station` | a set of box textures, and what the things of a station are made of: leather, iron, tin, wicker, sign faces, posters | 42 | 32 |
 
-The `train` and `station` kits are pictures of things more than of surfaces. A thing stands upright, facing the
-player, with its foot on the ground (the try-out scenes do it that way).
+Every piece is a texture for something flat: a surface that repeats, one face of a thing that is built (a side of a
+box, the face of a clock, the side of a carriage), or something that lies flat on the ground or on a wall (paint, a
+crack, a window, a poster). There are no pictures of whole things; those are models, and these are what they are
+covered with. The box set in `station` shows it: `crate-side-brace`, `-cross`, `-planks` and `-label` for the four
+sides, `crate-top` (or `crate-open`) and `crate-bottom`, each one metre square.
 
 ## Scale and view
 
@@ -54,7 +57,7 @@ the `.json`. `ground/square-floor.png` is the floor of the square put together f
 `tools/kits.py` paints the first pieces of five kits and `tools/kits_more.py` adds the rest and the `train` and
 `station` kits, so run `kits_more.py` to build them all.
 
-`tools/views.py` puts pieces together into six try-out scenes and `tools/view.js` shows one with travellers on it
+`tools/views.py` puts pieces together into five try-out scenes; in the one with the train the boxes are really built, with one texture of the box set on each face, and `tools/view.js` shows one with travellers on it
 (it needs three.js and the traveller code beside it). The pictures in `pictures/` were made that way.
 
 Needs Python with Pillow and numpy.

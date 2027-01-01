@@ -1,4 +1,4 @@
-# Puts pieces of the kits together into six try-out scenes, the way the game would: whole pieces, pixel for pixel,
+# Puts pieces of the kits together into five try-out scenes, the way the game would: whole pieces, pixel for pixel,
 # never scaled or turned. It writes the pictures for the floors and walls and one .json per scene that says where
 # each picture goes. view.js shows a scene with travellers on it.
 # Usage: python3 views.py <textures folder> <output folder>
@@ -118,7 +118,7 @@ bed.strip('track-across-boards', 3, -8, 5, -5)
 bed.lawns([(-12, -30, 12, -15)])
 bed.strip('gravel-edge-top', -12, -15 - 14 / 32, 12, -15 + 6 / 32)
 bed.scatter(['weeds-a', 'weeds-b'], 16, -10, -13.5, 10, -5.2); bed.scatter(['gravel-spill'], 6, -10, -15.8, 10, -15.2)
-bed.scatter(G, 14, -10, -17, 10, -15.3); bed.scatter(FL, 12, -10, -18, 10, -15.5); bed.scatter(['bush-a', 'bush-b'], 5, -9, -17.5, 9, -16)
+bed.scatter(G, 14, -10, -17, 10, -15.3); bed.scatter(FL, 12, -10, -18, 10, -15.5)
 hedge = Sheet(-12, -1.25, 2, 0); hedge.strip('hedge-front', -12, -1.25, 2, 0)
 top = Sheet(-12, -20.5, 2, -19); top.tile('leaves', -12, -20.5, 2, -19)
 fence = Sheet(2, -44 / 32, 12, 0); fence.strip('fence-picket', 2, -44 / 32, 12, 0)
@@ -171,8 +171,7 @@ for x, z in ((-1.5, -11.2), (1.2, -10), (2.1, -11.8)):
 park.lawns([(-12, -30, -2.8, 3.5), (2.8, -30, 12, -14), (6, -14, 12, 3.2), (3.6, -13.5, 6, -5.4), (-12, 5.6, -3.6, 10), (3.6, 5.2, 12, 10), (-3.2, -30, 2.8, -14)])
 park.tile('earth', 2.7, -4.2, 5.2, 1.6); park.tile('flower-bed', 2.9, -4, 5, 1.4); park.rim(2.7, -4.2, 5.2, 1.6)
 park.scatter(G, 30, -5, -10, -2.6, 3.4); park.scatter(FL, 22, -6, -10, -3.2, 3); park.scatter(G, 12, 3.5, -12, 5, -5.6); park.scatter(FL, 10, 3.8, -12, 6, -5.8)
-park.scatter(['bush-a', 'bush-b'], 6, -6, -9, -3.8, 2.5); park.scatter(['bush-a', 'bush-b'], 4, 4, -12.5, 6.5, -6.5)
-park.stamp('rock-a', -3.4, -2.2); park.stamp('rock-b', -3.1, 1.6); park.stamp('rock-b', 3.2, -5.6); park.stamp('log', -4, -6.2); park.stamp('stump', 4.2, -7)
+park.stamp('stepping-stones', -4.2, -1.5); park.stamp('clover', -3.6, 2.4); park.stamp('clover', 4.4, -9)
 park.scatter(LV, 10, -2.6, -10, 2.6, 9); park.scatter(['pebbles'], 6, -2.6, -10, 2.6, 9); park.scatter(['grass-patch-small', 'grass-patch-large'], 8, -2.9, -10, 3, 9)
 park.scatter(G, 10, -4.2, 5, 4.2, 6.2); park.scatter(FL, 8, -4.5, 5.8, -3.8, 9); park.scatter(FL, 8, 3.8, 5.6, 4.6, 9)
 scenes['park'] = dict(camera=dict(kind='crowd'), people='sixty', sky='#BFD9E6', planes=[plane('park-floor', park, 'floor')])
@@ -193,43 +192,24 @@ ctop = Sheet(-4, -1.5, 4, -1.0, 64); ctop.strip('counter-top', -4, -1.5, 4, -1.0
 scenes['inside'] = dict(camera=dict(kind='inside', pitch=24, px=120, look=[1.15, -0.2]), people=[[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]], sky='#2B2420', planes=[
     plane('inside-floor', room, 'floor'), plane('inside-wall', back, 'wall', 0, -2.6), plane('inside-counter', front, 'wall', 0, -1.0), plane('inside-counter-top', ctop, 'floor', 1.0)])
 
-# ---------------------------------------------------------------- 5 and 6. a train at the platform, with the things of the station
+# ---------------------------------------------------------------- 5. a train at the platform, and boxes built from the box set
 RAIL_TOP, SIDE = -0.78, -5.25                                  # the height of the rails, and how far away the near side of the train is
 WHO = [[-0.8, -2.6, 3.1], [0.4, -1.3, 2.8], [1.3, -2.9, 3.4], [-1.5, 0.3, 0.4], [1.0, 1.5, -0.6], [-0.4, 2.5, 3.0], [1.6, 3.4, 2.4], [-1.2, 4.3, 0.2],
-       [0.5, 5.3, 3.14], [-0.1, 0.5, 1.5], [2.3, -1.2, -1.0], [-2.5, -2.9, 2.0], [0.2, 6.8, 3.3], [-1.0, 6.2, 2.6]]
-
-
-def station_planes(tag):
-    p = Sheet(-12, -4.5, 12, 10, seed=21)
-    p.tile('platform-slabs', -12, -4.5, 12, 10)
-    p.tile('platform-slabs-mossy', 4, -0.5, 8, 3.5); p.tile('platform-slabs-mossy', -8, 3.5, -4, 7.5)
-    p.strip('platform-edge-top', -12, -4.5, 12, -4.5 + 20 / 32)
-    p.strip('drain-channel-across', -12, 1.0, 12, 1.0 + 8 / 32)
-    p.stamp('platform-number-1', 0, -2.9); p.stamp('oil-stain', -1.9, 4.6); p.stamp('puddle', 1.2, 6.1)
-    p.scatter(LV, 5, -3, -3, 3, 9)
-    bed = Sheet(-12, -30, 12, -4.5, seed=22)
-    bed.tile('ballast', -12, -30, 12, -4.5); bed.tile('ballast-oily', -12, -8.6, 12, -4.5)
-    bed.strip('track-across', -12, -8, 12, -5); bed.strip('track-across-overgrown', -12, -12.5, 12, -9.5)
-    bed.tile('cinder-path', -12, -15, 12, -13.2)
-    bed.lawns([(-12, -30, 12, -15)])
-    bed.stamp('sleeper-stack', -3.5, -14); bed.stamp('rail-stack', 3, -13.9); bed.stamp('coal-spill', 0.5, -9); bed.stamp('buffer-stop', 6.5, -10.6)
-    bed.scatter(G, 14, -10, -17, 10, -15.3); bed.scatter(FL, 10, -10, -18, 10, -15.5); bed.scatter(['bush-a', 'bush-b'], 5, -9, -17.5, 9, -16)
-    planes = [plane(tag + '-floor', p, 'floor'), plane(tag + '-bed', bed, 'floor', -0.9)]
-    poles = Sheet(-12, -124 / 32, 12, 0)
-    for x in (-7.5, 0.5, 8.5):
-        poles.stamp('telegraph-pole', x, 0, 'bottom')
-    planes.append(plane(tag + '-poles', poles, 'wall', -0.9, -16))
-    rows = {-3.7: [('lamp-post', -3.2), ('sign-post', 3.3), ('sign-post', 3.3, -2), ('platform-sign-1', 2.85, -2.9)],
-            -2.2: [('bench', -2.6), ('luggage-trolley', 2.6)],
-            0.4: [('milk-churn', -2.9), ('milk-churn', -2.45), ('luggage-pile', 2.5)],
-            2.9: [('post-box', -2.35), ('flower-tub', 2.3)],
-            5.4: [('crate', -1.9), ('sack', -1.45), ('suitcase-brown', 1.7), ('pigeon', 0.9), ('pigeon', 1.15)]}
-    for n, (z, things) in enumerate(rows.items()):
-        row = Sheet(-5, -4, 5, 0)
-        for t in things:
-            row.stamp(t[0], t[1], t[2] if len(t) > 2 else 0, 'bottom')
-        planes.append(plane(f'{tag}-things-{n}', row, 'wall', 0, z))
-    return planes
+       [0.5, 5.3, 3.14], [-0.1, 0.5, 1.5], [0.2, 6.8, 3.3], [-1.0, 6.2, 2.6]]
+p = Sheet(-12, -4.5, 12, 10, seed=21)
+p.tile('platform-slabs', -12, -4.5, 12, 10)
+p.tile('platform-slabs-mossy', 4, -0.5, 8, 3.5); p.tile('platform-slabs-mossy', -8, 3.5, -4, 7.5)
+p.strip('platform-edge-top', -12, -4.5, 12, -4.5 + 20 / 32)
+p.strip('drain-channel-across', -12, 1.0, 12, 1.0 + 8 / 32)
+p.stamp('platform-number-1', 0, -2.9); p.stamp('oil-stain', -1.9, 4.6); p.stamp('puddle', 1.2, 6.1)
+p.scatter(LV, 5, -3, -3, 3, 9)
+bed = Sheet(-12, -30, 12, -4.5, seed=22)
+bed.tile('ballast', -12, -30, 12, -4.5); bed.tile('ballast-oily', -12, -8.6, 12, -4.5)
+bed.strip('track-across', -12, -8, 12, -5); bed.strip('track-across-overgrown', -12, -12.5, 12, -9.5)
+bed.tile('cinder-path', -12, -15, 12, -13.2)
+bed.lawns([(-12, -30, 12, -15)])
+bed.stamp('coal-spill', 0.5, -9)
+bed.scatter(G, 14, -10, -17, 10, -15.3); bed.scatter(FL, 10, -10, -18, 10, -15.5)
 
 
 def carriage(w, roof, x0, x1, side, cream, doors):
@@ -237,10 +217,10 @@ def carriage(w, roof, x0, x1, side, cream, doors):
     w.strip(f'carriage-side-{side}', x0, top, x1, -1.1)
     if cream:
         w.strip('carriage-side-cream-top', x0, top, x1, top + 40 / 32)
-    w.strip('underframe', x0 + 0.5, -1.1, x1 - 0.5, -1.1 + 18 / 32)
+    w.strip('underframe', x0, -1.1, x1, -1.1 + 18 / 32)
     w.strip('step-board', x0, -1.1, x1, -1.1 + 6 / 32)
-    for x in (x0 + 2.4, x1 - 2.4):
-        w.stamp('bogie', x, 0, 'bottom')
+    for x in (x0 + 1.6, x0 + 3.2, x1 - 3.2, x1 - 1.6):
+        w.stamp('wheel', x, 0, 'bottom')
     xs = np.arange(x0 + 2.9, x1 - 2.0, 2.0)
     for i, x in enumerate(xs):
         w.stamp(['carriage-window', 'carriage-window', 'carriage-window-blind'][i % 3], x, top + 42 / 32, 'bottom')
@@ -249,36 +229,25 @@ def carriage(w, roof, x0, x1, side, cream, doors):
         w.stamp('carriage-window-small', x + (1.0 if x < (x0 + x1) / 2 else -1.0), top + 42 / 32, 'bottom')
     w.stamp('destination-board', (x0 + x1) / 2 + 1.0, -1.62)
     roof.strip('carriage-roof', x0, 0, x1, 44 / 32)
-    for x in np.arange(x0 + 1.5, x1, 3.0):
-        roof.stamp('roof-vent', x, 0.45)
 
 
 w, roof = Sheet(-12, -6, 12, 0), Sheet(-12, 0, 12, 44 / 32)
 carriage(w, roof, -12, -0.35, 'maroon', True, [(-1.2, 1)])
 carriage(w, roof, 0.35, 12, 'green', False, [(1.2, 2)])
-w.stamp('coupling', 0, -0.9); w.stamp('tail-lamp', -0.55, -1.3)
-scenes['train'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', planes=station_planes('train') + [
+SIDES = ['crate-side-brace', 'crate-side-cross', 'crate-side-planks', 'crate-side-label']
+for n in SIDES + ['crate-top', 'crate-bottom', 'crate-open', 'parcel-side', 'parcel-top', 'fruit-box-top']:
+    piece(n).save(f'{out}/{n}.png')
+# a box: where it stands, its size in metres, how far it is turned, the faces at its right, left, front and back, its top
+boxes = [dict(x=-2.6, y=0, z=-1.6, s=1, yaw=0.0, side=[SIDES[1], SIDES[2], SIDES[0], SIDES[2]], top='crate-top'),
+         dict(x=-2.5, y=1, z=-1.7, s=1, yaw=0.25, side=[SIDES[2], SIDES[0], SIDES[3], SIDES[2]], top='crate-top'),
+         dict(x=2.5, y=0, z=0.8, s=1, yaw=-0.2, side=[SIDES[0], SIDES[2], SIDES[1], SIDES[2]], top='crate-open'),
+         dict(x=2.45, y=0, z=3.6, s=1, yaw=0.1, side=[SIDES[2], SIDES[1], SIDES[3], SIDES[0]], top='crate-top'),
+         dict(x=-2.3, y=0, z=3.2, s=0.75, yaw=0.3, side=['parcel-side'] * 4, top='parcel-top'),
+         dict(x=-1.9, y=0, z=5.4, s=0.5, yaw=-0.3, side=['parcel-side'] * 4, top='parcel-top'),
+         dict(x=1.9, y=0, z=5.6, s=0.75, yaw=0.15, side=[SIDES[2]] * 4, top='fruit-box-top')]
+scenes['train'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', boxes=boxes, planes=[
+    plane('train-floor', p, 'floor'), plane('train-bed', bed, 'floor', -0.9),
     plane('train-side', w, 'wall', RAIL_TOP, SIDE), plane('train-roof', roof, 'slope', RAIL_TOP + 1.1 + 84 / 32, SIDE, 1.05)])
-
-w, roof = Sheet(-12, -6, 12, 0), Sheet(-12, 0, 12, 28 / 32)
-w.strip('engine-boiler-green', -3.6, -3.05, 1.0, -1.3)
-w.strip('tender-side-green', 3.05, -2.4, 12, -0.9)
-w.stamp('engine-cab-green', 1.0 + 30 / 32, -0.9, 'bottom')
-w.stamp('engine-chimney', -3.0, -3.0, 'bottom'); w.stamp('engine-dome', -1.0, -3.0, 'bottom'); w.stamp('engine-whistle', 0.5, -3.0, 'bottom'); w.stamp('engine-lamp', -3.45, -3.0, 'bottom')
-w.stamp('steam-a', -2.7, -4.9); w.stamp('steam-b', -2.1, -5.55)
-w.stamp('buffer', -3.75, -1.1)
-for x in (-1.5, 0.15, 1.8):
-    w.stamp('engine-wheel', x, 0, 'bottom')
-w.stamp('engine-wheel-small', -3.0, 0, 'bottom')
-w.stamp('connecting-rod', 0.15, -0.6)
-for x in (3.9, 5.6, 7.3, 9.0):
-    w.stamp('wheel', x, 0, 'bottom')
-roof.strip('engine-boiler-green', -3.6, 0, 1.0, 28 / 32)
-coal = Sheet(3.1, -7.2, 12, -5.3); coal.tile('coal', 3.1, -7.2, 12, -5.3)
-cabroof = Sheet(1.0, 0, 1.0 + 60 / 32, 1.2); cabroof.strip('carriage-roof', 1.0, 0, 1.0 + 60 / 32, 1.2)
-scenes['engine'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', planes=station_planes('engine') + [
-    plane('engine-side', w, 'wall', RAIL_TOP, SIDE), plane('engine-top', roof, 'slope', RAIL_TOP + 3.05, SIDE, 1.1),
-    plane('engine-coal', coal, 'floor', RAIL_TOP + 2.3), plane('engine-cab-roof', cabroof, 'slope', RAIL_TOP + 0.9 + 78 / 32, SIDE, 1.2)])
 
 json.dump(scenes, open(f'{out}/scenes.json', 'w'), indent=1)
 print(list(scenes))

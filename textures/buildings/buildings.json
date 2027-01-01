@@ -153,14 +153,6 @@
    "repeat": "no",
    "use": "a small round window, for a gable"
   },
-  "window-flower-box": {
-   "w": 44,
-   "h": 64,
-   "metres_wide": 1.375,
-   "metres_tall": 2.0,
-   "repeat": "no",
-   "use": "a window with curtains and a box of flowers"
-  },
   "shop-window": {
    "w": 100,
    "h": 66,
@@ -225,14 +217,6 @@
    "repeat": "sideways",
    "use": "the gutter along the foot of a roof"
   },
-  "chimney": {
-   "w": 30,
-   "h": 50,
-   "metres_wide": 0.9375,
-   "metres_tall": 1.5625,
-   "repeat": "no",
-   "use": "a brick chimney with two pots"
-  },
   "awning-green": {
    "w": 64,
    "h": 36,
@@ -272,14 +256,6 @@
    "metres_tall": 0.625,
    "repeat": "no",
    "use": "the board over a shop, with a golden line; its name is written on it with the game's letters"
-  },
-  "wall-lamp": {
-   "w": 18,
-   "h": 30,
-   "metres_wide": 0.5625,
-   "metres_tall": 0.9375,
-   "repeat": "no",
-   "use": "a lantern on an iron arm"
   },
   "plaster-fallen": {
    "w": 44,

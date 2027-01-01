@@ -241,22 +241,6 @@
    "repeat": "sideways",
    "use": "a heavy red curtain on a brass rod"
   },
-  "radiator": {
-   "w": 76,
-   "h": 52,
-   "metres_wide": 1.1875,
-   "metres_tall": 0.8125,
-   "repeat": "no",
-   "use": "a radiator under a window"
-  },
-  "wall-clock": {
-   "w": 34,
-   "h": 34,
-   "metres_wide": 0.53125,
-   "metres_tall": 0.53125,
-   "repeat": "no",
-   "use": "a clock in a wooden case"
-  },
   "picture": {
    "w": 50,
    "h": 40,
@@ -280,14 +264,6 @@
    "metres_tall": 0.84375,
    "repeat": "no",
    "use": "a board with notices pinned to it"
-  },
-  "coat-hooks": {
-   "w": 64,
-   "h": 22,
-   "metres_wide": 1.0,
-   "metres_tall": 0.34375,
-   "repeat": "sideways",
-   "use": "a rail of brass hooks for coats and hats"
   },
   "mirror": {
    "w": 36,

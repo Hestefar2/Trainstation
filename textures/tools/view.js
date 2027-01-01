@@ -31,6 +31,16 @@ for (const pl of sc.planes) {
   else { m.rotation.x = -pl.tilt; m.position.set(x, y + pl.h / 2 * Math.cos(pl.tilt), z - pl.h / 2 * Math.sin(pl.tilt)); }
   scene.add(m);
 }
+for (const bx of sc.boxes || []) {                    // boxes that are really built: one texture of the box set on each face
+  const mats = [];
+  for (const n of [bx.side[0], bx.side[1], bx.top, bx.top, bx.side[2], bx.side[3]]) {
+    const t = await loader.loadAsync('views/' + n + '.png?' + Date.now());
+    t.colorSpace = T.SRGBColorSpace; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false;
+    mats.push(new T.MeshBasicMaterial({ map: t }));
+  }
+  const m = new T.Mesh(new T.BoxGeometry(bx.s, bx.s, bx.s), mats);
+  m.position.set(bx.x, bx.y + bx.s / 2, bx.z); m.rotation.y = bx.yaw; scene.add(m);
+}
 const shadowGeo = new T.CircleGeometry(0.24, 8), shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 function person(x, z, yaw) {
   const t = makeTraveller(randomOutfit(true));
