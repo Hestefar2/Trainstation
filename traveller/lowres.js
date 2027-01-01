@@ -10,8 +10,12 @@ const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
-const gl = document.createElement('canvas');
-const renderer = new T.WebGLRenderer({ canvas: gl, antialias: false });
+// Two ways to draw it. Hard: every edge is a stair-step. Soft: the graphics chip checks a few points inside each
+// pixel on the outline of a shape and blends them (edge sampling, MSAA), like the Nintendo DS smooths its outlines.
+// The textures stay blocky in both. Smoothing is fixed when a drawing surface is made, so there is one surface for each.
+const hard = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
+const softR = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true });
+let soft = false;
 const scene = new T.Scene();
 scene.background = new T.Color(0xd9c7a3);
 scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
@@ -146,7 +150,7 @@ function resize() {
   screen.style.left = (vw - cw) / 2 + 'px'; screen.style.top = (vh - ch) / 2 + 'px';
   H = Math.round((W * ch) / cw);
   screen.width = W; screen.height = H;
-  renderer.setSize(W, H, false);
+  hard.setSize(W, H, false); softR.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
   if (count === 3) {                       // frame the three travellers in the upper part, above the text box
     camera.fov = 30; camera.updateProjectionMatrix();
@@ -180,9 +184,10 @@ function frame(now) {
   frames++;
   if (now - since >= 500) { fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; }
   if (count === 3) for (const t of travellers) t.group.rotation.y = yaw; else stage.rotation.y = yaw + 0.5;
+  const renderer = soft ? softR : hard;
   renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
-  g.drawImage(gl, 0, 0);
+  g.drawImage(renderer.domElement, 0, 0);
   buttons = [];
 
   // top: title plate
@@ -199,14 +204,15 @@ function frame(now) {
     '',
     ...wrap('Drag to turn them. The numbers set how many pixels the screen is across.', W - 20),
   ] : wrap('60 travellers, each in a random outfit. Drag to turn the crowd.', W - 20);
-  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - 2 * btnH - 12;
+  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - 3 * btnH - 15;
   panel(3, boxY, W - 6, boxH);
   const head = count === 3 ? 'CLUE' : 'CROWD';
   text(head, 9, boxY + 6, RED);
   g.fillStyle = PAPER_DARK; g.fillRect(9 + textWidth(head) + 4, boxY + 9, W - 24 - textWidth(head), 1);
   lines.forEach((l, i) => text(l, 9, boxY + 17 + i * LINE, INK));
   const half = Math.floor((W - 6 - 3) / 2);
-  [3, 60].forEach((n, i) => button(W >= 200 ? `${n} travellers` : String(n), 3 + i * (half + 3), H - 2 * btnH - 7, half, btnH, n === count, () => { count = n; build(); resize(); }));
+  [3, 60].forEach((n, i) => button(W >= 200 ? `${n} travellers` : String(n), 3 + i * (half + 3), H - 3 * btnH - 10, half, btnH, n === count, () => { count = n; build(); resize(); }));
+  [false, true].forEach((v, i) => button((v ? 'soft' : 'hard') + (W >= 200 ? ' edges' : ''), 3 + i * (half + 3), H - 2 * btnH - 7, half, btnH, v === soft, () => { soft = v; }));
   const bw = Math.floor((W - 6 - 3 * 3) / 4);
   WIDTHS.forEach((w, i) => button(String(w), 3 + i * (bw + 3), H - btnH - 4, bw, btnH, w === W, () => { W = w; resize(); }));
 
@@ -215,4 +221,4 @@ function frame(now) {
 build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); } };
+window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setSoft: (v) => { soft = v; } };
