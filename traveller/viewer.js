@@ -47,9 +47,9 @@ const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map(
 let outfits = PAGES.first(), which = 'first';
 let shown = [], crowd = false;
 // the run: one traveller on the floor. Tap the floor and he goes there, at the speed picked with Slower and
-// Faster. Up to WALK_LIMIT he walks, and from RUN_FROM he runs. There is no speed in between.
+// Faster. Up to WALK_LIMIT he walks, above it he runs.
 const RUN_SETS = [...SETS, ...SETS_2];
-const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.25, 1.5, 1.75, WALK_LIMIT, RUN_FROM, 5, 6];   // metres a second
+const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.5, WALK_LIMIT, 2.5, 3, 3.5, RUN_FROM, 5, 6];   // metres a second
 let running = false, runner = null, runIndex = 0, slow = false, runFar = false, speedAt = SPEEDS.indexOf(RUN_FROM);
 const faster = (by) => { speedAt = Math.max(0, Math.min(SPEEDS.length - 1, speedAt + by)); if (runner) runner.speed = SPEEDS[speedAt]; };
 const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going

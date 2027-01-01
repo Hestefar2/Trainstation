@@ -13,9 +13,8 @@ He can stand, walk or run to a point in any direction, and stop there.
   `runner.update(seconds)` every frame. `runner.walking = true` makes him walk (1 metre a second, one foot
   always on the ground) and `false` makes him run (2.6 metres a second). It can be changed in the middle of a step.
   `runner.speed = 1.8` gives him any speed from 0.3 to 6 metres a second, also in the middle of a step. He
-  walks up to 2 metres a second, and the run starts at 4. The steps are made to fit the speed: slower is
-  shorter, fewer and calmer steps, faster is longer and quicker ones. The game uses no speed between 2 and 4.
-  Given one all the same, he runs with shorter and calmer steps.
+  walks up to 2 metres a second and runs above it. The steps are made to fit the speed: slower is shorter,
+  fewer and calmer steps, faster is longer and quicker ones. The run at 4 is the one picked for the game.
   `runner.speed = null` gives him the two plain speeds back.
   It is light. A traveller who stands still costs nothing: `update` returns at once. Sixty travellers all
   running at the same time take about a third of a millisecond per frame on a desktop processor, and about

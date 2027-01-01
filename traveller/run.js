@@ -24,7 +24,7 @@
 //                                     him walk, false makes him run. It can be changed in the middle of a step.
 //
 // He can also be given any speed: runner.speed = metres a second, from SLOWEST to FASTEST, at any moment. Up to
-// WALK_LIMIT he walks, and from RUN_FROM he runs. The steps are made to fit the speed (gaitForSpeed below): slower is
+// WALK_LIMIT he walks, above it he runs. The steps are made to fit the speed (gaitForSpeed below): slower is
 // shorter, fewer and calmer steps, faster is longer and quicker ones. Set back to null, he walks or runs at
 // the walk's or the run's own speed again.
 //
@@ -119,8 +119,8 @@ function gaitAt(pace, out) {
 const MIXED = { ...RUN }, TUNED = { ...RUN };
 
 // He can be given any speed (runner.speed, in metres a second). Up to WALK_LIMIT he walks, above it he runs.
-// The run proper starts at RUN_FROM. The game uses no speed in between. Given one all the same, he runs with
-// shorter and calmer steps.
+// Just above WALK_LIMIT the run is a jog, with shorter and calmer steps. From RUN_FROM it is the full run, and
+// above that only the steps get quicker.
 export const WALK_LIMIT = 2, RUN_FROM = 4, SLOWEST = 0.3, FASTEST = 6;
 const lerp = (a, b, t) => a + (b - a) * t;
 // The numbers of a gait for another speed than its own, written into `out`. Slower is shorter steps and fewer
