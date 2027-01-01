@@ -67,7 +67,7 @@ It needs Python with Pillow, numpy and fonttools. The font files are in Google F
 - `tools/pixel.py`: the drawing tools (shapes as masks of whole pixels, flat colours, letters).
 - `tools/make_ui.py`: draws every piece. A new button is one line in `make()`.
 - `tools/make_fonts.py`: makes `fonts.js` and `fonts.png`.
-- `tools/straight_dollar.py`: gives the bold dollar sign one straight line, one pixel wide. In the font its line is
-  in two halves that do not meet. The size and the slim S stay as they are in the font.
+- `tools/straight_dollar.py`: gives the bold dollar sign one straight line that leans a little, as thick as the
+  font's own. In the font the line is in two halves that do not meet. The size and the slim S stay as in the font.
 - `tools/sheet.py`: makes `sheet.png`.
 - `tools/preview.py`: puts the pieces on a picture of the world, the size of a phone screen.

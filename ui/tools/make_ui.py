@@ -53,7 +53,7 @@ class Set:
         self.small = Face(file('Medium'), px(12))
         self.medium = Face(file('Medium'), px(16))
         self.text = Face(file('Medium'), px(24))
-        self.large = Face(bold_with_straight_dollar(file('Bold'), px(22)), px(22))
+        self.large = Face(bold_with_straight_dollar(file('Bold')), px(22))
         self.pieces = {}   # name -> Pic
         self.meta = {}     # name -> extra facts for the game
 
