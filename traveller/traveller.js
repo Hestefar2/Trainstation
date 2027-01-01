@@ -42,6 +42,9 @@ const R = { // areas in pixels: x, y, width, height
   collar: [88, 20, 12, 12],
   nose: [100, 20, 12, 12],     // the nose has its own colour, so a face can give it a red or orange one
   noseShade: [112, 20, 12, 12],
+  jaw: [40, 32, 20, 20],       // the two side planes of the jaw, so a beard can go round the face
+  jawShade: [60, 32, 20, 20],
+  chinUnder: [80, 32, 12, 12], // the underside of the chin
   torso: [0, 52, 64, 48],
   sleeve: [64, 52, 32, 32],
   leg: [96, 52, 32, 32],
@@ -51,6 +54,9 @@ const R = { // areas in pixels: x, y, width, height
 };
 // the face plane is painted on a flat area that covers this part of the front view
 const FACE_X = 0.16, FACE_Y0 = 1.17, FACE_Y1 = 1.58;
+// the side planes of the jaw are painted too: across from the front edge to the ear, and down from cheekbone to chin
+const JAW_Y0 = 1.18, JAW_Y1 = 1.4, JAW_Z0 = 0.005, JAW_Z1 = 0.142;
+const jawPx = (rect) => (p) => [rect[0] + 1 + ((JAW_Z1 - p[2]) / (JAW_Z1 - JAW_Z0)) * (rect[2] - 2), rect[1] + 1 + ((JAW_Y1 - p[1]) / (JAW_Y1 - JAW_Y0)) * (rect[3] - 2)];
 const facePx = (x, y) => [R.face[0] + ((x + FACE_X) / (2 * FACE_X)) * R.face[2], R.face[1] + ((FACE_Y1 - y) / (FACE_Y1 - FACE_Y0)) * R.face[3]];
 
 // ---------------------------------------------------------------- mesh builder
@@ -129,12 +135,12 @@ const BODY = {
   build(m) {
     const H = { head: 1 };
     m.face([L.faceTop, P.faceTop, P.faceCheek, P.faceChin, L.faceChin, L.faceCheek], R.face, H, (p) => facePx(p[0], p[1]));
-    for (const [S, rect] of [[P, R.skin], [L, R.skinShade]]) {
+    for (const [S, rect, jaw] of [[P, R.skin, R.jaw], [L, R.skinShade, R.jawShade]]) {
       m.face([S.faceTop, S.faceCheek, S.sideCheek], rect, H);                 // temple
-      m.face([S.faceCheek, S.faceChin, S.sideChin, S.sideCheek], rect, H);    // cheek and jaw
+      m.face([S.faceCheek, S.faceChin, S.sideChin, S.sideCheek], jaw, H, jawPx(jaw));   // cheek and jaw
       m.face([S.sideCheek, S.sideChin, S.backChin, S.backMid], R.skinShade, H); // behind the ear
     }
-    m.face([L.faceChin, P.faceChin, P.sideChin, L.sideChin], R.skinShade, H); // under the chin
+    m.face([L.faceChin, P.faceChin, P.sideChin, L.sideChin], R.chinUnder, H); // under the chin
     m.face([L.backMid, P.backMid, P.backChin, L.backChin], R.skinShade, H);   // nape
     // nose: two planes and an underside, meeting in a point
     const bridge = [0, 1.45, 0.117], nl = [-0.03, 1.355, 0.135], nr = [0.03, 1.355, 0.135], tip = [0, 1.345, 0.2];
@@ -152,7 +158,10 @@ const BODY = {
       m.face(loops[2], R.skin, bone);
     }
   },
-  paint(g) { fill(g, R.face, SKIN); fill(g, R.skin, SKIN); fill(g, R.skinShade, SKIN_SHADE); fill(g, R.nose, SKIN); fill(g, R.noseShade, SKIN_SHADE); },
+  paint(g) {
+    fill(g, R.face, SKIN); fill(g, R.skin, SKIN); fill(g, R.skinShade, SKIN_SHADE); fill(g, R.nose, SKIN); fill(g, R.noseShade, SKIN_SHADE);
+    fill(g, R.jaw, SKIN); fill(g, R.jawShade, SKIN_SHADE); fill(g, R.chinUnder, SKIN_SHADE);
+  },
 };
 
 // ---------------------------------------------------------------- the slot parts
@@ -223,6 +232,17 @@ function shadeFace(g, key) {
   }
   shadedFaces.set(key, img);
   g.putImageData(img, fx, fy);
+}
+// A beard goes round the face. This colours the side planes of the jaw from the given row of the face drawing down
+// to the chin, so the beard meets itself at the edge of the face, and it colours the underside of the chin.
+// lit is the colour on the side that catches the light, shade the colour on the other side and underneath.
+function jawColor(g, fromRow, lit, shade) {
+  const y = FACE_Y1 - (fromRow / 26) * (FACE_Y1 - FACE_Y0);
+  for (const [rect, color] of [[R.jaw, lit], [R.jawShade, shade]]) {
+    const top = Math.max(0, Math.round(1 + ((JAW_Y1 - y) / (JAW_Y1 - JAW_Y0)) * (rect[3] - 2)));
+    px(g, rect[0], rect[1] + top, rect[2], rect[3] - top, color);
+  }
+  fill(g, R.chinUnder, shade);
 }
 function noseColor(g, light, shade) { fill(g, R.nose, light); fill(g, R.noseShade, shade); }
 
@@ -454,6 +474,7 @@ export const PARTS = {
       c(g, -6, 15, 12, 1, grey);
       c(g, -10, 22, 20, 4, shade); both(g, 5, 17, 1, 4, shade);         // a darker underside and two strands
       c(g, -2, 19, 4, 1, '#7a3a30');                                    // the mouth, inside the beard
+      jawColor(g, 12, grey, shade);                                     // and on round the jaw, up to the ears
     },
   },
   face_cateye: {
@@ -535,6 +556,7 @@ export const PARTS = {
       both(g, 3, 10, 4, 2, '#ffffff'); both(g, 4, 10, 2, 2, '#4a3020'); // half-open eyes
       both(g, 5, 6, 4, 2, brow); both(g, 2, 7, 3, 2, brow);             // brows that slant down to the nose
       c(g, -3, 19, 6, 1, '#6e3128');                                    // a wide flat mouth
+      jawColor(g, 15, stubble, '#a98468');                              // the shadow goes on round the jaw
     },
   },
   // A quiff: short at the back and sides, and a wedge of hair pushed up and forward over the forehead.
