@@ -1,9 +1,11 @@
-// A page for looking at the Traveller and his parts from every side.
+// A page for looking at the Traveller and his parts from every side, and for watching him run: tap the floor
+// and he runs there.
 // Like the game, the whole page is ONE small picture, about 360 pixels across: the travellers, the text and the
 // buttons are all drawn into it. Every game pixel is an exact block of k x k real screen pixels, so nothing is
 // stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, SETS_2, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
+import { Runner } from './run.js';
 import { FONT_DATA } from './fonts.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -19,7 +21,7 @@ scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
 const sun = new T.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(-4, 5, 5);
 scene.add(sun);
-const camera = new T.PerspectiveCamera(30, 0.5, 1, 80);
+const camera = new T.PerspectiveCamera(30, 0.5, 1, 120);
 
 // floor: station tiles, drawn pixel by pixel
 const tile = document.createElement('canvas'); tile.width = tile.height = 32;
@@ -44,9 +46,29 @@ scene.add(row);
 const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
 let outfits = PAGES.first(), which = 'first';
 let shown = [], crowd = false;
+// the run: one traveller on the floor. Tap the floor and he runs there.
+const RUN_SETS = [...SETS, ...SETS_2];
+let running = false, runner = null, runIndex = 0, slow = false, runFar = false;
+const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going
+marker.rotation.x = -Math.PI / 2; marker.position.y = 0.008; marker.visible = false;
+scene.add(marker);
 function show() {
   row.clear();
   row.rotation.y = 0;
+  marker.visible = false;
+  if (running) {
+    const t = makeTraveller({ ...RUN_SETS[runIndex] });
+    const s = new T.Mesh(shadowGeo, shadowMat);
+    s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
+    t.group.add(s);
+    const old = runner;                                    // a new traveller carries on from where the last one was
+    runner = new Runner(t, old ? { x: old.x, z: old.z, facing: old.facing } : {});
+    if (old && old.target) runner.goTo(old.target.x, old.target.z);
+    row.add(t.group);
+    shown = [t];
+    return;
+  }
+  runner = null;
   if (crowd) {                      // sixty travellers with random outfits; travellers never mix female and male parts
     shown = [];
     for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
@@ -216,10 +238,23 @@ function resize() {
   screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
   screen.width = W; screen.height = H;
   measure();
-  // the travellers get what the list and the buttons leave. The crowd has no list and one row of buttons.
-  viewH = crowd ? H - (BTN + 4 + 6) : H - (listH + 4 * (BTN + 4) + 8);
+  // the travellers get what the list and the buttons leave. The crowd has no list and one row of buttons,
+  // the run has two rows.
+  viewH = running ? H - (2 * (BTN + 4) + 6) : crowd ? H - (BTN + 4 + 6) : H - (listH + 4 * (BTN + 4) + 8);
   renderer.setSize(W, viewH, false);
   camera.aspect = W / viewH;
+  if (running) {                         // look down on the floor he runs on
+    camera.fov = 26; camera.updateProjectionMatrix();   // from far off, so he is nearly the same size all over the floor
+    const across = runFar ? 7 : 3.2;     // metres of floor from side to side, where he starts
+    const d = across / (2 * Math.tan((13 * Math.PI) / 180) * camera.aspect), pitch = 0.7;
+    camera.position.set(0, 0.75 + d * Math.sin(pitch), d * Math.cos(pitch));
+    camera.lookAt(0, 0.75, 0);
+    camera.updateMatrixWorld();
+    // if the picture got smaller, he comes back to where he can be seen
+    const to = runner && (runner.target || (inView(runner.x, runner.z) ? null : { x: runner.x, z: runner.z }));
+    if (to) { const p = keepInView(to.x, to.z); runner.goTo(p.x, p.z); marker.position.set(p.x, 0.008, p.z); }
+    return;
+  }
   if (crowd) {                           // look down on the crowd from above the near end
     camera.fov = 44; camera.updateProjectionMatrix();
     const d = 2.9 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
@@ -238,11 +273,46 @@ function resize() {
 window.addEventListener('resize', resize);
 new ResizeObserver(resize).observe(document.documentElement);
 
+// ---------------------------------------------------------------- the run: from a touch to a spot on the floor
+const P3 = new T.Vector3();
+// where on the screen (in game pixels of the 3D picture) a point in the world is drawn
+const drawnAt = (x, y, z) => { P3.set(x, y, z).project(camera); return [(P3.x + 1) * 0.5 * W, (1 - P3.y) * 0.5 * viewH]; };
+// is a traveller standing at this spot on the floor wholly in the picture, clear of the text at the top?
+function inView(x, z) {
+  const [lx] = drawnAt(x - 0.45, 0.9, z), [rx] = drawnAt(x + 0.45, 0.9, z), [, top] = drawnAt(x, 2, z), [, bottom] = drawnAt(x, 0, z + 0.3);
+  return lx >= 0 && rx <= W && top >= 3 * LINE + FONTS.medium.height + 14 && bottom <= viewH - 2;
+}
+// the nearest spot towards (x, z) that he can stand on and still be seen
+function keepInView(x, z) {
+  if (inView(x, z) || !inView(0, 0)) return { x, z };      // (a picture too small to hold him at all: let him go anywhere)
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (inView(x * m, z * m)) lo = m; else hi = m; }
+  return { x: x * lo, z: z * lo };
+}
+// send him to the spot on the floor under a touch
+function sendTo(px, py) {
+  P3.set((px / W) * 2 - 1, 1 - (py / viewH) * 2, 0.5).unproject(camera).sub(camera.position);
+  if (P3.y >= -1e-6) return;                               // not on the floor
+  const far = -camera.position.y / P3.y;
+  const p = keepInView(camera.position.x + P3.x * far, camera.position.z + P3.z * far);
+  runner.goTo(p.x, p.z);
+  marker.position.set(p.x, 0.008, p.z);
+}
+
 // ---------------------------------------------------------------- touch: drag turns them, a tap presses a drawn button
 let yaw = -0.5, drag = null;
 const toScreen = (e) => { const r = screen.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
-screen.addEventListener('pointerdown', (e) => { const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX }; screen.setPointerCapture(e.pointerId); });
-screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); if (drag.y < viewH) yaw += d * 0.012; });
+screen.addEventListener('pointerdown', (e) => {
+  const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX }; screen.setPointerCapture(e.pointerId);
+  if (running && y < viewH) sendTo(x, y);                  // the run: he sets off the moment the floor is touched
+});
+screen.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d);
+  if (drag.y >= viewH) return;
+  if (running) { const [x, y] = toScreen(e); if (y < viewH) sendTo(x, y); }   // and follows a finger that is dragged about
+  else yaw += d * 0.012;
+});
 screen.addEventListener('pointerup', () => {
   if (drag && drag.moved < 6) for (const b of buttons) if (drag.x >= b.x && drag.x < b.x + b.w && drag.y >= b.y && drag.y < b.y + b.h) { b.action(); break; }
   drag = null;
@@ -251,8 +321,12 @@ screen.addEventListener('pointercancel', () => { drag = null; });
 
 // ---------------------------------------------------------------- one frame
 const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.02;
-function frame() {
-  if (crowd) row.rotation.y = yaw + 0.5; else for (const t of shown) t.group.rotation.y = yaw;
+let lastFrame = 0;
+function frame(now) {
+  const dt = lastFrame ? Math.min(0.25, Math.max(0, (now - lastFrame) / 1000)) : 0;
+  lastFrame = now;
+  if (running) { runner.update(slow ? dt / 4 : dt); marker.visible = runner.target !== null; }
+  else if (crowd) row.rotation.y = yaw + 0.5; else for (const t of shown) t.group.rotation.y = yaw;
   renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
   g.fillStyle = INK; g.fillRect(0, 0, W, H);
@@ -261,12 +335,16 @@ function frame() {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. Tap the floor to run there.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
   text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
-  if (crowd) {
+  if (running) {
+    buttonRow(y, BTN, [['Next traveller', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow motion', slow, () => { slow = !slow; }]]);
+    y += BTN + 4;
+    buttonRow(y, BTN, [['Far', runFar, () => { runFar = !runFar; resize(); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
+  } else if (crowd) {
     buttonRow(y, BTN, [['New crowd', false, () => { show(); }], ['Back to the three', false, () => { crowd = false; show(); resize(); }]]);
   } else {
     drawList(viewH + 4);
@@ -280,11 +358,12 @@ function frame() {
     const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
     buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second')]);
     y += BTN + 4;
-    buttonRow(y, BTN, [['Far', far, () => { far = !far; resize(); }], ['Crowd', false, () => { crowd = true; show(); resize(); }]]);
+    buttonRow(y, BTN, [['Far', far, () => { far = !far; resize(); }], ['Crowd', false, () => { crowd = true; show(); resize(); }], ['Run', false, () => { running = true; show(); resize(); }]]);
   }
   requestAnimationFrame(frame);
 }
 show();
 resize();
 requestAnimationFrame(frame);
-window.__viewer = { setCrowd: (on) => { crowd = on; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__buttons = () => buttons.map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h }));
+window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };

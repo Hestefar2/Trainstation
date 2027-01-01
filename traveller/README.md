@@ -1,13 +1,18 @@
 # The Traveller
 
 One low-polygon character, used for both the station crowd and the player avatars.
-This is the model only. There are no animations yet.
+He can stand, run to a point in any direction, and stop there.
 
 - `traveller.js`: the character. Every corner is placed by hand, and shapes are made from a few large flat planes.
   One neutral body and one skeleton, with four slots on top: Head, Face, Top and Legs.
   The skull stops at a fixed hairline of six corners, and every hair or hat starts from those corners, so nothing clips.
   A new hat, face, coat or pair of trousers is one more entry in `PARTS`.
-- `viewer.js` and `index.html`: a page for looking at him from every side.
+- `run.js`: how he moves on flat ground, made for "tap where you want to go". Nothing is a recorded animation:
+  the pose is worked out every frame, so he can set off, be sent elsewhere, or stop in the middle of a step.
+  A foot on the ground stays on its spot on the floor. `new Runner(traveller)`, `runner.goTo(x, z)`, and
+  `runner.update(seconds)` every frame.
+- `viewer.js` and `index.html`: a page for looking at him from every side, and for watching him run
+  (the Run button: tap the floor and he runs there).
 - `vendor/`: the three.js library, unchanged.
 
 To look at it, serve this folder with any web server and open `index.html`.
