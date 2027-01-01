@@ -1,90 +1,79 @@
-// The Door: one low-polygon door that can swing open, fly off its wall and let the player through.
+// The Door: a wooden double door in a wooden frame. Low-polygon, and made to fly off its wall and open.
 //
 // This is the model only. How it moves when somebody goes through it is in transition.js.
 //
-// How it is built, in the same way as the traveller: every corner is placed by hand, a shape is a few large flat
-// planes, and a plane is only split where the shape really changes. The detail (panels, panes, the letter slot) is
-// painted on, not modelled. Only what has to catch the eye in 3D sticks out: the knob, and the peak of the lintel.
+// It is built in the same way as the traveller: every corner is placed by hand, a shape is a few large flat planes,
+// and the little there is of detail (two panels on each leaf) is painted on, not modelled. Only the knobs stick out.
 //
 // The door has two halves:
-//   the WALL part stays on the building: the stone surround with its peaked lintel, the door stone, and the dark
-//       doorway you see when the door has gone;
-//   the BODY is the part that moves: the wooden casing, the leaf on its hinge, and the PORTAL, a flat sheet that
-//       fills the opening. transition.js shows the room on that sheet.
+//   the WALL part stays on the building: the dark doorway you see when the door has gone, and the threshold;
+//   the BODY is the part that moves: the wooden frame, the two leaves on their hinges, and the PORTAL, a flat
+//       sheet that fills the opening. transition.js shows the room on that sheet.
 //
 // It faces +z. The middle of the doorstep is at 0, 0, 0, and the wall is the plane z = 0. Sizes are in metres.
 import * as T from '../traveller/vendor/three.module.js';
 
-// The opening is 0.94 wide and 2.08 tall. At 32 texture pixels to the metre that is 30 x 67 pixels, so the painted
-// leaf lies pixel for pixel, as the texture kits do.
-export const OPEN_W = 0.94, OPEN_H = 2.08;
-const CASE = 0.08, SILL = 0.05, HEAD = 0.1;            // the wooden casing: its sides, its foot and its top
+// The opening is 1.5 wide and 2.1 tall. At 32 texture pixels to the metre a leaf is 24 x 67 pixels, so the painted
+// leaves lie pixel for pixel, as the texture kits do.
+export const OPEN_W = 1.5, OPEN_H = 2.1;
+const SIDE = 0.14, SILL = 0.05, HEAD = 0.16;           // the frame: its sides, its foot and its top
+const CAP = 0.07, CAP_OUT = 0.07;                      // a board across the top of the frame, a little wider than it
 const HW = OPEN_W / 2, HH = OPEN_H / 2;                // the body is built round the middle of the opening
 const MID_Y = SILL + HH;                               // how high that middle is above the ground
-const LEAF_T = 0.06;                                   // a thick leaf: it has to read as a slab when it swings
+const LEAF_T = 0.06;                                   // thick leaves: they have to read as slabs when they swing
+const OUT = HW + SIDE;                                 // the outer edge of the frame
+const TOP = SILL + OPEN_H + HEAD;                      // the top of the frame, without the cap
+const FRAME_BACK = -0.09, FRAME_FRONT = 0.07;          // how deep the frame is, measured from the front of the leaves
+const BODY_Z = 0.11;                                   // the body rests this far out: its back just clear of the wall
+// How far the open leaves reach towards whoever looks at the door, measured from the middle of the body. The
+// camera the door flies up to must be able to see that near (see transition.js).
+export const REACH = HW + 0.1;
 
 // Every colour is a step of a row in palette/palette.json, dark to light.
 const ROW = {
   wood: ['#552C14', '#7A4520', '#A9682F', '#D39A56'],
-  green: ['#234F3C', '#2F6A50', '#3F8264', '#5A9C7C'],
-  stone: ['#7E7970', '#9A958C', '#ADA89E', '#C0BBB2'],
-  glass: ['#2A3A4A', '#34485A', '#54708A', '#8FB0C4'],
   brass: ['#7A5215', '#A87A22', '#D9A93A', '#F8DC7A'],
-  boards: ['#B8945F', '#CBAA7A', '#D8BA8E', '#E3CBA4'],
 };
 const INK = '#2E1C14';                                  // the darkest colour of the game, a very dark brown
 
 // What makes one door different from the next. A new door is one more entry here.
 export const STYLES = {
-  // the ticket office: warm wood, two panes you can nearly see through, a letter slot
-  wood: { leaf: ROW.wood, casing: ROW.wood, panes: true, slot: true, kick: false },
-  // the Lost & Found: heavy and painted, no glass, a brass plate at the foot where people kick it open
-  green: { leaf: ROW.green, casing: ROW.green, panes: false, slot: false, kick: true },
+  wood: { leaf: ROW.wood, frame: ROW.wood },
 };
 
-// ---------------------------------------------------------------- the texture: one 64 x 128 picture
-const AW = 64, AH = 128;
+// ---------------------------------------------------------------- the texture: one 128 x 128 picture
+const AW = 128, AH = 128;
 const R = { // areas in pixels: x, y, width, height
-  front: [1, 1, 30, 67], back: [33, 1, 30, 67],
-  caseLit: [1, 70, 6, 6], caseMid: [9, 70, 6, 6], caseShade: [17, 70, 6, 6], caseDark: [25, 70, 6, 6],
-  stoneTop: [1, 78, 6, 6], stoneFront: [9, 78, 6, 6], stoneSide: [17, 78, 6, 6], stoneUnder: [25, 78, 6, 6],
-  brassLit: [1, 86, 6, 6], brassMid: [9, 86, 6, 6], brassShade: [17, 86, 6, 6],
+  frontL: [1, 1, 24, 67], frontR: [27, 1, 24, 67], backL: [53, 1, 24, 67], backR: [79, 1, 24, 67],
+  lit: [1, 70, 6, 6], mid: [9, 70, 6, 6], shade: [17, 70, 6, 6], dark: [25, 70, 6, 6],
+  brassLit: [1, 78, 6, 6], brassMid: [9, 78, 6, 6], brassShade: [17, 78, 6, 6],
   ink: [33, 70, 6, 6], floor: [41, 70, 6, 6],
 };
 const px = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const fill = (g, r, c) => px(g, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2, c);   // one pixel over the edge, so nothing bleeds in
 
-// One side of the leaf. Light comes from the top left, as in the texture kits: a sunk panel is dark along its top
-// and left, and lit along its bottom and right.
-function paintLeaf(g, r, s, outside) {
-  const [x0, y0] = r, c = s.leaf;
+// One side of one leaf: a slab with two sunk panels. Light comes from the top left, as in the texture kits: a
+// sunk panel is dark along its top and left, and lit along its bottom and right. `meet` is the side on which this
+// leaf meets the other one (-1 its left edge, 1 its right edge): a dark line there keeps the two leaves apart.
+function paintLeaf(g, r, c, meet) {
+  const [x0, y0, w, h] = r;
   fill(g, r, c[2]);
-  px(g, x0, y0, 30, 1, c[3]); px(g, x0, y0, 1, 67, c[3]);                      // the lit edges of the slab
-  px(g, x0, y0 + 66, 30, 1, c[1]); px(g, x0 + 29, y0, 1, 67, c[1]);
-  const panel = (x, y, w, h, glass) => {
-    px(g, x0 + x, y0 + y, w, h, glass ? ROW.glass[0] : c[1]);
-    px(g, x0 + x, y0 + y, w, 1, c[0]); px(g, x0 + x, y0 + y, 1, h, c[0]);
-    px(g, x0 + x, y0 + y + h - 1, w, 1, c[3]); px(g, x0 + x + w - 1, y0 + y, 1, h, c[3]);
-    if (glass) {                                                               // a glint: a stair of lighter glass
-      for (let i = 0; i < 7; i++) px(g, x0 + x + 1 + i, y0 + y + h - 5 - i * 2, 2, 3, ROW.glass[1]);
-      for (let i = 0; i < 4; i++) px(g, x0 + x + 4 + i, y0 + y + h - 12 - i * 2, 2, 2, ROW.glass[2]);
-    }
+  px(g, x0, y0, w, 1, c[3]); px(g, x0, y0 + h - 1, w, 1, c[1]);
+  px(g, x0 + (meet > 0 ? w - 1 : 0), y0, 1, h, c[0]);
+  const panel = (x, y, pw, ph) => {
+    px(g, x0 + x, y0 + y, pw, ph, c[1]);
+    px(g, x0 + x, y0 + y, pw, 1, c[0]); px(g, x0 + x, y0 + y, 1, ph, c[0]);
+    px(g, x0 + x, y0 + y + ph - 1, pw, 1, c[3]); px(g, x0 + x + pw - 1, y0 + y, 1, ph, c[3]);
   };
-  const glass = s.panes;
-  panel(4, 4, 10, 21, glass); panel(16, 4, 10, 21, glass);                     // two tall ones at the top
-  panel(4, 29, 10, 17); panel(16, 29, 10, 17);                                 // two in the middle
-  panel(4, 50, 22, 12);                                                        // one wide one at the foot
-  if (s.slot && outside) { px(g, x0 + 11, y0 + 26, 8, 2, ROW.brass[2]); px(g, x0 + 12, y0 + 27, 6, 1, ROW.brass[0]); }
-  if (s.kick && outside) { px(g, x0 + 2, y0 + 58, 26, 7, ROW.brass[1]); px(g, x0 + 2, y0 + 58, 26, 1, ROW.brass[3]); px(g, x0 + 2, y0 + 64, 26, 1, ROW.brass[0]);
-    for (const x of [4, 25]) for (const y of [60, 62]) px(g, x0 + x, y0 + y, 1, 1, ROW.brass[0]); }
+  panel(4, 5, 16, 31); panel(4, 41, 16, 21);
 }
 function paint(s) {
   const canvas = document.createElement('canvas'); canvas.width = AW; canvas.height = AH;
   const g = canvas.getContext('2d');
   px(g, 0, 0, AW, AH, INK);
-  paintLeaf(g, R.front, s, true); paintLeaf(g, R.back, s, false);
-  fill(g, R.caseLit, s.casing[3]); fill(g, R.caseMid, s.casing[2]); fill(g, R.caseShade, s.casing[1]); fill(g, R.caseDark, s.casing[0]);
-  fill(g, R.stoneTop, ROW.stone[3]); fill(g, R.stoneFront, ROW.stone[2]); fill(g, R.stoneSide, ROW.stone[1]); fill(g, R.stoneUnder, ROW.stone[0]);
+  paintLeaf(g, R.frontL, s.leaf, 1); paintLeaf(g, R.frontR, s.leaf, -1);
+  paintLeaf(g, R.backL, s.leaf, -1); paintLeaf(g, R.backR, s.leaf, 1);        // seen from behind, left and right change places
+  fill(g, R.lit, s.frame[3]); fill(g, R.mid, s.frame[2]); fill(g, R.shade, s.frame[1]); fill(g, R.dark, s.frame[0]);
   fill(g, R.brassLit, ROW.brass[3]); fill(g, R.brassMid, ROW.brass[2]); fill(g, R.brassShade, ROW.brass[1]);
   fill(g, R.ink, INK); fill(g, R.floor, '#4A3020');
   return canvas;
@@ -94,7 +83,7 @@ function paint(s) {
 class Mesh {
   constructor() { this.pos = []; this.uv = []; this.idx = []; }
   vert(p, x, y) { this.pos.push(p[0], p[1], p[2]); this.uv.push(x / AW, 1 - y / AH); return this.pos.length / 3 - 1; }
-  // One flat polygon in a single colour. Corners go round anticlockwise, seen from outside.
+  // One flat polygon in a single colour.
   face(points, rect) {
     const ids = points.map((p) => this.vert(p, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2));
     for (let i = 1; i < ids.length - 1; i++) this.idx.push(ids[0], ids[i], ids[i + 1]);
@@ -124,59 +113,41 @@ class Mesh {
 }
 
 // ---------------------------------------------------------------- the wall part (stays on the building)
-// The stone surround leans: each side is wider at the foot than at the top, and the lintel has a low peak. That
-// slight lean is what gives the door its stance. Seen from the front, his left is +x.
-const OUT = HW + CASE;                                  // the outer edge of the casing, where the stone begins
-const TOP = SILL + OPEN_H + HEAD;                       // the top of the casing
-const SZ = 0.2;                                         // how far the stone stands out from the wall
-const BODY_Z = 0.11;                                    // the body rests this far out: its back just clear of the wall
 function buildWall(m) {
-  for (const s of [-1, 1]) {
-    const foot = [s * (OUT + 0.22), 0], head = [s * (OUT + 0.16), TOP];      // the outer edge: foot and top
-    const f = (pts, rect) => m.face(s > 0 ? pts : pts.slice().reverse(), rect);
-    // front, outer side, and the inner side you see once the door has gone
-    f([[s * OUT, 0, SZ], [foot[0], 0, SZ], [head[0], TOP, SZ], [s * OUT, TOP, SZ]], R.stoneFront);
-    f([[foot[0], 0, SZ], [foot[0], 0, 0], [head[0], TOP, 0], [head[0], TOP, SZ]], R.stoneSide);
-    f([[s * OUT, 0, 0], [s * OUT, 0, SZ], [s * OUT, TOP, SZ], [s * OUT, TOP, 0]], R.stoneSide);
-  }
-  // the lintel: a block with a peak in the middle, a little wider than the sides and further out from the wall
-  const lx = OUT + 0.22, ly0 = TOP, ly1 = TOP + 0.2, peak = TOP + 0.32, lz = SZ + 0.05;
-  m.face([[-lx, ly0, lz], [lx, ly0, lz], [lx, ly1, lz], [0, peak, lz], [-lx, ly1, lz]], R.stoneFront);
-  m.face([[-lx, ly1, lz], [0, peak, lz], [0, peak, 0], [-lx, ly1, 0]], R.stoneTop);
-  m.face([[0, peak, lz], [lx, ly1, lz], [lx, ly1, 0], [0, peak, 0]], R.stoneTop);
-  m.face([[-lx, ly0, 0], [lx, ly0, 0], [lx, ly0, lz], [-lx, ly0, lz]], R.stoneUnder);
-  m.face([[lx, ly0, lz], [lx, ly0, 0], [lx, ly1, 0], [lx, ly1, lz]], R.stoneSide);
-  m.face([[-lx, ly0, 0], [-lx, ly0, lz], [-lx, ly1, lz], [-lx, ly1, 0]], R.stoneSide);
-  // the door stone on the ground
-  m.block(-OUT - 0.3, 0, 0, OUT + 0.3, 0.05, 0.55, R.stoneSide, null, R.stoneSide, R.stoneSide, R.stoneTop, null);
   // the dark doorway, with a strip of floor at its foot so it reads as a way in and not as a black sheet
   m.face([[-OUT, 0, 0.004], [OUT, 0, 0.004], [OUT, TOP, 0.004], [-OUT, TOP, 0.004]], R.ink);
-  m.face([[-HW, 0.05, 0.006], [HW, 0.05, 0.006], [HW * 0.62, 0.5, 0.006], [-HW * 0.62, 0.5, 0.006]], R.floor);
+  m.face([[-HW, 0.05, 0.006], [HW, 0.05, 0.006], [HW * 0.7, 0.45, 0.006], [-HW * 0.7, 0.45, 0.006]], R.floor);
+  // the threshold: one wooden step
+  m.block(-OUT - 0.08, 0, 0, OUT + 0.08, 0.05, 0.4, R.shade, null, R.shade, R.shade, R.lit, null);
 }
 
-// ---------------------------------------------------------------- the body (moves): casing and leaf
+// ---------------------------------------------------------------- the body (moves): frame and leaves
 // Built round the middle of the opening, so that transition.js can steer it by that one point.
-function buildCasing(m, z0, z1) {
-  const c = [R.caseMid, R.caseDark, R.caseShade, R.caseShade, R.caseLit, R.caseDark];
-  m.block(-OUT, -HH - SILL, z0, -HW, HH + HEAD, z1, c[0], c[1], c[2], c[2], c[4], c[5]);     // left side
-  m.block(HW, -HH - SILL, z0, OUT, HH + HEAD, z1, c[0], c[1], c[2], c[2], c[4], c[5]);       // right side
-  m.block(-HW, HH, z0, HW, HH + HEAD, z1, c[0], c[1], null, null, null, c[5]);                // top
-  m.block(-HW, -HH - SILL, z0, HW, -HH, z1, c[0], c[1], null, null, c[4], null);              // foot
+function buildFrame(m) {
+  const z0 = FRAME_BACK, z1 = FRAME_FRONT;
+  m.block(-OUT, -HH - SILL, z0, -HW, HH + HEAD, z1, R.mid, R.dark, R.shade, R.shade, null, R.dark);      // left side
+  m.block(HW, -HH - SILL, z0, OUT, HH + HEAD, z1, R.mid, R.dark, R.shade, R.shade, null, R.dark);        // right side
+  m.block(-HW, HH, z0, HW, HH + HEAD, z1, R.mid, R.dark, null, null, null, R.dark);                      // top
+  m.block(-HW, -HH - SILL, z0, HW, -HH, z1, R.mid, R.dark, null, null, R.lit, null);                     // foot
+  const c = OUT + CAP_OUT, y = HH + HEAD;                                                                // the cap
+  m.block(-c, y, z0, c, y + CAP, z1 + 0.05, R.lit, R.dark, R.shade, R.shade, R.lit, R.dark);
 }
-// The leaf, built from its hinge: x runs from the hinge to the free edge, z = 0 is its front.
-function buildLeaf(m) {
-  const w = OPEN_W - 0.01, y0 = -HH + 0.005, y1 = HH - 0.005, zb = -LEAF_T;
-  m.painted([0, y0, 0], [w, y0, 0], [w, y1, 0], [0, y1, 0], R.front);
-  m.painted([w, y0, zb], [0, y0, zb], [0, y1, zb], [w, y1, zb], R.back);
-  m.block(0, y0, zb, w, y1, 0, null, null, R.caseShade, R.caseShade, R.caseLit, R.caseDark);
-  // the knob, on both sides: six corners, a waist and a low cap. Big on purpose, so a thumb can find it.
+// One leaf, built from its hinge. s = 1 is the left leaf (it reaches from its hinge towards +x), s = -1 the right
+// one. z = 0 is its front.
+function buildLeaf(m, s) {
+  const w = HW, y0 = -HH + 0.005, y1 = HH - 0.005, zb = -LEAF_T;
+  const x0 = Math.min(0, s * w), x1 = Math.max(0, s * w);
+  m.painted([x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0], s > 0 ? R.frontL : R.frontR);
+  m.painted([x1, y0, zb], [x0, y0, zb], [x0, y1, zb], [x1, y1, zb], s > 0 ? R.backL : R.backR);
+  m.block(x0, y0, zb, x1, y1, 0, null, null, R.shade, R.shade, R.lit, R.dark);
+  // a knob on both sides, near where the leaves meet: six corners, a waist and a low cap. Big on purpose.
   for (const side of [1, -1]) {
-    const kx = w - 0.13, ky = -0.06, base = side > 0 ? 0 : zb, ring = (rad, z) => Array.from({ length: 6 }, (_, i) => [kx + rad * Math.cos(i * Math.PI / 3), ky + rad * Math.sin(i * Math.PI / 3), base + side * z]);
+    const kx = s * (w - 0.11), ky = -0.06, base = side > 0 ? 0 : zb;
+    const ring = (rad, z) => Array.from({ length: 6 }, (_, i) => [kx + rad * Math.cos(i * Math.PI / 3), ky + rad * Math.sin(i * Math.PI / 3), base + side * z]);
     const neck = ring(0.028, 0), rim = ring(0.058, 0.045), cap = [kx, ky, base + side * 0.075];
     for (let i = 0; i < 6; i++) {
       const j = (i + 1) % 6, lit = i === 1 || i === 2 ? R.brassLit : i === 4 || i === 5 ? R.brassShade : R.brassMid;
-      const a = [neck[i], neck[j], rim[j], rim[i]], b = [rim[i], rim[j], cap];
-      m.face(side > 0 ? a : a.reverse(), R.brassShade); m.face(side > 0 ? b : b.reverse(), lit);
+      m.face([neck[i], neck[j], rim[j], rim[i]], R.brassShade); m.face([rim[i], rim[j], cap], lit);
     }
   }
 }
@@ -188,34 +159,39 @@ function assets(style) {
   const s = STYLES[style], map = new T.CanvasTexture(paint(s));
   map.colorSpace = T.SRGBColorSpace; map.magFilter = map.minFilter = T.NearestFilter; map.generateMipmaps = false;
   const material = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
-  const wall = new Mesh(), casing = new Mesh(), leaf = new Mesh();
-  buildWall(wall); buildCasing(casing, -0.09, 0.05); buildLeaf(leaf);
-  const a = { material, wall: wall.geometry(), casing: casing.geometry(), leaf: leaf.geometry(), sheet: new T.PlaneGeometry(OPEN_W, OPEN_H) };
+  const wall = new Mesh(), frame = new Mesh(), left = new Mesh(), right = new Mesh();
+  buildWall(wall); buildFrame(frame); buildLeaf(left, 1); buildLeaf(right, -1);
+  const a = { material, wall: wall.geometry(), frame: frame.geometry(), left: left.geometry(), right: right.geometry(), sheet: new T.PlaneGeometry(OPEN_W, OPEN_H) };
+  a.triangles = (a.wall.index.count + a.frame.index.count + a.left.index.count + a.right.index.count) / 3 + 2;
   cache.set(style, a);
   return a;
 }
 
 // makeDoor({ style }) gives:
 //   group     put this on the wall: position it at the doorstep and turn it to face out of the building
-//   body      the part that moves. Its resting place is body.home (a position) with no turn
-//   leaf      the hinge. setOpen(angle) turns it: 0 is shut, 1.75 (about 100 degrees) is wide open towards you
+//   body      the part that moves. Its resting place is `home` (a position), with no turn
+//   leaves    the two hinges, left and right. setOpen(angle) turns both: 0 is shut, and 1.75 (about 100 degrees)
+//             is wide open towards you
 //   portal    the sheet that fills the opening. Give it any material
-//   openW, openH   the size of the opening in metres
+//   openW, openH   the size of the opening in metres        reach   see REACH above
 export function makeDoor({ style = 'wood' } = {}) {
   const a = assets(style);
   const group = new T.Group();
   group.add(new T.Mesh(a.wall, a.material));
   const body = new T.Group();
   body.position.set(0, MID_Y, BODY_Z);
-  body.add(new T.Mesh(a.casing, a.material));
-  const leaf = new T.Group();
-  leaf.position.set(-HW + 0.005, 0, 0.0);
-  leaf.add(new T.Mesh(a.leaf, a.material));
-  body.add(leaf);
+  body.add(new T.Mesh(a.frame, a.material));
+  const left = new T.Group(), right = new T.Group();
+  left.position.set(-HW, 0, 0); left.add(new T.Mesh(a.left, a.material));
+  right.position.set(HW, 0, 0); right.add(new T.Mesh(a.right, a.material));
+  body.add(left, right);
   const portal = new T.Mesh(a.sheet, new T.MeshBasicMaterial({ color: INK }));
   portal.position.z = -0.085;
   body.add(portal);
   group.add(body);
-  const triangles = (a.wall.index.count + a.casing.index.count + a.leaf.index.count) / 3 + 2;
-  return { group, body, leaf, portal, style, triangles, openW: OPEN_W, openH: OPEN_H, home: body.position.clone(), setOpen(angle) { leaf.rotation.y = -angle; } };
+  return {
+    group, body, leaves: [left, right], portal, style, triangles: a.triangles,
+    openW: OPEN_W, openH: OPEN_H, reach: REACH, home: body.position.clone(),
+    setOpen(angle) { left.rotation.y = -angle; right.rotation.y = angle; },
+  };
 }

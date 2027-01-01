@@ -1,4 +1,5 @@
-// A page for trying the door: a piece of the station front with two doors, and the ticket office behind them.
+// A page for trying the door: three double doors at different places on the screen (one on the station front at
+// the back, one on a house in the middle, one on a house near the bottom), and the ticket office behind them.
 // Tap the ground and the traveller runs there. Tap a door and he runs to it and goes in. Tap again to come out.
 import * as T from '../traveller/vendor/three.module.js';
 import { makeTraveller, SETS, randomOutfit } from '../traveller/traveller.js';
@@ -43,14 +44,28 @@ lights(outside.scene);
   const ground = await sheet('ground/square-floor', 24, 40, 24, 40); ground.rotation.x = -Math.PI / 2; ground.position.set(0, 0, 14); s.add(ground);
   const wall = await sheet('buildings/brick-red', 24, 8, 4, 4); wall.position.set(0, 4, WALL_Z); s.add(wall);
   const base = await sheet('buildings/stone-base', 24, 1, 4, 1); base.position.set(0, 0.5, WALL_Z + 0.02); s.add(base);
-  for (const x of [-4.1, 0, 4.1]) { const w = await sheet('buildings/window', 1.125, 1.6875, 1.125, 1.6875); w.position.set(x, 2.0, WALL_Z + 0.03); s.add(w); }
-  for (const [x, z, yaw] of [[-3.2, -1.2, 0.6], [3.4, -0.4, -0.9], [2.6, 2.2, 2.4], [-2.8, 2.9, 1.2], [0.2, 4.2, 3.0], [3.3, 5.0, -2.2]]) person(s, randomOutfit(true, rnd), x, z, yaw);
+  for (const x of [-4.3, 0.6, 4.1]) { const w = await sheet('buildings/window', 1.125, 1.6875, 1.125, 1.6875); w.position.set(x, 2.0, WALL_Z + 0.03); s.add(w); }
+  for (const [x, z, yaw] of [[-3.0, -1.6, 0.6], [0.4, -2.0, -0.4], [2.9, 3.4, 2.4], [0.9, 6.0, 3.0], [-0.5, 0.9, 1.2]]) person(s, randomOutfit(true, rnd), x, z, yaw);
 }
-const doors = [makeDoor({ style: 'wood' }), makeDoor({ style: 'green' })];
-doors[0].group.position.set(-1.9, 0, WALL_Z); doors[1].group.position.set(1.9, 0, WALL_Z);
-for (const d of doors) outside.scene.add(d.group);
-const player = person(outside.scene, SETS[0], -0.6, 0.6, Math.PI);
-let runner = new Runner(player, { x: -0.6, z: 0.6, facing: Math.PI });
+// A small house: a front, two sides and a roof that slopes up away from us. Its door goes in the middle of the front.
+async function house(x, z, plaster, w = 3.3, h = 2.65, d = 1.5) {
+  const s = outside.scene;
+  const front = await sheet(plaster, w, h, 2, 2); front.position.set(x, h / 2, z); s.add(front);
+  for (const side of [-1, 1]) {
+    const p = await sheet(plaster, d, h, 2, 2); p.material.color.set('#d6cfc2');
+    p.rotation.y = side * Math.PI / 2; p.position.set(x + side * w / 2, h / 2, z - d / 2); s.add(p);
+  }
+  const slope = 0.3, len = d + 0.4;
+  const roof = await sheet('buildings/roof-tiles', w + 0.4, len, 2, 1.5); roof.rotation.x = -Math.PI / 2 + slope;
+  roof.position.set(x, h + Math.sin(slope) * len / 2 - 0.05, z + 0.2 - Math.cos(slope) * len / 2); s.add(roof);
+}
+// where the three doors are: the doorstep, on the ground
+const SPOTS = [[-1.7, WALL_Z], [1.5, 0.2], [-1.1, 4.7]];
+await house(SPOTS[1][0], SPOTS[1][1], 'buildings/plaster-blue');
+await house(SPOTS[2][0] - 0.4, SPOTS[2][1], 'buildings/plaster-rose');
+const doors = SPOTS.map(([x, z]) => { const d = makeDoor(); d.group.position.set(x, 0, z + 0.01); outside.scene.add(d.group); return d; });
+const player = person(outside.scene, SETS[0], 0.4, 2.6, Math.PI);
+let runner = new Runner(player, { x: 0.4, z: 2.6, facing: Math.PI });
 runner.speed = 4;                                          // the run picked for the game
 
 // ---------------------------------------------------------------- inside: the ticket office, seen over the shoulder
@@ -97,9 +112,10 @@ function layout() {
   cam.position.set(0, dist * 0.55, dist * 0.85); cam.lookAt(0, -0.6, 0); cam.updateProjectionMatrix();
   inside.camera.aspect = gw / gh; inside.camera.updateProjectionMatrix();
   for (const m of moves) m.setSize(gw, gh);
-  document.getElementById('help').textContent = `Tap the ground to run there. Tap a door to go in, and tap again to come out. Shown as an iPhone 15, ${gw} wide, each game pixel 3 x 3 on the phone.`;
+  document.getElementById('help').textContent = `Tap the ground to run there. Tap any of the three doors to go in, and tap again to come out. Shown as an iPhone 15, ${gw} wide, each game pixel 3 x 3 on the phone.`;
 }
 addEventListener('resize', layout); layout();
+for (const m of moves) m.prepare();                        // so that the first move does not stutter
 
 // ---------------------------------------------------------------- taps
 const ray = new T.Raycaster(), ndc = new T.Vector2(), hit = new T.Vector3(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), v = new T.Vector3();
@@ -109,20 +125,22 @@ canvas.addEventListener('pointerdown', (e) => {
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   // a door? Its opening, a little generous, as it lies on the screen
-  for (let i = 0; i < doors.length; i++) {
+  for (let i = doors.length - 1; i >= 0; i--) {                // the nearest door first
     const d = doors[i], p = d.group.position;
-    const a = v.set(p.x - 0.75, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 0.75, 2.6, p.z).project(outside.camera);
+    const a = v.set(p.x - 1.0, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 1.0, 2.6, p.z).project(outside.camera);
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) { heading = i; runner.goTo(p.x, p.z - 0.4); return; }
   }
   ray.setFromCamera(ndc, outside.camera);
-  if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(9, hit.z))); }
+  if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(8, hit.z))); }
 });
 function comeOut() {
   const p = active.door.group.position;
-  runner = new Runner(player, { x: p.x, z: p.z + 0.05, facing: 0 });
-  runner.speed = 4;
-  player.group.visible = false; heading = null;
-  active.leave();
+  heading = null;
+  // he is back outside when the door has shut: just in front of it, and on his way
+  active.leave().then(() => {
+    runner = new Runner(player, { x: p.x, z: p.z + 0.5, facing: 0 });
+    runner.speed = 4; player.group.visible = true; runner.goTo(p.x, p.z + 1.5);
+  });
 }
 document.getElementById('slow').addEventListener('click', (e) => { slow = !slow; e.target.classList.toggle('on', slow); });
 
@@ -132,12 +150,10 @@ function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * (slow ? 0.15 : 1); last = now;
   runner.update(dt);
   if (heading !== null && active.state === 'outside') {
-    // The move starts while he is still on his way: about a third of a second before he reaches the doorway.
+    // The move starts as he runs in through the doorway, and that is where he goes out of sight.
     const p = doors[heading].group.position;
-    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 1.3) { active = moves[heading]; active.enter(); }
+    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5) { active = moves[heading]; player.group.visible = false; active.enter(); }
   }
-  if (active.state === 'entering' && runner.z < WALL_Z + 0.2) player.group.visible = false;
-  if (active.state === 'leaving' && active.progress < 0.5 && !player.group.visible) { player.group.visible = true; runner.goTo(runner.x, WALL_Z + 1.6); }
   if (active.state === 'inside' && heading !== null) { heading = null; runner.stop(); }
   active.update(dt);
   active.render();

@@ -1,48 +1,39 @@
 # The door
 
-A building's door, and the move that takes the player inside: the door flies to the camera, swings open, and
-the frame passes the edges of the screen. Half a second, with the three parts overlapping. Leaving is the same
-move backwards.
+A wooden double door in a wooden frame, and the move that takes the player inside: the door flies to the
+camera, its two leaves swing open, and the frame passes the edges of the screen. Half a second. Leaving is the
+same move backwards.
 
-Open `door/index.html` from a local web server to try it. Tap the ground to run, tap a door to go in, tap again
-to come out. "Slow motion" plays the move at 0.15 speed.
+Open `door/index.html` from a local web server to try it. There are three doors, at three places on the screen.
+Tap the ground to run, tap a door to go in, tap again to come out. "Slow motion" plays the move at 0.15 speed.
 
 ## What is here
 
 | File | What it is |
 | --- | --- |
-| `door.js` | The model. `makeDoor({ style })` |
+| `door.js` | The model. `makeDoor()` |
 | `transition.js` | The move. `new DoorTransition({ ... })` |
-| `demo.js`, `index.html` | A test page: a station front with two doors, and a ticket office behind them |
+| `demo.js`, `index.html` | A test page: a station front and two houses, and a ticket office behind the doors |
 
 ## The model
 
 Built the same way as the travellers: every corner placed by hand, flat shading, one small painted picture
-(64 x 128) per style with nearest-pixel sampling, no outlines, no smoothing. 123 triangles.
+(128 x 128) with nearest-pixel sampling, no outlines, no smoothing. 154 triangles. The opening is 1.5 m wide and
+2.1 m tall. Each leaf is painted pixel for pixel at 32 pixels to the metre (24 x 67): a slab with two sunk
+panels, and a brass knob where the leaves meet. Colours come from the wood and brass rows in
+`palette/palette.json`.
 
-What gives it its look:
-
-- The stone surround leans: it is wider at the foot than at the top, and the lintel has a low peak. No line is
-  exactly upright, so it reads as built by hand.
-- The knob is one big six-cornered brass knob, far too large for a real door. It is the part you see when the
-  door is 30 pixels tall.
-- The leaf is painted pixel for pixel at 32 pixels to the metre (30 x 67), with the light from the top left, like
-  the wall textures it sits in.
-- Colours come from the rows in `palette/palette.json` (wood, green, stone, glass, brass). No black, no grey.
-
-The door has two parts. The stone surround, the step and the dark doorway belong to the wall and stay where
-they are. The wooden casing with the leaf on its hinge is `door.body`: that is the part that flies.
+The door has two parts. The dark doorway and the threshold belong to the wall and stay where they are. The
+frame with the two leaves on their hinges is `door.body`: that is the part that flies.
 
 ```js
-import { makeDoor, STYLES } from './door/door.js';
+import { makeDoor } from './door/door.js';
 
-const door = makeDoor({ style: 'wood' });   // 'wood' (glass panes, letter slot) or 'green' (solid, brass kick plate)
+const door = makeDoor();
 door.group.position.set(x, 0, wallZ);       // doorstep centre on the ground, wall plane at z = wallZ, facing +z
 scene.add(door.group);
-door.setOpen(angle);                        // 0 is shut. The hinge is on the left, and the leaf swings outwards
+door.setOpen(angle);                        // 0 is shut. Both leaves swing outwards, towards whoever looks at it
 ```
-
-A new style is one more entry in `STYLES`: its colours, and whether it has glass, a letter slot or a kick plate.
 
 ## The move
 
@@ -56,6 +47,7 @@ const move = new DoorTransition({
   duration: 0.5,
 });
 move.setSize(gameWidth, gameHeight);   // in game pixels. Call again when the screen changes
+move.prepare();                        // once, when both scenes are built: the first move then does not stutter
 
 await move.enter();    // resolves when the room fills the screen
 await move.leave();    // resolves when the door is shut again
@@ -67,24 +59,38 @@ move.render();         // draws the outside, the room, or the move, whichever it
 
 `move.state` is `'outside'`, `'entering'`, `'inside'` or `'leaving'`.
 
-How the room gets into the doorway: while the door moves, the room is drawn into a picture the size of the
-screen, and the sheet that fills the door opening shows that picture pixel for pixel at the place where it is
-on screen. So the room does not slide or scale inside the door. The door is a hole onto the room as it will be
-when the move ends, and the last frame of the move is exactly the first frame of the room.
+### The door can be anywhere
 
-The timing, as shares of the half second (in `transition.js`):
+The move works out where the door is on the screen from the door and the camera, on every frame. So the door
+can be on any wall, at any place on the screen, near or far, and the camera may even move while the move plays.
+Nothing about the place is written into the move.
 
-| Part | From | To |
-| --- | --- | --- |
-| The door flies to the middle of the screen | 0 | 0.45 |
-| The leaf swings open | 0.3 | 0.7 |
-| The casing passes the edges of the screen | 0.7 | 1 |
+While it flies, the door is drawn in front of everything else outside, so a roof or a figure between the door
+and the camera does not hide it. Hide the figure who goes in when the move starts, and show the one who comes
+out when it is over.
 
-Nothing is made new from one frame to the next while the move plays.
+### What makes it smooth
+
+- It is one movement, not three in a row. The door sets off gently, is at full speed after a quarter of the
+  move, and keeps that speed until it is past the camera. It never waits in the middle.
+- The door comes nearer by the same share every moment, so on the screen it grows evenly. It does not seem to
+  brake as it gets close.
+- Sliding to the middle, turning to face the camera and opening all start and end without a jolt, and they
+  overlap: the leaves are already opening as the door sets off.
+- The room drifts about half a metre closer while you go in, and comes to rest exactly as the frame leaves the
+  screen. So the move ends softly, not with a cut. (`push`, in metres. 0 keeps the room still.)
+- `prepare()` builds the shaders and loads the pictures beforehand, so none of that happens in the middle of
+  the first move.
+- Nothing is made new from one frame to the next while the move plays.
+
+### How the room gets into the doorway
+
+While the door moves, the room is drawn into a picture the size of the screen, and the sheet that fills the
+door opening shows that picture pixel for pixel at the place where it is on screen. The door is a hole onto the
+room, and the last frame of the move is the first frame of the room.
 
 ## Checked
 
 In a simulated phone browser at 393 x 852, 360 x 640, 360 x 780 and 440 x 956 game pixels (each game pixel
-3 x 3): the picture is the exact size, the move runs in and out, and there are no errors. Not yet tried on a
-real phone. The room picture uses a half-float render target, which the simulated browser supports; an iPhone
-has still to confirm it.
+3 x 3): the picture is the exact size, the move runs in and out from all three doors, and there are no errors.
+The room seen through the door matches the room drawn directly. Not yet tried on a real phone.
