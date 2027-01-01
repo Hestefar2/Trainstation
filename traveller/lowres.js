@@ -135,8 +135,16 @@ function button(label, x, y, w, h, on, action) {
 
 // ---------------------------------------------------------------- size: fixed width, height follows the phone's shape
 function resize() {
-  const cw = window.innerWidth || 390, ch = window.innerHeight || 844;
-  H = Math.max(240, Math.round((W * ch) / cw));
+  // The picture is never squeezed: its pixels are always square. On a phone held upright it fills the screen.
+  // In a window that is not phone shaped (a computer, a phone on its side) it keeps a phone's shape, with black at the sides.
+  const vw = document.documentElement.clientWidth || window.innerWidth || 390, vh = document.documentElement.clientHeight || window.innerHeight || 844;
+  let ratio = vh / vw;                                   // how tall the window is for its width
+  if (ratio < 16 / 9) ratio = 19.5 / 9;                  // too wide: show a 19.5:9 phone shape
+  if (ratio > 22 / 9) ratio = 22 / 9;                    // too tall: stop at the tallest phone shape
+  const cw = Math.min(vw, vh / ratio), ch = cw * ratio;
+  screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
+  screen.style.left = (vw - cw) / 2 + 'px'; screen.style.top = (vh - ch) / 2 + 'px';
+  H = Math.round((W * ch) / cw);
   screen.width = W; screen.height = H;
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -153,6 +161,7 @@ function resize() {
   }
 }
 window.addEventListener('resize', resize);
+new ResizeObserver(resize).observe(document.documentElement);   // also when the page's frame changes size without a window resize
 
 // ---------------------------------------------------------------- touch: drag turns them, a tap presses a drawn button
 let yaw = -0.5, drag = null;
