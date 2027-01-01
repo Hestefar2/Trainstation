@@ -1,0 +1,277 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "setts-fan": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the main floor of the square: setts laid in scales"
+  },
+  "setts-fan-mossy": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the same stones with moss and grass in the joints; fits against setts-fan on every side"
+  },
+  "setts-rows": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "small stones in rows, in mixed colours"
+  },
+  "slabs": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "big pale stones for wide walks"
+  },
+  "path-lane": {
+   "w": 64,
+   "h": 128,
+   "metres_wide": 2.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a path 2 metres wide of big pale stones"
+  },
+  "border-across": {
+   "w": 128,
+   "h": 9,
+   "metres_wide": 4.0,
+   "metres_tall": 0.28125,
+   "repeat": "sideways",
+   "use": "a row of yellow stones to edge a path that runs left to right"
+  },
+  "border-along": {
+   "w": 9,
+   "h": 128,
+   "metres_wide": 0.28125,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a row of yellow stones to edge a path that runs up and down"
+  },
+  "border-corner": {
+   "w": 9,
+   "h": 9,
+   "metres_wide": 0.28125,
+   "metres_tall": 0.28125,
+   "repeat": "no",
+   "use": "one yellow stone where two borders meet"
+  },
+  "grass": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "lawn"
+  },
+  "grass-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of a lawn, laid over the stones"
+  },
+  "grass-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of a lawn, laid over the stones"
+  },
+  "grass-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of a lawn, laid over the stones"
+  },
+  "grass-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of a lawn, laid over the stones"
+  },
+  "grass-corner-top-left": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the top-left corner of a lawn"
+  },
+  "grass-corner-top-right": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the top-right corner of a lawn"
+  },
+  "grass-corner-bottom-left": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the bottom-left corner of a lawn"
+  },
+  "grass-corner-bottom-right": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the bottom-right corner of a lawn"
+  },
+  "grass-patch-small": {
+   "w": 20,
+   "h": 20,
+   "metres_wide": 0.625,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "grass growing up between the stones"
+  },
+  "grass-patch-large": {
+   "w": 36,
+   "h": 36,
+   "metres_wide": 1.125,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "grass growing up between the stones"
+  },
+  "tuft-a": {
+   "w": 20,
+   "h": 18,
+   "metres_wide": 0.625,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a tuft of long grass"
+  },
+  "tuft-b": {
+   "w": 16,
+   "h": 14,
+   "metres_wide": 0.5,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "a small tuft of long grass"
+  },
+  "tuft-c": {
+   "w": 26,
+   "h": 20,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a wide tuft of long grass"
+  },
+  "flowers-white": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "daisies"
+  },
+  "flowers-yellow": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "dandelions"
+  },
+  "flowers-blue": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "small blue flowers"
+  },
+  "leaves-a": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "leaves-b": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "leaves-c": {
+   "w": 14,
+   "h": 14,
+   "metres_wide": 0.4375,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "pebbles": {
+   "w": 24,
+   "h": 20,
+   "metres_wide": 0.75,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "small loose stones"
+  },
+  "loose-setts": {
+   "w": 44,
+   "h": 28,
+   "metres_wide": 1.375,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "setts on their own, where the paving breaks up into the grass"
+  },
+  "loose-slabs": {
+   "w": 56,
+   "h": 40,
+   "metres_wide": 1.75,
+   "metres_tall": 1.25,
+   "repeat": "no",
+   "use": "pale stones on their own"
+  },
+  "puddle": {
+   "w": 46,
+   "h": 30,
+   "metres_wide": 1.4375,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "a puddle"
+  },
+  "manhole": {
+   "w": 22,
+   "h": 22,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "an iron cover"
+  },
+  "drain": {
+   "w": 20,
+   "h": 14,
+   "metres_wide": 0.625,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "a drain"
+  }
+ }
+}

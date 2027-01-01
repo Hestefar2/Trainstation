@@ -35,3 +35,30 @@ Show them with nearest-pixel sampling, no smoothing and no smaller copies (mipma
     python3 tools/sheet.py . <a .ttf font> all-textures.png
 
 Needs Python with Pillow and numpy.
+
+## The ground kit for the station square (`ground/`)
+
+A second, more detailed round, made only for the floor of the square. `ground/all-pieces.png` shows every piece and
+`ground/ground.json` lists them.
+
+- Stone fields that repeat: `setts-fan` (setts laid in scales), `setts-fan-mossy` (the same stones overgrown; it fits
+  against `setts-fan` on every side), `setts-rows`, `slabs`, and `grass`.
+- A path: `path-lane` (2 metres wide), with `border-across`, `border-along` and `border-corner` to edge it in yellow
+  stones.
+- Lawn edges that are laid over the stones: `grass-edge-*` for the four sides and `grass-corner-*` for the corners.
+- Natural details to scatter: grass patches, tufts, flowers, leaves, pebbles, loose stones, a puddle, and an iron
+  cover and a drain.
+
+Scale: 32 texture pixels are one metre. The view is the one of the traveller test with 60 travellers, where a
+traveller in the middle of the screen is about 90 game pixels tall and a texture pixel is about 2 game pixels wide
+(6 real pixels on an iPhone 15).
+
+Pieces that lie on top of others have pixels that are either there or not there. They are laid pixel for pixel, never
+scaled or turned, so the light stays at the top left.
+
+`ground/square-floor.png` is the whole floor of the square put together from the kit by `tools/square_floor.py`.
+`tools/square-view.js` is the try-out scene behind the pictures (it needs the traveller code beside it).
+
+    python3 tools/ground.py ground
+    python3 tools/square_floor.py ground ground/square-floor.png
+    python3 tools/ground_sheet.py ground <a .ttf font> ground/all-pieces.png
