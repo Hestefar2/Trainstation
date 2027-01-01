@@ -11,18 +11,8 @@ const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
-// Two ways to draw edges. Hard: no smoothing, every edge is a plain stair-step. Soft: the graphics chip checks
-// several points inside each pixel on the edge of a shape and blends them (the same "soft edges" as in the lobby test).
-// Each needs its own renderer, because the choice is made when a renderer is created. The soft one is only made
-// when it is first asked for.
-const renderers = { hard: new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false }) };
-let edges = 'soft', renderer = renderers.hard;
-function setEdges(kind) {
-  edges = kind;
-  if (!renderers[kind]) renderers[kind] = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true });
-  renderer = renderers[kind];
-  renderer.setSize(W, viewH, false);
-}
+// Hard edges: no smoothing of any kind. Every edge is a plain stair-step, and that is the look of the game.
+const renderer = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
 const scene = new T.Scene();
 scene.background = new T.Color(0xd9c7a3);
 scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
@@ -53,7 +43,7 @@ scene.add(row);
 // what the page can show: sets 1 to 3, the same three wearing faces 4 to 6, and sets 4 to 6
 const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
 let outfits = PAGES.second(), which = 'second';
-let shown = [], crowd = true;
+let shown = [], crowd = false;
 function show() {
   row.clear();
   row.rotation.y = 0;
@@ -221,8 +211,8 @@ function resize() {
   screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
   screen.width = W; screen.height = H;
   measure();
-  // the travellers get what the list and the buttons leave. The crowd has no list and two rows of buttons.
-  viewH = crowd ? H - (2 * (BTN + 4) + 6) : H - (listH + 4 * (BTN + 4) + 8);
+  // the travellers get what the list and the buttons leave. The crowd has no list and one row of buttons.
+  viewH = crowd ? H - (BTN + 4 + 6) : H - (listH + 4 * (BTN + 4) + 8);
   renderer.setSize(W, viewH, false);
   camera.aspect = W / viewH;
   if (crowd) {                           // look down on the crowd from above the near end
@@ -267,13 +257,12 @@ function frame() {
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
   text(crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
-  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels, ${edges} edges`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
+  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
   if (crowd) {
     buttonRow(y, BTN, [['New crowd', false, () => { show(); }], ['Back to the three', false, () => { crowd = false; show(); resize(); }]]);
-    y += BTN + 4;
   } else {
     drawList(viewH + 4);
     y = viewH + 4 + listH + 4;
@@ -284,16 +273,13 @@ function frame() {
       ['Mix as players', which === 'mixp', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); which = 'mixp'; show(); }]]);
     y += BTN + 4;
     const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
-    buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second'), ['Far', far, () => { far = !far; resize(); }]]);
+    buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second')]);
     y += BTN + 4;
+    buttonRow(y, BTN, [['Far', far, () => { far = !far; resize(); }], ['Crowd', false, () => { crowd = true; show(); resize(); }]]);
   }
-  const last = [['Hard edges', edges === 'hard', () => setEdges('hard')], ['Soft edges', edges === 'soft', () => setEdges('soft')]];
-  if (!crowd) last.unshift(['Crowd', false, () => { crowd = true; show(); resize(); }]);
-  buttonRow(y, BTN, last);
   requestAnimationFrame(frame);
 }
-setEdges(edges);
 show();
 resize();
 requestAnimationFrame(frame);
-window.__viewer = { setEdges, setCrowd: (on) => { crowd = on; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setCrowd: (on) => { crowd = on; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
