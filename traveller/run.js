@@ -23,8 +23,8 @@
 //                                     every frame. This is the one the game uses. runner.walking = true makes
 //                                     him walk, false makes him run. It can be changed in the middle of a step.
 //
-// He can also be given any speed: runner.speed = metres a second, from SLOWEST to FASTEST, at any moment. Up to
-// WALK_LIMIT he walks, above it he runs. The steps are made to fit the speed (gaitForSpeed below): slower is
+// He can also be given any speed: runner.speed = metres a second, from SLOWEST to FASTEST, at any moment. Under
+// WALK_LIMIT he walks, from there on he runs. The steps are made to fit the speed (gaitForSpeed below): slower is
 // shorter, fewer and calmer steps, faster is longer and quicker ones. Set back to null, he walks or runs at
 // the walk's or the run's own speed again.
 //
@@ -118,40 +118,67 @@ function gaitAt(pace, out) {
 }
 const MIXED = { ...RUN }, TUNED = { ...RUN };
 
-// He can be given any speed (runner.speed, in metres a second). Up to WALK_LIMIT he walks, above it he runs.
-export const WALK_LIMIT = 1.5, SLOWEST = 0.3, FASTEST = 4;
+// He can be given any speed (runner.speed, in metres a second). Under WALK_LIMIT he walks, from there on he runs.
+export const WALK_LIMIT = 4, SLOWEST = 0.3, FASTEST = 6;
+const lerp = (a, b, t) => a + (b - a) * t;
 // The numbers of a gait for another speed than its own, written into `out`. Slower is shorter steps and fewer
 // of them, a foot that is on the ground for more of the time, and less of everything else: less lean, less
-// bounce, smaller swings of the arms. Faster is the other way round.
+// bounce, smaller swings of the arms. Faster is the other way round, as far as the legs reach. Beyond that
+// only the steps get quicker.
 function gaitForSpeed(G, speed, out) {
   if (speed === G.speed) return G;
-  const q = speed / G.speed, len = Math.sqrt(q), less = Math.min(q, len);
   const w = clamp((G.ground - RUN.ground) / (WALK.ground - RUN.ground), 0, 1);      // 0 for the run, 1 for the walk
-  const bob = q > 1 ? 1 + (len - 1) * w : less;       // a faster walk bobs more, a faster run does not: it is flatter
+  // (above WALK_LIMIT the run is as it is at WALK_LIMIT, with quicker steps and more of each step in the air)
+  const q = Math.min(speed, WALK_LIMIT) / G.speed, len = Math.sqrt(q), less = Math.min(q, len);
+  const far = q > 1 ? 1 - Math.exp(-(len - 1) / 0.28) : 0;     // the walk: 0 at its own speed, and close to 1 where the legs reach no further
+  const brisk = w * smooth((q - 1.5) / 1.5);                   // the walk, far above its own speed: a hurried walk
   for (const k in G) out[k] = G[k];
   out.speed = speed;
-  // (a faster step is longer mostly behind him: a foot put down far in front would pull the hips down with a bump)
-  out.ahead = G.ahead * (q > 1 ? Math.sqrt(len) : len); out.behind = G.behind * len;
+  // (a faster step is longer mostly behind him: a foot put down far in front would pull the hips down with a
+  // bump. The run's steps grow with the speed. The walk's steps grow until the legs reach no further.)
+  out.ahead = G.ahead * (q > 1 ? lerp(Math.sqrt(len), 1 + 0.25 * far, w) : len);
+  out.behind = G.behind * (q > 1 ? lerp(len, 1 + 0.4 * far, w) : len);
   // (slow, a foot is down for more of the time. Fast, the walk has both feet down for less of it, and the run stays as it is.)
   out.ground = clamp(G.ground + (q < 1 ? 0.12 - 0.05 * w : 0.07 * w) * (1 - q), 0.3 + 0.25 * w, 0.46 + 0.24 * w);
+  if (speed > WALK_LIMIT) out.ground = Math.max(0.28, out.ground - 0.03 * (speed - WALK_LIMIT) * (1 - w));
   out.cadence = (speed * out.ground) / (out.ahead + out.behind);
   // (faster, the heel comes up higher behind him but the knee no higher in front: higher, it pushes out through a skirt in a turn)
   out.kick = G.kick * len; out.knee = G.knee * Math.min(1, len);
+  // (A faster walk bobs more, as its steps are longer. But quick steps must be small bobs, or he shakes. A
+  // faster run does not bob more: it is flatter.)
+  const bob = q > 1 ? lerp(1, Math.min(len, BOB_RATE / (out.cadence * G.bounce)), w) : less;
   // (he bobs less or more, but the top of each bob stays where it is: any higher and the leg he stands on
   // would be too short for a moment as he passes over it, and the hips would hop)
   out.bounce = G.bounce * bob; out.crouch = G.crouch - G.bounce + out.bounce; out.nod = G.nod * bob;
-  out.leanBody = G.leanBody * Math.min(q, len);
+  // (the walk with longer steps and smaller bobs: he stays low enough to reach the foot in front all the time, with the knees bent)
+  if (q > 1) out.crouch = lerp(out.crouch, Math.max(out.crouch, G.crouch + G.bounce + LOW_FOR_REACH * (out.ahead * out.ahead - G.ahead * G.ahead) - out.bounce), w);
+  out.leanBody = lerp(G.leanBody * Math.min(q, len), 0.12, brisk);
   // (faster, he brakes harder into a turn, with the hips low and a thigh up in front: it may come up a little
   // less far, or the knee shows through the front of a full skirt)
-  out.thighCut = 0.07 * clamp((q - 1) / 0.1, 0, 1);
-  out.hipTurn = G.hipTurn * len; out.shoulderTurn = G.shoulderTurn * Math.min(1, len); out.hipTilt = G.hipTilt * len;
+  out.thighCut = 0.07 * clamp((q - 1) / 0.1, 0, 1) + 0.05 * clamp(speed - WALK_LIMIT, 0, 1) * (1 - w);
+  const hip = q > 1 ? lerp(len, 1 + 0.5 * far, w) : len;
+  out.hipTurn = G.hipTurn * hip; out.shoulderTurn = G.shoulderTurn * Math.min(1, len); out.hipTilt = G.hipTilt * hip;
   // (faster, the arms swing as they do at the gait's own speed: any more and a forearm goes into the chest)
   const arm = Math.min(1, len);
   out.armSwing = G.armSwing * arm; out.armBack = G.armBack * arm; out.elbowPump = G.elbowPump * Math.min(1, len);
   // (from a higher speed he brakes for longer, and would rock back further: far enough to put his chin in his collar)
   if (q > 1) out.leanPush = G.leanPush / len;
+  // (and above WALK_LIMIT he rocks back less still as he brakes: with the hips tipped back, a leg in front of
+  // him shows through the front of a skirt)
+  if (speed > WALK_LIMIT) { const calm = 1 - 0.5 * clamp((speed - WALK_LIMIT) / 0.5, 0, 1) * (1 - w); out.leanPush *= calm; }
+  // The hurried walk: the elbows bend and the arms pump, as straight arms cannot swing that quickly. And he
+  // sets off, stops and turns nearly as sharply as the run does.
+  if (brisk > 0) {
+    out.elbow = lerp(out.elbow, 1.15, brisk); out.armSwing = lerp(out.armSwing, 0.5, brisk); out.armBack = lerp(out.armBack, 0.12, brisk);
+    out.elbowPump = lerp(out.elbowPump, 0.22, brisk);
+    for (const k of SHARP) out[k] = lerp(G[k], RUN[k], 0.8 * brisk);
+  }
   return out;
 }
+const BOB_RATE = 0.03;        // the walk above its own speed: a bob times the steps a second is never more than this
+const BOB_MOST = 0.05;        // and the same for everyone at every speed (the plain walk and run stay under it)
+const LOW_FOR_REACH = 0.9;    // how much lower the hips must be for a foot put down further in front (metres for each square metre)
+const SHARP = ['accel', 'brake', 'turn', 'maxTurn'];
 // A legs part can ask for lower knees and heels (`knee` and `kick` in its gait). That is for the run. The walk
 // hardly lifts the feet, so there everyone lifts them the same.
 const liftShare = (share, pace) => (pace >= 1 ? share : 1 + (share - 1) * Math.max(0, pace));
@@ -350,6 +377,10 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
   hips.rotation.set(hipsPitch, hipsYaw, sway + bank);
   const hipX = run * G.shift * side * held - HIP * Math.sin(bank), hipZ = HIP * Math.sin(tilt);
   let hipY = HIP - sink * (G.crouch + G.bounce * bob) - dip;
+  // Very quick steps (a high speed, or the short steps of a narrow skirt) must be small bobs, or he shakes.
+  // The lowest point of each bob stays where it is, so the legs still reach the floor.
+  const most = (BOB_MOST * gait.stride) / G.cadence;
+  if (most < G.bounce) hipY = HIP - sink * (G.crouch + G.bounce - most + most * bob) - dip;
 
   const width = HIP_X * (1 - G.narrow * run);
   const fL = feet ? feet.L : footAt(G, pace, uL, run, gait, width, STEADY_L);
@@ -413,7 +444,7 @@ export class Runner {
     this.walking = false;                             // set this to true and he walks, to false and he runs. At any moment.
     this.pace = 1;                                    // where he is between the walk (0) and the run (1): it follows `walking`
     this.mixed = { ...RUN };                          // the numbers of a pace in between, while he changes
-    // Set this to a speed in metres a second and he moves at that speed: walking up to WALK_LIMIT, running
+    // Set this to a speed in metres a second and he moves at that speed: walking under WALK_LIMIT, running
     // above it (`walking` is then not looked at). Left at null, he walks or runs at the walk's or the run's own speed.
     this.speed = null;
     this.spedFor = null; this.top = 0; this.tuned = { ...RUN };
@@ -440,7 +471,7 @@ export class Runner {
   stop() { this.target = null; }
   get moving() { return this.target !== null || Math.hypot(this.vx, this.vz) > 0.001; }
   // the pace he should be at: the walk (0) or the run (1)
-  paceWanted() { return this.speed === null ? (this.walking ? 0 : 1) : this.speed <= WALK_LIMIT ? 0 : 1; }
+  paceWanted() { return this.speed === null ? (this.walking ? 0 : 1) : this.speed < WALK_LIMIT ? 0 : 1; }
   // take the numbers of the pace and the speed he is at: G, and how much of a part's lower knees and heels applies
   tune() {
     const base = gaitAt(this.pace, this.mixed);

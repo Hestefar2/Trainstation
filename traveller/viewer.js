@@ -5,7 +5,7 @@
 // stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, SETS_2, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
-import { Runner, RUN_SPEED, WALK_SPEED, WALK_LIMIT } from './run.js';
+import { Runner, WALK_SPEED, WALK_LIMIT } from './run.js';
 import { FONT_DATA } from './fonts.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -47,10 +47,10 @@ const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map(
 let outfits = PAGES.first(), which = 'first';
 let shown = [], crowd = false;
 // the run: one traveller on the floor. Tap the floor and he goes there, at the speed picked with Slower and
-// Faster. Up to WALK_LIMIT he walks, above it he runs.
+// Faster. Under WALK_LIMIT he walks, from there on he runs.
 const RUN_SETS = [...SETS, ...SETS_2];
-const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.25, 1.5, 1.8, 2.2, RUN_SPEED, 3.2, 4];   // metres a second
-let running = false, runner = null, runIndex = 0, slow = false, runFar = false, speedAt = SPEEDS.indexOf(RUN_SPEED);
+const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.5, 2, 2.5, 3, 3.5, WALK_LIMIT, 5, 6];   // metres a second
+let running = false, runner = null, runIndex = 0, slow = false, runFar = false, speedAt = SPEEDS.indexOf(WALK_LIMIT);
 const faster = (by) => { speedAt = Math.max(0, Math.min(SPEEDS.length - 1, speedAt + by)); if (runner) runner.speed = SPEEDS[speedAt]; };
 const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going
 marker.rotation.x = -Math.PI / 2; marker.position.y = 0.008; marker.visible = false;
@@ -339,7 +339,7 @@ function frame(now) {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] < WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
   text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
@@ -370,4 +370,4 @@ show();
 resize();
 requestAnimationFrame(frame);
 window.__buttons = () => buttons.map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h }));
-window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : RUN_SPEED); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : WALK_LIMIT); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
