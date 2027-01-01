@@ -10,48 +10,8 @@ const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
-// Two ways to draw it. Hard: every edge is a stair-step. Soft: the graphics chip checks a few points inside each
-// pixel on the outline of a shape and blends them (edge sampling, MSAA), like the Nintendo DS smooths its outlines.
-// The textures stay blocky in both. Smoothing is fixed when a drawing surface is made, so there is one surface for each.
-const hard = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
-const softR = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true });
-let look = 'line';             // 'hard', 'soft' or 'line'
-
-// Outline: hard edges plus a thin dark line round every figure, like the edge line the Nintendo DS can draw.
-// The world is drawn once into a hidden picture together with how far away each pixel is. One cheap extra pass
-// then looks at each pixel's four neighbours: where a neighbour is clearly nearer than the surface the pixel lies on,
-// a figure's silhouette runs there, and the pixel just outside it is painted dark. Flat surfaces such as the floor
-// never trigger it, however steeply they are seen.
-const target = new T.WebGLRenderTarget(256, 555, { depthTexture: new T.DepthTexture(256, 555) });
-target.texture.minFilter = target.texture.magFilter = T.NearestFilter;
-target.depthTexture.minFilter = target.depthTexture.magFilter = T.NearestFilter;
-const lineMat = new T.ShaderMaterial({
-  uniforms: { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, texel: { value: new T.Vector2() },
-    near: { value: 1 }, far: { value: 60 }, ink: { value: new T.Color(0x8f8450) }, gap: { value: 0.05 } },
-  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-  fragmentShader: `
-    precision highp float;
-    uniform sampler2D tColor; uniform highp sampler2D tDepth; uniform vec2 texel; uniform float near, far, gap; uniform vec3 ink;
-    varying vec2 vUv;
-    float inv(vec2 uv) {                       // 1 / distance: it changes evenly across any flat surface
-      float ndc = texture2D(tDepth, uv).x * 2.0 - 1.0;
-      return (far + near - ndc * (far - near)) / (2.0 * near * far);
-    }
-    void main() {
-      float c = inv(vUv), edge = 0.0;
-      for (int i = 0; i < 4; i++) {
-        vec2 d = (i == 0 ? vec2(1.0, 0.0) : i == 1 ? vec2(-1.0, 0.0) : i == 2 ? vec2(0.0, 1.0) : vec2(0.0, -1.0)) * texel;
-        float n = inv(vUv + d), o = inv(vUv - d);
-        if (n > 0.04) edge = max(edge, (n - (2.0 * c - o)) / (n * n));   // how many metres nearer the neighbour is than this surface (only within 25 m, so the far end of the floor gets no line)
-      }
-      gl_FragColor = vec4(edge > gap ? ink : texture2D(tColor, vUv).rgb, 1.0);
-      #include <colorspace_fragment>
-    }`,
-  depthTest: false, depthWrite: false,
-});
-const lineScene = new T.Scene();
-lineScene.add(new T.Mesh(new T.PlaneGeometry(2, 2), lineMat));
-const lineCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+// Hard edges: no smoothing and no outline. Every edge is a plain stair-step, and that is the look of the game.
+const renderer = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
 const scene = new T.Scene();
 scene.background = new T.Color(0xd9c7a3);
 scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
@@ -186,8 +146,7 @@ function resize() {
   screen.style.left = (vw - cw) / 2 + 'px'; screen.style.top = (vh - ch) / 2 + 'px';
   H = Math.round((W * ch) / cw);
   screen.width = W; screen.height = H;
-  hard.setSize(W, H, false); softR.setSize(W, H, false);
-  target.setSize(W, H); lineMat.uniforms.texel.value.set(1 / W, 1 / H);
+  renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
   if (count === 3) {                       // frame the three travellers in the upper part, above the text box
     camera.fov = 30; camera.updateProjectionMatrix();
@@ -221,11 +180,7 @@ function frame(now) {
   frames++;
   if (now - since >= 500) { fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; }
   if (count === 3) for (const t of travellers) t.group.rotation.y = yaw; else stage.rotation.y = yaw + 0.5;
-  const renderer = look === 'soft' ? softR : hard;
-  if (look === 'line') {
-    hard.setRenderTarget(target); hard.render(scene, camera);
-    hard.setRenderTarget(null); hard.render(lineScene, lineCam);
-  } else renderer.render(scene, camera);
+  renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
   g.drawImage(renderer.domElement, 0, 0);
   buttons = [];
@@ -244,16 +199,14 @@ function frame(now) {
     '',
     ...wrap('Drag to turn them. The numbers set how many pixels the screen is across.', W - 20),
   ] : wrap('60 travellers, each in a random outfit. Drag to turn the crowd.', W - 20);
-  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - 3 * btnH - 15;
+  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - 2 * btnH - 12;
   panel(3, boxY, W - 6, boxH);
   const head = count === 3 ? 'CLUE' : 'CROWD';
   text(head, 9, boxY + 6, RED);
   g.fillStyle = PAPER_DARK; g.fillRect(9 + textWidth(head) + 4, boxY + 9, W - 24 - textWidth(head), 1);
   lines.forEach((l, i) => text(l, 9, boxY + 17 + i * LINE, INK));
   const half = Math.floor((W - 6 - 3) / 2);
-  [3, 60].forEach((n, i) => button(W >= 200 ? `${n} travellers` : String(n), 3 + i * (half + 3), H - 3 * btnH - 10, half, btnH, n === count, () => { count = n; build(); resize(); }));
-  const third = Math.floor((W - 6 - 2 * 3) / 3);
-  ['hard', 'soft', 'line'].forEach((v, i) => button(v === 'line' ? (W >= 200 ? 'outline' : 'line') : v, 3 + i * (third + 3), H - 2 * btnH - 7, third, btnH, v === look, () => { look = v; }));
+  [3, 60].forEach((n, i) => button(W >= 200 ? `${n} travellers` : String(n), 3 + i * (half + 3), H - 2 * btnH - 7, half, btnH, n === count, () => { count = n; build(); resize(); }));
   const bw = Math.floor((W - 6 - 3 * 3) / 4);
   WIDTHS.forEach((w, i) => button(String(w), 3 + i * (bw + 3), H - btnH - 4, bw, btnH, w === W, () => { W = w; resize(); }));
 
@@ -262,4 +215,4 @@ function frame(now) {
 build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setLook: (v) => { look = v; } };
+window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); } };
