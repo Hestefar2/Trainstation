@@ -36,7 +36,7 @@
 // Clothes set limits, as they do when he runs (`gait` in traveller.js): a narrow skirt keeps the feet close
 // together and the steps short, and a foot in the air is carried no higher than the thigh may come up.
 import { Euler, Matrix4, Quaternion, Vector3 } from './vendor/three.module.js';
-import { BONES } from './traveller.js';
+import { BONES, PARTS } from './traveller.js';
 import { standOn, STANDING } from './run.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -55,11 +55,18 @@ const ELBOW_MOST = 2.2;                                     // the most the elbo
 const ARM_MIN = Math.sqrt(REACH_0 + REACH_1 * Math.cos(ELBOW_MOST));
 const WRIST_MOST = 0.8;                                     // the most the hand bends away from the line of the forearm: more and it comes out through the side of the cuff
 const STANCE = 0.26;                                        // the furthest from the middle of him a foot is put down in a move
+// What the clothes allow. All of these were found by trying every top with every legs part (and every head),
+// and looking for surfaces that cut through each other.
+const LAP_MOST = 1.6;                                       // how far a thigh can come up against the hips (radians). A long top allows less: `lap` in traveller.js
+const TUCK = 0.15;                                          // and how gently he comes up against that
+const BEND_MOST = 0.5, TWIST_MOST = 0.5;                    // the most his back bends forward or back, and twists
+const NOD_MOST = 0.28, TILT_MOST = 0.24;                    // the most his head nods down, and tilts to a side: more and his jaw is in his collar
+const BACK_IN = 0.12;                                       // a coat over a skirt: the most the coat swings in under him at the back
 
 // ---------------------------------------------------------------- a pose: one number for each of these
 const NAMES = [
   'body', 'head', 'armL', 'armR',                           // how much of each part of him the move has (0: it leaves that part alone)
-  'up', 'hipX', 'hipY', 'hipZ', 'lean', 'turn', 'tip', 'bend', 'twist', 'sway', 'spin',
+  'up', 'hipX', 'hipY', 'hipZ', 'lean', 'turn', 'tip', 'bend', 'twist', 'sway', 'spin', 'seat',
   'nod', 'look', 'tilt',
   'fxL', 'fzL', 'fyL', 'fpL', 'fwL', 'fxR', 'fzR', 'fyR', 'fpR', 'fwR',
 ];
@@ -77,12 +84,13 @@ const REST = new Float32Array(N);
 const REST_LIFT = Math.acos(-(WRIST[1] - SHOULDER[1]) / ARM_LEN);
 for (const o of [ARM_L, ARM_R]) { REST[o] = REST_LIFT; REST[o + 1] = Math.PI / 2; REST[o + 2] = 1; REST[o + 3] = 0.15; REST[o + 4] = -0.35; REST[o + 5] = -1; REST[o + 13] = -1; REST[o + 15] = -1; }
 
+const DANGLING = REST.slice(); DANGLING[ARM_L + 6] = DANGLING[ARM_R + 6] = 1;   // both arms hanging straight down from the shoulders
 // the same pose for the other side: left and right change places, and what is measured to his left turns round
 const SWAP = NAMES.map((n) => I[n.endsWith('L') ? n.slice(0, -1) + 'R' : n.endsWith('R') ? n.slice(0, -1) + 'L' : n]);
 const SIGN = NAMES.map((n) => (['hipX', 'turn', 'tip', 'twist', 'sway', 'spin', 'look', 'tilt'].includes(n) ? -1 : 1));
 
 // ---------------------------------------------------------------- from the written pose to the numbers
-const BODY_WORDS = ['up', 'lean', 'turn', 'tip', 'bend', 'twist', 'sway', 'spin'], HEAD_WORDS = ['nod', 'look', 'tilt'];
+const BODY_WORDS = ['up', 'lean', 'turn', 'tip', 'bend', 'twist', 'sway', 'spin', 'seat'], HEAD_WORDS = ['nod', 'look', 'tilt'];
 function poseOf(written, name) {
   const P = REST.slice();
   for (const [word, v] of Object.entries(written)) {
@@ -182,38 +190,68 @@ function footFrom(P, o, s, gait, spin, out) {
 }
 
 // The hips, the legs, the cloth over the legs and the back.
-function poseBody(t, P, hems) {
+// `lap`: how far his thighs can come up against his hips in the clothes he has on.
+function poseBody(t, P, hems, lap) {
   const B = t.bones, gait = t.gait || STANDING.plain, hips = B.hips;
-  const spin = P[I.spin];
-  turned(Q, P[I.turn] + spin, P[I.lean], P[I.tip]); hips.quaternion.copy(Q);
-  const c = Math.cos(spin), n = Math.sin(spin), x = P[I.hipX], z = P[I.hipZ];
-  const thighs = standOn(t, footFrom(P, FOOT_L, 1, gait, spin, FOOT_A), footFrom(P, FOOT_R, -1, gait, spin, FOOT_B), x * c + z * n, HIP + P[I.hipY] + P[I.up], -x * n + z * c);
+  const spin = P[I.spin], yaw = P[I.turn] + spin, c = Math.cos(spin), n = Math.sin(spin);
+  const x = P[I.hipX] * c + P[I.hipZ] * n, y = HIP + P[I.hipY] + P[I.up], z = -P[I.hipX] * n + P[I.hipZ] * c;
+  const near = gait.squat ? STANDING.leg * Math.cos(gait.squat / 2) : 0;   // a narrow skirt: the knees only bend so far, so the hips stay higher
+  const tip = gait.taut ? clamp(P[I.tip], -TIP_TAUT, TIP_TAUT) : P[I.tip];   // and the hips cannot tip over the legs, or a knee comes out through its side
+  let lean = P[I.lean], bend = P[I.bend];
+  turned(Q, yaw, lean, tip); hips.quaternion.copy(Q);
+  let thighs = standOn(t, footFrom(P, FOOT_L, 1, gait, spin, FOOT_A), footFrom(P, FOOT_R, -1, gait, spin, FOOT_B), x, y, z, near);
+  // His thighs only come up so far against his hips, or they come out through the front of what he has on. When
+  // a pose asks for more (he crouches, he sits), his hips roll back under him and his back bends forward instead.
+  const d = Math.max(thighs.L, thighs.R) - lap, over = d <= -TUCK ? 0 : d >= TUCK ? d : ((d + TUCK) * (d + TUCK)) / (4 * TUCK);
+  if (over > 0) {
+    lean -= over; bend = Math.max(bend, Math.min(bend + over, BEND_MOST));
+    turned(Q, yaw, lean, tip); hips.quaternion.copy(Q);
+    thighs = standOn(t, footFrom(P, FOOT_L, 1, gait, spin, FOOT_A), footFrom(P, FOOT_R, -1, gait, spin, FOOT_B), x, y, z, near);
+  }
   // Cloth that hangs over the legs, as in run.js: a leg pushes the cloth in front of it forward and the cloth
-  // behind it back, and otherwise the cloth hangs straight down. Here he can also be low, so the floor pushes too.
+  // behind it back, and otherwise the cloth hangs straight down.
   FROM_HIPS.copy(hips.quaternion).invert();
   V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);
-  const withL = gait.taut ? thighs.R : hang, withR = gait.taut ? thighs.L : hang;
-  let fl = Math.max(hang, thighs.L, withL), bl = Math.min(hang, thighs.L, withL), fr = Math.max(hang, thighs.R, withR), br = Math.min(hang, thighs.R, withR);
-  if (hems && hips.position.y < hems.low) {
-    fl = overFloor(hems.FL, fl, 1, hips, 1); bl = overFloor(hems.BL, bl, -1, hips, 1); fr = overFloor(hems.FR, fr, 1, hips, -1); br = overFloor(hems.BR, br, -1, hips, -1);
+  let fl = Math.max(hang, further(thighs.L, hems && hems.FL)), bl = Math.min(hang, thighs.L);
+  let fr = Math.max(hang, further(thighs.R, hems && hems.FR)), br = Math.min(hang, thighs.R);
+  // A narrow skirt is one tube around both legs. Its front goes with the leg that is furthest forward, and its
+  // back with the leg that is furthest back, also when that leg is forward: when she sits, the tube lies along her thighs.
+  if (gait.taut) { fl = fr = Math.max(fl, fr); bl = br = Math.min(thighs.L, thighs.R); }
+  // A coat over a skirt: the back of the coat cannot swing in under him, the skirt is there.
+  if (hems && hems.layered) { bl = Math.min(bl, BACK_IN); br = Math.min(br, BACK_IN); }
+  // Here he can also be low, or sit on something (`seat`: how high it is): the floor or the seat pushes the cloth too.
+  const ground = gait.taut ? FLOOR : Math.max(FLOOR, P[I.seat]);
+  if (hems && hips.position.y - ground < hems.low) {
+    fl = overFloor(hems.FL, fl, 1, hips, 1, ground); bl = overFloor(hems.BL, bl, -1, hips, 1, ground);
+    fr = overFloor(hems.FR, fr, 1, hips, -1, ground); br = overFloor(hems.BR, br, -1, hips, -1, ground);
     if (gait.taut) { fl = fr = Math.max(fl, fr); bl = br = Math.min(bl, br); }
   }
   B.clothFL.quaternion.set(-Math.sin(fl / 2), 0, 0, Math.cos(fl / 2)); B.clothBL.quaternion.set(-Math.sin(bl / 2), 0, 0, Math.cos(bl / 2));
   B.clothFR.quaternion.set(-Math.sin(fr / 2), 0, 0, Math.cos(fr / 2)); B.clothBR.quaternion.set(-Math.sin(br / 2), 0, 0, Math.cos(br / 2));
   // the back
-  turned(Q, P[I.twist] * 0.5, P[I.bend] * 0.55, P[I.sway] * 0.5); B.spine.quaternion.copy(Q);
-  turned(Q, P[I.twist] * 0.5, P[I.bend] * 0.45, P[I.sway] * 0.5); B.chest.quaternion.copy(Q);
+  bend = clamp(bend, -BEND_MOST, BEND_MOST); const twist = clamp(P[I.twist], -TWIST_MOST, TWIST_MOST) * 0.5, sway = P[I.sway] * 0.5;
+  turned(Q, twist, bend * 0.55, sway); B.spine.quaternion.copy(Q);
+  turned(Q, twist, bend * 0.45, sway); B.chest.quaternion.copy(Q);
 }
-// Cloth never goes under the floor. `hem` is the lowest edge of one of the four pieces of cloth, measured from
-// the hip joint it turns at. If the edge would be under the floor with the cloth turned by `a`, the cloth is
-// turned on, forward (way 1) or back (way -1), until the edge is on the floor.
+const TIP_TAUT = 0.08;
+// Cloth that only goes part of the way with its bone (the hem of a wide skirt, see `follow` in traveller.js) falls
+// behind a thigh that comes up high, and the thigh would come through it. So from about 40 degrees on the bone is
+// turned further than the thigh, by as much as it takes for the hem to be where the thigh points.
+function further(a, hem) {
+  if (!hem || hem.f >= 1 || a <= 0.7) return a;
+  return a + smooth((a - 0.7) / 0.4) * Math.asin(Math.min(1, ((1 - hem.f) / hem.f) * Math.sin(Math.min(a, Math.PI))));
+}
+// Cloth never goes under the floor (or under what he sits on: `floor` is how high that is). `hem` is the lowest
+// edge of one of the four pieces of cloth, measured from the hip joint it turns at. If the edge would be under
+// the floor with the cloth turned by `a`, the cloth is turned on, forward (way 1) or back (way -1), until the
+// edge is on the floor.
 const FLOOR = 0.012;
-function overFloor(hem, a, way, hips, s) {
+function overFloor(hem, a, way, hips, s, floor) {
   if (!hem) return a;
   const q = hips.quaternion, up = 1 - 2 * (q.x * q.x + q.z * q.z), fwd = 2 * (q.y * q.z - q.w * q.x);   // how much of the hips' own up and forward is up
   const joint = hips.position.y + 2 * (q.x * q.y + q.w * q.z) * s * HIP_X;
   const C = up * hem.y + fwd * hem.z, S = up * hem.z - fwd * hem.y, R = Math.hypot(C, S);
-  const need = (FLOOR - joint - (1 - hem.f) * C) / hem.f;   // the height of the edge is C cos(a) + S sin(a) above the joint, and has to be this
+  const need = (floor - joint - (1 - hem.f) * C) / hem.f;   // the height of the edge is C cos(a) + S sin(a) above the joint, and has to be this
   if (C * Math.cos(a) + S * Math.sin(a) >= need) return a;
   const best = Math.atan2(S, C);
   if (need >= R) return best;
@@ -230,17 +268,19 @@ function hemsOf(t) {
   if (!g) return null;
   if (HEMS.has(g)) return HEMS.get(g);
   const pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
-  const hems = { low: 0 }; let any = false;
+  const hems = { low: 0, layered: false }; let any = false, least = 1, most = 0;
   for (const k of ['FL', 'BL', 'FR', 'BR']) {
     const bone = BONES.findIndex((b) => b[0] === 'cloth' + k); let far = 0; hems[k] = null;
     for (let i = 0; i < pos.count; i++) for (let j = 0; j < 2; j++) {
       const f = j ? sw.getY(i) : sw.getX(i);
       if ((j ? si.getY(i) : si.getX(i)) !== bone || f <= 0) continue;
       const y = pos.getY(i) - HIP, z = pos.getZ(i), d = Math.hypot(y, z);
+      least = Math.min(least, f); most = Math.max(most, f);
       if (d > far) { far = d; hems[k] = { y, z, f }; any = true; }
     }
     hems.low = Math.max(hems.low, far + 0.03);
   }
+  hems.layered = most - least > 0.01;                  // two things hang over his legs (a coat over a skirt): they go with the bones by different amounts
   HEMS.set(g, any ? hems : null);
   return HEMS.get(g);
 }
@@ -256,7 +296,10 @@ function findChest(B) {
   SHOULDER_L.set(SHOULDER[0], SHOULDER_UP, 0).applyQuaternion(CHEST_Q).add(CHEST);
   SHOULDER_R.set(-SHOULDER[0], SHOULDER_UP, 0).applyQuaternion(CHEST_Q).add(CHEST);
   FROM_CHEST.copy(CHEST_Q).invert();
+  V.set(1, 0, 0).applyQuaternion(CHEST_Q); HEADING = Math.atan2(-V.z, V.x);   // the way he faces, from the line of his shoulders
 }
+let HEADING = 0;
+const UP = new Vector3(0, 1, 0);
 
 // One arm (s: 1 the left, -1 the right), from the numbers at `o` in the pose. The wrist is put where the pose
 // says and the elbow is bent by exactly what it takes. Then the arm is given to the bones by `share`: all of it,
@@ -265,7 +308,9 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun) {
   // the way the arm points, seen from the chest
   const lift = P[o], side = P[o + 1], out = Math.sin(lift);
   D.set(s * out * Math.sin(side), -Math.cos(lift), out * Math.cos(side));
-  if (P[o + 6] > 0) { V.copy(D).applyQuaternion(FROM_CHEST); D.lerp(V, Math.min(1, P[o + 6])).normalize(); }   // dangling: the same way whatever the chest does
+  if (P[o + 6] > 0) {                                       // dangling: the same way whatever his back does (but it turns with him)
+    V.copy(D).applyAxisAngle(UP, HEADING).applyQuaternion(FROM_CHEST); D.lerp(V, Math.min(1, P[o + 6])).normalize();
+  }
   let far = clamp(P[o + 2], 0, 1) * ARM_LEN;
   if (P[o + 7] > 0) {                                       // held at a point in his own space
     V.set(s * P[o + 8], P[o + 9], P[o + 10]).sub(shoulder).applyQuaternion(FROM_CHEST);
@@ -315,6 +360,15 @@ function give(bone, q, share, fromRun) {
   else bone.quaternion.copy(Q.identity().slerp(q, share));
 }
 
+// One arm of a move: first it dangles (by `dangle`), then the move's own pose for it goes on top (by `share`).
+// Says whether it has posed the arm at all.
+function placeArm(P, o, s, shoulder, upper, fore, hand, share, dangle, walking) {
+  let based = walking;                                      // is there a pose on the bones to go on from? (The walk has just put one there.)
+  if (dangle > 0 && share < 1) { poseArm(DANGLING, o, s, shoulder, upper, fore, hand, dangle, based); based = true; }
+  if (share > 1e-4) poseArm(P, o, s, shoulder, upper, fore, hand, share, based);
+  return share > 1e-4 || dangle > 0;
+}
+
 const BODY_BONES = ['hips', 'spine', 'chest', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR', 'clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const KEPT = BODY_BONES.map(() => new Quaternion()), KEPT_AT = new Vector3();
 
@@ -323,6 +377,8 @@ export class Mover {
   constructor(traveller, runner = null) {
     this.t = traveller; this.runner = runner;
     this.hems = hemsOf(traveller);
+    const top = traveller.outfit && PARTS[traveller.outfit.top];
+    this.lap = Math.min(LAP_MOST, (top && top.lap) || LAP_MOST);   // how far his thighs can come up in these clothes
     this.speed = 1;                                   // 2 plays every move twice as fast
     this.playing = null;                              // the name of the move he is doing, or null
     this.time = 0;                                    // how far into it he is, in seconds
@@ -392,22 +448,27 @@ export class Mover {
     const body = clamp(P[I.body], 0, 1);
     if (body > 1e-4 && (!walking || this.ground > 0)) {
       if (walking) { BODY_BONES.forEach((k, i) => KEPT[i].copy(B[k].quaternion)); KEPT_AT.copy(B.hips.position); }
-      poseBody(t, P, this.hems);
+      poseBody(t, P, this.hems, this.lap);
       if (walking) { const back = 1 - smooth(this.ground); BODY_BONES.forEach((k, i) => B[k].quaternion.slerp(KEPT[i], back)); B.hips.position.lerp(KEPT_AT, back); }
       else has.body = true;
     } else if (has.body) { has.body = false; for (const k of BODY_BONES) B[k].quaternion.identity(); B.hips.position.set(0, HIP, 0); }
     // the head
     const head = clamp(P[I.head], 0, 1);
     if (head > 1e-4) {
-      turned(Q2, P[I.look], P[I.nod], P[I.tilt]);
+      let nod = P[I.nod], tilt = P[I.tilt];
+      const far = Math.hypot(Math.max(0, nod) / NOD_MOST, tilt / TILT_MOST);   // down and to a side it only goes so far
+      if (far > 1) { if (nod > 0) nod /= far; tilt /= far; }
+      turned(Q2, P[I.look], nod, tilt);
       give(B.head, Q2, head, walking); has.head = !walking;
     } else if (has.head) { has.head = false; B.head.quaternion.identity(); }
-    // the arms
+    // The arms. An arm that the move does not speak of hangs from the shoulder whatever his back does, while the
+    // move has his body. (As built it would go with his chest, like the arm of a doll.)
     const armL = clamp(P[I.armL], 0, 1), armR = clamp(P[I.armR], 0, 1);
-    if (armL > 1e-4 || armR > 1e-4) findChest(B);
-    if (armL > 1e-4) { poseArm(P, ARM_L, 1, SHOULDER_L, B.armL, B.foreL, B.handL, armL, walking); has.armL = !walking; }
+    const dangle = body <= 1e-4 ? 0 : walking ? smooth(this.ground) : 1;
+    if (armL > 1e-4 || armR > 1e-4 || dangle > 0) findChest(B);
+    if (placeArm(P, ARM_L, 1, SHOULDER_L, B.armL, B.foreL, B.handL, armL, dangle, walking)) has.armL = !walking;
     else if (has.armL) { has.armL = false; B.armL.quaternion.identity(); B.foreL.quaternion.identity(); B.handL.quaternion.identity(); }
-    if (armR > 1e-4) { poseArm(P, ARM_R, -1, SHOULDER_R, B.armR, B.foreR, B.handR, armR, walking); has.armR = !walking; }
+    if (placeArm(P, ARM_R, -1, SHOULDER_R, B.armR, B.foreR, B.handR, armR, dangle, walking)) has.armR = !walking;
     else if (has.armR) { has.armR = false; B.armR.quaternion.identity(); B.foreR.quaternion.identity(); B.handR.quaternion.identity(); }
   }
 
@@ -430,6 +491,10 @@ export class Mover {
 export function poseMove(t, name, time, { mirror = false } = {}) {
   const m = new Mover(t); m.play(name, { mirror }); m.fade = 1; m.time = time;
   sample(m.move, time, m.pose, mirror); m.place(0);
+}
+// One written pose (as in a move, see the top of this file), for trying a pose out before it goes into a move.
+export function poseWritten(t, written) {
+  const m = new Mover(t); m.pose.set(poseOf(written, 'a pose')); m.still = false; m.place(0);
 }
 
 // ---------------------------------------------------------------- the moves

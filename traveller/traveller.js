@@ -356,6 +356,7 @@ export const PARTS = {
   top_coat: {
     slot: 'top', name: 'Long coat',
     tags: { is: 'coat', has: ['long coat', 'belt', 'buttons', 'collar', 'long sleeves'], colors: ['green'], gender: 'any' },
+    lap: 1.15,   // how far his thighs can come up in front of it when he crouches or sits (radians, see moves.js). A short top does not say.
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.17, 0.074, 0.16, 0.068), ring(0.88, 0.152, 0.094, 0.14, 0.088), ring(HIP_LINE, 0.196, 0.116, 0.175, 0.107)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.5, 0.85], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
@@ -469,7 +470,8 @@ export const PARTS = {
   legs_skirt: {
     slot: 'legs', name: 'Pencil skirt',
     tags: { is: 'skirt', has: ['pencil skirt', 'bare legs', 'high heels'], colors: ['blue', 'red shoes'], gender: 'female' },
-    gait: { stride: 0.7, knee: 0.25, kick: 0.5, wide: 0.085, turnout: 0, thigh: 0.78, taut: true },   // a narrow skirt: short, quick steps, low knees, and the knees stay together
+    // a narrow skirt: short, quick steps, low knees, and the knees stay together. (squat: the most the knees bend when she crouches, see moves.js)
+    gait: { stride: 0.7, knee: 0.25, kick: 0.5, wide: 0.085, turnout: 0, thigh: 0.78, taut: true, squat: 1.9 },
     build(m) {
       const loops = [ring(WAIST, 0.105, 0.056, 0.105, 0.056), ring(0.79, 0.124, 0.076, 0.12, 0.074), ring(HIP_LINE, 0.152, 0.098, 0.142, 0.09)];
       m.skin({ loops, rect: R.skirt, us: FRONT_US, vs: [0, 0.16, 0.43], w: { hips: 1 } });
@@ -575,6 +577,7 @@ export const PARTS = {
   top_suit: {
     slot: 'top', name: 'Suit jacket and tie',
     tags: { is: 'suit jacket', has: ['pinstripes', 'tie', 'shirt', 'collar', 'pocket square', 'long sleeves'], colors: ['brown', 'red tie', 'white shirt'], gender: 'male' },
+    lap: 1.3,    // how far his thighs can come up in front of it (see the long coat)
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.184, 0.076, 0.174, 0.07), ring(0.88, 0.162, 0.098, 0.148, 0.092), ring(0.68, 0.19, 0.108, 0.17, 0.1)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.6, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });

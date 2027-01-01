@@ -429,18 +429,29 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
 // foot on the ground cannot be reached from there, and each knee is bent by what it takes to reach its foot.
 // fL and fR are feet as above ({ x, z, yaw, lift, pitch, down }, in the traveller's own space). Gives back how
 // far forward each thigh points, seen from the hips (the answer is only good until the next call).
+// near: the nearest a hip joint may come to the ankle of a foot on the ground (0: as near as the pose asks).
 const THIGHS = { L: 0, R: 0 };
-export function standOn(t, fL, fR, x, y, z) {
+export function standOn(t, fL, fR, x, y, z, near = 0) {
   const B = t.bones, hips = B.hips, gait = t.gait || PLAIN;
   y = reachFoot(fL, 1, hips, x, y, z, LEG, 1);
   y = reachFoot(fR, -1, hips, x, y, z, LEG, 1);
+  if (near > 0) y = Math.max(y, clearOf(fL, 1, hips, x, y, z, near), clearOf(fR, -1, hips, x, y, z, near));
   hips.position.set(x, y, z);
   FROM_HIPS.copy(hips.quaternion).invert();
   THIGHS.L = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, gait.thigh);
   THIGHS.R = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, gait.thigh);
   return THIGHS;
 }
-export const STANDING = { hip: HIP, hipX: HIP_X, near: NEAR, plain: PLAIN };
+// How high the hips have to be for a hip joint to be no nearer than `near` to the ankle of its foot on the ground:
+// clothes that do not let the knee bend all the way keep the hips up.
+function clearOf(f, s, hips, x, y, z, near) {
+  if (!f.down) return y;
+  J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion); J.x += x; J.y += y; J.z += z;
+  ankleOf(f, f.used, A);
+  const flat = Math.hypot(A.x - J.x, A.z - J.z);
+  return flat >= near ? y : y + A.y + Math.sqrt(near * near - flat * flat) - J.y;
+}
+export const STANDING = { hip: HIP, hipX: HIP_X, leg: LEG, near: NEAR, plain: PLAIN };
 
 // ---------------------------------------------------------------- one traveller moving about on flat ground
 //   const r = new Runner(traveller);   r.goTo(x, z);   every frame: r.update(secondsSinceLastFrame);
