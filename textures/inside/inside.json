@@ -1,0 +1,117 @@
+{
+ "texture_pixels_per_metre": 64,
+ "textures": {
+  "floor-tiles": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "the floor of the ticket office: tiles half a metre wide"
+  },
+  "floor-boards": {
+   "w": 64,
+   "h": 128,
+   "metres_wide": 1.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a floor of boards that run away from the player"
+  },
+  "carpet": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a carpet or a runner"
+  },
+  "carpet-edge-across": {
+   "w": 64,
+   "h": 6,
+   "metres_wide": 1.0,
+   "metres_tall": 0.09375,
+   "repeat": "sideways",
+   "use": "the woven edge of a carpet"
+  },
+  "carpet-edge-along": {
+   "w": 6,
+   "h": 64,
+   "metres_wide": 0.09375,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "the woven edge of a carpet"
+  },
+  "wallpaper": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "the upper part of the walls; one metre wide"
+  },
+  "wall-panelling": {
+   "w": 64,
+   "h": 96,
+   "metres_wide": 1.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the lower part of the walls, a metre and a half tall"
+  },
+  "counter-front": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "the front of a counter, one metre tall"
+  },
+  "counter-top": {
+   "w": 128,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "the top of a counter; the player side is at the bottom"
+  },
+  "shelf-board": {
+   "w": 128,
+   "h": 24,
+   "metres_wide": 2.0,
+   "metres_tall": 0.375,
+   "repeat": "sideways",
+   "use": "a shelf seen from the front and a little from above"
+  },
+  "wall-boards": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "dark boards on a wall, behind the shelves"
+  },
+  "skirting": {
+   "w": 64,
+   "h": 12,
+   "metres_wide": 1.0,
+   "metres_tall": 0.1875,
+   "repeat": "sideways",
+   "use": "the board along the foot of a wall"
+  },
+  "door-mat": {
+   "w": 56,
+   "h": 32,
+   "metres_wide": 0.875,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "a mat inside the door"
+  },
+  "papers": {
+   "w": 40,
+   "h": 30,
+   "metres_wide": 0.625,
+   "metres_tall": 0.46875,
+   "repeat": "no",
+   "use": "tickets and slips of paper on the floor"
+  }
+ }
+}

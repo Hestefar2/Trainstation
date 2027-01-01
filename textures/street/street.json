@@ -1,0 +1,117 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "road": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the road: asphalt with mended places and cracks"
+  },
+  "paving-herringbone": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a pavement of bricks laid in a herringbone"
+  },
+  "kerb-across": {
+   "w": 128,
+   "h": 10,
+   "metres_wide": 4.0,
+   "metres_tall": 0.3125,
+   "repeat": "sideways",
+   "use": "kerb stones along a road that runs left to right"
+  },
+  "kerb-along": {
+   "w": 10,
+   "h": 128,
+   "metres_wide": 0.3125,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "kerb stones along a road that runs up and down"
+  },
+  "kerb-corner": {
+   "w": 10,
+   "h": 10,
+   "metres_wide": 0.3125,
+   "metres_tall": 0.3125,
+   "repeat": "no",
+   "use": "one kerb stone for a corner"
+  },
+  "gutter-across": {
+   "w": 128,
+   "h": 16,
+   "metres_wide": 4.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "two rows of setts between the kerb and the road"
+  },
+  "gutter-along": {
+   "w": 16,
+   "h": 128,
+   "metres_wide": 0.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "two rows of setts between the kerb and the road"
+  },
+  "road-line-across": {
+   "w": 128,
+   "h": 5,
+   "metres_wide": 4.0,
+   "metres_tall": 0.15625,
+   "repeat": "sideways",
+   "use": "the white line down the middle of a road that runs left to right"
+  },
+  "road-line-along": {
+   "w": 5,
+   "h": 128,
+   "metres_wide": 0.15625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the white line down the middle of a road that runs up and down"
+  },
+  "zebra-across": {
+   "w": 128,
+   "h": 96,
+   "metres_wide": 4.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "a crossing over a road that runs left to right"
+  },
+  "zebra-along": {
+   "w": 96,
+   "h": 128,
+   "metres_wide": 3.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a crossing over a road that runs up and down"
+  },
+  "road-crack-a": {
+   "w": 24,
+   "h": 44,
+   "metres_wide": 0.75,
+   "metres_tall": 1.375,
+   "repeat": "no",
+   "use": "a crack in the road"
+  },
+  "road-crack-b": {
+   "w": 48,
+   "h": 22,
+   "metres_wide": 1.5,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a crack in the road"
+  },
+  "hopscotch": {
+   "w": 30,
+   "h": 62,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.9375,
+   "repeat": "no",
+   "use": "a hopscotch drawn in chalk on the pavement"
+  }
+ }
+}

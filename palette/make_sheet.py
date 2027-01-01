@@ -11,10 +11,11 @@ BG, INK, SOFT = '#FAF0CF', '#3A2418', '#8A7358'
 COL_W, SW, SH, ROW = 700, 62, 40, 66
 light = lambda c: colorsys.rgb_to_hls(*[int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)])[1] * 100
 
-sheet = Image.new('RGB', (COL_W * 2 + 60, 2200), BG)
+sheet = Image.new('RGB', (COL_W * 2 + 60, 2600), BG)
 d = ImageDraw.Draw(sheet)
 d.text((30, 22), 'Colour palette, draft', font=T, fill=INK)
-columns = [pal['groups'][:3], pal['groups'][3:]]
+by = {g['name']: g for g in pal['groups']}
+columns = [[by[n] for n in ('Ground people walk on', 'Ground nobody stands on', 'Nature', 'Accents', 'UI')], [by[n] for n in ('Buildings', 'Travellers')]]
 bottom = 0
 for ci, groups in enumerate(columns):
     x, y = 30 + ci * COL_W, 84
@@ -45,7 +46,7 @@ d.text((30, y), 'From dark to light', font=B, fill=INK)
 d.text((30 + d.textlength('From dark to light', font=B) + 12, y + 5), 'the ground is light, so the travellers, who are mostly dark, stand out on it', font=F, fill=SOFT)
 y += 44
 x0, x1 = 250, COL_W * 2 + 10
-for g in pal['groups'][:6]:
+for g in [by[n] for n in ('Ground people walk on', 'Ground nobody stands on', 'Nature', 'Buildings', 'Accents', 'Travellers')]:
     d.text((30, y + 3), g['name'], font=F, fill=INK)
     d.line((x0, y + 12, x1, y + 12), fill='#D9C48C')
     for r in g['ramps']:
