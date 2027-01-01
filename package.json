@@ -1,0 +1,15 @@
+{
+  "name": "trainstation-test",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node test/run.mjs 4",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2022,safari16 --legal-comments=eof --outfile=docs/game.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0",
+    "trystero": "^0.27.1",
+    "ws": "^8.23.4"
+  }
+}
