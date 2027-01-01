@@ -7,8 +7,16 @@ import { FONT_DATA } from './fonts.js';
 const W = 320;                            // the game is 320 pixels across; the height follows the phone's shape
 let H = 693;
 
+// `low` is the game's picture: 320 pixels across, and everything is drawn into it.
+// `screen` is what the phone shows. A phone's width is almost never an exact multiple of 320, so if the small picture
+// is simply stretched, some of its pixels come out wider than others and thin letters turn lumpy.
+// "Even" fixes that: the picture is first enlarged by a whole number (every pixel becomes an exact square of k x k),
+// and only the small remaining step down to the screen is smoothed. Every pixel then looks the same size.
 const screen = document.getElementById('screen');
-const g = screen.getContext('2d');
+const sg = screen.getContext('2d');
+const low = document.createElement('canvas');
+const g = low.getContext('2d');
+let even = true, k = 1;
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
 // Hard edges: no smoothing and no outline. Every edge is a plain stair-step, and that is the look of the game.
@@ -94,7 +102,7 @@ const FONT_SRC = {
   '+': '..... ..#.. ..#.. ##### ..#.. ..#.. .....', ' ': '..... ..... ..... ..... ..... ..... .....',
 };
 const FONTS = {};
-function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [advance, x, y, width, height, rows of booleans] }
+function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [advance, x, y, width, height, rows] }, a row holds a strength from 0 to 1 per pixel
   // one strip with every letter side by side, white on clear, so a letter can be stamped in any colour
   const keys = Object.keys(glyphs);
   const strip = document.createElement('canvas');
@@ -103,7 +111,7 @@ function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [adva
   const map = {}; let x = 0;
   for (const k of keys) {
     const [adv, gx, gy, w, h, rows] = glyphs[k];
-    rows.forEach((row, r) => row.forEach((on, c) => { if (on) sg.fillRect(x + c, r, 1, 1); }));
+    rows.forEach((row, r) => row.forEach((on, c) => { if (on) { sg.globalAlpha = +on; sg.fillRect(x + c, r, 1, 1); } }));
     map[k] = { adv, gx, gy, w, h, sx: x };
     x += w + 1;
   }
@@ -112,7 +120,8 @@ function addFont(key, name, cap, height, glyphs) {      // glyphs: { char: [adva
 for (const [key, f] of Object.entries(FONT_DATA)) {
   const glyphs = {};
   for (const [ch, [adv, gx, gy, w, h, hex]] of Object.entries(f.glyphs)) {
-    const rows = h ? hex.split(',').map((r) => { const bits = parseInt(r, 16); return Array.from({ length: w }, (_, i) => ((bits >> (w - 1 - i)) & 1) === 1); }) : [];
+    const rows = !h ? [] : f.shades ? hex.split(',').map((r) => [...r].map((d) => +d / 3))
+      : hex.split(',').map((r) => { const bits = parseInt(r, 16); return Array.from({ length: w }, (_, i) => ((bits >> (w - 1 - i)) & 1) === 1); });
     glyphs[ch] = [adv, gx, gy, w, h, rows];
   }
   addFont(key, f.name, f.cap, f.height, glyphs);
@@ -164,6 +173,7 @@ function wrap(str, width, key) {
 
 // The choices to compare: a font for running text and a font for headings and buttons.
 const CHOICES = [
+  { body: 'round12', head: 'round14b', note: 'Round letters with soft in-between shades on the curves, the way the DS does its text.' },
   { body: 'dot16', head: 'pixelify16', note: 'Thin and round. Closest to the text in your two pictures.' },
   { body: 'pixelify12', head: 'pixelify16', note: 'Round and playful, and smaller, so more fits on a line.' },
   { body: 'vt323', head: 'jersey15', note: 'Like an old typewriter or a ticket machine.' },
@@ -203,7 +213,10 @@ function resize() {
   screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
   screen.style.left = (vw - cw) / 2 + 'px'; screen.style.top = (vh - ch) / 2 + 'px';
   H = Math.round((W * ch) / cw);
-  screen.width = W; screen.height = H;
+  low.width = W; low.height = H;
+  k = even ? Math.max(1, Math.min(6, Math.ceil((cw * (window.devicePixelRatio || 1)) / W - 0.001))) : 1;
+  screen.width = W * k; screen.height = H * k;
+  screen.style.imageRendering = even ? 'auto' : 'pixelated';
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
   if (count === 3) {                       // frame the three travellers in the upper part, above the text box
@@ -255,8 +268,10 @@ function frame(now) {
   const btnH = Hd.cap + 13;
   const half = Math.floor((W - 8 - 4) / 2);
   const y2 = H - btnH - 5, y1 = y2 - btnH - 4;
-  button('Three', 4, y2, half, btnH, count === 3, () => { count = 3; build(); resize(); });
-  button('Sixty', 4 + half + 4, y2, half, btnH, count === 60, () => { count = 60; build(); resize(); });
+  const third = Math.floor((W - 8 - 8) / 3);
+  button('Three', 4, y2, third, btnH, count === 3, () => { count = 3; build(); resize(); });
+  button('Sixty', 4 + third + 4, y2, third, btnH, count === 60, () => { count = 60; build(); resize(); });
+  button('Even', 4 + 2 * (third + 4), y2, third, btnH, even, () => { even = !even; resize(); });
   button('Last font', 4, y1, half, btnH, false, () => { choice = (choice + CHOICES.length - 1) % CHOICES.length; });
   button('Next font', 4 + half + 4, y1, half, btnH, false, () => { choice = (choice + 1) % CHOICES.length; });
 
@@ -273,9 +288,11 @@ function frame(now) {
   panel(10, spY - tagH + 3, tagW, tagH, BRASS);
   text(who, 17, spY - tagH + 3 + Math.round((tagH - B.cap) / 2) - 1, INK, body);
 
+  sg.imageSmoothingEnabled = false;
+  sg.drawImage(low, 0, 0, W * k, H * k);
   requestAnimationFrame(frame);
 }
 build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setFont: (i) => { choice = i; } };
+window.__lowres = { setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); }, setFont: (i) => { choice = i; }, setEven: (v) => { even = v; resize(); } };
