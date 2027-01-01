@@ -23,7 +23,12 @@
 //                                     every frame. This is the one the game uses. runner.walking = true makes
 //                                     him walk, false makes him run. It can be changed in the middle of a step.
 //
-// Everyone runs at the same speed. A legs part can ask for its own way of running (`gait` in traveller.js):
+// He can also be given any speed: runner.speed = metres a second, from SLOWEST to FASTEST, at any moment. Up to
+// WALK_LIMIT he walks, above it he runs. The steps are made to fit the speed (gaitForSpeed below): slower is
+// shorter, fewer and calmer steps, faster is longer and quicker ones. Set back to null, he walks or runs at
+// the walk's or the run's own speed again.
+//
+// At one speed everyone is equally fast. A legs part can ask for its own way of running (`gait` in traveller.js):
 //   stride   the length of a step, 1 is the full one. Shorter steps are quicker steps, so the speed is the same.
 //   knee     how high the knee carries the foot forward, 1 is the full height.
 //   kick     how high the heel comes up behind, 1 is the full height.
@@ -75,6 +80,7 @@ const RUN = {
   bankTurn: 0.011,                   // how much he leans into a turn
   accel: 14, brake: 17,              // metres a second, every second: full speed in about a fifth of a second
   turn: 16, maxTurn: 15,             // how fast he turns to face where he is going (radians a second)
+  thighCut: 0,     // how much less far than the legs part allows a thigh may come up in front (more at a higher speed)
 };
 const WALK = {
   cadence: 1.25,   // 2.5 footfalls a second: he is small, so his steps are short and quick
@@ -96,6 +102,7 @@ const WALK = {
   bankTurn: 0.005,
   accel: 5, brake: 3.5,            // he comes up to walking speed over his first step, and slows down over his last
   turn: 10, maxTurn: 8,            // he turns round in two or three steps, not on the spot in one
+  thighCut: 0,
 };
 // top speed in metres a second: the ground a planted foot covers, over the time it is planted
 RUN.speed = (RUN.cadence * (RUN.ahead + RUN.behind)) / RUN.ground;
@@ -109,7 +116,42 @@ function gaitAt(pace, out) {
   for (const k in RUN) out[k] = WALK[k] + (RUN[k] - WALK[k]) * pace;
   return out;
 }
-const MIXED = { ...RUN };
+const MIXED = { ...RUN }, TUNED = { ...RUN };
+
+// He can be given any speed (runner.speed, in metres a second). Up to WALK_LIMIT he walks, above it he runs.
+export const WALK_LIMIT = 1.5, SLOWEST = 0.3, FASTEST = 4;
+// The numbers of a gait for another speed than its own, written into `out`. Slower is shorter steps and fewer
+// of them, a foot that is on the ground for more of the time, and less of everything else: less lean, less
+// bounce, smaller swings of the arms. Faster is the other way round.
+function gaitForSpeed(G, speed, out) {
+  if (speed === G.speed) return G;
+  const q = speed / G.speed, len = Math.sqrt(q), less = Math.min(q, len);
+  const w = clamp((G.ground - RUN.ground) / (WALK.ground - RUN.ground), 0, 1);      // 0 for the run, 1 for the walk
+  const bob = q > 1 ? 1 + (len - 1) * w : less;       // a faster walk bobs more, a faster run does not: it is flatter
+  for (const k in G) out[k] = G[k];
+  out.speed = speed;
+  // (a faster step is longer mostly behind him: a foot put down far in front would pull the hips down with a bump)
+  out.ahead = G.ahead * (q > 1 ? Math.sqrt(len) : len); out.behind = G.behind * len;
+  // (slow, a foot is down for more of the time. Fast, the walk has both feet down for less of it, and the run stays as it is.)
+  out.ground = clamp(G.ground + (q < 1 ? 0.12 - 0.05 * w : 0.07 * w) * (1 - q), 0.3 + 0.25 * w, 0.46 + 0.24 * w);
+  out.cadence = (speed * out.ground) / (out.ahead + out.behind);
+  // (faster, the heel comes up higher behind him but the knee no higher in front: higher, it pushes out through a skirt in a turn)
+  out.kick = G.kick * len; out.knee = G.knee * Math.min(1, len);
+  // (he bobs less or more, but the top of each bob stays where it is: any higher and the leg he stands on
+  // would be too short for a moment as he passes over it, and the hips would hop)
+  out.bounce = G.bounce * bob; out.crouch = G.crouch - G.bounce + out.bounce; out.nod = G.nod * bob;
+  out.leanBody = G.leanBody * Math.min(q, len);
+  // (faster, he brakes harder into a turn, with the hips low and a thigh up in front: it may come up a little
+  // less far, or the knee shows through the front of a full skirt)
+  out.thighCut = 0.07 * clamp((q - 1) / 0.1, 0, 1);
+  out.hipTurn = G.hipTurn * len; out.shoulderTurn = G.shoulderTurn * Math.min(1, len); out.hipTilt = G.hipTilt * len;
+  // (faster, the arms swing as they do at the gait's own speed: any more and a forearm goes into the chest)
+  const arm = Math.min(1, len);
+  out.armSwing = G.armSwing * arm; out.armBack = G.armBack * arm; out.elbowPump = G.elbowPump * Math.min(1, len);
+  // (from a higher speed he brakes for longer, and would rock back further: far enough to put his chin in his collar)
+  if (q > 1) out.leanPush = G.leanPush / len;
+  return out;
+}
 // A legs part can ask for lower knees and heels (`knee` and `kick` in its gait). That is for the run. The walk
 // hardly lifts the feet, so there everyone lifts them the same.
 const liftShare = (share, pace) => (pace >= 1 ? share : 1 + (share - 1) * Math.max(0, pace));
@@ -216,7 +258,15 @@ function reachFoot(f, s, hips, hipX, hipY, hipZ, stretch, pace) {
   }
   J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion); J.x += hipX; J.y += hipY; J.z += hipZ;
   if (ankleOf(f, f.used, A).distanceTo(J) <= stretch) return hipY;
-  if ((J.x - f.x) * Math.sin(f.yaw) + (J.z - f.z) * Math.cos(f.yaw) > 0) {
+  const back = (J.x - f.x) * Math.sin(f.yaw) + (J.z - f.z) * Math.cos(f.yaw);   // how far behind the hip it is
+  if (back > 0) {
+    // In the walk the hips still come down for a foot that is only just behind him, and less the further back
+    // it is. So the hips do not hop up at the moment he passes over the foot he stands on.
+    const share = pace < 1 ? (1 - pace) * (1 - smooth(back / 0.1)) : 0;
+    if (share > 0) {
+      const flat = Math.hypot(A.x - J.x, A.z - J.z);
+      if (flat < stretch) { const d = share * Math.min(0.07, J.y - (A.y + Math.sqrt(stretch * stretch - flat * flat))); hipY -= d; J.y -= d; }
+    }
     let lo = Math.max(0, f.used), hi = 1;
     if (ankleOf(f, hi, A).distanceTo(J) <= stretch) {
       for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; if (ankleOf(f, mid, A).distanceTo(J) > stretch) lo = mid; else hi = mid; }
@@ -232,15 +282,15 @@ function reachFoot(f, s, hips, hipX, hipY, hipZ, stretch, pace) {
 // the leg, and gives back how far forward the thigh points, seen from the hips.
 // (Each bone's turn is worked out on the side, in OWN, and handed to the bone in one go. The 3D library keeps
 // every bone's turn in two forms, and works the second one out again each time the first is touched.)
-function poseLeg(f, s, hips, legBone, shinBone, footBone, gait) {
+function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
   J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion).add(hips.position);
   const kneeYaw = s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);            // the knee turns a little with the foot, and hardly inwards: the knees must not cross
   let thigh = bendLeg(f, kneeYaw);
   // A foot in the air is carried no higher than the thigh can come up (`thigh` in the gait). In the steady
   // run it never gets there. It matters in a sharp turn, where the foot can be in front of him and lifted.
-  if (!f.down && thigh > gait.thigh && f.lift > 0) {
+  if (!f.down && thigh > thighMax && f.lift > 0) {
     let lo = 0, hi = f.lift;
-    for (let i = 0; i < 8; i++) { f.lift = (lo + hi) / 2; if (bendLeg(f, kneeYaw) > gait.thigh) hi = f.lift; else lo = f.lift; }
+    for (let i = 0; i < 8; i++) { f.lift = (lo + hi) / 2; if (bendLeg(f, kneeYaw) > thighMax) hi = f.lift; else lo = f.lift; }
     f.lift = lo; thigh = bendLeg(f, kneeYaw);
   }
   aim(LEG_Q, H, THIGH_DIR); aim(SHIN_Q, H, SHIN_DIR);
@@ -268,6 +318,7 @@ function poseArm(G, s, upper, fore, hand, arms, forward) {
 // Pose the traveller.
 //   step, run: see the top of this file.
 //   pace: 1 for the run, 0 for the walk (or in between).
+//   speed: the speed the gait is for, in metres a second. Left out, it is the walk's or the run's own speed.
 //   sink: how much of the gait's sinking and bobbing he does (0 to 1). Left out, it is the same as `run`.
 //   arms: how much the arms swing (0 to 1).
 //   lean: he leans forward (+) or back (-) as he speeds up or brakes, in radians.   dip: how far he sinks, in metres.
@@ -275,8 +326,9 @@ function poseArm(G, s, upper, fore, hand, arms, forward) {
 //   feet: { L, R }, where each foot is, when the Runner below is placing them. Each is { x, z, yaw, lift, pitch, down }
 //         in the traveller's own space. Left out, the feet are those of the steady run. (The pose writes back into
 //         them: `used`, the tilt the foot ended up with, and a lower `lift` where the thigh could not come up that far.)
-export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip = 0, bank = 0, feet = null, pace = 1, sink = run } = {}) {
-  pose(t, gaitAt(pace, MIXED), pace, step, run, sink, arms, lean, dip, bank, feet);
+export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip = 0, bank = 0, feet = null, pace = 1, speed = null, sink = run } = {}) {
+  const base = gaitAt(pace, MIXED);
+  pose(t, speed === null ? base : gaitForSpeed(base, speed, TUNED), pace, step, run, sink, arms, lean, dip, bank, feet);
 }
 // The same, without the bag of options: the Runner calls this every frame, and makes nothing new to do it.
 // (G: the numbers of the pace he moves at.)
@@ -319,8 +371,9 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
 
   // the legs
   FROM_HIPS.copy(hips.quaternion).invert();
-  const thighL = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait);
-  const thighR = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait);
+  const thighMax = gait.thigh - G.thighCut;
+  const thighL = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, thighMax);
+  const thighR = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, thighMax);
   // Cloth that hangs over the legs (a skirt, the skirt of a coat): a leg pushes the cloth in front of it forward
   // and the cloth behind it back, and never pulls cloth along. Otherwise the cloth hangs straight down. (All
   // seen from the hips, because the cloth is sewn to the hips.) A narrow skirt is one piece across both legs,
@@ -360,6 +413,10 @@ export class Runner {
     this.walking = false;                             // set this to true and he walks, to false and he runs. At any moment.
     this.pace = 1;                                    // where he is between the walk (0) and the run (1): it follows `walking`
     this.mixed = { ...RUN };                          // the numbers of a pace in between, while he changes
+    // Set this to a speed in metres a second and he moves at that speed: walking up to WALK_LIMIT, running
+    // above it (`walking` is then not looked at). Left at null, he walks or runs at the walk's or the run's own speed.
+    this.speed = null;
+    this.spedFor = null; this.top = 0; this.tuned = { ...RUN };
     this.tune();
     this.x = x; this.z = z; this.facing = facing;
     this.vx = 0; this.vz = 0;
@@ -382,9 +439,13 @@ export class Runner {
   // Stop where he is (he takes the room he needs to slow down).
   stop() { this.target = null; }
   get moving() { return this.target !== null || Math.hypot(this.vx, this.vz) > 0.001; }
-  // take the numbers of the pace he is at: G, and how much of a part's lower knees and heels applies
+  // the pace he should be at: the walk (0) or the run (1)
+  paceWanted() { return this.speed === null ? (this.walking ? 0 : 1) : this.speed <= WALK_LIMIT ? 0 : 1; }
+  // take the numbers of the pace and the speed he is at: G, and how much of a part's lower knees and heels applies
   tune() {
-    this.G = gaitAt(this.pace, this.mixed);
+    const base = gaitAt(this.pace, this.mixed);
+    if (this.speed === null) this.top = base.speed;
+    this.G = gaitForSpeed(base, this.top, this.tuned);
     this.kneeUp = liftShare(this.gait.knee, this.pace); this.kickUp = liftShare(this.gait.kick, this.pace);
   }
 
@@ -400,7 +461,11 @@ export class Runner {
     if (!(dt > 0)) return;
     const pieces = Math.ceil(dt / 0.034), piece = dt / pieces;
     if (this.still && this.target === null) {
-      if (this.pace !== (this.walking ? 0 : 1)) { this.pace = this.walking ? 0 : 1; this.tune(); }
+      if (this.pace !== this.paceWanted() || this.spedFor !== this.speed) {
+        this.pace = this.paceWanted(); this.spedFor = this.speed;
+        if (this.speed !== null) this.top = clamp(this.speed, SLOWEST, FASTEST);
+        this.tune();
+      }
       // (shorter steps are quicker steps, so the clocks go by the part's stride too)
       const L = this.feet.L, R = this.feet.R, tick = (this.G.cadence / this.gait.stride) * 1.5 * piece;
       for (let i = 0; i < pieces; i++) { L.since += tick; L.wait -= tick; R.since += tick; R.wait -= tick; }
@@ -412,12 +477,24 @@ export class Runner {
   advance(dt) {
     const L = this.feet.L, R = this.feet.R;
     // changing between the walk and the run takes about a third of a second
-    const pace = this.walking ? 0 : 1;
+    const pace = this.paceWanted();
+    let retune = this.spedFor !== this.speed;
+    this.spedFor = this.speed;
     if (this.pace !== pace) {
       if (this.still) this.pace = pace;               // he was standing: there is nothing to change over from
       else { this.pace += (pace - this.pace) * (1 - Math.exp(-dt * 9)); if (Math.abs(pace - this.pace) < 0.02) this.pace = pace; }
-      this.tune();
+      retune = true;
     }
+    // a new speed comes in over about a quarter of a second too
+    if (this.speed !== null) {
+      const to = clamp(this.speed, SLOWEST, FASTEST);
+      if (this.top !== to) {
+        if (this.still) this.top = to;
+        else { this.top += (to - this.top) * (1 - Math.exp(-dt * 8)); if (Math.abs(to - this.top) < 0.01) this.top = to; }
+        retune = true;
+      }
+    }
+    if (retune) this.tune();
     const G = this.G, top = G.speed;
     const before = Math.hypot(this.vx, this.vz);
     let dirX = 0, dirZ = 0, want = 0, wantFacing = this.facing;
@@ -449,8 +526,8 @@ export class Runner {
     this.x += this.vx * dt; this.z += this.vz * dt;
 
     // how much of the run he is doing follows his speed. Turning on the spot takes a few small steps.
-    // (slowing from a run to a walk he is for a moment faster than the walk's top speed: that is still a whole walk)
-    const share = this.pace < 1 ? Math.min(1, speed / top) : speed / top;
+    // (slowing down to a lower speed he is for a moment faster than its top speed: that is still the whole of it)
+    const share = this.pace < 1 || speed > top * 1.001 ? Math.min(1, speed / top) : speed / top;
     const goal = Math.max(share, speed < 0.5 ? 0.28 * clamp(Math.abs(turnRate) / 8, 0, 1) : 0);
     const starting = this.run < 0.02 && goal >= 0.02;
     // setting off: a foot already in the air goes first, or the foot on the side he turns to, or the other foot from last time

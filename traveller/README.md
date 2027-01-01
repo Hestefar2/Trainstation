@@ -12,12 +12,15 @@ He can stand, walk or run to a point in any direction, and stop there.
   A foot on the ground stays on its spot on the floor. `new Runner(traveller)`, `runner.goTo(x, z)`, and
   `runner.update(seconds)` every frame. `runner.walking = true` makes him walk (1 metre a second, one foot
   always on the ground) and `false` makes him run (2.6 metres a second). It can be changed in the middle of a step.
+  `runner.speed = 1.8` gives him any speed from 0.3 to 4 metres a second, also in the middle of a step. Up to
+  1.5 metres a second he walks, above it he runs, and the steps are made to fit: slower is shorter, fewer and
+  calmer steps, faster is longer and quicker ones. `runner.speed = null` gives him the two plain speeds back.
   It is light. A traveller who stands still costs nothing: `update` returns at once. Sixty travellers all
   running at the same time take about a third of a millisecond per frame on a desktop processor, and about
   2 milliseconds with that processor slowed down six times (a frame at 60 a second is 16.7 milliseconds).
   Measured in a desktop browser, not on a phone. Nothing new is made from one frame to the next.
 - `viewer.js` and `index.html`: a page for looking at him from every side, and for watching him run
-  (the Run button: tap the floor and he runs there, or walks there with Walk switched on).
+  (the Run button: tap the floor and he goes there, at the speed picked with Slower and Faster).
 - `vendor/`: the three.js library, unchanged.
 
 To look at it, serve this folder with any web server and open `index.html`.
