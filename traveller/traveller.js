@@ -264,15 +264,19 @@ function trousers(m) {
       loops: [box4(x, 0.68, 0, 0.056, 0.06), box4(x, 0.36, 0, 0.044, 0.046), box4(x, 0.05, 0, 0.044, 0.046)],
       rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
     });
-    shoe(m, s, k, 0.048, 0.07, 0.15);
+    shoe(m, s, k, 0.048, 0.05, 0.15, 0.05);
   });
 }
-function shoe(m, s, k, hx, heel, toe) {
+// A shoe is a wedge: `heel` high at the back, low at the toe.
+// Two surfaces must never cut through each other where both can be seen, because it shows as stray pixels.
+// So under long trousers the shoe is exactly as high as the hem (`heel` = the height of the hem) and stays that high
+// until `flat`, just in front of the trouser leg. It never comes up inside the leg.
+function shoe(m, s, k, hx, heel, toe, flat) {
   const x = 0.075 * s, foot = { ['foot' + k]: 1 };
   const up = (z, h) => [[x - hx, 0, z], [x + hx, 0, z], [x + hx, h, z], [x - hx, h, z]];
-  const loops = [up(-0.06, heel), up(toe, 0.022)];
+  const loops = flat === undefined ? [up(-0.06, heel), up(toe, 0.022)] : [up(-0.06, heel), up(flat, heel), up(toe, 0.022)];
   m.skin({ loops, rect: R.shoe, w: foot });
-  m.face(loops[0], R.shoe, foot); m.face(loops[1], R.shoe, foot);
+  m.face(loops[0], R.shoe, foot); m.face(loops[loops.length - 1], R.shoe, foot);
 }
 function paintTrousers(g, cloth, dark, shoeColor) {
   fill(g, R.leg, cloth); px(g, R.leg[0], R.leg[1] + 29, R.leg[2], 3, dark); px(g, R.leg[0], R.leg[1], R.leg[2], 2, dark);
@@ -393,7 +397,7 @@ export const PARTS = {
     slot: 'top', name: 'Blouse',
     tags: { is: 'blouse', has: ['polka dots', 'collar', 'bow', 'short sleeves', 'bare arms'], colors: ['red', 'white dots', 'white collar', 'black bow'], gender: 'female' },
     build(m) {
-      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.082, 0.138, 0.07), ring(0.8, 0.128, 0.08, 0.122, 0.076)];
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.082, 0.138, 0.07), ring(0.8, 0.134, 0.085, 0.132, 0.084)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.45, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       sides((s, k) => {
@@ -430,8 +434,8 @@ export const PARTS = {
     tags: { is: 'skirt', has: ['pencil skirt', 'bare legs', 'high heels'], colors: ['blue', 'red shoes'], gender: 'female' },
     build(m) {
       m.skin({
-        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.72, 0.152, 0.098, 0.142, 0.094), ring(0.42, 0.132, 0.086, 0.124, 0.082)],
-        rect: R.skirt, us: FRONT_US, vs: [0, 0.3, 1], w: [{ hips: 1 }, { hips: 1 }, { hips: 1 }],
+        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.79, 0.124, 0.076, 0.12, 0.074), ring(0.72, 0.152, 0.098, 0.142, 0.09), ring(0.42, 0.132, 0.086, 0.124, 0.082)],
+        rect: R.skirt, us: FRONT_US, vs: [0, 0.15, 0.3, 1], w: { hips: 1 },
       });
       sides((s, k) => {
         const x = 0.07 * s;
@@ -563,21 +567,22 @@ export const PARTS = {
       fill(g, R.collar, shirt);
     },
   },
-  // Pleated slacks, cut a little wide, with a crease. Worn with two-tone shoes.
+  // Pleated slacks, cut a little wide, with a crease. The shoes are one plain colour, like every other shoe:
+  // a shoe narrows towards the toe, so a pattern painted across it comes out bent, and it is only a few pixels big in the game.
   legs_slacks: {
     slot: 'legs', name: 'Grey slacks',
-    tags: { is: 'slacks', has: ['long trousers', 'two-tone shoes'], colors: ['light grey', 'black and white shoes'], gender: 'any' },
+    tags: { is: 'slacks', has: ['long trousers', 'flat shoes'], colors: ['light grey', 'black shoes'], gender: 'any' },
     build(m) {
-      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.142, 0.088)];
-      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
-      m.face(seat[1], R.leg, { hips: 1 });
+      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.79, 0, 0.124, 0.076), box4(0, 0.66, 0, 0.142, 0.088)];
+      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.1, 0.3], w: { hips: 1 } });
+      m.face(seat[2], R.leg, { hips: 1 });
       sides((s, k) => {
         const x = 0.078 * s;
         m.skin({
           loops: [box4(x, 0.68, 0, 0.062, 0.068), box4(x, 0.36, 0, 0.054, 0.058), box4(x, 0.05, 0, 0.05, 0.054)],
           rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
         });
-        shoe(m, s, k, 0.048, 0.07, 0.15);
+        shoe(m, s, k, 0.048, 0.05, 0.15, 0.058);
       });
     },
     paint(g) {
@@ -585,7 +590,6 @@ export const PARTS = {
       const [x, y] = R.leg;
       for (const cx of [100, 116]) px(g, cx, y + 3, 1, 26, '#a39c90');                     // a pressed crease, front and back
       px(g, 98, y + 2, 1, 6, '#6f695f'); px(g, 102, y + 2, 1, 6, '#6f695f');               // two pleats under the waistband
-      px(g, R.shoe[0], R.shoe[1] + 3, R.shoe[2], 3, '#f3ead8');                            // the white middle of a two-tone shoe
     },
   },
 
@@ -624,7 +628,7 @@ export const PARTS = {
     slot: 'top', name: 'Shirt and braces',
     tags: { is: 'shirt', has: ['braces', 'tie', 'shirt', 'collar', 'rolled-up sleeves', 'bare arms'], colors: ['white', 'brown tie', 'black braces'], gender: 'male' },
     build(m) {
-      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.8, 0.138, 0.086, 0.128, 0.08)];
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.8, 0.138, 0.086, 0.133, 0.085)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       sides((s, k) => {
@@ -655,16 +659,16 @@ export const PARTS = {
     slot: 'legs', name: 'Checked trousers',
     tags: { is: 'trousers', has: ['long trousers', 'wide trousers', 'checks', 'turn-ups', 'flat shoes'], colors: ['brown', 'black shoes'], gender: 'any' },
     build(m) {
-      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.15, 0.092)];
-      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
-      m.face(seat[1], R.leg, { hips: 1 });
+      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.79, 0, 0.124, 0.076), box4(0, 0.66, 0, 0.15, 0.092)];
+      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.1, 0.3], w: { hips: 1 } });
+      m.face(seat[2], R.leg, { hips: 1 });
       sides((s, k) => {
         const x = 0.08 * s;
         m.skin({
           loops: [box4(x, 0.68, 0, 0.068, 0.074), box4(x, 0.36, 0, 0.064, 0.07), box4(x, 0.045, 0, 0.066, 0.072)],
           rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
         });
-        shoe(m, s, k, 0.048, 0.07, 0.15);
+        shoe(m, s, k, 0.048, 0.045, 0.15, 0.076);
       });
     },
     paint(g) {
@@ -725,7 +729,7 @@ export const PARTS = {
     tags: { is: 'jacket', has: ['jacket', 'collar', 'buttons', 'belt', 'long sleeves'], colors: ['grey', 'black collar', 'black belt'], gender: 'female' },
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.084, 0.138, 0.07),
-        ring(0.87, 0.122, 0.078, 0.116, 0.074), ring(0.74, 0.185, 0.12, 0.17, 0.11)];
+        ring(0.87, 0.126, 0.08, 0.124, 0.079), ring(0.74, 0.185, 0.12, 0.17, 0.11)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.42, 0.74, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       sleeves(m, 0.036);
@@ -749,8 +753,9 @@ export const PARTS = {
     tags: { is: 'skirt', has: ['full skirt', 'bare legs', 'high heels'], colors: ['grey', 'black shoes'], gender: 'female' },
     build(m) {
       m.skin({
-        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.72, 0.165, 0.108, 0.155, 0.102), ring(0.34, 0.3, 0.215, 0.28, 0.205)],
-        rect: R.skirt, us: FRONT_US, vs: [0, 0.22, 1], w: [{ hips: 1 }, { hips: 1 }, { hips: 1 }],
+        // it swings out sideways from the waist, but stays flat front and back down to 0.58, so it fits inside the long coat and the suit jacket
+        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.79, 0.124, 0.076, 0.12, 0.074), ring(0.72, 0.165, 0.096, 0.15, 0.088), ring(0.58, 0.205, 0.116, 0.182, 0.107), ring(0.34, 0.3, 0.215, 0.28, 0.205)],
+        rect: R.skirt, us: FRONT_US, vs: [0, 0.1, 0.22, 0.5, 1], w: { hips: 1 },
       });
       sides((s, k) => {
         const x = 0.075 * s;
