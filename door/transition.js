@@ -1,8 +1,11 @@
 // Going through a door. The move Jonas picked: the door flies to the camera, opens, and its frame passes the edges
 // of the screen. Here it is one unbroken movement:
 //
-//   the door sets off gently, gets up to speed, and keeps that speed until it is past the camera. It never waits;
-//   on the way it slides to the middle of the screen and turns to face the camera;
+//   the door starts from rest and gathers speed all the way, a little at first and most at the end, until it is
+//       past the camera. It never waits;
+//   it does not head straight for the middle of the screen. It runs on a curved track: it bows out to one side
+//       and sweeps into the middle in an arc, and as it goes it turns and leans a little into the curve, like
+//       something swung round on an arm. By the time it is in the middle it faces the camera squarely;
 //   its two leaves swing open towards you while it comes, and through the opening you see the room;
 //   the room itself drifts a little closer and comes to rest just as the frame leaves the screen.
 //
@@ -37,20 +40,23 @@ import * as T from '../traveller/vendor/three.module.js';
 const clamp = (t) => Math.max(0, Math.min(1, t));
 const between = (u, a, b) => clamp((u - a) / (b - a));
 // from rest to rest, with no jolt at either end
-const glide = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-const swing = (t) => t * t * (3 - 2 * t);               // the same, but quicker off the mark
-// from rest up to full speed by `a`, and then at that speed to the end
-const setOff = (t, a) => (t < a ? (t * t) / (2 * a) : t - a / 2) / (1 - a / 2);
+const swing = (t) => t * t * (3 - 2 * t);
+// from rest, gathering speed all the way: the speed grows evenly at first and levels off at the end
+const gather = (t) => (t * t * (3 - t)) / 2;
 // at full speed from the start, and gently to rest
 const settle = (t) => 1 - (1 - t) * (1 - t) * (1 - t);
 
 // When each part of the move runs, as a share of the whole. They overlap on purpose.
-const UP_TO_SPEED = 0.24;         // the door is at full speed after this much of the move
-const CENTRE = [0, 0.6];          // it slides to the middle of the screen and turns to face the camera
-const OPEN = [0.02, 0.62];        // the leaves swing open
+const CENTRE = [0, 0.74];         // it travels along its track to the middle of the screen, and turns to face the camera
+const BOW = 0.42;                 // how far the track bows out to the side, as a share of how far the door has to go
+const BOW_LEAST = 0.16;           // and at least this much, as a share of half the screen's width: a door in the middle swings too
+const YAW = 0.13, ROLL = 0.04;    // how much it turns and leans into the curve (radians, for half a screen's width in one move)
+const MOST = 0.26;                // and the most it ever turns (radians)
+const OPEN = [0.04, 0.7];         // the leaves swing open
 const ROOM = [0.08, 1];           // the room drifts closer
 const WIDE_OPEN = 1.75;           // the leaves, in radians: about 100 degrees
 const PAST = 1.14;                // at the end the opening is this much larger than the screen
+const UP = new T.Vector3(0, 1, 0), AHEAD = new T.Vector3(0, 0, 1);
 const FLYING = 31;                // the layer the door is on while it flies, so it can be drawn after everything else
 
 export class DoorTransition {
@@ -76,7 +82,7 @@ export class DoorTransition {
     this.roomHome = inside.camera.position.clone(); this.roomAhead = new T.Vector3();   // where the room's camera belongs
     this.parts = []; door.body.traverse((o) => this.parts.push(o));
     this.partLayers = this.parts.map((o) => o.layers.mask); this.camLayers = 0;
-    this.v = new T.Vector3(); this.q = new T.Quaternion(); this.m = new T.Matrix4(); this.size = new T.Vector2(4, 4);
+    this.v = new T.Vector3(); this.q = new T.Quaternion(); this.spin = new T.Quaternion(); this.m = new T.Matrix4(); this.size = new T.Vector2(4, 4);
   }
 
   setSize(w, h) { this.size.set(w, h); this.picture.setSize(w, h); this.sheet.uniforms.size.value.set(w, h); }
@@ -156,14 +162,26 @@ export class DoorTransition {
   pose(u) {
     this.measure();
     const { door, rest, v, q, m } = this, cam = this.outside.camera;
-    const slide = glide(between(u, CENTRE[0], CENTRE[1]));
-    // Size on the screen goes as one over the distance. The distance shrinks by the same share every moment, so
-    // the door grows evenly all the way: it does not seem to brake as it gets near.
-    const depth = rest.depth * Math.pow(this.endDepth / rest.depth, setOff(u, UP_TO_SPEED));
-    v.set(rest.x * (1 - slide) * depth * this.tx, rest.y * (1 - slide) * depth * this.ty, -depth).applyMatrix4(cam.matrixWorld);
+    const t = between(u, CENTRE[0], CENTRE[1]), slide = swing(t), rate = (6 * t * (1 - t)) / (CENTRE[1] - CENTRE[0]);
+    // Size on the screen goes as one over the distance. It is the share by which the distance shrinks that
+    // gathers speed, so the door grows smoothly all the way and does not seem to brake as it gets near.
+    const depth = rest.depth * Math.pow(this.endDepth / rest.depth, gather(u));
+    // The track, on the screen (in the camera's own measure, where 1 is as far to the side as the door is away).
+    // Straight would be from where the door rests to the middle. The track bows out from that line, to the side
+    // the door is already on, so the door sweeps into the middle sideways.
+    const x0 = rest.x * this.tx, y0 = rest.y * this.ty, far = Math.hypot(x0, y0);
+    let nx = far > 1e-5 ? y0 / far : 1, ny = far > 1e-5 ? -x0 / far : 0;
+    if (nx * x0 < 0 || (Math.abs(nx * x0) < 1e-6 && ny > 0)) { nx = -nx; ny = -ny; }
+    const bow = Math.max(BOW * far, BOW_LEAST * this.tx), out = 2 * slide * (1 - slide) * bow;
+    v.set((x0 * (1 - slide) + nx * out) * depth, (y0 * (1 - slide) + ny * out) * depth, -depth).applyMatrix4(cam.matrixWorld);
     // from the world into the place the door group gives its children
     door.body.position.copy(v).applyMatrix4(m.copy(door.group.matrixWorld).invert());
+    // The swing: it turns towards the way it is going across the screen, and leans into it, by as much as it is
+    // going that way. So it swings out as it sets off along the curve and swings back as it comes to the middle.
+    const across = ((-x0 + 2 * (1 - 2 * slide) * bow * nx) * rate) / this.tx;
+    const yaw = Math.max(-MOST, Math.min(MOST, across * YAW));
     q.copy(rest.turn).slerp(this.facing, slide);
+    q.multiply(this.spin.setFromAxisAngle(UP, yaw)).multiply(this.spin.setFromAxisAngle(AHEAD, -yaw * (ROLL / YAW)));
     door.body.quaternion.copy(rest.groupTurn).invert().multiply(q);
     door.setOpen(WIDE_OPEN * swing(between(u, OPEN[0], OPEN[1])));
     // the room: it starts a little further away, and is home when the move ends

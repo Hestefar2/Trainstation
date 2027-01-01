@@ -69,19 +69,23 @@ While it flies, the door is drawn in front of everything else outside, so a roof
 and the camera does not hide it. Hide the figure who goes in when the move starts, and show the one who comes
 out when it is over.
 
-### What makes it smooth
+### How it moves
 
-- It is one movement, not three in a row. The door sets off gently, is at full speed after a quarter of the
-  move, and keeps that speed until it is past the camera. It never waits in the middle.
-- The door comes nearer by the same share every moment, so on the screen it grows evenly. It does not seem to
-  brake as it gets close.
-- Sliding to the middle, turning to face the camera and opening all start and end without a jolt, and they
-  overlap: the leaves are already opening as the door sets off.
+- It is one movement, not three in a row. The door starts from rest and gathers speed all the way, a little at
+  first and most at the end, until it is past the camera. It never waits in the middle.
+- It does not head straight for the middle of the screen. It runs on a curved track: it bows out to one side
+  and sweeps into the middle in an arc.
+- It has a small swing: it turns and leans a little into the curve as it goes, and is square to the camera by
+  the time it reaches the middle. (`BOW`, `YAW` and `ROLL` at the top of `transition.js` set how much.)
+- The leaves are already opening as the door sets off.
 - The room drifts about half a metre closer while you go in, and comes to rest exactly as the frame leaves the
   screen. So the move ends softly, not with a cut. (`push`, in metres. 0 keeps the room still.)
 - `prepare()` builds the shaders and loads the pictures beforehand, so none of that happens in the middle of
   the first move.
 - Nothing is made new from one frame to the next while the move plays.
+
+In the test page the move starts at the tap on the door, and the figure dashes for the doorway at two and a
+half times his running speed while the door is already on its way.
 
 ### How the room gets into the doorway
 

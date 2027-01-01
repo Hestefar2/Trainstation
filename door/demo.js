@@ -94,6 +94,7 @@ lights(inside.scene);
 
 const moves = doors.map((door) => new DoorTransition({ renderer, door, outside, inside }));
 let active = moves[0], heading = null, slow = false;
+const DASH = 2.5;                                          // on his way to a door he is this many times as quick
 
 // ---------------------------------------------------------------- exact pixels
 // One game pixel is a whole block of real pixels: 3 x 3 on most phones. Nothing is stretched or smoothed.
@@ -128,7 +129,10 @@ canvas.addEventListener('pointerdown', (e) => {
   for (let i = doors.length - 1; i >= 0; i--) {                // the nearest door first
     const d = doors[i], p = d.group.position;
     const a = v.set(p.x - 1.0, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 1.0, 2.6, p.z).project(outside.camera);
-    if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) { heading = i; runner.goTo(p.x, p.z - 0.4); return; }
+    if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
+      // the door sets off at the tap, and he dashes for the doorway
+      heading = i; runner.goTo(p.x, p.z - 0.4); active = moves[i]; active.enter(); return;
+    }
   }
   ray.setFromCamera(ndc, outside.camera);
   if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(8, hit.z))); }
@@ -148,13 +152,13 @@ document.getElementById('slow').addEventListener('click', (e) => { slow = !slow;
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * (slow ? 0.15 : 1); last = now;
-  runner.update(dt);
-  if (heading !== null && active.state === 'outside') {
-    // The move starts as he runs in through the doorway, and that is where he goes out of sight.
+  runner.update(dt * (heading !== null ? DASH : 1));
+  if (heading !== null) {
+    // he goes out of sight as he runs in through the doorway, or when the room has covered everything
     const p = doors[heading].group.position;
-    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5) { active = moves[heading]; player.group.visible = false; active.enter(); }
+    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') player.group.visible = false;
+    if (active.state === 'inside') { heading = null; runner.stop(); }
   }
-  if (active.state === 'inside' && heading !== null) { heading = null; runner.stop(); }
   active.update(dt);
   active.render();
   requestAnimationFrame(frame);
