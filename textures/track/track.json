@@ -104,6 +104,182 @@
    "metres_tall": 0.53125,
    "repeat": "no",
    "use": "a wider weed"
+  },
+  "track-along-boards": {
+   "w": 96,
+   "h": 64,
+   "metres_wide": 3.0,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "the up and down track with planks laid in it, to walk across"
+  },
+  "track-across-overgrown": {
+   "w": 128,
+   "h": 96,
+   "metres_wide": 4.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "a siding that is no longer used: rusty rails and grass in the gravel"
+  },
+  "track-along-overgrown": {
+   "w": 96,
+   "h": 128,
+   "metres_wide": 3.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a siding that is no longer used, running up and down"
+  },
+  "ballast-oily": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "gravel darkened by oil and soot, where the engines stand"
+  },
+  "cinder-path": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a path of cinders beside the track, for the railwaymen"
+  },
+  "gravel-edge-left": {
+   "w": 20,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of a gravel bed"
+  },
+  "gravel-edge-right": {
+   "w": 20,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of a gravel bed"
+  },
+  "platform-edge-left": {
+   "w": 20,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the edge of the platform when the track is to the left of it"
+  },
+  "platform-edge-right": {
+   "w": 20,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the edge of the platform when the track is to the right of it"
+  },
+  "platform-slabs-mossy": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the same slabs with moss and grass in them; fits against platform-slabs on every side"
+  },
+  "platform-wall-brick": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the side of a brick platform, seen from the track"
+  },
+  "drain-channel-across": {
+   "w": 128,
+   "h": 8,
+   "metres_wide": 4.0,
+   "metres_tall": 0.25,
+   "repeat": "sideways",
+   "use": "an iron grating across the platform, for rain water"
+  },
+  "platform-steps": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "three concrete steps going up, away from the player"
+  },
+  "platform-number-1": {
+   "w": 20,
+   "h": 26,
+   "metres_wide": 0.625,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "the number 1 painted on the platform"
+  },
+  "platform-number-2": {
+   "w": 20,
+   "h": 26,
+   "metres_wide": 0.625,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "the number 2 painted on the platform"
+  },
+  "platform-number-3": {
+   "w": 20,
+   "h": 26,
+   "metres_wide": 0.625,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "the number 3 painted on the platform"
+  },
+  "sleeper-stack": {
+   "w": 48,
+   "h": 32,
+   "metres_wide": 1.5,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a pile of spare sleepers"
+  },
+  "sleeper-single": {
+   "w": 48,
+   "h": 11,
+   "metres_wide": 1.5,
+   "metres_tall": 0.34375,
+   "repeat": "no",
+   "use": "one old sleeper lying loose"
+  },
+  "rail-stack": {
+   "w": 72,
+   "h": 16,
+   "metres_wide": 2.25,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "spare rails, rusty, lying beside the track"
+  },
+  "buffer-stop": {
+   "w": 52,
+   "h": 40,
+   "metres_wide": 1.625,
+   "metres_tall": 1.25,
+   "repeat": "no",
+   "use": "the buffer stop at the end of a track, seen from the front"
+  },
+  "coal-spill": {
+   "w": 40,
+   "h": 26,
+   "metres_wide": 1.25,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "spilt coal"
+  },
+  "oil-stain": {
+   "w": 34,
+   "h": 22,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a stain of oil on the ground"
   }
  }
 }

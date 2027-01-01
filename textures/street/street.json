@@ -112,6 +112,182 @@
    "metres_tall": 1.9375,
    "repeat": "no",
    "use": "a hopscotch drawn in chalk on the pavement"
+  },
+  "road-cobbles": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "an old road of dark setts"
+  },
+  "tram-track-across": {
+   "w": 128,
+   "h": 56,
+   "metres_wide": 4.0,
+   "metres_tall": 1.75,
+   "repeat": "sideways",
+   "use": "tram rails, to lay on a road"
+  },
+  "tram-track-along": {
+   "w": 56,
+   "h": 128,
+   "metres_wide": 1.75,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "tram rails, to lay on a road"
+  },
+  "paving-basket": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a pavement of bricks laid in pairs"
+  },
+  "paving-squares": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a pavement of square concrete slabs, one metre each"
+  },
+  "paving-herringbone-mossy": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the herringbone with moss and grass in it; fits against paving-herringbone on every side"
+  },
+  "cycle-track": {
+   "w": 128,
+   "h": 64,
+   "metres_wide": 4.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the smooth, lighter asphalt of a cycle track"
+  },
+  "road-patch": {
+   "w": 46,
+   "h": 32,
+   "metres_wide": 1.4375,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a place where the road was mended"
+  },
+  "road-arrow": {
+   "w": 24,
+   "h": 54,
+   "metres_wide": 0.75,
+   "metres_tall": 1.6875,
+   "repeat": "no",
+   "use": "a white arrow painted on the road"
+  },
+  "stop-line-across": {
+   "w": 128,
+   "h": 8,
+   "metres_wide": 4.0,
+   "metres_tall": 0.25,
+   "repeat": "sideways",
+   "use": "a thick white line across the road"
+  },
+  "stop-line-along": {
+   "w": 8,
+   "h": 128,
+   "metres_wide": 0.25,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a thick white line along the road"
+  },
+  "manhole-square": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "a square iron cover"
+  },
+  "coal-hole": {
+   "w": 14,
+   "h": 14,
+   "metres_wide": 0.4375,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "the small round cover of a coal cellar, in the pavement"
+  },
+  "tree-grate": {
+   "w": 48,
+   "h": 48,
+   "metres_wide": 1.5,
+   "metres_tall": 1.5,
+   "repeat": "no",
+   "use": "the iron grate round a tree in the pavement"
+  },
+  "puddle-road": {
+   "w": 62,
+   "h": 38,
+   "metres_wide": 1.9375,
+   "metres_tall": 1.1875,
+   "repeat": "no",
+   "use": "a big puddle"
+  },
+  "tyre-marks": {
+   "w": 96,
+   "h": 24,
+   "metres_wide": 3.0,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "the marks of tyres on the road"
+  },
+  "chalk-sun": {
+   "w": 32,
+   "h": 28,
+   "metres_wide": 1.0,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "a sun drawn in chalk on the pavement"
+  },
+  "newspaper": {
+   "w": 26,
+   "h": 22,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a dropped newspaper"
+  },
+  "sand-edge-across": {
+   "w": 128,
+   "h": 10,
+   "metres_wide": 4.0,
+   "metres_tall": 0.3125,
+   "repeat": "sideways",
+   "use": "sand and dust gathered along a kerb"
+  },
+  "sand-edge-along": {
+   "w": 10,
+   "h": 128,
+   "metres_wide": 0.3125,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "sand and dust gathered along a kerb"
+  },
+  "crossing-studs-across": {
+   "w": 128,
+   "h": 6,
+   "metres_wide": 4.0,
+   "metres_tall": 0.1875,
+   "repeat": "sideways",
+   "use": "a row of metal studs that marks a crossing"
+  },
+  "gutter-corner": {
+   "w": 16,
+   "h": 16,
+   "metres_wide": 0.5,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "four setts where two gutters meet"
   }
  }
 }

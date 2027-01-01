@@ -1,5 +1,5 @@
 # Draws one picture with every piece of a kit, three times its size, with its name.
-# Usage: python3 ground_sheet.py <kit folder> <font .ttf> <output png>
+# Usage: python3 sheet.py <kit folder> <font .ttf> <output png>
 import glob, json, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -7,7 +7,7 @@ root, font_file, out_file = sys.argv[1:4]
 info = json.load(open(glob.glob(f'{root}/*.json')[0]))['textures']
 font = ImageFont.truetype(font_file, 14)
 K, WIDTH = 3, 1500
-sheet = Image.new('RGB', (WIDTH, 4000), '#3A302A')
+sheet = Image.new('RGB', (WIDTH, 12000), '#3A302A')
 draw = ImageDraw.Draw(sheet)
 x = y = 10
 row_h = 0

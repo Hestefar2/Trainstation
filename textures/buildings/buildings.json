@@ -136,6 +136,174 @@
    "metres_tall": 2.0,
    "repeat": "no",
    "use": "ivy growing down a wall"
+  },
+  "window-arched": {
+   "w": 44,
+   "h": 78,
+   "metres_wide": 1.375,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "a tall arched window, for the station"
+  },
+  "window-round": {
+   "w": 26,
+   "h": 26,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a small round window, for a gable"
+  },
+  "window-flower-box": {
+   "w": 44,
+   "h": 64,
+   "metres_wide": 1.375,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "a window with curtains and a box of flowers"
+  },
+  "shop-window": {
+   "w": 100,
+   "h": 66,
+   "metres_wide": 3.125,
+   "metres_tall": 2.0625,
+   "repeat": "no",
+   "use": "a shop window with things on show"
+  },
+  "cellar-window": {
+   "w": 34,
+   "h": 18,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a low, barred cellar window at the foot of a wall"
+  },
+  "door-double": {
+   "w": 76,
+   "h": 92,
+   "metres_wide": 2.375,
+   "metres_tall": 2.875,
+   "repeat": "no",
+   "use": "the big double door of the station, with a light over it"
+  },
+  "door-shop": {
+   "w": 44,
+   "h": 80,
+   "metres_wide": 1.375,
+   "metres_tall": 2.5,
+   "repeat": "no",
+   "use": "a shop door with a pane of glass"
+  },
+  "roof-slate": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "both ways",
+   "use": "a roof of grey slates"
+  },
+  "roof-ridge": {
+   "w": 64,
+   "h": 11,
+   "metres_wide": 2.0,
+   "metres_tall": 0.34375,
+   "repeat": "sideways",
+   "use": "the row of round tiles along the top of a roof"
+  },
+  "drainpipe": {
+   "w": 9,
+   "h": 64,
+   "metres_wide": 0.28125,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a rain pipe down a wall"
+  },
+  "eaves-gutter": {
+   "w": 64,
+   "h": 8,
+   "metres_wide": 2.0,
+   "metres_tall": 0.25,
+   "repeat": "sideways",
+   "use": "the gutter along the foot of a roof"
+  },
+  "chimney": {
+   "w": 30,
+   "h": 50,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.5625,
+   "repeat": "no",
+   "use": "a brick chimney with two pots"
+  },
+  "awning-green": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "sideways",
+   "use": "a green striped awning"
+  },
+  "quoins": {
+   "w": 14,
+   "h": 64,
+   "metres_wide": 0.4375,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "the corner stones of a house, laid down the left edge of a wall"
+  },
+  "timber-frame": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a plastered wall with a frame of dark beams, 2 metres to the square"
+  },
+  "boards-white": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "white painted boards: a signal box, a summer house"
+  },
+  "sign-board": {
+   "w": 96,
+   "h": 20,
+   "metres_wide": 3.0,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "the board over a shop, with a golden line; its name is written on it with the game's letters"
+  },
+  "wall-lamp": {
+   "w": 18,
+   "h": 30,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "a lantern on an iron arm"
+  },
+  "plaster-fallen": {
+   "w": 44,
+   "h": 36,
+   "metres_wide": 1.375,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "a place where the plaster has fallen off a wall"
+  },
+  "balcony-rail": {
+   "w": 64,
+   "h": 28,
+   "metres_wide": 2.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "an iron rail for a balcony or an outside stair"
+  },
+  "shutters-closed": {
+   "w": 40,
+   "h": 52,
+   "metres_wide": 1.25,
+   "metres_tall": 1.625,
+   "repeat": "no",
+   "use": "shutters closed over a window"
   }
  }
 }

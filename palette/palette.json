@@ -314,6 +314,32 @@
    ]
   },
   {
+   "name": "Trains",
+   "note": "darker than the buildings, so a train is the biggest thing on the screen",
+   "ramps": [
+    {
+     "name": "Carriage maroon",
+     "use": "carriages; the green and the teak ones use Green paint and Wood",
+     "colors": [
+      "#5A2228",
+      "#7A2E32",
+      "#96403E",
+      "#B25A50"
+     ]
+    },
+    {
+     "name": "Engine black",
+     "use": "the locomotive, under the carriages; a warm black, never pure",
+     "colors": [
+      "#2E2624",
+      "#453C39",
+      "#5E5450",
+      "#7C716B"
+     ]
+    }
+   ]
+  },
+  {
    "name": "Accents",
    "note": "small things only",
    "ramps": [

@@ -1,0 +1,389 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "carriage-side-green": {
+   "w": 64,
+   "h": 84,
+   "metres_wide": 2.0,
+   "metres_tall": 2.625,
+   "repeat": "sideways",
+   "use": "the side of a green carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-maroon": {
+   "w": 64,
+   "h": 84,
+   "metres_wide": 2.0,
+   "metres_tall": 2.625,
+   "repeat": "sideways",
+   "use": "the side of a maroon carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-teak": {
+   "w": 64,
+   "h": 84,
+   "metres_wide": 2.0,
+   "metres_tall": 2.625,
+   "repeat": "sideways",
+   "use": "the side of a teak carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-cream-top": {
+   "w": 64,
+   "h": 40,
+   "metres_wide": 2.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "cream paint for the upper half of a carriage in two colours, laid over the side"
+  },
+  "carriage-window": {
+   "w": 38,
+   "h": 32,
+   "metres_wide": 1.1875,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a carriage window with curtains"
+  },
+  "carriage-window-wide": {
+   "w": 58,
+   "h": 32,
+   "metres_wide": 1.8125,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a wide carriage window, for the dining car"
+  },
+  "carriage-window-blind": {
+   "w": 38,
+   "h": 32,
+   "metres_wide": 1.1875,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a carriage window with its blind half down"
+  },
+  "carriage-window-small": {
+   "w": 20,
+   "h": 32,
+   "metres_wide": 0.625,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the small frosted window at the end of a carriage"
+  },
+  "carriage-door-green": {
+   "w": 30,
+   "h": 86,
+   "metres_wide": 0.9375,
+   "metres_tall": 2.6875,
+   "repeat": "no",
+   "use": "the door of a green carriage, with its brass handle and rail"
+  },
+  "carriage-door-maroon": {
+   "w": 30,
+   "h": 86,
+   "metres_wide": 0.9375,
+   "metres_tall": 2.6875,
+   "repeat": "no",
+   "use": "the door of a maroon carriage, with its brass handle and rail"
+  },
+  "carriage-door-teak": {
+   "w": 30,
+   "h": 86,
+   "metres_wide": 0.9375,
+   "metres_tall": 2.6875,
+   "repeat": "no",
+   "use": "the door of a teak carriage, with its brass handle and rail"
+  },
+  "carriage-roof": {
+   "w": 64,
+   "h": 44,
+   "metres_wide": 2.0,
+   "metres_tall": 1.375,
+   "repeat": "sideways",
+   "use": "the rounded roof of a carriage, seen from the platform side"
+  },
+  "roof-vent": {
+   "w": 16,
+   "h": 12,
+   "metres_wide": 0.5,
+   "metres_tall": 0.375,
+   "repeat": "no",
+   "use": "a vent on the roof of a carriage"
+  },
+  "carriage-end": {
+   "w": 50,
+   "h": 86,
+   "metres_wide": 1.5625,
+   "metres_tall": 2.6875,
+   "repeat": "no",
+   "use": "the end of a green carriage, with the bellows and the door through to the next one"
+  },
+  "underframe": {
+   "w": 128,
+   "h": 18,
+   "metres_wide": 4.0,
+   "metres_tall": 0.5625,
+   "repeat": "sideways",
+   "use": "the frame, the rods and the battery box under a carriage"
+  },
+  "bogie": {
+   "w": 88,
+   "h": 26,
+   "metres_wide": 2.75,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "the two wheels at each end of a carriage, in their frame"
+  },
+  "wheel": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "one plain wheel, for a wagon"
+  },
+  "buffer": {
+   "w": 18,
+   "h": 14,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "a buffer, seen from the side; it points right"
+  },
+  "coupling": {
+   "w": 28,
+   "h": 14,
+   "metres_wide": 0.875,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "the hook and chain between two carriages"
+  },
+  "step-board": {
+   "w": 64,
+   "h": 6,
+   "metres_wide": 2.0,
+   "metres_tall": 0.1875,
+   "repeat": "sideways",
+   "use": "the long wooden step along a carriage"
+  },
+  "class-number-1": {
+   "w": 12,
+   "h": 16,
+   "metres_wide": 0.375,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "a golden 1, for the door of a carriage of that class"
+  },
+  "class-number-2": {
+   "w": 12,
+   "h": 16,
+   "metres_wide": 0.375,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "a golden 2, for the door of a carriage of that class"
+  },
+  "class-number-3": {
+   "w": 12,
+   "h": 16,
+   "metres_wide": 0.375,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "a golden 3, for the door of a carriage of that class"
+  },
+  "destination-board": {
+   "w": 60,
+   "h": 12,
+   "metres_wide": 1.875,
+   "metres_tall": 0.375,
+   "repeat": "no",
+   "use": "the white board on the side of a carriage that says where it goes; the name is written with the game's letters"
+  },
+  "tail-lamp": {
+   "w": 12,
+   "h": 16,
+   "metres_wide": 0.375,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "the red lamp at the back of the train"
+  },
+  "engine-boiler-green": {
+   "w": 64,
+   "h": 56,
+   "metres_wide": 2.0,
+   "metres_tall": 1.75,
+   "repeat": "sideways",
+   "use": "the boiler of a green engine, with a brass band every two metres"
+  },
+  "engine-cab-green": {
+   "w": 60,
+   "h": 78,
+   "metres_wide": 1.875,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "the cab of a green engine, with its brass number plate"
+  },
+  "tender-side-green": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the side of the tender of a green engine"
+  },
+  "engine-boiler-black": {
+   "w": 64,
+   "h": 56,
+   "metres_wide": 2.0,
+   "metres_tall": 1.75,
+   "repeat": "sideways",
+   "use": "the boiler of a black engine, with a brass band every two metres"
+  },
+  "engine-cab-black": {
+   "w": 60,
+   "h": 78,
+   "metres_wide": 1.875,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "the cab of a black engine, with its brass number plate"
+  },
+  "tender-side-black": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the side of the tender of a black engine"
+  },
+  "engine-wheel": {
+   "w": 48,
+   "h": 48,
+   "metres_wide": 1.5,
+   "metres_tall": 1.5,
+   "repeat": "no",
+   "use": "a big driving wheel with red spokes, a metre and a half across"
+  },
+  "engine-wheel-small": {
+   "w": 26,
+   "h": 26,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a small engine wheel with red spokes"
+  },
+  "connecting-rod": {
+   "w": 112,
+   "h": 12,
+   "metres_wide": 3.5,
+   "metres_tall": 0.375,
+   "repeat": "no",
+   "use": "the steel rod that joins the driving wheels"
+  },
+  "engine-chimney": {
+   "w": 24,
+   "h": 34,
+   "metres_wide": 0.75,
+   "metres_tall": 1.0625,
+   "repeat": "no",
+   "use": "the chimney of the engine, with a brass rim"
+  },
+  "engine-dome": {
+   "w": 28,
+   "h": 24,
+   "metres_wide": 0.875,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "the brass dome on top of the boiler"
+  },
+  "engine-front": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "the round door at the front of the boiler"
+  },
+  "buffer-beam": {
+   "w": 84,
+   "h": 22,
+   "metres_wide": 2.625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "the red beam across the front of the engine, with its two buffers and the hook"
+  },
+  "engine-lamp": {
+   "w": 14,
+   "h": 18,
+   "metres_wide": 0.4375,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "the lamp at the front of the engine"
+  },
+  "engine-whistle": {
+   "w": 10,
+   "h": 16,
+   "metres_wide": 0.3125,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "the brass whistle"
+  },
+  "coal": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the coal in the tender, or in a coal wagon"
+  },
+  "steam-a": {
+   "w": 46,
+   "h": 38,
+   "metres_wide": 1.4375,
+   "metres_tall": 1.1875,
+   "repeat": "no",
+   "use": "a puff of steam"
+  },
+  "steam-b": {
+   "w": 30,
+   "h": 26,
+   "metres_wide": 0.9375,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a puff of steam"
+  },
+  "wagon-boards": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the boarded side of a goods wagon, with its iron straps"
+  },
+  "wagon-door": {
+   "w": 56,
+   "h": 50,
+   "metres_wide": 1.75,
+   "metres_tall": 1.5625,
+   "repeat": "no",
+   "use": "the sliding door of a goods wagon"
+  },
+  "tank-wagon": {
+   "w": 64,
+   "h": 44,
+   "metres_wide": 2.0,
+   "metres_tall": 1.375,
+   "repeat": "sideways",
+   "use": "the round tank of an oil wagon"
+  },
+  "flat-wagon-deck": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the planked deck of a flat wagon, seen from above"
+  },
+  "tarpaulin": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "a green tarpaulin roped over the load of a wagon"
+  }
+ }
+}

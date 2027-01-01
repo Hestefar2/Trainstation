@@ -133,7 +133,7 @@ def kit_track(root):
     gravel(L, TB)
     K.save('ballast', L, 16, 'the gravel bed beside and between tracks')
 
-    def track(seed, upright, boards=False):
+    def track(seed, upright, boards=False, before_rails=None, rail=None):
         """Rails, sleepers and gravel. The rails run left to right, or up and down when upright."""
         n_sl = 3 if boards else 6
         length = 64 if boards else 128
@@ -159,6 +159,9 @@ def kit_track(root):
             for i in range(26):
                 a, b = L.rng.uniform(3, 50), L.rng.uniform(8, 88)
                 L.stroke(*P(a, b, a + L.rng.uniform(5, 12), b), 0.7, SL[1], 0.4)
+        if before_rails:
+            before_rails(L)
+        RAIL = rail or PAL['Rail']
         for b in (25, 71):
             for a in centres:                                           # the iron plate that holds the rail to the sleeper
                 band(L, *P(a - 3.2, b - 4.5, a + 3.2, b + 4.5), RAIL[1])
@@ -227,7 +230,8 @@ def kit_track(root):
     K.save('gravel-spill', L, 12, 'a few stones that have rolled off the gravel bed', 'no')
     K.save('weeds-a', tuft(212, 18, 15, 8), 8, 'a weed between the sleepers', 'no')
     K.save('weeds-b', tuft(213, 24, 17, 11), 8, 'a wider weed', 'no')
-    K.close()
+    K.fn = dict(track=track)
+    return K
 
 
 # ---------------------------------------------------------------- 2. streets
@@ -301,7 +305,8 @@ def kit_street(root):
         chalk(cx - 5, cy - 5, cx + 5, cy + 5)
     L.a = L.a * (worn(L, 4, 5, 0.9))
     K.save('hopscotch', L, 4, 'a hopscotch drawn in chalk on the pavement', 'no')
-    K.close()
+    K.fn = dict(paint_piece=paint_piece)
+    return K
 
 
 # ---------------------------------------------------------------- 3. buildings
@@ -362,7 +367,7 @@ def kit_buildings(root):
                 shade(L, st.D, st.ID, st.n, [ROOF[1], ROOF[2], ROOF[2], ROOF[3], ROOF[2]], None, rim=2.2, light=0.1, dark=0.18, tone=0.04, wob=0.5, blotch=0.8)
     K.save('roof-tiles', L, 12, 'a tiled roof')
 
-    def boards(name, seed, w=64, h=64, bw=16, across=False):
+    def boards(name, seed, w=64, h=64, bw=16, across=False, blotch=0.8):
         a, b, c, d = PAL[name]
         L = Layer(w, h, seed)
         n = (h if across else w) // bw
@@ -371,7 +376,7 @@ def kit_buildings(root):
         st.ID = np.floor(v / bw).astype(int) + 1                       # boards with no ends: they run right through the picture
         st.D = np.abs(v % bw - bw / 2) - (bw - 1.0) / 2
         st.n = n + 1
-        shade(L, st.D, st.ID, st.n, [b, c, c, b], a, rim=1.3, light=0.08, dark=0.14, tone=0.035, wob=0.3, blotch=0.8, shadow=0.9)
+        shade(L, st.D, st.ID, st.n, [b, c, c, b], a, rim=1.3, light=0.08, dark=0.14, tone=0.035, wob=0.3, blotch=blotch, shadow=0.9)
         for i in range(int(w * h / 110)):                              # the grain
             if across:
                 x, y = L.rng.uniform(0, w), L.rng.randint(0, n) * bw + L.rng.uniform(2, bw - 2)
@@ -460,7 +465,8 @@ def kit_buildings(root):
             st.box(x, y, s, s * 0.85, s * 0.4, L.rng.uniform(-1, 1))
     shade(L, st.D, st.ID, st.n, [LEAF[1], LEAF[2], LEAF[2], LEAF[3], LEAF[0]], None, rim=1.2, light=0.12, dark=0.22, tone=0.04, wob=0.5, blotch=0.4)
     K.save('ivy', L, 10, 'ivy growing down a wall', 'no')
-    K.close()
+    K.fn = dict(brick=brick, plaster=plaster, boards=boards, window=window, door=door)
+    return K
 
 
 # ---------------------------------------------------------------- 4. inside the rooms
@@ -613,7 +619,8 @@ def kit_inside(root):
         for o in (-1.5, 1):
             L.stroke(x - c_ * w * 0.3 - s_ * o, y - s_ * w * 0.3 + c_ * o, x + c_ * w * 0.3 - s_ * o, y + s_ * w * 0.3 + c_ * o, 0.8, PAL['Signal red'][2] if o < 0 else PAL['Earth'][1], 0.8)
     K.save('papers', L, 8, 'tickets and slips of paper on the floor', 'no')
-    K.close()
+    K.fn = dict(boards=boards, panel=panel)
+    return K
 
 
 # ---------------------------------------------------------------- 5. park and garden
@@ -741,7 +748,8 @@ def kit_park(root):
         L.dot(9 + ax, 9 + ay, 1.3, '#FFFFFF')
     L.dot(9, 9, 1.0, '#F6D23A')
     K.save('lily-pads', L, 8, 'lily pads for the pond', 'no')
-    K.close()
+    K.fn = dict(foliage=foliage)
+    return K
 
 
 def tnoise_wide(L, cell_x, cell_y, k):
@@ -763,4 +771,4 @@ KITS = {'track': kit_track, 'street': kit_street, 'buildings': kit_buildings, 'i
 
 if __name__ == '__main__':
     for name in sys.argv[2:] or KITS:
-        KITS[name](sys.argv[1])
+        KITS[name](sys.argv[1]).close()

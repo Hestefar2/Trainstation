@@ -1,17 +1,22 @@
 # Textures
 
 Small painted pictures that the game lays on the ground, the walls and the furniture, in the style of the Zelda
-games on the DS, fitted to a 1950s station town. There are six kits, one folder each. Every folder has its pieces,
+games on the DS, fitted to a 1950s station town. There are eight kits, one folder each. Every folder has its pieces,
 a `.json` that lists them (size, metres covered, which way each repeats, what it is for) and `all-pieces.png`.
 
 | Kit | For | Pieces | Texture pixels to the metre |
 | --- | --- | --- | --- |
 | `ground` | the floor of the station square: setts, a path, grass and its edges, natural details | 34 | 32 |
-| `track` | rails, sleepers, gravel, the platform and its edge | 13 | 32 |
-| `street` | road, pavement, kerbs, gutters, road paint | 14 | 32 |
-| `buildings` | walls, roof, boards, windows, doors, awning, ivy | 17 | 32 |
-| `inside` | floors, carpet, wallpaper, panelling, counter, shelves | 14 | 64 |
-| `park` | hedge, bushes, earth, gravel path, flower bed, water, fence, rocks | 14 | 32 |
+| `track` | rails, sleepers, gravel, sidings, the platform with its edges, steps and numbers, a buffer stop | 35 | 32 |
+| `street` | road, cobbles, tram rails, pavements, kerbs, gutters, road paint, covers, chalk | 36 | 32 |
+| `buildings` | walls, roofs, boards, windows, doors, a shop front, awnings, a chimney, pipes, ivy | 38 | 32 |
+| `inside` | floors, a rug, wallpapers, tiles, panelling, counter, shelves, the ticket window, things on the walls | 38 | 64 |
+| `park` | hedge, trees, bushes, earth, paths and their edges, flower beds, water, fences, small finds | 41 | 32 |
+| `train` | carriages in three colours, a green and a black engine with tender, goods wagons, steam | 48 | 32 |
+| `station` | what stands about a station: bench, lamp, signs, clock, posters, luggage, post box, signal, canopy | 45 | 32 |
+
+The `train` and `station` kits are pictures of things more than of surfaces. A thing stands upright, facing the
+player, with its foot on the ground (the try-out scenes do it that way).
 
 ## Scale and view
 
@@ -43,10 +48,13 @@ the `.json`. `ground/square-floor.png` is the floor of the square put together f
 
     python3 tools/ground.py ground
     python3 tools/square_floor.py ground ground/square-floor.png
-    python3 tools/kits.py .
+    python3 tools/kits_more.py .
     python3 tools/sheet.py <kit folder> <a .ttf font> <kit folder>/all-pieces.png
 
-`tools/views.py` puts pieces together into four try-out scenes and `tools/view.js` shows one with travellers on it
+`tools/kits.py` paints the first pieces of five kits and `tools/kits_more.py` adds the rest and the `train` and
+`station` kits, so run `kits_more.py` to build them all.
+
+`tools/views.py` puts pieces together into six try-out scenes and `tools/view.js` shows one with travellers on it
 (it needs three.js and the traveller code beside it). The pictures in `pictures/` were made that way.
 
 Needs Python with Pillow and numpy.

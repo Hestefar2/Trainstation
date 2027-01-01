@@ -30,4 +30,7 @@ travellers get lost, because they have no outline. So the colours are split into
 
 The rows for the travellers and the UI are the colours they already have. Nothing in them is changed.
 
+The group Trains (Carriage maroon, Engine black) was added with the train kit. The green and the teak carriages and
+the green engine use the rows Green paint and Wood that were already there.
+
     python3 make_sheet.py <a .ttf font> <a bold .ttf font> palette.png

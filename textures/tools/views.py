@@ -1,4 +1,4 @@
-# Puts pieces of the kits together into four try-out scenes, the way the game would: whole pieces, pixel for pixel,
+# Puts pieces of the kits together into six try-out scenes, the way the game would: whole pieces, pixel for pixel,
 # never scaled or turned. It writes the pictures for the floors and walls and one .json per scene that says where
 # each picture goes. view.js shows a scene with travellers on it.
 # Usage: python3 views.py <textures folder> <output folder>
@@ -8,7 +8,7 @@ from PIL import Image
 
 root, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-KITS = ['ground', 'track', 'street', 'buildings', 'inside', 'park']
+KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside']
 _pieces = {}
 
 
@@ -17,6 +17,7 @@ def piece(name):
         for k in KITS:
             if os.path.exists(f'{root}/{k}/{name}.png'):
                 _pieces[name] = Image.open(f'{root}/{k}/{name}.png').convert('RGBA')
+                break
     return _pieces[name]
 
 
@@ -191,6 +192,93 @@ front = Sheet(-4, -1, 4, 0, 64); front.tile('counter-front', -4, -1, 4, 0)
 ctop = Sheet(-4, -1.5, 4, -1.0, 64); ctop.strip('counter-top', -4, -1.5, 4, -1.0)
 scenes['inside'] = dict(camera=dict(kind='inside', pitch=24, px=120, look=[1.15, -0.2]), people=[[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]], sky='#2B2420', planes=[
     plane('inside-floor', room, 'floor'), plane('inside-wall', back, 'wall', 0, -2.6), plane('inside-counter', front, 'wall', 0, -1.0), plane('inside-counter-top', ctop, 'floor', 1.0)])
+
+# ---------------------------------------------------------------- 5 and 6. a train at the platform, with the things of the station
+RAIL_TOP, SIDE = -0.78, -5.25                                  # the height of the rails, and how far away the near side of the train is
+WHO = [[-0.8, -2.6, 3.1], [0.4, -1.3, 2.8], [1.3, -2.9, 3.4], [-1.5, 0.3, 0.4], [1.0, 1.5, -0.6], [-0.4, 2.5, 3.0], [1.6, 3.4, 2.4], [-1.2, 4.3, 0.2],
+       [0.5, 5.3, 3.14], [-0.1, 0.5, 1.5], [2.3, -1.2, -1.0], [-2.5, -2.9, 2.0], [0.2, 6.8, 3.3], [-1.0, 6.2, 2.6]]
+
+
+def station_planes(tag):
+    p = Sheet(-12, -4.5, 12, 10, seed=21)
+    p.tile('platform-slabs', -12, -4.5, 12, 10)
+    p.tile('platform-slabs-mossy', 4, -0.5, 8, 3.5); p.tile('platform-slabs-mossy', -8, 3.5, -4, 7.5)
+    p.strip('platform-edge-top', -12, -4.5, 12, -4.5 + 20 / 32)
+    p.strip('drain-channel-across', -12, 1.0, 12, 1.0 + 8 / 32)
+    p.stamp('platform-number-1', 0, -2.9); p.stamp('oil-stain', -1.9, 4.6); p.stamp('puddle', 1.2, 6.1)
+    p.scatter(LV, 5, -3, -3, 3, 9)
+    bed = Sheet(-12, -30, 12, -4.5, seed=22)
+    bed.tile('ballast', -12, -30, 12, -4.5); bed.tile('ballast-oily', -12, -8.6, 12, -4.5)
+    bed.strip('track-across', -12, -8, 12, -5); bed.strip('track-across-overgrown', -12, -12.5, 12, -9.5)
+    bed.tile('cinder-path', -12, -15, 12, -13.2)
+    bed.lawns([(-12, -30, 12, -15)])
+    bed.stamp('sleeper-stack', -3.5, -14); bed.stamp('rail-stack', 3, -13.9); bed.stamp('coal-spill', 0.5, -9); bed.stamp('buffer-stop', 6.5, -10.6)
+    bed.scatter(G, 14, -10, -17, 10, -15.3); bed.scatter(FL, 10, -10, -18, 10, -15.5); bed.scatter(['bush-a', 'bush-b'], 5, -9, -17.5, 9, -16)
+    planes = [plane(tag + '-floor', p, 'floor'), plane(tag + '-bed', bed, 'floor', -0.9)]
+    poles = Sheet(-12, -124 / 32, 12, 0)
+    for x in (-7.5, 0.5, 8.5):
+        poles.stamp('telegraph-pole', x, 0, 'bottom')
+    planes.append(plane(tag + '-poles', poles, 'wall', -0.9, -16))
+    rows = {-3.7: [('lamp-post', -3.2), ('sign-post', 3.3), ('sign-post', 3.3, -2), ('platform-sign-1', 2.85, -2.9)],
+            -2.2: [('bench', -2.6), ('luggage-trolley', 2.6)],
+            0.4: [('milk-churn', -2.9), ('milk-churn', -2.45), ('luggage-pile', 2.5)],
+            2.9: [('post-box', -2.35), ('flower-tub', 2.3)],
+            5.4: [('crate', -1.9), ('sack', -1.45), ('suitcase-brown', 1.7), ('pigeon', 0.9), ('pigeon', 1.15)]}
+    for n, (z, things) in enumerate(rows.items()):
+        row = Sheet(-5, -4, 5, 0)
+        for t in things:
+            row.stamp(t[0], t[1], t[2] if len(t) > 2 else 0, 'bottom')
+        planes.append(plane(f'{tag}-things-{n}', row, 'wall', 0, z))
+    return planes
+
+
+def carriage(w, roof, x0, x1, side, cream, doors):
+    top = -1.1 - 84 / 32
+    w.strip(f'carriage-side-{side}', x0, top, x1, -1.1)
+    if cream:
+        w.strip('carriage-side-cream-top', x0, top, x1, top + 40 / 32)
+    w.strip('underframe', x0 + 0.5, -1.1, x1 - 0.5, -1.1 + 18 / 32)
+    w.strip('step-board', x0, -1.1, x1, -1.1 + 6 / 32)
+    for x in (x0 + 2.4, x1 - 2.4):
+        w.stamp('bogie', x, 0, 'bottom')
+    xs = np.arange(x0 + 2.9, x1 - 2.0, 2.0)
+    for i, x in enumerate(xs):
+        w.stamp(['carriage-window', 'carriage-window', 'carriage-window-blind'][i % 3], x, top + 42 / 32, 'bottom')
+    for x, cls in doors:
+        w.stamp(f'carriage-door-{side}', x, -1.1 + 2 / 32, 'bottom'); w.stamp(f'class-number-{cls}', x, -1.75)
+        w.stamp('carriage-window-small', x + (1.0 if x < (x0 + x1) / 2 else -1.0), top + 42 / 32, 'bottom')
+    w.stamp('destination-board', (x0 + x1) / 2 + 1.0, -1.62)
+    roof.strip('carriage-roof', x0, 0, x1, 44 / 32)
+    for x in np.arange(x0 + 1.5, x1, 3.0):
+        roof.stamp('roof-vent', x, 0.45)
+
+
+w, roof = Sheet(-12, -6, 12, 0), Sheet(-12, 0, 12, 44 / 32)
+carriage(w, roof, -12, -0.35, 'maroon', True, [(-1.2, 1)])
+carriage(w, roof, 0.35, 12, 'green', False, [(1.2, 2)])
+w.stamp('coupling', 0, -0.9); w.stamp('tail-lamp', -0.55, -1.3)
+scenes['train'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', planes=station_planes('train') + [
+    plane('train-side', w, 'wall', RAIL_TOP, SIDE), plane('train-roof', roof, 'slope', RAIL_TOP + 1.1 + 84 / 32, SIDE, 1.05)])
+
+w, roof = Sheet(-12, -6, 12, 0), Sheet(-12, 0, 12, 28 / 32)
+w.strip('engine-boiler-green', -3.6, -3.05, 1.0, -1.3)
+w.strip('tender-side-green', 3.05, -2.4, 12, -0.9)
+w.stamp('engine-cab-green', 1.0 + 30 / 32, -0.9, 'bottom')
+w.stamp('engine-chimney', -3.0, -3.0, 'bottom'); w.stamp('engine-dome', -1.0, -3.0, 'bottom'); w.stamp('engine-whistle', 0.5, -3.0, 'bottom'); w.stamp('engine-lamp', -3.45, -3.0, 'bottom')
+w.stamp('steam-a', -2.7, -4.9); w.stamp('steam-b', -2.1, -5.55)
+w.stamp('buffer', -3.75, -1.1)
+for x in (-1.5, 0.15, 1.8):
+    w.stamp('engine-wheel', x, 0, 'bottom')
+w.stamp('engine-wheel-small', -3.0, 0, 'bottom')
+w.stamp('connecting-rod', 0.15, -0.6)
+for x in (3.9, 5.6, 7.3, 9.0):
+    w.stamp('wheel', x, 0, 'bottom')
+roof.strip('engine-boiler-green', -3.6, 0, 1.0, 28 / 32)
+coal = Sheet(3.1, -7.2, 12, -5.3); coal.tile('coal', 3.1, -7.2, 12, -5.3)
+cabroof = Sheet(1.0, 0, 1.0 + 60 / 32, 1.2); cabroof.strip('carriage-roof', 1.0, 0, 1.0 + 60 / 32, 1.2)
+scenes['engine'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', planes=station_planes('engine') + [
+    plane('engine-side', w, 'wall', RAIL_TOP, SIDE), plane('engine-top', roof, 'slope', RAIL_TOP + 3.05, SIDE, 1.1),
+    plane('engine-coal', coal, 'floor', RAIL_TOP + 2.3), plane('engine-cab-roof', cabroof, 'slope', RAIL_TOP + 0.9 + 78 / 32, SIDE, 1.2)])
 
 json.dump(scenes, open(f'{out}/scenes.json', 'w'), indent=1)
 print(list(scenes))

@@ -112,6 +112,198 @@
    "metres_tall": 0.46875,
    "repeat": "no",
    "use": "tickets and slips of paper on the floor"
+  },
+  "floor-tiles-cornerwise": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "floor tiles laid cornerwise, for a hall"
+  },
+  "floor-parquet": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a parquet floor, for the better rooms"
+  },
+  "floor-flagstones": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a floor of big stone flags, for a store room or a cellar"
+  },
+  "rug": {
+   "w": 112,
+   "h": 72,
+   "metres_wide": 1.75,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "a rug with a fringe"
+  },
+  "wallpaper-blue": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a blue wallpaper with small diamonds"
+  },
+  "wall-tiles": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "white glazed tiles, for the lower part of a wall"
+  },
+  "wall-tiles-border": {
+   "w": 64,
+   "h": 10,
+   "metres_wide": 1.0,
+   "metres_tall": 0.15625,
+   "repeat": "sideways",
+   "use": "a row of green tiles, to end the white tiles with"
+  },
+  "dado-rail": {
+   "w": 64,
+   "h": 8,
+   "metres_wide": 1.0,
+   "metres_tall": 0.125,
+   "repeat": "sideways",
+   "use": "a wooden rail along a wall at the height of the hand"
+  },
+  "cornice": {
+   "w": 64,
+   "h": 14,
+   "metres_wide": 1.0,
+   "metres_tall": 0.21875,
+   "repeat": "sideways",
+   "use": "the moulding where the wall meets the ceiling"
+  },
+  "ticket-window": {
+   "w": 104,
+   "h": 124,
+   "metres_wide": 1.625,
+   "metres_tall": 1.9375,
+   "repeat": "no",
+   "use": "the window the tickets are sold through, with brass bars and a brass plate for its name"
+  },
+  "pigeonholes": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "pigeonholes with letters, parcels and keys, for behind a counter"
+  },
+  "drawers": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a chest of small drawers with brass handles and labels"
+  },
+  "bookshelf": {
+   "w": 128,
+   "h": 50,
+   "metres_wide": 2.0,
+   "metres_tall": 0.78125,
+   "repeat": "sideways",
+   "use": "a row of books on its shelf"
+  },
+  "door": {
+   "w": 70,
+   "h": 136,
+   "metres_wide": 1.09375,
+   "metres_tall": 2.125,
+   "repeat": "no",
+   "use": "a white panelled door in its wooden frame"
+  },
+  "window": {
+   "w": 80,
+   "h": 92,
+   "metres_wide": 1.25,
+   "metres_tall": 1.4375,
+   "repeat": "no",
+   "use": "a window seen from inside, with daylight and curtains"
+  },
+  "curtain": {
+   "w": 32,
+   "h": 96,
+   "metres_wide": 0.5,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "a heavy red curtain on a brass rod"
+  },
+  "radiator": {
+   "w": 76,
+   "h": 52,
+   "metres_wide": 1.1875,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a radiator under a window"
+  },
+  "wall-clock": {
+   "w": 34,
+   "h": 34,
+   "metres_wide": 0.53125,
+   "metres_tall": 0.53125,
+   "repeat": "no",
+   "use": "a clock in a wooden case"
+  },
+  "picture": {
+   "w": 50,
+   "h": 40,
+   "metres_wide": 0.78125,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a painting of a mountain in a gilt frame"
+  },
+  "timetable": {
+   "w": 60,
+   "h": 78,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.21875,
+   "repeat": "no",
+   "use": "the timetable in its frame"
+  },
+  "notice-board": {
+   "w": 80,
+   "h": 54,
+   "metres_wide": 1.25,
+   "metres_tall": 0.84375,
+   "repeat": "no",
+   "use": "a board with notices pinned to it"
+  },
+  "coat-hooks": {
+   "w": 64,
+   "h": 22,
+   "metres_wide": 1.0,
+   "metres_tall": 0.34375,
+   "repeat": "sideways",
+   "use": "a rail of brass hooks for coats and hats"
+  },
+  "mirror": {
+   "w": 36,
+   "h": 50,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.78125,
+   "repeat": "no",
+   "use": "a mirror in a gilt frame"
+  },
+  "stairs": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a wooden stair going up, away from the player; each step a quarter of a metre"
   }
  }
 }
