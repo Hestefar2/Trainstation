@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Trainstation: the first traveller</title>
-<meta name="claude:search" content="A viewer for one low-polygon 3D character model, a plain traveller in a coat, built from a few large flat planes. Drag to turn him or tap a button to see him from the front, side or back. Pixelated look like an old handheld game console. Character model viewer, turntable.">
+<title>Trainstation: the traveller and his parts</title>
+<meta name="claude:search" content="A viewer for a low-polygon 3D character model shown as three travellers: one in a long coat, a woman in a blouse and skirt, and one in a fedora and suit. Drag to turn them, and tap a button to mix their hair, faces, tops and legs. Pixelated look like an old handheld game console. Character model viewer, turntable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
   html, body { margin: 0; height: 100%; background: #2b2320; color: #f3ead8; font-family: Georgia, 'Times New Roman', serif; }
@@ -19,6 +19,7 @@
   button { font: inherit; font-size: 14px; padding: 8px 10px; border: 2px solid #1f1613; border-radius: 4px; background: #e6d3a8; color: #2b2320; }
   button.on { background: #c23b2e; color: #fff; }
   #extra button { background: #8fa3b3; }
+  #names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 11px; color: #e6d3a8; text-align: center; }
   #hint { text-align: center; font-size: 12px; color: #cbb892; margin: 6px 0 0; }
 </style>
 </head>
@@ -27,10 +28,9 @@
   <canvas id="view"></canvas>
   <div id="top">
     <div>
-      <h1>The first traveller</h1>
+      <h1>The traveller and his parts</h1>
       <p id="facts"></p>
     </div>
-    <canvas id="texture" title="His whole texture"></canvas>
   </div>
   <div id="panel">
     <div id="moves">
@@ -40,7 +40,12 @@
       <button data-yaw="3.1416">Back</button>
       <button id="pixels">Pixels: on</button>
     </div>
-    <p id="hint">Drag sideways to turn him.</p>
+    <div id="extra">
+      <button id="mix">Mix the parts</button>
+      <button id="sets">Back to the three sets</button>
+    </div>
+    <div id="names"></div>
+    <p id="hint">Drag sideways to turn them.</p>
   </div>
 </div>
 <script type="module" src="./viewer.js"></script>

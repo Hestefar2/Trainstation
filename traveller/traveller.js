@@ -43,6 +43,9 @@ const R = { // areas in pixels: x, y, width, height
   torso: [0, 52, 64, 48],
   sleeve: [64, 52, 32, 32],
   leg: [96, 52, 32, 32],
+  skirt: [0, 100, 64, 28],
+  brim: [64, 100, 24, 12],
+  crown: [64, 112, 64, 16],
 };
 // the face plane is painted on a flat area that covers this part of the front view
 const FACE_X = 0.16, FACE_Y0 = 1.17, FACE_Y1 = 1.58;
@@ -151,25 +154,72 @@ const BODY = {
 };
 
 // ---------------------------------------------------------------- the slot parts
+// Two rules make the parts fit each other whatever the mix:
+//   every TOP reaches down to the waist (y 0.8 or lower), and every LEGS part reaches up to it (y 0.86).
+//   every HEAD part starts on the six HAIRLINE corners.
+// The body has no arms or legs of its own. A part that leaves skin bare (a short sleeve, a skirt)
+// brings that piece of arm or leg with it.
+const ring = (y, fx, fz, bx, bz) => [[-fx, y, fz], [fx, y, fz], [bx, y, -bz], [-bx, y, -bz]]; // front-left, front-right, back-right, back-left
+const sides = (fn) => { for (const s of [1, -1]) fn(s, s > 0 ? 'L' : 'R'); };
+const FRONT_US = [0, 0.42, 0.56, 0.86, 1]; // the front of the trunk gets the most texture
+const frontMid = (rect) => Math.round(rect[0] + rect[2] * 0.21);
+
+function eyes(g, { lash, brow = '#4f3726', heavy }) {
+  for (const s of [-1, 1]) {
+    const [ex, ey] = facePx(0.075 * s, 1.435).map(Math.round);
+    px(g, ex - 1, ey - 2, 3, 5, '#1c1e28');
+    px(g, ex - 1, ey - 2, 1, 1, '#ffffff');
+    if (lash) { px(g, ex - 2, ey - 3, 5, 1, '#1c1e28'); px(g, ex + (s > 0 ? 3 : -3), ey - 4, 1, 2, '#1c1e28'); }
+    px(g, ex - 3, ey - (lash ? 7 : 6), 6, heavy ? 2 : 1, brow);
+  }
+}
+function mouth(g, color, h = 1, w = 6) {
+  const [mx, my] = facePx(0, 1.275).map(Math.round);
+  px(g, mx - w / 2, my, w, h, color);
+}
+
+// long sleeves: shoulder, elbow, cuff
+function sleeves(m, cuffWidth = 0.044) {
+  sides((s, k) => m.skin({
+    loops: [box4(0.165 * s, 1.105, 0, 0.034, 0.04), box4(0.225 * s, 0.9, 0, 0.034, 0.038), box4(0.272 * s, 0.695, 0, cuffWidth, cuffWidth + 0.004)],
+    rect: R.sleeve, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.5, ['fore' + k]: 0.5 }, { ['fore' + k]: 1 }],
+  }));
+}
+// trousers: a seat up to the waist, two legs, and wedge shoes
+function trousers(m) {
+  const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.134, 0.082)];
+  m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
+  m.face(seat[1], R.leg, { hips: 1 });
+  sides((s, k) => {
+    const x = 0.075 * s;
+    m.skin({
+      loops: [box4(x, 0.68, 0, 0.056, 0.06), box4(x, 0.36, 0, 0.044, 0.046), box4(x, 0.05, 0, 0.044, 0.046)],
+      rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+    });
+    shoe(m, s, k, 0.048, 0.07, 0.15);
+  });
+}
+function shoe(m, s, k, hx, heel, toe) {
+  const x = 0.075 * s, foot = { ['foot' + k]: 1 };
+  const up = (z, h) => [[x - hx, 0, z], [x + hx, 0, z], [x + hx, h, z], [x - hx, h, z]];
+  const loops = [up(-0.06, heel), up(toe, 0.022)];
+  m.skin({ loops, rect: R.shoe, w: foot });
+  m.face(loops[0], R.shoe, foot); m.face(loops[1], R.shoe, foot);
+}
+function paintTrousers(g, cloth, dark, shoeColor) {
+  fill(g, R.leg, cloth); px(g, R.leg[0], R.leg[1] + 29, R.leg[2], 3, dark); px(g, R.leg[0], R.leg[1], R.leg[2], 2, dark);
+  fill(g, R.shoe, shoeColor);
+}
+
 export const PARTS = {
-  // FACE: only paint, on the flat face plane. A new face costs no polygons.
+  // ======================================================= set 1: the plain traveller
   face_plain: {
     slot: 'face', name: 'Plain face',
-    paint(g) {
-      for (const s of [-1, 1]) {
-        const [ex, ey] = facePx(0.075 * s, 1.435).map(Math.round);
-        px(g, ex - 1, ey - 2, 3, 5, '#1c1e28');               // eye
-        px(g, ex - 1, ey - 2, 1, 1, '#ffffff');               // glint
-        px(g, ex - 3, ey - 6, 6, 1, '#4f3726');               // brow
-      }
-      const [mx, my] = facePx(0, 1.275).map(Math.round);
-      px(g, mx - 3, my, 6, 1, '#9b5a4c');                     // mouth
-    },
+    paint(g) { eyes(g, {}); mouth(g, '#9b5a4c'); },
   },
-
-  // HEAD: plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
+  // Plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
   head_hair: {
-    slot: 'head', name: 'Plain hair',
+    slot: 'head', name: 'Short hair',
     build(m) {
       const H = { head: 1 };
       const swell = [[-0.125, 1.61, 0.125], [0.125, 1.625, 0.12], [0.205, 1.5, 0], [0.15, 1.47, -0.185], [-0.15, 1.47, -0.185], [-0.205, 1.5, 0]];
@@ -183,64 +233,188 @@ export const PARTS = {
       px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#5a3d2a');
     },
   },
-
-  // TOP: a plain long coat. Sloping shoulders, then one straight run down to a wider hem.
+  // A plain long coat. Sloping shoulders, then one straight run down to a wider hem.
   top_coat: {
-    slot: 'top', name: 'Plain coat',
+    slot: 'top', name: 'Long coat',
     build(m) {
-      // each outline: front-left, front-right, back-right, back-left
-      const ring = (y, fx, fz, bx, bz) => [[-fx, y, fz], [fx, y, fz], [bx, y, -bz], [-bx, y, -bz]];
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.6, 0.205, 0.115, 0.178, 0.105)];
-      m.skin({ loops, rect: R.torso, us: [0, 0.42, 0.56, 0.86, 1], vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
       m.face(loops[0], R.collar, { chest: 1 });
-      for (const s of [1, -1]) {
-        const arm = s > 0 ? 'armL' : 'armR', fore = s > 0 ? 'foreL' : 'foreR';
-        m.skin({
-          loops: [box4(0.165 * s, 1.105, 0, 0.034, 0.04), box4(0.225 * s, 0.9, 0, 0.034, 0.038), box4(0.272 * s, 0.695, 0, 0.044, 0.048)],
-          rect: R.sleeve, w: [{ [arm]: 1 }, { [arm]: 0.5, [fore]: 0.5 }, { [fore]: 1 }],
-        });
-      }
+      sleeves(m);
     },
     paint(g) {
       const cloth = '#6d9186', dark = '#547469', button = '#f0e4c9';
-      const [x, y, w] = R.torso, F = Math.round(x + w * 0.21); // middle of the front
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
       fill(g, R.torso, cloth);
-      px(g, x, y, w, 5, dark);                                  // collar
+      px(g, x, y, w, 5, dark);
       px(g, F - 6, y + 5, 12, 2, dark); px(g, F - 4, y + 7, 8, 2, dark); px(g, F - 2, y + 9, 4, 2, dark);
-      px(g, F, y + 11, 1, 37, dark);                            // where the coat closes
+      px(g, F, y + 11, 1, 37, dark);
       for (const by of [14, 22, 30, 38]) px(g, F - 4, y + by, 2, 2, button);
-      px(g, x, y + 45, w, 3, dark);                             // hem
-      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark); // cuff
+      px(g, x, y + 45, w, 3, dark);
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark);
       fill(g, R.collar, dark);
     },
   },
-
-  // LEGS: plain trousers and shoes. Long thin four-sided legs and wedge shoes.
   legs_trousers: {
-    slot: 'legs', name: 'Plain trousers and shoes',
+    slot: 'legs', name: 'Dark trousers',
+    build: trousers,
+    paint(g) { paintTrousers(g, '#4c4852', '#3a3740', '#3b2d27'); },
+  },
+
+  // ======================================================= set 2: a woman
+  face_lashes: {
+    slot: 'face', name: 'Lashes and red lips',
+    paint(g) {
+      eyes(g, { lash: true, brow: '#5a2f24' });
+      mouth(g, '#c23a3a', 2, 4);
+      for (const s of [-1, 1]) { const [cx, cy] = facePx(0.1 * s, 1.345).map(Math.round); px(g, cx - 2, cy, 4, 2, '#e89c88'); }
+    },
+  },
+  // A bob. The same start on the hairline, then a curtain of hair that hangs down to the chin,
+  // outside the ears and the jaw, and a straight fringe.
+  head_bob: {
+    slot: 'head', name: 'Bob',
     build(m) {
-      for (const s of [1, -1]) {
-        const leg = s > 0 ? 'legL' : 'legR', shin = s > 0 ? 'shinL' : 'shinR', foot = { [s > 0 ? 'footL' : 'footR']: 1 };
-        const x = 0.075 * s;
-        m.skin({
-          loops: [box4(x, 0.68, 0, 0.056, 0.06), box4(x, 0.36, 0, 0.044, 0.046), box4(x, 0.05, 0, 0.044, 0.046)],
-          rect: R.leg, w: [{ [leg]: 1 }, { [leg]: 0.5, [shin]: 0.5 }, { [shin]: 1 }],
-        });
-        // shoe: a wedge from a tall heel to a low toe
-        const up = (z, hx, h) => [[x - hx, 0, z], [x + hx, 0, z], [x + hx, h, z], [x - hx, h, z]];
-        const shoe = [up(-0.06, 0.048, 0.07), up(0.15, 0.048, 0.022)];
-        m.skin({ loops: shoe, rect: R.shoe, w: foot });
-        m.face(shoe[0], R.shoe, foot); m.face(shoe[1], R.shoe, foot);
-      }
+      const H = { head: 1 };
+      const swell = [[-0.13, 1.625, 0.125], [0.13, 1.625, 0.125], [0.228, 1.5, 0], [0.165, 1.47, -0.195], [-0.165, 1.47, -0.195], [-0.228, 1.5, 0]];
+      const top = [[-0.09, 1.685, 0.06], [0.09, 1.685, 0.06], [0.13, 1.675, -0.03], [0.09, 1.655, -0.145], [-0.09, 1.655, -0.145], [-0.13, 1.675, -0.03]];
+      m.skin({ loops: [top, swell, HAIRLINE], rect: R.hair, w: H });
+      m.face(top, R.hairTop, H);
+      // the curtain: from the right temple, round the back, to the left temple
+      const upper = [[0.13, 1.585, 0.118], swell[2], swell[3], swell[4], swell[5], [-0.13, 1.585, 0.118]];
+      const lower = [[0.2, 1.27, 0.11], [0.245, 1.25, -0.01], [0.18, 1.225, -0.21], [-0.18, 1.225, -0.21], [-0.245, 1.25, -0.01], [-0.2, 1.27, 0.11]];
+      for (let i = 0; i < 5; i++) m.face([upper[i], upper[i + 1], lower[i + 1], lower[i]], i === 2 ? R.hairTop : R.hair, H, i === 2 ? undefined : () => [R.hair[0] + 4, R.hair[1] + 15]);
+      m.face([swell[0], swell[1], [0.118, 1.5, 0.122], [-0.118, 1.5, 0.122]], R.hairTop, H); // fringe
     },
     paint(g) {
-      fill(g, R.leg, '#4c4852'); px(g, R.leg[0], R.leg[1] + 29, R.leg[2], 3, '#3a3740');
-      fill(g, R.shoe, '#3b2d27');
+      fill(g, R.hair, '#2e2320'); fill(g, R.hairTop, '#3d2f2a');
+      px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#241b19');
     },
+  },
+  // A short fitted blouse with sleeves to the elbow. The bare forearms come with the part.
+  top_blouse: {
+    slot: 'top', name: 'Blouse',
+    build(m) {
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.082, 0.138, 0.07), ring(0.8, 0.128, 0.08, 0.122, 0.076)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.45, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
+      m.face(loops[0], R.collar, { chest: 1 });
+      sides((s, k) => {
+        m.skin({ // sleeve, ending in a wide cuff at the elbow
+          loops: [box4(0.152 * s, 1.105, 0, 0.034, 0.04), box4(0.215 * s, 0.925, 0, 0.046, 0.05)],
+          rect: R.sleeve, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.6, ['fore' + k]: 0.4 }],
+        });
+        m.skin({ // forearm
+          loops: [box4(0.2 * s, 0.98, 0, 0.026, 0.028), box4(0.225 * s, 0.9, 0, 0.026, 0.028), box4(0.272 * s, 0.7, 0, 0.021, 0.026)],
+          rect: R.skin, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.5, ['fore' + k]: 0.5 }, { ['fore' + k]: 1 }],
+        });
+      });
+    },
+    paint(g) {
+      const cloth = '#d9604f', dark = '#b54a3c', white = '#f6eede';
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
+      fill(g, R.torso, cloth);
+      px(g, x, y, w, 4, white);                                   // round white collar
+      px(g, F - 7, y + 4, 14, 3, white); px(g, F - 5, y + 7, 4, 2, white); px(g, F + 1, y + 7, 4, 2, white);
+      px(g, F, y + 9, 1, 39, dark);
+      for (const by of [14, 24, 34]) px(g, F - 1, y + by, 2, 2, white);
+      px(g, x, y + 44, w, 4, dark);                               // waistband
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 26, R.sleeve[2], 6, white);
+      fill(g, R.collar, white);
+    },
+  },
+  // A skirt to below the knee. The stockinged lower legs and the shoes come with the part.
+  legs_skirt: {
+    slot: 'legs', name: 'Skirt',
+    build(m) {
+      m.skin({ loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.4, 0.215, 0.135, 0.195, 0.125)], rect: R.skirt, us: FRONT_US, w: [{ hips: 1 }, { hips: 1 }] });
+      sides((s, k) => {
+        const x = 0.075 * s;
+        m.skin({
+          loops: [box4(x, 0.5, 0, 0.038, 0.04), box4(x, 0.36, 0, 0.036, 0.038), box4(x, 0.05, 0, 0.03, 0.032)],
+          rect: R.skinShade, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+        });
+        shoe(m, s, k, 0.04, 0.06, 0.13);
+      });
+    },
+    paint(g) {
+      const cloth = '#34476b', dark = '#27375a';
+      fill(g, R.skirt, cloth);
+      for (let x = 5; x < R.skirt[2]; x += 8) px(g, R.skirt[0] + x, R.skirt[1] + 4, 1, 24, dark); // pleats
+      px(g, R.skirt[0], R.skirt[1], R.skirt[2], 3, dark); px(g, R.skirt[0], R.skirt[1] + 26, R.skirt[2], 2, dark);
+      fill(g, R.shoe, '#7a2b2b');
+    },
+  },
+
+  // ======================================================= set 3: someone with a hat
+  face_moustache: {
+    slot: 'face', name: 'Moustache',
+    paint(g) {
+      eyes(g, { brow: '#2b2420', heavy: true });
+      const [mx, my] = facePx(0, 1.305).map(Math.round);
+      px(g, mx - 6, my, 12, 2, '#2b2420'); px(g, mx - 8, my + 1, 3, 2, '#2b2420'); px(g, mx + 5, my + 1, 3, 2, '#2b2420');
+      mouth(g, '#9b5a4c', 1, 4);
+    },
+  },
+  // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
+  head_fedora: {
+    slot: 'head', name: 'Fedora',
+    build(m) {
+      const H = { head: 1 };
+      const sit = [[-0.112, 1.59, 0.102], [0.112, 1.59, 0.102], [0.172, 1.55, 0], [0.128, 1.535, -0.16], [-0.128, 1.535, -0.16], [-0.172, 1.55, 0]];
+      const brim = [[-0.2, 1.575, 0.25], [0.2, 1.575, 0.25], [0.3, 1.555, 0], [0.21, 1.545, -0.28], [-0.21, 1.545, -0.28], [-0.3, 1.555, 0]];
+      const crown = [[-0.098, 1.715, 0.078], [0.098, 1.715, 0.078], [0.142, 1.7, -0.01], [0.1, 1.68, -0.135], [-0.1, 1.68, -0.135], [-0.142, 1.7, -0.01]];
+      m.skin({ loops: [sit, HAIRLINE], rect: R.hair, w: H });   // the hair under the hat
+      m.skin({ loops: [sit, brim], rect: R.brim, w: H });
+      m.skin({ loops: [crown, sit], rect: R.crown, w: H });
+      m.face(crown, R.brim, H);
+    },
+    paint(g) {
+      fill(g, R.hair, '#2b2420');
+      fill(g, R.brim, '#6a5648');
+      fill(g, R.crown, '#77614f'); px(g, R.crown[0], R.crown[1] + 10, R.crown[2], 6, '#2f2622'); // hat band
+    },
+  },
+  // A suit jacket with a shirt and tie.
+  top_suit: {
+    slot: 'top', name: 'Suit jacket and tie',
+    build(m) {
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.18, 0.074, 0.17, 0.068), ring(0.68, 0.19, 0.105, 0.17, 0.098)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
+      m.face(loops[0], R.collar, { chest: 1 });
+      sleeves(m, 0.04);
+    },
+    paint(g) {
+      const cloth = '#8a5f41', dark = '#6c4830', shirt = '#f3ead8', tie = '#b8352b';
+      const [x, y, w] = R.torso, F = frontMid(R.torso);
+      fill(g, R.torso, cloth);
+      px(g, x, y, w, 4, dark);
+      for (let i = 0; i < 18; i++) {                               // shirt in the V, with lapels
+        const half = Math.max(1, Math.round(6 - i * 0.32));
+        px(g, F - half, y + 4 + i, half * 2, 1, shirt);
+        px(g, F - half - 2, y + 4 + i, 2, 1, dark); px(g, F + half, y + 4 + i, 2, 1, dark);
+      }
+      px(g, F - 2, y + 5, 4, 3, tie); px(g, F - 1, y + 8, 2, 12, tie);
+      px(g, F, y + 22, 1, 26, dark);
+      px(g, F - 3, y + 27, 2, 2, dark); px(g, F - 3, y + 36, 2, 2, dark);
+      px(g, F + 6, y + 16, 4, 2, shirt);                            // pocket square
+      px(g, x, y + 45, w, 3, dark);
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 29, R.sleeve[2], 3, shirt); px(g, R.sleeve[0], R.sleeve[1] + 27, R.sleeve[2], 2, dark);
+      fill(g, R.collar, shirt);
+    },
+  },
+  legs_slacks: {
+    slot: 'legs', name: 'Grey slacks',
+    build: trousers,
+    paint(g) { paintTrousers(g, '#8b8478', '#6f695f', '#1f1b1a'); },
   },
 };
 
-export const FIRST_TRAVELLER = { head: 'head_hair', face: 'face_plain', top: 'top_coat', legs: 'legs_trousers' };
+export const SETS = [
+  { head: 'head_hair', face: 'face_plain', top: 'top_coat', legs: 'legs_trousers' },
+  { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },
+  { head: 'head_fedora', face: 'face_moustache', top: 'top_suit', legs: 'legs_slacks' },
+];
+export const FIRST_TRAVELLER = SETS[0];
 
 // ---------------------------------------------------------------- putting a traveller together
 // Travellers with the same outfit share one mesh and one texture.

@@ -1,6 +1,6 @@
-// A small page for looking at the Traveller model from every side.
+// A small page for looking at the Traveller and his parts from every side.
 import * as T from './vendor/three.module.js';
-import { makeTraveller, ATLAS } from './traveller.js';
+import { makeTraveller, SETS, PARTS } from './traveller.js';
 
 const canvas = document.getElementById('view');
 const renderer = new T.WebGLRenderer({ canvas, antialias: false });
@@ -11,8 +11,8 @@ const sun = new T.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(-4, 5, 5);
 scene.add(sun);
 const camera = new T.PerspectiveCamera(30, 0.5, 0.1, 100);
-camera.position.set(0, 1.15, 4.3);
-camera.lookAt(0, 0.87, 0);
+camera.position.set(0, 1.2, 7.4);
+camera.lookAt(0, 0.8, 0);
 
 // floor: station tiles, drawn pixel by pixel
 const tile = document.createElement('canvas'); tile.width = tile.height = 32;
@@ -28,11 +28,45 @@ const floor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshLambertMaterial(
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
 
-const hero = makeTraveller();
-const shadow = new T.Mesh(new T.CircleGeometry(0.27, 8), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
-shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.006; shadow.scale.set(1, 0.75, 1);
-hero.group.add(shadow);
-scene.add(hero.group);
+// three travellers side by side. Each one is an outfit: one part per slot.
+const shadowGeo = new T.CircleGeometry(0.24, 8);
+const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
+const row = new T.Group();
+scene.add(row);
+let outfits = SETS.map((s) => ({ ...s }));
+let shown = [];
+function show() {
+  row.clear();
+  shown = outfits.map((outfit, i) => {
+    const t = makeTraveller(outfit);
+    const s = new T.Mesh(shadowGeo, shadowMat);
+    s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
+    t.group.add(s);
+    t.group.position.x = (i - 1) * 0.66;
+    row.add(t.group);
+    return t;
+  });
+  const names = document.getElementById('names');
+  names.textContent = '';
+  outfits.forEach((o) => {
+    const d = document.createElement('div');
+    d.textContent = ['head', 'face', 'top', 'legs'].map((k) => PARTS[o[k]].name).join(', ');
+    names.appendChild(d);
+  });
+  const tris = shown.map((t) => t.triangles);
+  document.getElementById('facts').textContent = `${Math.min(...tris)} to ${Math.max(...tris)} triangles each`;
+}
+show();
+// Mix: deal the three parts of every slot out again, so each part is still worn by someone.
+document.getElementById('mix').addEventListener('click', () => {
+  const next = [{}, {}, {}];
+  for (const slot of ['head', 'face', 'top', 'legs']) {
+    const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+    order.forEach((from, to) => { next[to][slot] = SETS[from][slot]; });
+  }
+  outfits = next; show();
+});
+document.getElementById('sets').addEventListener('click', () => { outfits = SETS.map((s) => ({ ...s })); show(); });
 
 let yaw = -0.5, dragging = false, lastX = 0, pixels = true;
 canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
@@ -53,13 +87,8 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const tex = document.getElementById('texture');
-tex.width = tex.height = ATLAS;
-tex.getContext('2d').drawImage(hero.canvas, 0, 0);
-document.getElementById('facts').textContent = `${hero.triangles} triangles, one ${ATLAS} x ${ATLAS} texture`;
-
 function frame() {
-  hero.group.rotation.y = yaw;
+  for (const t of shown) t.group.rotation.y = yaw;
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
