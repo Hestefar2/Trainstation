@@ -312,34 +312,45 @@ export const PARTS = {
       px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#5a3d2a');
     },
   },
-  // A plain long coat. Sloping shoulders, then one straight run down to a wider hem.
+  // An overcoat: wide collar, two rows of buttons, a belt that pulls it in at the waist, and a hem that swings out.
   top_coat: {
     slot: 'top', name: 'Long coat',
-    tags: { is: 'coat', has: ['long coat', 'buttons', 'long sleeves'], colors: ['green'], gender: 'any' },
+    tags: { is: 'coat', has: ['long coat', 'belt', 'buttons', 'collar', 'long sleeves'], colors: ['green'], gender: 'any' },
     build(m) {
-      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.168, 0.072, 0.158, 0.066), ring(0.6, 0.205, 0.115, 0.178, 0.105)];
-      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.17, 0.074, 0.16, 0.068), ring(0.88, 0.152, 0.094, 0.14, 0.088), ring(0.58, 0.215, 0.125, 0.19, 0.115)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.5, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       sleeves(m);
     },
     paint(g) {
-      const cloth = '#6d9186', dark = '#547469', button = '#f0e4c9';
+      const cloth = '#6d9186', dark = '#547469', deep = '#3f5a51', button = '#f0e4c9', brass = '#d9a441';
       const [x, y, w] = R.torso, F = frontMid(R.torso);
       fill(g, R.torso, cloth);
-      px(g, x, y, w, 5, dark);
-      px(g, F - 6, y + 5, 12, 2, dark); px(g, F - 4, y + 7, 8, 2, dark); px(g, F - 2, y + 9, 4, 2, dark);
-      px(g, F, y + 11, 1, 37, dark);
-      for (const by of [14, 22, 30, 38]) px(g, F - 4, y + by, 2, 2, button);
+      px(g, x, y, w, 5, dark);                                    // the collar, all the way round
+      for (let i = 0; i < 9; i++) {                               // and its two wide points on the chest
+        const half = Math.max(1, 9 - i);
+        px(g, F - half, y + 5 + i, half, 1, dark); px(g, F + 1, y + 5 + i, half - 1, 1, dark);
+      }
+      px(g, F, y + 5, 1, 43, deep);                               // where the two fronts overlap
+      for (const by of [16, 29, 37]) { px(g, F - 6, y + by, 2, 2, button); px(g, F + 5, y + by, 2, 2, button); }   // two rows of buttons
+      px(g, x, y + 23, w, 3, deep); px(g, F - 2, y + 22, 4, 5, brass); px(g, F - 1, y + 23, 2, 3, deep);          // belt and buckle
+      px(g, F - 11, y + 32, 4, 1, deep); px(g, F + 8, y + 32, 4, 1, deep);                                         // pocket flaps
       px(g, x, y + 45, w, 3, dark);
-      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark);
+      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 26, R.sleeve[2], 2, deep); px(g, R.sleeve[0], R.sleeve[1] + 28, R.sleeve[2], 4, dark);
       fill(g, R.collar, dark);
     },
   },
+  // Jeans, with the legs turned up in a wide light cuff.
   legs_trousers: {
-    slot: 'legs', name: 'Dark trousers',
-    tags: { is: 'trousers', has: ['long trousers', 'flat shoes'], colors: ['dark grey', 'brown shoes'], gender: 'any' },
+    slot: 'legs', name: 'Jeans',
+    tags: { is: 'jeans', has: ['long trousers', 'jeans', 'turn-ups', 'flat shoes'], colors: ['dark blue', 'brown shoes'], gender: 'any' },
     build: trousers,
-    paint(g) { paintTrousers(g, '#4c4852', '#3a3740', '#3b2d27'); },
+    paint(g) {
+      paintTrousers(g, '#33415f', '#273350', '#3b2d27');
+      const [x, y, w] = R.leg;
+      for (const cx of [x + 1, x + 15, x + 17, x + 31]) px(g, cx, y + 3, 1, 22, '#4a5a7c');   // the seams down the sides, stitched light
+      px(g, x, y + 25, w, 7, '#8fa0bd'); px(g, x, y + 25, w, 1, '#6c7d9c');                 // the turned-up cuff shows the pale inside
+    },
   },
 
   // ======================================================= set 2: a woman
@@ -377,10 +388,10 @@ export const PARTS = {
       px(g, R.hair[0], R.hair[1] + 10, R.hair[2], 10, '#241b19');
     },
   },
-  // A short fitted blouse with sleeves to the elbow. The bare forearms come with the part.
+  // A short fitted blouse in polka dots, with a round collar, a small bow, and sleeves to the elbow. The bare forearms come with the part.
   top_blouse: {
     slot: 'top', name: 'Blouse',
-    tags: { is: 'blouse', has: ['collar', 'buttons', 'short sleeves', 'bare arms'], colors: ['red', 'white collar'], gender: 'female' },
+    tags: { is: 'blouse', has: ['polka dots', 'collar', 'bow', 'short sleeves', 'bare arms'], colors: ['red', 'white dots', 'white collar', 'black bow'], gender: 'female' },
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.152, 0.066, 0.144, 0.062), ring(1.0, 0.152, 0.082, 0.138, 0.07), ring(0.8, 0.128, 0.08, 0.122, 0.076)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.45, 1], w: [{ chest: 1 }, { chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }] });
@@ -397,38 +408,48 @@ export const PARTS = {
       });
     },
     paint(g) {
-      const cloth = '#d9604f', dark = '#b54a3c', white = '#f6eede';
+      const cloth = '#d9604f', dark = '#b54a3c', white = '#f6eede', black = '#2a2627';
       const [x, y, w] = R.torso, F = frontMid(R.torso);
       fill(g, R.torso, cloth);
+      for (let j = 6; j < 44; j += 4) for (let i = (j % 8 === 6 ? 1 : 3); i < w; i += 4) px(g, x + i, y + j, 1, 1, white);   // polka dots
       px(g, x, y, w, 4, white);                                   // round white collar
       px(g, F - 7, y + 4, 14, 3, white); px(g, F - 5, y + 7, 4, 2, white); px(g, F + 1, y + 7, 4, 2, white);
-      px(g, F, y + 9, 1, 39, dark);
-      for (const by of [14, 24, 34]) px(g, F - 1, y + by, 2, 2, white);
+      px(g, F - 4, y + 9, 3, 3, black); px(g, F + 1, y + 9, 3, 3, black); px(g, F - 1, y + 10, 2, 1, black);   // a small bow under the collar
+      px(g, F - 3, y + 12, 2, 3, black); px(g, F + 1, y + 12, 2, 3, black);
       px(g, x, y + 44, w, 4, dark);                               // waistband
-      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 26, R.sleeve[2], 6, white);
+      fill(g, R.sleeve, cloth);
+      for (let j = 3; j < 24; j += 4) for (let i = (j % 8 === 3 ? 1 : 3); i < R.sleeve[2]; i += 4) px(g, R.sleeve[0] + i, R.sleeve[1] + j, 1, 1, white);
+      px(g, R.sleeve[0], R.sleeve[1] + 26, R.sleeve[2], 6, white);
       fill(g, R.collar, white);
     },
   },
-  // A skirt to below the knee. The stockinged lower legs and the shoes come with the part.
+  // A pencil skirt: round over the hips and narrow at the knee, with a slit at the back. The lower legs and the heeled shoes
+  // come with the part.
   legs_skirt: {
-    slot: 'legs', name: 'Skirt',
-    tags: { is: 'skirt', has: ['pleats', 'bare legs', 'flat shoes'], colors: ['blue', 'red shoes'], gender: 'female' },
+    slot: 'legs', name: 'Pencil skirt',
+    tags: { is: 'skirt', has: ['pencil skirt', 'bare legs', 'high heels'], colors: ['blue', 'red shoes'], gender: 'female' },
     build(m) {
-      m.skin({ loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.4, 0.215, 0.135, 0.195, 0.125)], rect: R.skirt, us: FRONT_US, w: [{ hips: 1 }, { hips: 1 }] });
+      m.skin({
+        loops: [ring(0.86, 0.118, 0.072, 0.114, 0.07), ring(0.72, 0.152, 0.098, 0.142, 0.094), ring(0.42, 0.132, 0.086, 0.124, 0.082)],
+        rect: R.skirt, us: FRONT_US, vs: [0, 0.3, 1], w: [{ hips: 1 }, { hips: 1 }, { hips: 1 }],
+      });
       sides((s, k) => {
-        const x = 0.075 * s;
+        const x = 0.07 * s;
         m.skin({
-          loops: [box4(x, 0.5, 0, 0.038, 0.04), box4(x, 0.36, 0, 0.036, 0.038), box4(x, 0.05, 0, 0.03, 0.032)],
+          loops: [box4(x, 0.5, 0, 0.038, 0.04), box4(x, 0.36, 0, 0.036, 0.038), box4(x, 0.05, 0, 0.028, 0.03)],
           rect: R.skinShade, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
         });
-        shoe(m, s, k, 0.04, 0.06, 0.13);
+        shoe(m, s, k, 0.036, 0.095, 0.125);
       });
     },
     paint(g) {
       const cloth = '#34476b', dark = '#27375a';
+      const [x, y, w, h] = R.skirt, F = frontMid(R.skirt);
       fill(g, R.skirt, cloth);
-      for (let x = 5; x < R.skirt[2]; x += 8) px(g, R.skirt[0] + x, R.skirt[1] + 4, 1, 24, dark); // pleats
-      px(g, R.skirt[0], R.skirt[1], R.skirt[2], 3, dark); px(g, R.skirt[0], R.skirt[1] + 26, R.skirt[2], 2, dark);
+      px(g, x, y, w, 3, dark);                                                                        // waistband
+      px(g, F - 8, y + 5, 1, 9, dark); px(g, F + 7, y + 5, 1, 9, dark);                              // two darts over the hips
+      px(g, x + 45, y + 15, 1, h - 15, dark); px(g, x + 44, y + 22, 3, h - 22, '#1c2740');            // the slit at the back
+      px(g, x, y + h - 2, w, 2, dark);
       fill(g, R.shoe, '#7a2b2b');
     },
   },
@@ -509,40 +530,63 @@ export const PARTS = {
       fill(g, R.crown, '#77614f'); px(g, R.crown[0], R.crown[1] + 10, R.crown[2], 6, '#2f2622'); // hat band
     },
   },
-  // A suit jacket with a shirt and tie.
+  // A pinstripe suit jacket with a shirt and tie: square shoulders, a little waist, and a short skirt to the jacket.
   top_suit: {
     slot: 'top', name: 'Suit jacket and tie',
-    tags: { is: 'suit jacket', has: ['tie', 'shirt', 'collar', 'pocket square', 'long sleeves'], colors: ['brown', 'red tie', 'white shirt'], gender: 'male' },
+    tags: { is: 'suit jacket', has: ['pinstripes', 'tie', 'shirt', 'collar', 'pocket square', 'long sleeves'], colors: ['brown', 'red tie', 'white shirt'], gender: 'male' },
     build(m) {
-      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.18, 0.074, 0.17, 0.068), ring(0.68, 0.19, 0.105, 0.17, 0.098)];
-      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 1], w: [{ chest: 1 }, { chest: 1 }, { hips: 1 }] });
+      const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.184, 0.076, 0.174, 0.07), ring(0.88, 0.162, 0.098, 0.148, 0.092), ring(0.68, 0.19, 0.108, 0.17, 0.1)];
+      m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.6, 1], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
       m.face(loops[0], R.collar, { chest: 1 });
       sleeves(m, 0.04);
     },
     paint(g) {
-      const cloth = '#8a5f41', dark = '#6c4830', shirt = '#f3ead8', tie = '#b8352b';
+      const cloth = '#8a5f41', dark = '#6c4830', stripe = '#a67a59', shirt = '#f3ead8', tie = '#b8352b';
       const [x, y, w] = R.torso, F = frontMid(R.torso);
       fill(g, R.torso, cloth);
+      for (let i = 1; i < w; i += 4) px(g, x + i, y + 4, 1, 41, stripe);                   // pinstripes
       px(g, x, y, w, 4, dark);
       for (let i = 0; i < 18; i++) {                               // shirt in the V, with lapels
         const half = Math.max(1, Math.round(6 - i * 0.32));
         px(g, F - half, y + 4 + i, half * 2, 1, shirt);
-        px(g, F - half - 2, y + 4 + i, 2, 1, dark); px(g, F + half, y + 4 + i, 2, 1, dark);
+        px(g, F - half - 3, y + 4 + i, 3, 1, dark); px(g, F + half, y + 4 + i, 3, 1, dark);
       }
       px(g, F - 2, y + 5, 4, 3, tie); px(g, F - 1, y + 8, 2, 12, tie);
       px(g, F, y + 22, 1, 26, dark);
-      px(g, F - 3, y + 27, 2, 2, dark); px(g, F - 3, y + 36, 2, 2, dark);
-      px(g, F + 6, y + 16, 4, 2, shirt);                            // pocket square
+      px(g, F - 3, y + 26, 2, 2, dark); px(g, F - 3, y + 33, 2, 2, dark);
+      px(g, F + 6, y + 15, 4, 3, shirt);                            // pocket square
+      px(g, F - 11, y + 35, 4, 1, dark); px(g, F + 8, y + 35, 4, 1, dark);   // pocket flaps
       px(g, x, y + 45, w, 3, dark);
-      fill(g, R.sleeve, cloth); px(g, R.sleeve[0], R.sleeve[1] + 29, R.sleeve[2], 3, shirt); px(g, R.sleeve[0], R.sleeve[1] + 27, R.sleeve[2], 2, dark);
+      fill(g, R.sleeve, cloth);
+      for (let i = 1; i < R.sleeve[2]; i += 4) px(g, R.sleeve[0] + i, R.sleeve[1], 1, 27, stripe);
+      px(g, R.sleeve[0], R.sleeve[1] + 27, R.sleeve[2], 2, dark); px(g, R.sleeve[0], R.sleeve[1] + 29, R.sleeve[2], 3, shirt);
       fill(g, R.collar, shirt);
     },
   },
+  // Pleated slacks, cut a little wide, with a crease. Worn with two-tone shoes.
   legs_slacks: {
     slot: 'legs', name: 'Grey slacks',
-    tags: { is: 'slacks', has: ['long trousers', 'flat shoes'], colors: ['light grey', 'black shoes'], gender: 'any' },
-    build: trousers,
-    paint(g) { paintTrousers(g, '#8b8478', '#6f695f', '#1f1b1a'); },
+    tags: { is: 'slacks', has: ['long trousers', 'two-tone shoes'], colors: ['light grey', 'black and white shoes'], gender: 'any' },
+    build(m) {
+      const seat = [box4(0, 0.86, 0, 0.118, 0.072), box4(0, 0.66, 0, 0.142, 0.088)];
+      m.skin({ loops: seat, rect: R.leg, vs: [0, 0.3], w: { hips: 1 } });
+      m.face(seat[1], R.leg, { hips: 1 });
+      sides((s, k) => {
+        const x = 0.078 * s;
+        m.skin({
+          loops: [box4(x, 0.68, 0, 0.062, 0.068), box4(x, 0.36, 0, 0.054, 0.058), box4(x, 0.05, 0, 0.05, 0.054)],
+          rect: R.leg, w: [{ ['leg' + k]: 1 }, { ['leg' + k]: 0.5, ['shin' + k]: 0.5 }, { ['shin' + k]: 1 }],
+        });
+        shoe(m, s, k, 0.048, 0.07, 0.15);
+      });
+    },
+    paint(g) {
+      paintTrousers(g, '#8b8478', '#6f695f', '#1f1b1a');
+      const [x, y] = R.leg;
+      for (const cx of [100, 116]) px(g, cx, y + 3, 1, 26, '#a39c90');                     // a pressed crease, front and back
+      px(g, 98, y + 2, 1, 6, '#6f695f'); px(g, 102, y + 2, 1, 6, '#6f695f');               // two pleats under the waistband
+      px(g, R.shoe[0], R.shoe[1] + 3, R.shoe[2], 3, '#f3ead8');                            // the white middle of a two-tone shoe
+    },
   },
 
   // ======================================================= set 4: a young man in shirt and braces

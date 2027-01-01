@@ -42,7 +42,7 @@ const row = new T.Group();
 scene.add(row);
 // what the page can show: sets 1 to 3, the same three wearing faces 4 to 6, and sets 4 to 6
 const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
-let outfits = PAGES.second(), which = 'second';
+let outfits = PAGES.first(), which = 'first';
 let shown = [], crowd = false;
 function show() {
   row.clear();
