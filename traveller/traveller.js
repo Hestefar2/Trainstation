@@ -278,7 +278,7 @@ export const PARTS = {
 
   // ======================================================= set 2: a woman
   face_lashes: {
-    slot: 'face', name: 'Lashes and red lips',
+    slot: 'face', name: 'Long lashes',
     tags: { is: 'face', has: ['long lashes', 'lipstick', 'rosy cheeks'], colors: ['blue eyes', 'red lips', 'black eyebrows'], gender: 'female' },
     paint(g) {
       const ink = '#1c1e28';

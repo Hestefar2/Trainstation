@@ -3,60 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Trainstation: the traveller and his parts</title>
-<meta name="claude:search" content="A viewer for a low-polygon 3D character model shown as three travellers: one in a long coat, a woman in a blouse and skirt, and one in a fedora and suit. Drag to turn them, and tap a button to mix their hair, faces, tops and legs. Pixelated look like an old handheld game console. Character model viewer, turntable.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A viewer for a low-polygon 3D character model shown as three travellers with sunglasses, red glasses and a grey beard. Drag to turn them, and tap a button to mix their hair, faces, tops and legs. The whole page is one low resolution picture about 360 pixels across with a pixel font, like an old handheld game console. Character model viewer, turntable.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
-  html, body { margin: 0; height: 100%; background: #2b2320; color: #f3ead8; font-family: Georgia, 'Times New Roman', serif; }
-  #wrap { position: relative; height: 100%; max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; }
-  #view { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; cursor: grab; }
-  #top { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
-  #top h1 { margin: 0; font-size: 17px; color: #3a2a20; }
-  #top p { margin: 2px 0 0; font-size: 12px; color: #5b4636; }
-  #texture { width: 96px; height: 96px; image-rendering: pixelated; border: 2px solid #3a2a20; background: #000; }
-  #panel { padding: 8px 8px 12px; background: #3a2a20; border-top: 3px solid #1f1613; }
-  #moves, #extra { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-  #extra { margin-top: 8px; }
-  button { font: inherit; font-size: 14px; padding: 8px 10px; border: 2px solid #1f1613; border-radius: 4px; background: #e6d3a8; color: #2b2320; }
-  button.on { background: #c23b2e; color: #fff; }
-  #extra button { background: #8fa3b3; }
-  #names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; font-size: 11px; color: #e6d3a8; text-align: left; }
-  #names b { display: block; margin-bottom: 4px; color: #fff; }
-  #names p { margin: 0 0 5px; line-height: 1.25; }
-  #names .part { color: #fff; }
-  #names .tags { opacity: 0.8; }
-  #names .g { font-size: 9px; padding: 0 4px; border-radius: 6px; background: #5a4a3c; }
-  #names .g.female { background: #a3476a; color: #fff; }
-  #names .g.male { background: #3f6a96; color: #fff; }
-  #hint { text-align: center; font-size: 12px; color: #cbb892; margin: 6px 0 0; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* the one and only picture: drawn small, and every one of its pixels is an exact block of real pixels */
+  #screen { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; touch-action: none; }
 </style>
 </head>
 <body>
-<div id="wrap">
-  <canvas id="view"></canvas>
-  <div id="top">
-    <div>
-      <h1>The traveller and his parts</h1>
-      <p id="facts"></p>
-    </div>
-  </div>
-  <div id="panel">
-    <div id="moves">
-      <button data-yaw="0">Front</button>
-      <button data-yaw="-0.6">Three-quarter</button>
-      <button data-yaw="-1.5708">Side</button>
-      <button data-yaw="3.1416">Back</button>
-      <button id="pixels">Pixels: on</button>
-    </div>
-    <div id="extra">
-      <button id="mix">Mix as travellers</button>
-      <button id="mixp">Mix as players</button>
-      <button id="faces">New faces</button>
-      <button id="sets">First faces</button>
-    </div>
-    <div id="names"></div>
-    <p id="hint">Drag sideways to turn them.</p>
-  </div>
-</div>
+<canvas id="screen"></canvas>
 <script type="module" src="./viewer.js"></script>
 </body>
 </html>

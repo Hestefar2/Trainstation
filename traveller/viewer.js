@@ -1,18 +1,24 @@
-// A small page for looking at the Traveller and his parts from every side.
+// A page for looking at the Traveller and his parts from every side.
+// Like the game, the whole page is ONE small picture, about 360 pixels across: the travellers, the text and the
+// buttons are all drawn into it. Every game pixel is an exact block of k x k real screen pixels, so nothing is
+// stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
+import { FONT_DATA } from './fonts.js';
 
-const canvas = document.getElementById('view');
-const renderer = new T.WebGLRenderer({ canvas, antialias: false });
+let W = 360, H = 780, k = 3, viewH = 400;
+const screen = document.getElementById('screen');
+const g = screen.getContext('2d');
+
+// ---------------------------------------------------------------- the 3D picture (never shown directly)
+const renderer = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
 const scene = new T.Scene();
 scene.background = new T.Color(0xd9c7a3);
 scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
 const sun = new T.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(-4, 5, 5);
 scene.add(sun);
-const camera = new T.PerspectiveCamera(30, 0.5, 0.1, 100);
-camera.position.set(0, 1.2, 7.4);
-camera.lookAt(0, 0.8, 0);
+const camera = new T.PerspectiveCamera(30, 0.5, 1, 80);
 
 // floor: station tiles, drawn pixel by pixel
 const tile = document.createElement('canvas'); tile.width = tile.height = 32;
@@ -23,8 +29,8 @@ for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
 }
 const tiles = new T.CanvasTexture(tile);
 tiles.colorSpace = T.SRGBColorSpace; tiles.magFilter = tiles.minFilter = T.NearestFilter; tiles.generateMipmaps = false;
-tiles.wrapS = tiles.wrapT = T.RepeatWrapping; tiles.repeat.set(20, 20);
-const floor = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshLambertMaterial({ map: tiles }));
+tiles.wrapS = tiles.wrapT = T.RepeatWrapping; tiles.repeat.set(100, 100);
+const floor = new T.Mesh(new T.PlaneGeometry(200, 200), new T.MeshLambertMaterial({ map: tiles }));
 floor.rotation.x = -Math.PI / 2;
 scene.add(floor);
 
@@ -33,7 +39,8 @@ const shadowGeo = new T.CircleGeometry(0.24, 8);
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 const row = new T.Group();
 scene.add(row);
-let outfits = SETS.map((s, i) => ({ ...s, face: FACES[3 + i] }));   // opens on the newest faces
+const newFaces = () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] }));   // the three sets wearing faces 4 to 6
+let outfits = newFaces(), which = 'new';
 let shown = [];
 function show() {
   row.clear();
@@ -46,58 +53,201 @@ function show() {
     row.add(t.group);
     return t;
   });
-  const names = document.getElementById('names');
-  names.textContent = '';
-  outfits.forEach((o) => {
-    const col = document.createElement('div');
-    const who = document.createElement('b');
-    who.textContent = travellerMayWear(o) ? 'Traveller or player' : 'Player only';
-    col.appendChild(who);
-    for (const k of SLOTS) {
-      const part = PARTS[o[k]], t = part.tags;
-      const p = document.createElement('p');
-      const n = document.createElement('span'); n.className = 'part'; n.textContent = part.name;
-      const g = document.createElement('span'); g.className = 'g ' + t.gender; g.textContent = t.gender;
-      const tg = document.createElement('span'); tg.className = 'tags'; tg.textContent = [...t.has, ...t.colors].join(', ');
-      p.append(n, ' ', g, document.createElement('br'), tg);
-      col.appendChild(p);
-    }
-    names.appendChild(col);
-  });
-  const tris = shown.map((t) => t.triangles);
-  document.getElementById('facts').textContent = `${Math.min(...tris)} to ${Math.max(...tris)} triangles each`;
 }
-show();
-// Travellers never mix female and male parts. Players can wear anything.
-document.getElementById('mix').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); show(); });
-document.getElementById('mixp').addEventListener('click', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); show(); });
-document.getElementById('sets').addEventListener('click', () => { outfits = SETS.map((s) => ({ ...s })); show(); });
-// the three sets again, wearing faces 4 to 6 (each on a body of a fitting gender)
-document.getElementById('faces').addEventListener('click', () => { outfits = SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })); show(); });
 
-let yaw = -0.5, dragging = false, lastX = 0, pixels = true;
-canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', (e) => { if (dragging) { yaw += (e.clientX - lastX) * 0.012; lastX = e.clientX; } });
-canvas.addEventListener('pointerup', () => { dragging = false; });
-canvas.addEventListener('pointercancel', () => { dragging = false; });
-for (const b of document.querySelectorAll('[data-yaw]')) b.addEventListener('click', () => { yaw = +b.dataset.yaw; });
-const pixelBtn = document.getElementById('pixels');
-pixelBtn.addEventListener('click', () => { pixels = !pixels; pixelBtn.textContent = pixels ? 'Pixels: on' : 'Pixels: off'; resize(); });
+// ---------------------------------------------------------------- the game font: three fixed sizes
+// Letters are copied pixel for pixel into the picture, never scaled, smoothed or filtered. The in-between shades on
+// the curves are part of the font itself.
+const FONTS = {};
+for (const [key, f] of Object.entries(FONT_DATA)) {
+  const keys = Object.keys(f.glyphs);
+  const strip = document.createElement('canvas');      // every letter side by side, white on clear
+  strip.width = keys.reduce((n, ch) => n + f.glyphs[ch][3] + 1, 1); strip.height = Math.max(1, ...keys.map((ch) => f.glyphs[ch][4]));
+  const c = strip.getContext('2d'); c.fillStyle = '#fff';
+  const map = {}; let x = 0;
+  for (const ch of keys) {
+    const [adv, gx, gy, w, h, rows] = f.glyphs[ch];
+    if (h) rows.split(',').forEach((r, ri) => [...r].forEach((d, col) => { if (+d) { c.globalAlpha = +d / 3; c.fillRect(x + col, ri, 1, 1); } }));
+    map[ch] = { adv, gx, gy, w, h, sx: x };
+    x += w + 1;
+  }
+  FONTS[key] = { cap: f.cap, height: f.height, map, strip, tints: {} };
+}
+function tinted(font, color) {                          // the strip stamped in one colour, made once per colour
+  if (!font.tints[color]) {
+    const c = document.createElement('canvas'); c.width = font.strip.width; c.height = font.strip.height;
+    const cg = c.getContext('2d');
+    cg.drawImage(font.strip, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = color; cg.fillRect(0, 0, c.width, c.height);
+    font.tints[color] = c;
+  }
+  return font.tints[color];
+}
+// y is the top of a capital letter. size is 'small', 'medium' or 'large'.
+function text(str, x, y, color, size) {
+  const font = FONTS[size], src = tinted(font, color);
+  for (const ch of String(str)) {
+    const m = font.map[ch] || font.map['?'];
+    if (m.w && m.h) g.drawImage(src, m.sx, 0, m.w, m.h, x + m.gx, y + m.gy, m.w, m.h);
+    x += m.adv;
+  }
+}
+function outlined(str, x, y, color, edge, size) {       // light letters with a dark line round them
+  for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [0, 2], [1, 2]]) text(str, x + dx, y + dy, edge, size);
+  text(str, x, y, color, size);
+}
+const textWidth = (str, size) => [...String(str)].reduce((n, ch) => n + (FONTS[size].map[ch] || FONTS[size].map['?']).adv, 0);
+function wrap(str, width, size) {
+  const lines = []; let line = '';
+  for (const word of str.split(' ')) {
+    const next = line ? line + ' ' + word : word;
+    if (textWidth(next, size) > width && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
 
+// ---------------------------------------------------------------- stand-in panels and buttons, drawn from flat blocks
+const INK = '#3a2418', PAPER = '#f3e6c4', PAPER_DARK = '#cdb787', BRASS = '#d9a441', RED = '#b8432f', SOFT = '#7a6450';
+const GENDER = { female: '#c2527c', male: '#3f6a96', any: '#9a8a78' };
+function panel(x, y, w, h, fill = PAPER) {
+  g.fillStyle = INK; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = fill; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
+  g.fillStyle = PAPER_DARK; g.fillRect(x + 4, y + h - 4, w - 8, 1);
+}
+let buttons = [];
+function button(label, x, y, w, h, on, action) {
+  g.fillStyle = INK; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle = on ? RED : BRASS; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
+  g.fillStyle = on ? '#8a2c1e' : '#a87627'; g.fillRect(x + 3, y + h - 5, w - 6, 3);
+  text(label, x + Math.round((w - textWidth(label, 'medium')) / 2), y + Math.round((h - 3 - FONTS.medium.cap) / 2), on ? '#fff6e0' : INK, 'medium');
+  buttons.push({ x, y, w, h, action, label });
+}
+function buttonRow(y, h, items) {                       // buttons of equal width across the page
+  const gap = 4, w = Math.floor((W - 8 - gap * (items.length - 1)) / items.length);
+  items.forEach(([label, on, action], i) => button(label, 4 + i * (w + gap), y, i === items.length - 1 ? W - 8 - i * (w + gap) : w, h, on, action));
+}
+
+// ---------------------------------------------------------------- the list of parts and their tags
+// One column per traveller. Each slot gets the same room in every column (room for its longest part), so the page
+// does not jump when the outfits are mixed.
+const LINE = FONTS.small.height + 1, PAD = 7;
+const tagsOf = (part) => [...part.tags.has, ...part.tags.colors].join(', ');
+let colW = 110, slotRoom = {}, listH = 200;
+function measure() {
+  colW = Math.floor((W - 8 - 2 * PAD) / 3);
+  const inner = colW - 6;
+  listH = 2 * PAD + LINE + 3;                             // who may wear it
+  for (const slot of SLOTS) {
+    let names = 1, tags = 1;
+    for (const part of Object.values(PARTS)) if (part.slot === slot) {
+      names = Math.max(names, wrap(part.name, inner - 10, 'small').length);
+      tags = Math.max(tags, wrap(tagsOf(part), inner, 'small').length);
+    }
+    slotRoom[slot] = { names, tags };
+    listH += (names + tags) * LINE + 4;
+  }
+  listH += LINE + 2;                                      // the key to the colours
+}
+function drawList(y) {
+  panel(4, y, W - 8, listH);
+  const inner = colW - 6;
+  outfits.forEach((o, i) => {
+    const x = 4 + PAD + i * colW; let ty = y + PAD;
+    const ok = travellerMayWear(o);
+    text(ok ? 'Traveller or player' : 'Player only', x, ty, ok ? SOFT : RED, 'small');
+    ty += LINE + 3;
+    for (const slot of SLOTS) {
+      const part = PARTS[o[slot]];
+      g.fillStyle = GENDER[part.tags.gender]; g.fillRect(x, ty + 1, 7, 7);
+      wrap(part.name, inner - 10, 'small').forEach((l, n) => text(l, x + 10, ty + n * LINE, INK, 'small'));
+      ty += slotRoom[slot].names * LINE;
+      wrap(tagsOf(part), inner, 'small').forEach((l, n) => text(l, x, ty + n * LINE, SOFT, 'small'));
+      ty += slotRoom[slot].tags * LINE + 4;
+    }
+  });
+  let kx = 4 + PAD; const ky = y + listH - PAD - LINE + 2;
+  for (const [name, color] of Object.entries(GENDER)) {
+    g.fillStyle = color; g.fillRect(kx, ky + 1, 7, 7);
+    text(name, kx + 10, ky, INK, 'small');
+    kx += 10 + textWidth(name, 'small') + 12;
+  }
+}
+
+// ---------------------------------------------------------------- size
+let far = false;
+const BTN = FONTS.medium.cap + 14;
 function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
-  const iw = pixels ? 256 : Math.round(w * Math.min(2, window.devicePixelRatio || 1));
-  renderer.setSize(iw, Math.round((iw * h) / w), false);
-  canvas.style.imageRendering = pixels ? 'pixelated' : 'auto';
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  // The picture is never squeezed: its pixels are always square. In a window that is not phone shaped (a computer,
+  // a phone on its side) it keeps a phone's shape, with black at the sides.
+  const vw = document.documentElement.clientWidth || window.innerWidth || 390, vh = document.documentElement.clientHeight || window.innerHeight || 844;
+  const dpr = window.devicePixelRatio || 1;
+  let ratio = vh / vw;
+  if (ratio < 16 / 9) ratio = 19.5 / 9;
+  if (ratio > 22 / 9) ratio = 22 / 9;
+  let cw = Math.min(vw, vh / ratio), ch = cw * ratio;   // the box on the screen, in the browser's own units
+  const pw = Math.floor(cw * dpr + 0.01), ph = Math.floor(ch * dpr + 0.01);   // the box in real screen pixels
+  k = Math.max(1, Math.round(pw / 360));                 // whole number of real pixels per game pixel
+  W = Math.floor(pw / k); H = Math.floor(ph / k);
+  cw = (W * k) / dpr; ch = (H * k) / dpr;                // any leftover real pixels become a hairline of black
+  const snap = (v) => Math.round(v * dpr) / dpr;         // keep the box on whole real pixels
+  screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
+  screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
+  screen.width = W; screen.height = H;
+  measure();
+  viewH = H - (listH + 3 * (BTN + 4) + 8);               // the travellers get what the list and the buttons leave
+  renderer.setSize(W, viewH, false);
+  camera.aspect = W / viewH; camera.updateProjectionMatrix();
+  // near: the three fill the view, below the title. far: as small as a traveller is in a full station.
+  const tan = Math.tan((15 * Math.PI) / 180);
+  const span = Math.max(2.4 / camera.aspect, 1.9 / (0.93 - 50 / viewH)) * (far ? 2.6 : 1);   // metres seen from top to bottom
+  const dist = span / (2 * tan), look = far ? 0.9 : 0.43 * span;
+  camera.position.set(0, look + dist * 0.1, dist);
+  camera.lookAt(0, look, 0);
 }
 window.addEventListener('resize', resize);
-resize();
+new ResizeObserver(resize).observe(document.documentElement);
 
+// ---------------------------------------------------------------- touch: drag turns them, a tap presses a drawn button
+let yaw = -0.5, drag = null;
+const toScreen = (e) => { const r = screen.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
+screen.addEventListener('pointerdown', (e) => { const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX }; screen.setPointerCapture(e.pointerId); });
+screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); if (drag.y < viewH) yaw += d * 0.012; });
+screen.addEventListener('pointerup', () => {
+  if (drag && drag.moved < 6) for (const b of buttons) if (drag.x >= b.x && drag.x < b.x + b.w && drag.y >= b.y && drag.y < b.y + b.h) { b.action(); break; }
+  drag = null;
+});
+screen.addEventListener('pointercancel', () => { drag = null; });
+
+// ---------------------------------------------------------------- one frame
+const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.02;
 function frame() {
   for (const t of shown) t.group.rotation.y = yaw;
   renderer.render(scene, camera);
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = INK; g.fillRect(0, 0, W, H);
+  g.drawImage(renderer.domElement, 0, 0);
+  buttons = [];
+
+  outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
+  const tris = shown.map((t) => t.triangles);
+  text(`${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
+
+  g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
+  drawList(viewH + 4);
+  let y = viewH + 4 + listH + 4;
+  buttonRow(y, BTN, [['Front', near(yaw, 0), () => { yaw = 0; }], ['Turned', near(yaw, -0.6), () => { yaw = -0.6; }], ['Side', near(yaw, -1.5708), () => { yaw = -1.5708; }], ['Back', near(yaw, 3.1416), () => { yaw = 3.1416; }]]);
+  y += BTN + 4;
+  // Travellers never mix female and male parts. Players can wear anything.
+  buttonRow(y, BTN, [['Mix as travellers', which === 'mix', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); which = 'mix'; show(); }],
+    ['Mix as players', which === 'mixp', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); which = 'mixp'; show(); }]]);
+  y += BTN + 4;
+  buttonRow(y, BTN, [['New faces', which === 'new', () => { outfits = newFaces(); which = 'new'; show(); }],
+    ['First faces', which === 'first', () => { outfits = SETS.map((s) => ({ ...s })); which = 'first'; show(); }],
+    ['Far away', far, () => { far = !far; resize(); }]]);
   requestAnimationFrame(frame);
 }
-frame();
-window.__viewer = { setYaw: (v) => { yaw = v; }, setMove() {} };
+show();
+resize();
+requestAnimationFrame(frame);
+window.__viewer = { setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
