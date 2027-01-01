@@ -166,31 +166,17 @@ const sides = (fn) => { for (const s of [1, -1]) fn(s, s > 0 ? 'L' : 'R'); };
 const FRONT_US = [0, 0.42, 0.56, 0.86, 1]; // the front of the trunk gets the most texture
 const frontMid = (rect) => Math.round(rect[0] + rect[2] * 0.21);
 
-// Face paint helpers. A face is paint only, on the flat face plane (40 x 52 units, painted at double size).
-// Every face is built the same way, like a drawn cartoon face: two big white eyes with a dark rim and a small pupil,
-// a soft shadow round each eye, two brows, a mouth line, and a colour for the nose. Faces are calm: no strong moods.
-const eyeAt = (s) => facePx(0.082 * s, 1.415);
-const mouthAt = () => facePx(0, 1.275);
-function ell(g, cx, cy, rx, ry, color) { g.fillStyle = color; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
-function line(g, pts, width, color) {                 // a smooth line through three points
-  g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]); g.stroke();
-}
-function eye(g, s, { rx = 4.4, ry = 5.4, rim = '#5a3826', iris = '#7a4a2a', lid = 1.6, lidColor = rim, socket = '#d7a078' }) {
-  const [ex, ey] = eyeAt(s);
-  ell(g, ex, ey + 0.4, rx + 2, ry + 1.9, socket);      // soft shadow round the eye
-  ell(g, ex, ey, rx + 0.7, ry + 0.7, rim);
-  ell(g, ex, ey, rx, ry, '#ffffff');
-  ell(g, ex, ey + 0.5, 2.8, 3.3, iris); ell(g, ex, ey + 0.5, 1.5, 1.8, '#15131a');
-  ell(g, ex - 1.1, ey - 0.9, 0.7, 0.7, '#ffffff');
-  g.strokeStyle = lidColor; g.lineWidth = lid; g.lineCap = 'round';   // the upper lid is a thicker line
-  g.beginPath(); g.ellipse(ex, ey, rx + 0.5, ry + 0.5, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
-  return [ex, ey, rx, ry];
-}
-// A brow over the eye on side s. slope > 0: the end by the nose is lower. slope < 0: it is higher.
-function brow(g, s, cx, cy, len, thick, slope, color) {
-  g.save(); g.translate(cx, cy); g.rotate(-s * slope); g.fillStyle = color;
-  g.fillRect(-len / 2, -thick / 2, len, thick); g.restore();
+// Face paint helpers. A face is paint only, on the flat face plane.
+// Faces are seen small, so they are drawn coarse: on a grid of 20 x 26 big squares (each is 2 x 2 texture pixels),
+// with only a few big pieces: two white eyes with a pupil, two brows, a mouth, a nose colour.
+// c(g, x, y, w, h): x counts squares from the middle of the face (the nose), y counts rows from the top of the face.
+const c = (g, x, y, w, h, color) => px(g, R.face[0] + 20 + x * 2, R.face[1] + y * 2, w * 2, h * 2, color);
+// both sides at once: x is the distance from the nose to the inner edge of the piece
+const both = (g, x, y, w, h, color) => { c(g, x, y, w, h, color); c(g, -x - w, y, w, h, color); };
+// an eye: a white block 4 wide with the corners cut, and a 2 x 2 pupil
+function eyes(g, top, tall, pupil) {
+  both(g, 4, top, 2, tall, '#ffffff'); both(g, 3, top + 1, 4, tall - 2, '#ffffff');
+  both(g, 4, top + tall - 3, 2, 2, pupil);
 }
 function noseColor(g, light, shade) { fill(g, R.nose, light); fill(g, R.noseShade, shade); }
 
@@ -237,13 +223,10 @@ export const PARTS = {
     slot: 'face', name: 'Freckles',
     tags: { is: 'face', has: ['freckles'], colors: ['brown eyes', 'brown eyebrows'], gender: 'any' },
     paint(g) {
-      for (const s of [-1, 1]) {
-        const [ex, ey, , ry] = eye(g, s, {});
-        brow(g, s, ex, ey - ry - 4, 8.5, 2, -0.08, '#6b4a34');
-        for (const [dx, dy] of [[-3, 0], [0, 1.5], [3, 0], [-1.5, 3], [1.5, 3.2]]) ell(g, ex + dx + s, ey + ry + 3.2 + dy, 0.55, 0.55, '#b06a44');
-      }
-      const [mx, my] = mouthAt();
-      line(g, [[mx - 6, my - 0.6], [mx, my + 1.4], [mx + 6, my - 0.6]], 1.2, '#7a3a30');
+      eyes(g, 8, 5, '#3a2418');
+      both(g, 3, 6, 4, 1, '#6b4a34');                                   // brows
+      both(g, 3, 14, 1, 1, '#c98560'); both(g, 5, 15, 1, 1, '#c98560'); both(g, 7, 14, 1, 1, '#c98560'); // freckles
+      c(g, -2, 19, 4, 1, '#8a4638'); both(g, 2, 18, 1, 1, '#8a4638');   // a small smile
     },
   },
   // Plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
@@ -296,22 +279,14 @@ export const PARTS = {
   // ======================================================= set 2: a woman
   face_lashes: {
     slot: 'face', name: 'Lashes and red lips',
-    tags: { is: 'face', has: ['long lashes', 'lipstick', 'eye shadow', 'beauty mark', 'rosy cheeks'], colors: ['blue eyes', 'red lips', 'black eyebrows'], gender: 'female' },
+    tags: { is: 'face', has: ['long lashes', 'lipstick', 'rosy cheeks'], colors: ['blue eyes', 'red lips', 'black eyebrows'], gender: 'female' },
     paint(g) {
       const ink = '#1c1e28';
-      for (const s of [-1, 1]) {
-        const [ex0, ey0] = eyeAt(s);
-        ell(g, ex0, ey0 - 1.6, 6, 6.4, '#8fb6cf');                                           // eye shadow above the eye
-        const [ex, ey, rx, ry] = eye(g, s, { rim: ink, iris: '#2f6f9f', lid: 1.8, socket: 'rgba(0,0,0,0)' });
-        line(g, [[ex + s * (rx - 0.5), ey - 3.4], [ex + s * (rx + 1.6), ey - 4.6], [ex + s * (rx + 2.8), ey - 6.6]], 1.1, ink); // lash flick
-        line(g, [[ex - s * 4, ey - ry - 4.2], [ex + s * 1, ey - ry - 6], [ex + s * 5, ey - ry - 4.4]], 1, '#2e2320');         // thin arched brow
-        ell(g, ex + s * 1.5, ey + ry + 4, 3, 1.7, '#ee9c8a');                                // rosy cheeks
-      }
-      const [mx, my] = mouthAt();
-      ell(g, mx - 1.9, my - 0.9, 2.5, 1.5, '#c62f35'); ell(g, mx + 1.9, my - 0.9, 2.5, 1.5, '#c62f35'); // lips
-      ell(g, mx, my + 0.7, 3.8, 1.7, '#dc4247');
-      line(g, [[mx - 4.2, my - 0.1], [mx, my + 0.5], [mx + 4.2, my - 0.1]], 0.6, '#8f1f24');
-      ell(g, mx - 7.5, my - 3.5, 0.6, 0.6, ink);                                             // beauty mark
+      eyes(g, 8, 5, '#2f6f9f');
+      both(g, 3, 8, 5, 1, ink); both(g, 8, 7, 1, 1, ink);               // lash line with a flick
+      both(g, 3, 5, 4, 1, '#2e2320');                                   // brows
+      both(g, 5, 14, 2, 1, '#ee9c8a');                                  // rosy cheeks
+      c(g, -2, 18, 4, 2, '#d23c3c'); both(g, 2, 18, 1, 1, '#d23c3c');   // red lips
     },
   },
   // A bob. The same start on the hairline, then a curtain of hair that hangs down to the chin,
@@ -399,17 +374,10 @@ export const PARTS = {
     paint(g) {
       const hair = '#2b2420';
       noseColor(g, '#e0764a', '#c65f3b');
-      for (const s of [-1, 1]) {
-        const [ex, ey, , ry] = eye(g, s, { ry: 4.6, iris: '#2a2320' });
-        brow(g, s, ex, ey - ry - 3.2, 10, 3, 0.12, hair);
-      }
-      const [mx, my] = mouthAt();
-      g.fillStyle = hair;                                                                   // moustache: two wings from under the nose
-      for (const s of [-1, 1]) {
-        g.beginPath(); g.moveTo(mx, my - 6); g.quadraticCurveTo(mx + s * 6, my - 7.5, mx + s * 10.5, my - 1.5);
-        g.quadraticCurveTo(mx + s * 5, my - 3, mx, my - 2.2); g.fill();
-      }
-      line(g, [[mx - 3.5, my + 0.6], [mx, my + 0.8], [mx + 3.5, my + 0.6]], 1.1, '#7a3a30');
+      eyes(g, 8, 5, '#1c1a19');
+      both(g, 2, 6, 6, 2, hair);                                        // thick brows, right on top of the eyes
+      c(g, -5, 16, 10, 2, hair); both(g, 5, 17, 2, 2, hair);            // moustache
+      c(g, -2, 20, 4, 1, '#8a4638');                                    // mouth
     },
   },
   // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
@@ -484,9 +452,8 @@ function assets(outfit) {
   if (cache.has(key)) return cache.get(key);
   const m = new Mesh();
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = ATLAS * 2;   // painted at double size, so the faces can have round eyes
+  canvas.width = canvas.height = ATLAS;
   const g = canvas.getContext('2d');
-  g.scale(2, 2);
   px(g, 0, 0, ATLAS, ATLAS, '#1f1613');
   const parts = [BODY, ...['legs', 'top', 'head', 'face'].map((s) => PARTS[outfit[s]]).filter(Boolean)];
   for (const p of parts) { if (p.build) p.build(m); }
