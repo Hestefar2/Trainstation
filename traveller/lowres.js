@@ -27,7 +27,7 @@ target.texture.minFilter = target.texture.magFilter = T.NearestFilter;
 target.depthTexture.minFilter = target.depthTexture.magFilter = T.NearestFilter;
 const lineMat = new T.ShaderMaterial({
   uniforms: { tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, texel: { value: new T.Vector2() },
-    near: { value: 1 }, far: { value: 60 }, ink: { value: new T.Color(0x8f5a32) }, gap: { value: 0.05 } },
+    near: { value: 1 }, far: { value: 60 }, ink: { value: new T.Color(0x8f8450) }, gap: { value: 0.05 } },
   vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
   fragmentShader: `
     precision highp float;
