@@ -11,7 +11,18 @@ const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
 
 // ---------------------------------------------------------------- the 3D picture (never shown directly)
-const renderer = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false });
+// Two ways to draw edges. Hard: no smoothing, every edge is a plain stair-step. Soft: the graphics chip checks
+// several points inside each pixel on the edge of a shape and blends them (the same "soft edges" as in the lobby test).
+// Each needs its own renderer, because the choice is made when a renderer is created. The soft one is only made
+// when it is first asked for.
+const renderers = { hard: new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: false }) };
+let edges = 'soft', renderer = renderers.hard;
+function setEdges(kind) {
+  edges = kind;
+  if (!renderers[kind]) renderers[kind] = new T.WebGLRenderer({ canvas: document.createElement('canvas'), antialias: true });
+  renderer = renderers[kind];
+  renderer.setSize(W, viewH, false);
+}
 const scene = new T.Scene();
 scene.background = new T.Color(0xd9c7a3);
 scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
@@ -42,9 +53,24 @@ scene.add(row);
 // what the page can show: sets 1 to 3, the same three wearing faces 4 to 6, and sets 4 to 6
 const PAGES = { first: () => SETS.map((s) => ({ ...s })), faces: () => SETS.map((s, i) => ({ ...s, face: FACES[3 + i] })), second: () => SETS_2.map((s) => ({ ...s })) };
 let outfits = PAGES.second(), which = 'second';
-let shown = [];
+let shown = [], crowd = true;
 function show() {
   row.clear();
+  row.rotation.y = 0;
+  if (crowd) {                      // sixty travellers with random outfits; travellers never mix female and male parts
+    shown = [];
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
+      const t = makeTraveller(randomOutfit(true));
+      const s = new T.Mesh(shadowGeo, shadowMat);
+      s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
+      t.group.add(s);
+      t.group.position.set((c - 2.5) * 0.85 + (Math.random() - 0.5) * 0.4, 0, (r - 4.5) * 0.85 + (Math.random() - 0.5) * 0.4);
+      t.group.rotation.y = (Math.random() - 0.5) * 2.4;
+      row.add(t.group);
+      shown.push(t);
+    }
+    return;
+  }
   shown = outfits.map((outfit, i) => {
     const t = makeTraveller(outfit);
     const s = new T.Mesh(shadowGeo, shadowMat);
@@ -195,9 +221,18 @@ function resize() {
   screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
   screen.width = W; screen.height = H;
   measure();
-  viewH = H - (listH + 3 * (BTN + 4) + 8);               // the travellers get what the list and the buttons leave
+  // the travellers get what the list and the buttons leave. The crowd has no list and two rows of buttons.
+  viewH = crowd ? H - (2 * (BTN + 4) + 6) : H - (listH + 4 * (BTN + 4) + 8);
   renderer.setSize(W, viewH, false);
-  camera.aspect = W / viewH; camera.updateProjectionMatrix();
+  camera.aspect = W / viewH;
+  if (crowd) {                           // look down on the crowd from above the near end
+    camera.fov = 44; camera.updateProjectionMatrix();
+    const d = 2.9 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
+    camera.position.set(0, d * 0.55, d * 0.85);
+    camera.lookAt(0, 0.5, -1.1);
+    return;
+  }
+  camera.fov = 30; camera.updateProjectionMatrix();
   // near: the three fill the view, below the title. far: as small as a traveller is in a full station.
   const tan = Math.tan((15 * Math.PI) / 180);
   const span = Math.max(2.4 / camera.aspect, 1.9 / (0.93 - 50 / viewH)) * (far ? 2.6 : 1);   // metres seen from top to bottom
@@ -222,7 +257,7 @@ screen.addEventListener('pointercancel', () => { drag = null; });
 // ---------------------------------------------------------------- one frame
 const near = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 0.02;
 function frame() {
-  for (const t of shown) t.group.rotation.y = yaw;
+  if (crowd) row.rotation.y = yaw + 0.5; else for (const t of shown) t.group.rotation.y = yaw;
   renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
   g.fillStyle = INK; g.fillRect(0, 0, W, H);
@@ -231,23 +266,34 @@ function frame() {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(`${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
-  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
+  text(crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(`${W} x ${H}, each pixel is ${k} x ${k} real pixels, ${edges} edges`, 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
-  drawList(viewH + 4);
-  let y = viewH + 4 + listH + 4;
-  buttonRow(y, BTN, [['Front', near(yaw, 0), () => { yaw = 0; }], ['Turned', near(yaw, -0.6), () => { yaw = -0.6; }], ['Side', near(yaw, -1.5708), () => { yaw = -1.5708; }], ['Back', near(yaw, 3.1416), () => { yaw = 3.1416; }]]);
-  y += BTN + 4;
-  // Travellers never mix female and male parts. Players can wear anything.
-  buttonRow(y, BTN, [['Mix as travellers', which === 'mix', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); which = 'mix'; show(); }],
-    ['Mix as players', which === 'mixp', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); which = 'mixp'; show(); }]]);
-  y += BTN + 4;
-  const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
-  buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second'), ['Far', far, () => { far = !far; resize(); }]]);
+  let y = viewH + 6;
+  if (crowd) {
+    buttonRow(y, BTN, [['New crowd', false, () => { show(); }], ['Back to the three', false, () => { crowd = false; show(); resize(); }]]);
+    y += BTN + 4;
+  } else {
+    drawList(viewH + 4);
+    y = viewH + 4 + listH + 4;
+    buttonRow(y, BTN, [['Front', near(yaw, 0), () => { yaw = 0; }], ['Turned', near(yaw, -0.6), () => { yaw = -0.6; }], ['Side', near(yaw, -1.5708), () => { yaw = -1.5708; }], ['Back', near(yaw, 3.1416), () => { yaw = 3.1416; }]]);
+    y += BTN + 4;
+    // Travellers never mix female and male parts. Players can wear anything.
+    buttonRow(y, BTN, [['Mix as travellers', which === 'mix', () => { outfits = [0, 1, 2].map(() => randomOutfit(true)); which = 'mix'; show(); }],
+      ['Mix as players', which === 'mixp', () => { outfits = [0, 1, 2].map(() => randomOutfit(false)); which = 'mixp'; show(); }]]);
+    y += BTN + 4;
+    const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
+    buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second'), ['Far', far, () => { far = !far; resize(); }]]);
+    y += BTN + 4;
+  }
+  const last = [['Hard edges', edges === 'hard', () => setEdges('hard')], ['Soft edges', edges === 'soft', () => setEdges('soft')]];
+  if (!crowd) last.unshift(['Crowd', false, () => { crowd = true; show(); resize(); }]);
+  buttonRow(y, BTN, last);
   requestAnimationFrame(frame);
 }
+setEdges(edges);
 show();
 resize();
 requestAnimationFrame(frame);
-window.__viewer = { setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setEdges, setCrowd: (on) => { crowd = on; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
