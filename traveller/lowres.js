@@ -1,10 +1,10 @@
 // Low resolution test. The whole screen is ONE small picture: the 3D travellers, the text and the buttons are all
 // drawn into it, and the browser only stretches that picture to fill the phone. Nothing is drawn sharper than the rest.
 import * as T from './vendor/three.module.js';
-import { makeTraveller, SETS } from './traveller.js';
+import { makeTraveller, SETS, randomOutfit } from './traveller.js';
 
 const WIDTHS = [160, 200, 256, 320];     // how many pixels across the whole screen is
-let W = 256, H = 554;
+let W = 320, H = 693;
 
 const screen = document.getElementById('screen');
 const g = screen.getContext('2d');
@@ -35,15 +35,32 @@ scene.add(floor);
 
 const shadowGeo = new T.CircleGeometry(0.24, 8);
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
-const travellers = SETS.map((outfit, i) => {
+// Either the three sets side by side, or a crowd of 60 travellers with random outfits (travellers never mix
+// female and male parts). No animations: they only stand.
+const stage = new T.Group();
+scene.add(stage);
+let count = 3, travellers = [];
+function place(outfit, x, z, yaw) {
   const t = makeTraveller(outfit);
   const s = new T.Mesh(shadowGeo, shadowMat);
   s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
   t.group.add(s);
-  t.group.position.x = (i - 1) * 0.66;
-  scene.add(t.group);
+  t.group.position.set(x, 0, z);
+  t.group.rotation.y = yaw;
+  stage.add(t.group);
   return t;
-});
+}
+function build() {
+  stage.clear();
+  stage.rotation.y = 0;
+  if (count === 3) travellers = SETS.map((outfit, i) => place(outfit, (i - 1) * 0.66, 0, 0));
+  else {
+    travellers = [];
+    for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
+      travellers.push(place(randomOutfit(true), (c - 2.5) * 0.85 + (Math.random() - 0.5) * 0.4, (r - 4.5) * 0.85 + (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 2.4));
+    }
+  }
+}
 
 // ---------------------------------------------------------------- a pixel font, 5 x 7, drawn by hand
 const FONT_SRC = {
@@ -123,10 +140,17 @@ function resize() {
   screen.width = W; screen.height = H;
   renderer.setSize(W, H, false);
   camera.aspect = W / H; camera.updateProjectionMatrix();
-  // frame the three travellers in the upper part, above the text box
-  const dist = 1.25 / (Math.tan((15 * Math.PI) / 180) * camera.aspect);
-  camera.position.set(0, 1.5, dist);
-  camera.lookAt(0, 0.95 - dist * 0.05, 0);
+  if (count === 3) {                       // frame the three travellers in the upper part, above the text box
+    camera.fov = 30; camera.updateProjectionMatrix();
+    const dist = 1.25 / (Math.tan((15 * Math.PI) / 180) * camera.aspect);
+    camera.position.set(0, 1.5, dist);
+    camera.lookAt(0, 0.95 - dist * 0.05, 0);
+  } else {                                 // look down on the crowd from above the near end
+    camera.fov = 44; camera.updateProjectionMatrix();
+    const dist = 3.1 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
+    camera.position.set(0, dist * 0.55, dist * 0.85);
+    camera.lookAt(0, -0.6, 0);
+  }
 }
 window.addEventListener('resize', resize);
 
@@ -146,7 +170,7 @@ let fps = 0, frames = 0, since = performance.now();
 function frame(now) {
   frames++;
   if (now - since >= 500) { fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; }
-  for (const t of travellers) t.group.rotation.y = yaw;
+  if (count === 3) for (const t of travellers) t.group.rotation.y = yaw; else stage.rotation.y = yaw + 0.5;
   renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
   g.drawImage(gl, 0, 0);
@@ -160,22 +184,26 @@ function frame(now) {
   const f = `${fps} fps`;
   text(f, W - 8 - textWidth(f), 17, INK);
 
-  // bottom: a text box and the resolution buttons
-  const lines = [
+  // bottom: a text box, the crowd buttons and the resolution buttons
+  const lines = count === 3 ? [
     ...wrap('The traveller you are looking for wears a hat and has a red nose.', W - 20),
     '',
-    ...wrap('Drag to turn them. Tap a number to change how many pixels the screen is across.', W - 20),
-  ];
-  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - btnH - 9;
+    ...wrap('Drag to turn them. The numbers set how many pixels the screen is across.', W - 20),
+  ] : wrap('60 travellers, each in a random outfit. Drag to turn the crowd.', W - 20);
+  const boxH = 18 + lines.length * LINE, btnH = 19, boxY = H - boxH - 2 * btnH - 12;
   panel(3, boxY, W - 6, boxH);
-  text('CLUE', 9, boxY + 6, RED);
-  g.fillStyle = PAPER_DARK; g.fillRect(9 + textWidth('CLUE') + 4, boxY + 9, W - 24 - textWidth('CLUE'), 1);
+  const head = count === 3 ? 'CLUE' : 'CROWD';
+  text(head, 9, boxY + 6, RED);
+  g.fillStyle = PAPER_DARK; g.fillRect(9 + textWidth(head) + 4, boxY + 9, W - 24 - textWidth(head), 1);
   lines.forEach((l, i) => text(l, 9, boxY + 17 + i * LINE, INK));
+  const half = Math.floor((W - 6 - 3) / 2);
+  [3, 60].forEach((n, i) => button(W >= 200 ? `${n} travellers` : String(n), 3 + i * (half + 3), H - 2 * btnH - 7, half, btnH, n === count, () => { count = n; build(); resize(); }));
   const bw = Math.floor((W - 6 - 3 * 3) / 4);
   WIDTHS.forEach((w, i) => button(String(w), 3 + i * (bw + 3), H - btnH - 4, bw, btnH, w === W, () => { W = w; resize(); }));
 
   requestAnimationFrame(frame);
 }
+build();
 resize();
 requestAnimationFrame(frame);
-window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; } };
+window.__lowres = { setWidth: (w) => { W = w; resize(); }, setYaw: (v) => { yaw = v; }, setCount: (n) => { count = n; build(); resize(); } };
