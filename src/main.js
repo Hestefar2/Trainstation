@@ -21,25 +21,26 @@ function write(f,t,cx,y){const s=atlas.s[f],w=atlas.w[f],step=f==='big'?w-4:w-2;
 
 let screen='title',code='',typed='',net=null,host=false,me=-1,note='',showCode=false,qr=null,since=0,lastState=0,stats=null,fps=0;
 const players=new Map(),slots=new Map(); // slot -> player, userId -> slot
-const stick={id:null,ox:0,oy:0,x:0,y:0};let hops=0;
+let goal=null,hops=0; // goal: the spot on the floor this player tapped
 const store={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}};
-const spot=s=>({x:(s%4)*2-3,z:Math.floor(s/4)*2-2,d:0,m:0,h:0,ix:0,iy:0});
+const spot=s=>({x:(s%4)*2-3,z:Math.floor(s/4)*2-2,d:0,m:0,h:0,to:null});
+const clamp=(x,z)=>({x:Math.max(-LIMIT.x,Math.min(LIMIT.x,x)),z:Math.max(-LIMIT.z,Math.min(LIMIT.z,z))});
 const makeQr=()=>{const q=qrcode(0,'L');q.addData(location.origin+location.pathname+'#'+code);q.make();return q;};
 const free=()=>{for(let i=0;i<MAX;i++)if(!players.has(i))return i;return-1;};
 
 function startHost(c){
   host=true;code=c||Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>LETTERS[n%20]).join('');
-  store.set('host',code);qr=makeQr();players.clear();slots.clear();me=0;players.set(0,spot(0));screen='play';showCode=true;note='';
+  store.set('host',code);qr=makeQr();players.clear();slots.clear();me=0;goal=null;players.set(0,spot(0));screen='play';showCode=true;note='';
   net=connect(code,true,{
     guestJoined(u){let s=slots.get(u);if(s===undefined||(players.has(s)&&players.get(s).who!==u)){s=free();
         if(s<0){const b=[...players].reverse().find(([,p])=>p.bot);if(!b)return-1;s=b[0];}}
       slots.set(u,s);players.set(s,{...spot(s),who:u});return s;},
     guestLeft(u){const s=slots.get(u);if(players.get(s)?.who===u)players.delete(s);},
-    input(u,m){const p=players.get(slots.get(u));if(!p||p.who!==u||!Array.isArray(m))return;const c=v=>Math.max(-1,Math.min(1,Number(v)||0));p.ix=c(m[0]);p.iy=c(m[1]);p.h=(Number(m[2])||0)&255;}
+    input(u,m){const p=players.get(slots.get(u));if(!p||p.who!==u||!Array.isArray(m))return;p.to=Array.isArray(m[0])?clamp(Number(m[0][0])||0,Number(m[0][1])||0):null;p.h=(Number(m[1])||0)&255;}
   });
 }
 function startJoin(c){
-  host=false;code=c;me=-1;players.clear();screen='wait';note='';since=performance.now();qr=makeQr();showCode=false;
+  host=false;code=c;me=-1;goal=null;players.clear();screen='wait';note='';since=performance.now();qr=makeQr();showCode=false;
   net=connect(code,false,{
     welcome(s){if(s<0){note='full';return;}me=s;screen='play';note='';lastState=performance.now();},
     hostLeft(){note='left';},
@@ -50,7 +51,7 @@ function startJoin(c){
 }
 async function exit(){
   store.set('host',null);history.replaceState(null,'',location.pathname);
-  const n=net;net=null;players.clear();me=-1;screen='title';typed='';stats=null;stick.id=null;stick.x=stick.y=0;await n?.leave();
+  const n=net;net=null;players.clear();me=-1;screen='title';typed='';stats=null;goal=null;await n?.leave();
 }
 const bots=()=>{let s;while((s=free())>=0)players.set(s,{...spot(s),bot:true,next:0});};
 
@@ -61,22 +62,20 @@ const awake=async()=>{try{if(!lock||lock.released)lock=await navigator.wakeLock?
 addEventListener('pointerdown',e=>{
   e.preventDefault();awake();const[x,y]=at(e);
   for(const[a,b,w,h,f]of[...hits].reverse())if(x>=a&&x<a+w&&y>=b&&y<b+h){f();return;}
-  if(screen==='play'&&!showCode&&stick.id===null&&x<W*.68){stick.id=e.pointerId;stick.ox=x;stick.oy=y;}
+  if(screen==='play'&&!showCode){const t=world.floorAt(e.clientX,e.clientY);if(t){goal=clamp(t.x,t.z);world.mark(goal);}}
 },{passive:false});
-addEventListener('pointermove',e=>{if(e.pointerId!==stick.id)return;const[x,y]=at(e);let dx=(x-stick.ox)/36,dy=(y-stick.oy)/36;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l;}stick.x=dx;stick.y=dy;});
-const up=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.y=0;}};
-addEventListener('pointerup',up);addEventListener('pointercancel',up);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&net)awake();});
 
 // the host's phone moves everyone
 function simulate(dt,now){
-  const p0=players.get(me);if(p0){p0.ix=stick.x;p0.iy=stick.y;p0.h=hops&255;}
+  const p0=players.get(me);if(p0){p0.to=goal;p0.h=hops&255;}
   for(const p of players.values()){
-    if(p.bot&&now>p.next){p.next=now+600+Math.random()*1800;const a=Math.random()*6.28,go=Math.random()<.75;p.ix=go?Math.cos(a):0;p.iy=go?Math.sin(a):0;if(Math.random()<.3)p.h=p.h+1&255;}
-    const l=Math.hypot(p.ix,p.iy);p.m=l>.12?1:0;
-    if(p.m){p.x=Math.max(-LIMIT.x,Math.min(LIMIT.x,p.x+p.ix*dt*4.5));p.z=Math.max(-LIMIT.z,Math.min(LIMIT.z,p.z+p.iy*dt*4.5));p.d=Math.atan2(p.ix,p.iy);}
+    if(p.bot&&now>p.next){p.next=now+1500+Math.random()*3000;p.to=clamp(p.x+(Math.random()-.5)*9,p.z+(Math.random()-.5)*9);if(Math.random()<.3)p.h=p.h+1&255;}
+    const dx=p.to?p.to.x-p.x:0,dz=p.to?p.to.z-p.z:0,far=Math.hypot(dx,dz),step=dt*4.5;
+    p.m=far>.05?1:0;
+    if(p.m){const k=Math.min(1,step/far);p.x+=dx*k;p.z+=dz*k;p.d=Math.atan2(dx,dz);}
   }
 }
 const r2=v=>Math.round(v*100)/100;
@@ -84,7 +83,7 @@ let lastInput='',beat=0;
 setInterval(()=>{
   if(!net)return;
   if(host)net.sendState([...players].map(([s,p])=>[s,r2(p.x),r2(p.z),r2(p.d),p.m,p.h]));
-  else{const m=[r2(stick.x),r2(stick.y),hops&255],k=m.join();if(k!==lastInput||++beat>15){lastInput=k;beat=0;net.sendInput(m);}}
+  else{const m=[goal&&[r2(goal.x),r2(goal.z)],hops&255],k=JSON.stringify(m);if(k!==lastInput||++beat>15){lastInput=k;beat=0;net.sendInput(m);}}
 },66);
 setInterval(async()=>{const n=net;if(!n||screen!=='play')return;const s=await n.info();if(net===n)stats=s;},2000);
 
@@ -122,8 +121,6 @@ function draw(now){
     }else{
       if(!host&&note==='left')message('THE HOST LEFT','WAITING FOR THEM...');
       else if(!host&&now-lastState>3000)message('THE HOST IS PAUSED','WAITING...');
-      const jx=stick.id===null?62:stick.ox,jy=stick.id===null?H-66:stick.oy;
-      pic('base',jx-52,jy-52);pic('knob',jx-24+stick.x*30,jy-24+stick.y*30);
       pic('hop',182,H-98,()=>{hops++;});
     }
   }
@@ -132,6 +129,8 @@ let last=performance.now(),frames=0,mark=last;
 function loop(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;frames++;if(now-mark>1000){fps=Math.round(frames*1000/(now-mark));frames=0;mark=now;}
   if(host&&net)simulate(dt,now);
+  if(goal&&players.has(me)){const p=players.get(me);if(Math.hypot(goal.x-p.x,goal.z-p.z)<.15)world.mark(null);}
+  if(!goal)world.mark(null);
   world.render(players,me,dt);draw(now);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -139,4 +138,4 @@ const link=location.hash.slice(1).toUpperCase(),again=store.get('host');
 if(/^[A-Z]{4}$/.test(link))startJoin(link);else if(again)startHost(again);
 addEventListener('hashchange',()=>{const c=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(c)&&c!==code)location.reload();});
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__game={players,get me(){return me},get code(){return code},get screen(){return screen},get stats(){return stats},get fps(){return fps},get note(){return note}};
+window.__game={players,world,get me(){return me},get code(){return code},get screen(){return screen},get stats(){return stats},get fps(){return fps},get note(){return note}};

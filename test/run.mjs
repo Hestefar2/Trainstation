@@ -24,9 +24,11 @@ await until('everyone sees '+N,async()=>(await Promise.all(all.map(p=>G(p,()=>__
 await tap(h,135,300);
 // guest moves and hops; the change must show on another phone
 const s=await G(g1,()=>__game.me),last=gs.at(-1),pos=()=>last.evaluate(s=>({...__game.players.get(s)}),s),a=await pos();
-await g1.evaluate(()=>{const e=(t,x,y)=>window.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:5,bubbles:true,cancelable:true}));e('pointerdown',90,700);e('pointermove',200,640);});
+const goal=await g1.evaluate(()=>{const p=__game.players.get(__game.me),g={x:p.x+(p.x>0?-2.5:2.5),z:p.z-3},[x,y]=__game.world.screenAt(g.x,g.z);window.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,pointerId:5,bubbles:true,cancelable:true}));return g;});
+await g1.waitForTimeout(150);await g1.screenshot({path:'test/tap.png'});
 await until('movement reaches another phone',async()=>{const c=await pos();return Math.hypot(c.x-a.x,c.z-a.z)>1;});
-await g1.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:5})));await tap(g1,220,525);
+await until('walks to the tapped spot and stops',async()=>{const c=await pos();return Math.hypot(c.x-goal.x,c.z-goal.z)<.15&&!c.m;},8000);
+await tap(g1,220,525);
 await until('hop reaches another phone',async()=>(await pos()).h!==a.h);
 if(N<12){await tap(h,135,82);await until('bots fill to 12',()=>last.evaluate(()=>__game.players.size===12));
  const x=await open('#'+code);await until('late guest replaces a bot',()=>G(x,()=>__game.screen==='play'));await x.context().close();}

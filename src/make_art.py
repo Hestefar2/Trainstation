@@ -55,9 +55,7 @@ def disc(n,w,c,t=None):
     d.ellipse((w*.24*S,w*.10*S,w*.72*S,w*.38*S),fill=tuple(min(255,v+45) for v in c[:3])+(255,))
     if t: text(d,w/2-1,w/2,t,20,(255,236,150),(60,24,10))
     done(n,im)
-disc('hop',78,(196,70,48,255),'HOP'); disc('knob',48,(225,180,80,255))
-im,d=up(104,104)
-d.ellipse((0,0,104*S-1,104*S-1),fill=(40,24,14,150),outline=(240,205,120,230),width=4*S); done('base',im)
+disc('hop',78,(196,70,48,255),'HOP')
 CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:/-+!?\'&,'
 def sheet(n,cw,ch,size,fill,out,ow):
     im,d=up(cw*len(CH),ch)

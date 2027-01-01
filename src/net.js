@@ -1,7 +1,7 @@
 // Joining and talking. The host's phone runs the game; guests send input and receive positions.
 import {joinRoom,getRelaySockets} from 'trystero';
 export const MAX=12;
-const APP='trainstation-party-game/connection-test-1';
+const APP='trainstation-party-game/connection-test-2';
 export function connect(code,isHost,on){
   const cfg={appId:APP};
   if(window.__TEST_RELAYS__)cfg.relayConfig={urls:window.__TEST_RELAYS__}; // only set by the automatic tests

@@ -55,11 +55,17 @@ export function makeWorld(canvas){
     add(gShadow,sh,0,.03,0,root);const l=label(String(slot+1));l.position.y=2.25;root.add(l);
     const a={root,man,L,R,A,B,t:0,x:0,z:0,d:0,hop:0,fresh:true};actors.set(slot,a);return a;
   }
+  // ring on the floor where the player tapped
+  const ring=new T.Mesh(new T.RingGeometry(.28,.46,10).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xffe070,fog:false}));ring.visible=false;scene.add(ring);
+  const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);let beat=0;
   let w=0,h=0;
   const resize=()=>{w=innerWidth;h=innerHeight;const H=420;r.setPixelRatio(1);r.setSize(Math.round(H*w/h),H,false);cam.aspect=w/h;cam.updateProjectionMatrix();};
   addEventListener('resize',resize);resize();
   let spin=0;
   return{actors,
+    floorAt(px,py){ray.setFromCamera(new T.Vector2(px/innerWidth*2-1,1-py/innerHeight*2),cam);return ray.ray.intersectPlane(floor,new T.Vector3());},
+    screenAt(x,z){const v=new T.Vector3(x,0,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];},
+    mark(p){ring.visible=!!p;if(p)ring.position.set(p.x,.04,p.z);},
     render(players,me,dt){
       for(const[s,a]of actors)if(!players.has(s)){scene.remove(a.root);actors.delete(s);}
       for(const[s,p]of players){
@@ -73,6 +79,7 @@ export function makeWorld(canvas){
         a.man.position.y=Math.sin(a.hop*Math.PI)*1.3+(p.m?Math.abs(Math.sin(a.t))*.06:0);
         a.root.position.set(a.x,0,a.z);a.man.rotation.y=a.d;
       }
+      beat+=dt*7;ring.scale.setScalar(1+Math.sin(beat)*.18);
       const a=actors.get(me);
       if(a){const tx=a.x*.75,tz=a.z;cam.position.lerp(new T.Vector3(tx,5.2,tz+7.5),1-Math.exp(-dt*6));cam.lookAt(cam.position.x,.6,cam.position.z-7.5);}
       else{spin+=dt*.12;cam.position.set(Math.sin(spin)*2.5,3.4,13);cam.lookAt(-1.5,1.2,-4);}
