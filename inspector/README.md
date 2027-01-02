@@ -6,7 +6,7 @@ shows him is a particular of it.
 - The Form is a text document with numbered rules (R1, B2, H3 ...). It is not in this folder.
 - `form.js`: the numbers of the Form, which are the colours and the proportions. Every 3D particular reads them
   from here. A particular never changes this file. Only a new draft of the Form does.
-- `inspector.js`: the 3D model for the platform, made from draft 11. 430 triangles and one 128 x 128 texture.
+- `inspector.js`: the 3D model for the platform, made from draft 12. 430 triangles and one 128 x 128 texture.
   He stands in the stance of the Form (B2, H1): chest out, head tipped back, chin up. `makeInspector()` gives him,
   `measure()` gives his numbers in the terms of the Form. The top of the file says how the planes are used.
   The glasses are a sheet with holes held in front of his face, with a shadow on the face, as `textures/README.md`
@@ -23,7 +23,7 @@ shows him is a particular of it.
   - Also returned, as before: `neck`, `tie`, `strip`, and `legs` (the two hip joints).
 - His animations are made by the animation chat (`travellers/code/inspector-anim.js`). Keep the names of the joints
   and the pieces, because that code reads them.
-- `viewer.js` and `index.html`: a page for looking at him from every side beside a traveller, in his three moods, from above as the game sees him,
+- `viewer.js` and `index.html`: a page for looking at him from every side beside a traveller, in his three moods, through the lobby camera (`rulebooks/LOBBY.md`, section 3b: the Above button, and Above with Far for the camera itself),
   as a plain black shape, and as small as he is in a full station. (`artifact.html` is the same page for when it
   is served from the folder above.)
 - `check.mjs`: holds the model against the numbers of the Form. Serve the repository folder, then

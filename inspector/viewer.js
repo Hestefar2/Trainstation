@@ -65,7 +65,7 @@ function setBlack(on) {
 }
 
 let yaw = -0.5, black = false, beside = true, view = 'near', above = true;   // above: seen from above, as the game sees him
-const ABOVE = 25;   // degrees
+const ABOVE = 34.6;   // degrees: the lobby camera, rulebooks/LOBBY.md section 3b
 const rise = () => (above ? Math.tan((ABOVE * Math.PI) / 180) : 0.1);   // view: 'near', 'far' (as small as in a full station), 'head'
 function place() {
   traveller.group.visible = beside && view !== 'head';
@@ -158,6 +158,12 @@ function resize() {
   if (view === 'head') {                 // his head and shoulders
     const span = Math.max(1.45 / camera.aspect, 1.25 / top), dist = span / (2 * tan), look = 1.98 + span * (1 - top) / 2;
     camera.position.set(0, look + dist * (above ? rise() : 0.08), dist); camera.lookAt(0, look, 0);
+    return;
+  }
+  if (above && view === 'far') {        // the lobby camera itself (rulebooks/LOBBY.md, section 3b): 6.3 metres of ground across the middle of the screen
+    camera.fov = 44; camera.updateProjectionMatrix();
+    const d = 3.1 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
+    camera.position.set(0, d * 0.55, d * 0.85); camera.lookAt(0, -0.6, 0);
     return;
   }
   // near: they fill the view, below the text. far: as small as a traveller is in a full station.
