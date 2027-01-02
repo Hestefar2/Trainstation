@@ -28,7 +28,6 @@ const R = { // areas in pixels: x, y, width, height
   badge: [104, 44, 24, 16],   // the front plane of the cap
   back: [0, 64, 64, 40],      // the back of the vest
   leg: [104, 60, 24, 24],     // a trouser leg, hip at the top
-  glasses: [80, 84, 48, 20],  // the glasses: a sheet with holes, at the same scale as the face
 };
 ['navy', 'shirt', 'steam', 'red', 'brass', 'skin', 'rosy', 'charcoal', 'black', 'steel', 'blueGrey'].forEach((k, i) => { R[k] = [i * 8, 104, 8, 8]; });
 R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8]; R.redDark = [120, 104, 8, 8]; R.steelDark = [64, 112, 8, 8]; R.horn = [72, 112, 8, 8];
@@ -270,15 +269,19 @@ function buildHead(m) {
 // copy of the sheet lies on the face as their shadow (the rule of textures/README.md for things that stick out
 // from a surface, brought down from the size of a wall to the size of a face). Light comes from the top left, so
 // the shadow falls to the right and down. Two side bars run back to his ears.
-const GL = { off: 0.05, face: 0.214, y0: 0.246, y1: 0.528 };
-const glassPx = (p) => [R.glasses[0] + ((p[0] + FACE_X) / (2 * FACE_X)) * R.glasses[2], R.glasses[1] + ((GL.y1 - p[1]) / (GL.y1 - GL.y0)) * R.glasses[3]];
+// They are oversized: each lens is half his face across. They have a small picture of their own, GLASS_W x GLASS_H,
+// drawn at the same pixel size as the face, so the pixels of the rims and of his eyes match.
+const GLASS_W = 50, GLASS_H = 24, LENS = 11.6, LENS_X = 12.5;   // in pixels: the picture, the radius of a lens, and how far its middle is from the nose
+const MX = (2 * FACE_X) / R.face[2], MY = (FACE_Y1 - FACE_Y0) / R.face[3];   // metres to a face pixel
+const GL = { off: 0.05, face: 0.214, eye: 0.373, hw: GLASS_W * MX / 2, hh: GLASS_H * MY / 2 };
+const glassPx = (p) => [((p[0] + GL.hw) / (2 * GL.hw)) * ATLAS, ((GL.eye + GL.hh - p[1]) / (2 * GL.hh)) * ATLAS];
 function buildGlasses(m) {
-  const z = GL.face + GL.off;
-  m.face([[-FACE_X, GL.y1, z], [FACE_X, GL.y1, z], [FACE_X, GL.y0, z], [-FACE_X, GL.y0, z]], R.glasses, glassPx);
+  const z = GL.face + GL.off, y0 = GL.eye - GL.hh, y1 = GL.eye + GL.hh;
+  m.face([[-GL.hw, y1, z], [GL.hw, y1, z], [GL.hw, y0, z], [-GL.hw, y0, z]], R.navy, glassPx);
 }
 function buildGlassBars(m) {
   const z = GL.face + GL.off;
-  for (const s of [1, -1]) m.face([[0.285 * s, 0.41, z], [0.285 * s, 0.375, z], [0.41 * s, 0.4, -0.02]], R.horn);
+  for (const s of [1, -1]) m.face([[0.375 * s, 0.395, z], [0.375 * s, 0.355, z], [0.42 * s, 0.39, -0.02]], R.horn);
 }
 
 // ---------------------------------------------------------------- H5: the brows
@@ -374,18 +377,20 @@ function paint(g) {
   }
   px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
 
-  // H3: the glasses, on their own sheet. Horn rims, a bridge, and a glint of light on each lens. All the rest is a hole.
-  const [gx, gy, gw, gh] = R.glasses, gm = gx + gw / 2, HI = shade(C.horn, 1.7);
-  g.clearRect(gx, gy, gw, gh);
+}
+
+// H3: the glasses, on their own picture. Horn rims, a bridge, and a glint of light on each lens. All the rest is a hole.
+function paintGlasses(g) {
+  const HI = shade(C.horn, 1.7), cy = GLASS_H / 2 - 0.5, n = Math.ceil(LENS);
   for (const s of [1, -1]) {
-    const ex = gm + s * 10.5 - 0.5, ey = gy + gh / 2 - 0.5;
-    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+    const cx = GLASS_W / 2 - 0.5 + s * LENS_X;
+    for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
       const d = Math.hypot(x, y);
-      if (d <= 8.4 && d > 6.6) px(g, Math.round(ex + x), Math.round(ey + y), 1, 1, d > 7.6 && x + y < -6 ? HI : C.horn);   // the rim, lighter where the light comes from
+      if (d <= LENS && d > LENS - 2) px(g, Math.round(cx + x), Math.round(cy + y), 1, 1, d > LENS - 1 && x + y < -8 ? HI : C.horn);   // the rim, lighter where the light comes from
     }
-    px(g, Math.round(ex) + 2, Math.round(ey) - 5, 2, 1, '#ffffff'); px(g, Math.round(ex) + 3, Math.round(ey) - 4, 2, 1, '#ffffff');   // the glint
+    px(g, Math.round(cx) + 3, Math.round(cy) - 7, 3, 1, '#ffffff'); px(g, Math.round(cx) + 5, Math.round(cy) - 6, 2, 1, '#ffffff'); px(g, Math.round(cx) + 6, Math.round(cy) - 5, 1, 1, '#ffffff');   // the glint
   }
-  px(g, gm - 3, gy + gh / 2 - 3, 6, 2, C.horn);                                     // the bridge
+  px(g, GLASS_W / 2 - 2, cy - 4, 4, 2, C.horn);                                     // the bridge
 }
 
 // ---------------------------------------------------------------- putting him together
@@ -402,8 +407,10 @@ function assets() {
   map.magFilter = map.minFilter = T.NearestFilter;
   map.generateMipmaps = false;
   const material = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
-  const cut = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide, alphaTest: 0.5 });   // pixels are there or not there
-  const shadow = new T.MeshBasicMaterial({ map, color: 0x2E1C14, side: T.DoubleSide, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false });
+  const gc = document.createElement('canvas'); gc.width = GLASS_W; gc.height = GLASS_H; paintGlasses(gc.getContext('2d'));
+  const gmap = new T.CanvasTexture(gc); gmap.colorSpace = T.SRGBColorSpace; gmap.magFilter = gmap.minFilter = T.NearestFilter; gmap.generateMipmaps = false;
+  const cut = new T.MeshLambertMaterial({ map: gmap, flatShading: true, side: T.DoubleSide, alphaTest: 0.5 });   // pixels are there or not there
+  const shadow = new T.MeshBasicMaterial({ map: gmap, color: 0x2E1C14, side: T.DoubleSide, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false });
   const part = (build) => { const m = new Mesh(); build(m); return m.geometry(); };
   shared = { canvas, material, cut, shadow, glasses: part(buildGlasses), glassBars: part(buildGlassBars), tie: part(buildTie), tieBlade: part(buildTieBlade), punch: part(buildPunch), body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
   return shared;
