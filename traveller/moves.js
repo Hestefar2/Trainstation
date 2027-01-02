@@ -1342,6 +1342,7 @@ const BODY_BONES = ['hips', 'spine', 'chest', 'legL', 'shinL', 'footL', 'legR', 
 const KEPT = BODY_BONES.map(() => new Quaternion()), KEPT_AT = new Vector3();
 
 // ---------------------------------------------------------------- one traveller doing moves
+const BLINK = 0.12;           // seconds his eyes are shut in a blink
 export class Mover {
   constructor(traveller, runner = null) {
     this.t = traveller; this.runner = runner;
@@ -1357,12 +1358,29 @@ export class Mover {
     this.pose = REST.slice(); this.from = REST.slice(); this.fade = 1; this.fadeFor = 0.2;
     this.ground = 1;                                  // how much of his body a move may have: 0 while he walks or runs
     this.still = true;                                // no move: he is as the model was built, or as the Runner has him
+    this.mood = 'neutral';                            // the mood his face is in when no move gives it one: set it to any of MOODS (traveller.js)
+    this.blinks = true; this.blinkIn = 1 + 4 * Math.random();   // he blinks every few seconds. Set blinks to false and he does not.
     this.has = { body: false, head: false, armL: false, armR: false };   // the parts a move has posed and not yet given back
     this.hem = false;                                 // a move has moved the hem of his clothes to a side and not yet given it back
     // What keeping each arm out of him moved its elbow and its wrist by in the frame before (see evenOut): for the
     // arm as it dangles, for the arm of the move, and for the mix of those with each other or with the walk.
     const was = () => ({ on: false, e: new Vector3(), w: new Vector3() }), arm = () => ({ dangle: was(), pose: was(), mix: was() });
     this.even = { L: arm(), R: arm() };
+  }
+
+  // His face: the mood of the move he is doing, or else the mood he is in, and a blink every few seconds.
+  face(dt) {
+    const t = this.t;
+    if (!t.setFace) return;
+    let mood = this.mood;
+    const m = this.move;
+    if (!this.still && !this.ending && m && m.mood) {
+      if (typeof m.mood === 'string') mood = m.mood;
+      else { const at = this.time / m.time; for (const [from, name] of m.mood) if (at >= from) mood = name; }
+    }
+    this.blinkIn -= dt;
+    if (this.blinkIn < -BLINK) this.blinkIn = 2 + 4 * Math.random();
+    t.setFace(mood, this.blinks && this.blinkIn < 0);
   }
 
   // Do a move, from this moment on. He goes over into it from whatever he was doing.
@@ -1394,6 +1412,7 @@ export class Mover {
 
   // Call this every frame, after the Runner's update, with the seconds since the last frame.
   update(dt) {
+    this.face(dt);
     if (this.still) return;
     dt = clamp(dt, 0, 0.25) * this.speed;
     const m = this.move, P = this.pose;
@@ -2083,6 +2102,23 @@ for (const [name, written] of Object.entries(WRITTEN)) {
   if (!WHAT[name]) throw new Error(`The move "${name}" has no line that says what it is (WHAT).`);
   MOVES[name] = compile(name, written); MOVES[name].what = WHAT[name];
 }
+// THE FACE IN EACH MOVE. The mood his face has while he does the move (the moods are in traveller.js). A list gives
+// moods that follow each other: [how far into the move, from 0 to 1, mood]. A move that is not here leaves his face
+// in the mood he is in anyway (mover.mood).
+const MOOD = {
+  tap: 'angry', yawn: [[0, 'neutral'], [0.2, 'yawn'], [0.8, 'neutral']], pat: [[0, 'neutral'], [0.5, 'sad']],
+  doze: [[0, 'closed'], [0.91, 'surprised'], [0.97, 'neutral']],
+  wave: 'happy', waveBig: 'happy', tipHat: 'happy', clap: 'happy', beckon: 'happy', stop: 'angry', call: 'surprised',
+  show: 'happy', count: 'happy',
+  cheer: 'laugh', yes: 'happy', jumpJoy: 'laugh', dance: 'happy', twirl: 'happy', laugh: 'laugh', proud: 'happy', slump: 'sad',
+  stomp: 'angry', facepalm: 'sad', plead: 'sad', fear: 'surprised', surprise: 'surprised',
+  jump: 'happy', hop: 'happy', duck: 'hurt', dodge: 'surprised', ready: 'angry',
+  hit: 'hurt', stumble: [[0, 'surprised'], [0.65, 'neutral']], fall: [[0, 'surprised'], [0.15, 'hurt'], [0.3, 'dizzy'], [0.8, 'neutral']],
+  dizzy: 'dizzy', balance: 'surprised', ouch: 'hurt',
+  push: 'angry', pull: 'angry', carryUp: 'angry', lift: 'angry', throw: 'angry', kick: 'angry',
+  catch: [[0, 'surprised'], [0.4, 'happy']], hammer: 'angry', lever: 'angry',
+};
+for (const name in MOOD) { if (!MOVES[name]) throw new Error(`MOOD names a move that does not exist: "${name}".`); MOVES[name].mood = MOOD[name]; }
 // the moves by what they are for, for a page that lists them
 export const GROUPS = {};
 for (const m of Object.values(MOVES)) (GROUPS[m.group] = GROUPS[m.group] || []).push(m.name);

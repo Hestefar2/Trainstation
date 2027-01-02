@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><body style="margin:0;background:#888;font:11px sans-serif">
+<canvas id="c"></canvas>
+<script type="module">
+// Every face in every mood, as it is painted: big, and below it at the size it has in the station (20 pixels wide) and in a crowd (10).
+import { makeTraveller, FACES, MOODS, SETS } from '../traveller.js';
+const cols = [...MOODS.map((m) => [m, false]), ['neutral', true]], Z = 3, CW = 40 * Z + 8, RH = 52 * Z + 34;
+const c = document.getElementById('c'); c.width = 70 + cols.length * CW; c.height = 16 + FACES.length * RH;
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#888'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+cols.forEach(([m, b], i) => g.fillText(b ? 'blink' : m, 70 + i * CW, 11));
+FACES.forEach((face, r) => {
+  const t = makeTraveller({ ...SETS[0], face });
+  g.fillStyle = '#000'; g.fillText(face.slice(5), 2, 30 + r * RH);
+  cols.forEach(([m, b], i) => {
+    const src = t.faceCanvas(m, b), x = 70 + i * CW, y = 16 + r * RH;
+    g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, 40, 52, x, y, 40 * Z, 52 * Z);
+    // small: the mean of each 2 x 2 (station) and 4 x 4 (crowd), drawn 2 times up so it can be seen
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const s = document.createElement('canvas'); s.width = 20; s.height = 26; s.getContext('2d').drawImage(src, 0, 0, 40, 52, 0, 0, 20, 26);
+    g.imageSmoothingEnabled = false; g.drawImage(s, x, y + 52 * Z + 3, 40, 52 / 2 * 1.0 * 1); g.drawImage(s, x + 44, y + 52 * Z + 3, 20, 26);
+  });
+});
+window.done = true;
+</script>

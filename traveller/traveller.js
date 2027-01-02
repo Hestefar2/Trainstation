@@ -214,10 +214,89 @@ function hang(m, { rings, rect, vs, follow, gap = 0.01 }) {
 const c = (g, x, y, w, h, color) => px(g, R.face[0] + 20 + x * 2, R.face[1] + y * 2, w * 2, h * 2, color);
 // both sides at once: x is the distance from the nose to the inner edge of the piece
 const both = (g, x, y, w, h, color) => { c(g, x, y, w, h, color); c(g, -x - w, y, w, h, color); };
-// an eye: a white block 4 wide with the corners cut, and a 2 x 2 pupil
-function eyes(g, top, tall, pupil) {
-  both(g, 4, top, 2, tall, '#ffffff'); both(g, 3, top + 1, 4, tall - 2, '#ffffff');
-  both(g, 4, top + tall - 3, 2, 2, pupil);
+// FACES THAT SHOW A MOOD. Every face has its own eyes, brows and mouth, and each of the three is drawn for the mood
+// he is in. What a face is known by (freckles, a beard, glasses, lipstick, the colours) is the same in every mood,
+// so a clue about it is always true. A mood changes only the shape of the eyes, the brows and the mouth.
+// (`laugh` is the happy mouth and brows with the eyes shut, and `yawn` the round open mouth with the eyes shut.)
+export const MOODS = ['neutral', 'happy', 'laugh', 'angry', 'sad', 'surprised', 'hurt', 'closed', 'yawn', 'dizzy'];
+const EYES_AS = { laugh: 'closed', yawn: 'closed' }, BROWS_AS = { laugh: 'happy', yawn: 'happy' }, MOUTH_AS = { laugh: 'happy', yawn: 'surprised' };
+const INK = '#1c1a19', LID = '#d3a078';
+// The eyes. e: x, top, w, tall: the white of one eye, in squares (x from the nose to its inner edge).
+//   pupil: its colour.   cut: the white has its corners cut.   bar: open, the eye is a dark bar with no white (it shows white only when surprised).
+//   glass: the eye is behind a glass that the face has drawn already, so only the pupil is drawn, at row `py`.
+//   lid, lidTop, lidW: an eyelid of this colour from row lidTop down to the eye.   lash, lashUp: a dark lash line with a flick, on the top row of the eye or (lashUp) on the row above it.
+function moodEyes(g, e, mood, blink) {
+  mood = EYES_AS[mood] || mood;
+  const line = e.line || INK, px0 = e.x + ((e.w - 2) >> 1);
+  const lid = (to) => { if (e.lid) for (let y = e.lidTop === undefined ? e.top - 1 : e.lidTop; y < to; y++) both(g, e.x, y, e.lidW || e.w, 1, e.lid); };
+  const lash = (y) => { if (e.lash) { both(g, e.x, y, e.w + 1, 1, e.lash); both(g, e.x + e.w + 1, y - 1, 1, 1, e.lash); } };
+  if (mood === 'dizzy') {                                   // a cross where each eye was
+    const x = e.x + ((e.w - 3) >> 1), y = e.top + Math.floor((e.tall - 3) / 2);
+    if (!e.glass) lid(e.top + e.tall);
+    for (const [i, j] of [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]]) both(g, x + i, y + j, 1, 1, line);
+    return;
+  }
+  if (mood === 'hurt') {                                    // squeezed shut: a line that slants down to the nose
+    const r = e.top + (e.tall >> 1);
+    if (e.glass) both(g, e.x, e.top, e.w, e.tall, LID); else lid(r);   // (behind a glass the whole lid shows)
+    both(g, e.x, r, e.w >> 1, 1, line); both(g, e.x + (e.w >> 1), r - 1, e.w - (e.w >> 1), 1, line);
+    return;
+  }
+  if (mood === 'closed' || blink) {                         // shut: a level line low in the eye
+    const r = e.top + Math.max(0, e.tall - 2);
+    if (e.glass) both(g, e.x, e.top, e.w, e.tall, LID); else lid(r);
+    if (e.lash) lash(r); else both(g, e.x, r, e.w, 1, line);
+    return;
+  }
+  if (e.glass) {
+    if (mood === 'angry' || mood === 'sad') both(g, e.x, e.top, e.w, 1, LID);       // a lid comes down behind the glass
+    both(g, px0, mood === 'sad' ? e.py + (e.top + e.tall - e.py - 2) : e.py, 2, 2, e.pupil);
+    return;
+  }
+  let top = e.top, tall = e.tall;
+  if (mood === 'surprised') { top -= 1; tall += 2; }
+  else if ((mood === 'angry' || mood === 'sad') && tall > 1) { top += 1; tall -= 1; }
+  if (e.bar && mood !== 'surprised') { both(g, e.x, top, e.w, tall, e.pupil); return; }
+  const first = e.lashUp ? top - 1 : top;
+  lid(first);
+  if (e.cut && tall >= 4) { both(g, e.x + 1, top, e.w - 2, tall, '#ffffff'); both(g, e.x, top + 1, e.w, tall - 2, '#ffffff'); }
+  else both(g, e.x, top, e.w, tall, '#ffffff');
+  const ph = Math.min(2, tall);
+  const py = mood === 'surprised' ? top + ((tall - ph) >> 1) : e.cut && tall >= 4 ? top + tall - 3 : top + tall - ph;
+  both(g, px0, py, 2, ph, e.pupil);
+  lash(first);
+}
+// The brows. b: x, y, w, t (thick), color.   tilt: 1 when they slant down to the nose by themselves.   hang: the outer ends hang down.
+function moodBrows(g, b, mood) {
+  mood = BROWS_AS[mood] || mood;
+  const dy = ({ happy: -1, surprised: -2, dizzy: -1, angry: 1, hurt: 1 })[mood] || 0;
+  const tilt = mood === 'angry' || mood === 'hurt' ? 1 : mood === 'sad' || mood === 'dizzy' ? -1 : mood === 'surprised' ? 0 : b.tilt || 0;
+  const y = Math.max(2, b.y + dy), outer = b.w >> 1, inner = b.w - outer;
+  both(g, b.x, y + tilt, inner, b.t, b.color); both(g, b.x + inner, y, outer, b.t, b.color);
+  if (b.hang) both(g, b.x + b.w - 1, y + b.t, 2, 1, b.color);
+}
+// The mouth. m: y (its row), w (how wide it is at rest), color.   lips: painted lips.   rest(g): the face's own mouth at rest.
+function moodMouth(g, m, mood) {
+  mood = MOUTH_AS[mood] || mood;
+  const k = m.color, dark = '#5a211f', y = m.y;
+  if (mood === 'happy') {                                   // an open smile that shows the teeth, turned up at the ends
+    const W = Math.max(6, m.w + 2), H = W >> 1;
+    c(g, -H, y, W, 1, k); c(g, -H + 1, y + 1, W - 2, 1, k); both(g, H - 1, y - 1, 1, 1, k);
+    c(g, -H + 1, y, W - 2, 1, '#ffffff'); c(g, -H + 2, y + 1, W - 4, 1, dark);
+  } else if (mood === 'angry') {                            // pressed flat and wide, the ends turned down
+    const H = (m.w >> 1) + 1;
+    c(g, -H, y, 2 * H, 1, k); both(g, H - 1, y + 1, 1, 1, k);
+  } else if (mood === 'sad') {                              // small, the ends turned down
+    const H = Math.max(1, (m.w >> 1) - 1);
+    c(g, -H, y, 2 * H, 1, k); both(g, H, y + 1, 1, 1, k);
+  } else if (mood === 'surprised') {                        // a round open mouth
+    if (m.lips) { c(g, -2, y - 1, 4, 3, k); c(g, -1, y, 2, 1, dark); } else c(g, -1, y - 1, 2, 3, dark);
+  } else if (mood === 'hurt') {                             // clenched teeth
+    const H = Math.max(2, m.w >> 1);
+    c(g, -H, y - 1, 2 * H, 3, k); c(g, -H + 1, y, 2 * H - 2, 1, '#ffffff');
+  } else if (mood === 'dizzy') {                            // a wavy line
+    for (let i = -3; i < 3; i++) c(g, i, y + (i & 1), 1, 1, k);
+  } else m.rest(g);
 }
 // In-between shades. A face is drawn above as hard squares of flat colour. Before it is used, every shape in it is
 // rounded off and its edge pixels get the shades in between the two colours that meet there, the same way the
@@ -330,11 +409,11 @@ export const PARTS = {
   face_freckles: {
     slot: 'face', name: 'Freckles',
     tags: { is: 'face', has: ['freckles'], colors: ['brown eyes', 'brown eyebrows'], gender: 'any' },
-    paint(g) {
-      eyes(g, 8, 5, '#3a2418');
-      both(g, 3, 6, 4, 1, '#6b4a34');                                   // brows
+    paint(g, mood, blink) {
       both(g, 3, 14, 1, 1, '#c98560'); both(g, 5, 15, 1, 1, '#c98560'); both(g, 7, 14, 1, 1, '#c98560'); // freckles
-      c(g, -2, 19, 4, 1, '#8a4638'); both(g, 2, 18, 1, 1, '#8a4638');   // a small smile
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#3a2418' }, mood, blink);
+      moodBrows(g, { x: 3, y: 6, w: 4, t: 1, color: '#6b4a34' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#8a4638', rest: (g) => { c(g, -2, 19, 4, 1, '#8a4638'); both(g, 2, 18, 1, 1, '#8a4638'); } }, mood);   // at rest: a small smile
     },
   },
   // Plain hair. It starts on the six hairline corners, swells out once, and ends in a flat top.
@@ -402,13 +481,11 @@ export const PARTS = {
   face_lashes: {
     slot: 'face', name: 'Long lashes',
     tags: { is: 'face', has: ['long lashes', 'lipstick', 'rosy cheeks'], colors: ['blue eyes', 'red lips', 'black eyebrows'], gender: 'female' },
-    paint(g) {
-      const ink = '#1c1e28';
-      eyes(g, 8, 5, '#2f6f9f');
-      both(g, 3, 8, 5, 1, ink); both(g, 8, 7, 1, 1, ink);               // lash line with a flick
-      both(g, 3, 5, 4, 1, '#2e2320');                                   // brows
+    paint(g, mood, blink) {
       both(g, 5, 14, 2, 1, '#ee9c8a');                                  // rosy cheeks
-      c(g, -2, 18, 4, 2, '#d23c3c'); both(g, 2, 18, 1, 1, '#d23c3c');   // red lips
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#2f6f9f', lash: '#1c1e28' }, mood, blink);   // a lash line with a flick
+      moodBrows(g, { x: 3, y: 5, w: 4, t: 1, color: '#2e2320' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#d23c3c', lips: true, rest: (g) => { c(g, -2, 18, 4, 2, '#d23c3c'); both(g, 2, 18, 1, 1, '#d23c3c'); } }, mood);   // red lips
     },
   },
   // A bob. The same start on the hairline, then a curtain of hair that hangs down to the chin,
@@ -504,56 +581,45 @@ export const PARTS = {
   face_moustache: {
     slot: 'face', name: 'Moustache',
     tags: { is: 'face', has: ['moustache', 'thick eyebrows', 'red nose'], colors: ['black moustache', 'black eyebrows', 'dark eyes', 'red nose'], gender: 'male' },
-    paint(g) {
+    paint(g, mood, blink) {
       const hair = '#2b2420';
       noseColor(g, '#e0764a', '#c65f3b');
-      eyes(g, 8, 5, '#1c1a19');
-      both(g, 2, 6, 6, 2, hair);                                        // thick brows, right on top of the eyes
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#1c1a19' }, mood, blink);
+      moodBrows(g, { x: 2, y: 6, w: 6, t: 2, color: hair }, mood);      // thick brows, right on top of the eyes
       c(g, -5, 16, 10, 2, hair); both(g, 5, 17, 2, 2, hair);            // moustache
-      c(g, -2, 20, 4, 1, '#8a4638');                                    // mouth
+      moodMouth(g, { y: 20, w: 4, color: '#8a4638', rest: (g) => c(g, -2, 20, 4, 1, '#8a4638') }, mood);
     },
   },
   // ======================================================= more faces
   // Sizes: in the station a face is about 20 game pixels wide, and about 10 in a crowd. One square of the face grid
   // is then one pixel or half a pixel. So the feature a face is known by is at least 2 squares thick and 4 wide,
   // and has a colour that stands out from skin. No two faces share the same eyes or the same mouth.
-  face_sunglasses: {
-    slot: 'face', name: 'Sunglasses',
-    tags: { is: 'face', has: ['sunglasses'], colors: ['black sunglasses'], gender: 'any' },
-    paint(g) {
-      const dark = '#1c1a19';
-      both(g, 2, 8, 6, 3, dark); both(g, 3, 11, 4, 1, dark);            // two big dark lenses, rounded underneath
-      c(g, -2, 8, 4, 1, dark); both(g, 8, 8, 2, 1, dark);               // bridge and arms
-      both(g, 3, 9, 2, 1, '#6d7f8f');                                   // a glint
-      both(g, 3, 6, 4, 1, '#4f3726');                                   // brows above the frame
-      c(g, -3, 19, 5, 1, '#8a4638'); c(g, 2, 18, 1, 1, '#8a4638');      // a one-sided smile
-    },
-  },
   face_beard: {
     slot: 'face', name: 'Grey beard',
-    tags: { is: 'face', has: ['beard', 'bushy eyebrows', 'narrow eyes'], colors: ['grey beard', 'grey eyebrows', 'dark eyes'], gender: 'male' },
-    paint(g) {
+    tags: { is: 'face', has: ['beard', 'bushy eyebrows'], colors: ['grey beard', 'grey eyebrows', 'dark eyes'], gender: 'male' },
+    paint(g, mood, blink) {
       const grey = '#d6d0c2', shade = '#b5ae9e';
-      both(g, 3, 10, 4, 2, '#1c1a19');                                  // narrow eyes: two dark bars, no white
-      both(g, 2, 6, 6, 2, grey); both(g, 7, 8, 2, 1, grey);             // bushy brows that hang down at the ends
       both(g, 7, 12, 3, 4, grey);                                       // whiskers down the cheeks
       c(g, -10, 16, 20, 10, grey);                                      // the beard covers the whole lower face
       c(g, -6, 15, 12, 1, grey);
       c(g, -10, 22, 20, 4, shade); both(g, 5, 17, 1, 4, shade);         // a darker underside and two strands
-      c(g, -2, 19, 4, 1, '#7a3a30');                                    // the mouth, inside the beard
+      moodEyes(g, { x: 3, top: 10, w: 4, tall: 2, bar: true, pupil: '#1c1a19' }, mood, blink);   // narrow eyes: two dark bars, white only when they open wide
+      moodBrows(g, { x: 2, y: 6, w: 6, t: 2, color: grey, hang: true }, mood);   // bushy brows that hang down at the ends
+      moodMouth(g, { y: 19, w: 4, color: '#7a3a30', rest: (g) => c(g, -2, 19, 4, 1, '#7a3a30') }, mood);   // the mouth, inside the beard
       jawColor(g, 12, grey, shade);                                     // and on round the jaw, up to the ears
     },
   },
   face_cateye: {
     slot: 'face', name: 'Red glasses',
-    tags: { is: 'face', has: ['glasses', 'lipstick'], colors: ['red glasses', 'green eyes', 'pink lips'], gender: 'female' },
-    paint(g) {
+    tags: { is: 'face', has: ['glasses', 'lipstick'], colors: ['red glasses', 'green eyes', 'pink lips', 'brown eyebrows'], gender: 'female' },
+    paint(g, mood, blink) {
       const red = '#c0392b';
       both(g, 2, 8, 6, 5, red); both(g, 6, 7, 2, 1, red); both(g, 7, 6, 1, 1, red);   // thick frames with a point at the outer top corner
       both(g, 3, 9, 4, 3, '#ffffff');                                   // the glass
-      both(g, 4, 10, 2, 2, '#3f7a4a');                                  // green eyes
       c(g, -2, 9, 4, 1, red);                                           // bridge
-      c(g, -2, 18, 4, 2, '#e0607e'); both(g, 2, 19, 1, 1, '#e0607e');   // pink lips
+      moodEyes(g, { x: 3, top: 9, w: 4, tall: 3, glass: true, py: 10, pupil: '#3f7a4a' }, mood, blink);   // green eyes
+      moodBrows(g, { x: 2, y: 6, w: 4, t: 1, color: '#6b4a34' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#e0607e', lips: true, rest: (g) => { c(g, -2, 18, 4, 2, '#e0607e'); both(g, 2, 19, 1, 1, '#e0607e'); } }, mood);   // pink lips
     },
   },
   // A fedora over short hair. Hairline, a band of hair, then the hat: a flat brim and a tall crown.
@@ -639,14 +705,13 @@ export const PARTS = {
   // ======================================================= set 4: a young man in shirt and braces
   face_stubble: {
     slot: 'face', name: 'Stubble',
-    tags: { is: 'face', has: ['stubble', 'heavy eyelids', 'slanted eyebrows'], colors: ['dark stubble', 'brown eyes', 'brown eyebrows'], gender: 'male' },
-    paint(g) {
+    tags: { is: 'face', has: ['stubble'], colors: ['dark stubble', 'brown eyes', 'brown eyebrows'], gender: 'male' },
+    paint(g, mood, blink) {
       const stubble = '#c09a80', brow = '#3a2a22';
       c(g, -10, 15, 20, 11, stubble); c(g, -5, 14, 10, 1, stubble);     // a shadow over the jaw, the chin and the upper lip
-      both(g, 3, 9, 4, 1, '#bd8762');                                   // heavy lids
-      both(g, 3, 10, 4, 2, '#ffffff'); both(g, 4, 10, 2, 2, '#4a3020'); // half-open eyes
-      both(g, 5, 6, 4, 2, brow); both(g, 2, 7, 3, 2, brow);             // brows that slant down to the nose
-      c(g, -3, 19, 6, 1, '#6e3128');                                    // a wide flat mouth
+      moodEyes(g, { x: 3, top: 10, w: 4, tall: 2, lid: '#bd8762', pupil: '#4a3020' }, mood, blink);   // half-open eyes under heavy lids
+      moodBrows(g, { x: 2, y: 6, w: 7, t: 2, color: brow, tilt: 1 }, mood);   // brows that slant down to the nose
+      moodMouth(g, { y: 19, w: 6, color: '#6e3128', rest: (g) => c(g, -3, 19, 6, 1, '#6e3128') }, mood);   // a wide flat mouth
       jawColor(g, 15, stubble, '#a98468');                              // the shadow goes on round the jaw
     },
   },
@@ -729,16 +794,15 @@ export const PARTS = {
   // ======================================================= set 5: a woman in a suit and a hat
   face_eyeshadow: {
     slot: 'face', name: 'Blue eyeshadow',
-    tags: { is: 'face', has: ['eyeshadow', 'lipstick', 'big smile', 'beauty spot'], colors: ['blue eyeshadow', 'brown eyes', 'red lips'], gender: 'female' },
-    paint(g) {
-      const ink = '#1c1e28', blue = '#4f86c6', red = '#c62f3a', brow = '#3a2a22';
-      both(g, 3, 7, 5, 2, blue);                                        // a band of eyeshadow
-      both(g, 3, 9, 5, 1, ink); both(g, 8, 8, 1, 1, ink);               // lash line with a flick
-      both(g, 3, 10, 4, 2, '#ffffff'); both(g, 4, 10, 2, 2, '#6b4424'); // low wide eyes
-      both(g, 3, 5, 3, 1, brow); both(g, 5, 4, 3, 1, brow);             // arched brows
+    tags: { is: 'face', has: ['eyeshadow', 'lipstick', 'beauty spot'], colors: ['blue eyeshadow', 'brown eyes', 'red lips'], gender: 'female' },
+    paint(g, mood, blink) {
+      const red = '#c62f3a';
+      moodEyes(g, { x: 3, top: 10, w: 4, tall: 2, lid: '#4f86c6', lidTop: 7, lidW: 5, lash: '#1c1e28', lashUp: true, pupil: '#6b4424' }, mood, blink);   // low wide eyes under a band of eyeshadow
+      moodBrows(g, { x: 3, y: 4, w: 6, t: 1, color: '#3a2a22', tilt: 1 }, mood);   // arched brows
       c(g, 6, 15, 1, 1, '#3a2418');                                     // a beauty spot, on one cheek only
-      c(g, -4, 17, 8, 1, red); c(g, -4, 18, 8, 1, red); c(g, -3, 19, 6, 1, red); both(g, 4, 16, 1, 1, red);   // a big smile, turned up at the ends
-      c(g, -3, 18, 6, 1, '#ffffff');                                    // that shows the teeth
+      moodMouth(g, { y: 18, w: 8, color: red, lips: true, rest: (g) => {
+        c(g, -4, 17, 8, 1, red); c(g, -3, 18, 6, 1, red); both(g, 4, 16, 1, 1, red);   // at rest: a wide closed smile with full lips, turned up at the ends
+      } }, mood);
     },
   },
   // A pillbox hat: a small flat drum on top of the hair. The hair is pinned up in a bun at the back.
@@ -822,15 +886,15 @@ export const PARTS = {
   // ======================================================= set 6: a woman dressed for a day out
   face_round: {
     slot: 'face', name: 'Round glasses',
-    tags: { is: 'face', has: ['glasses', 'round glasses', 'open mouth'], colors: ['black glasses', 'dark eyes'], gender: 'any' },
-    paint(g) {
+    tags: { is: 'face', has: ['glasses', 'round glasses'], colors: ['black glasses', 'dark eyes', 'brown eyebrows'], gender: 'any' },
+    paint(g, mood, blink) {
       const ink = '#1c1a19';
       both(g, 2, 7, 6, 6, ink); both(g, 3, 8, 4, 4, '#ffffff');         // two big frames with white glass
       for (const [cx, cy] of [[2, 7], [7, 7], [2, 12], [7, 12]]) both(g, cx, cy, 1, 1, SKIN);   // corners off: the frames are round
-      both(g, 4, 9, 2, 2, ink);                                         // small dot eyes
       c(g, -2, 9, 4, 1, ink); both(g, 8, 9, 2, 1, ink);                 // bridge and arms
-      both(g, 3, 5, 4, 1, '#6b4a34');                                   // brows held high
-      c(g, -1, 17, 2, 3, '#7a3a30'); c(g, -2, 18, 4, 1, '#7a3a30');     // a small round open mouth
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 4, glass: true, py: 9, pupil: ink }, mood, blink);   // small dot eyes
+      moodBrows(g, { x: 3, y: 5, w: 4, t: 1, color: '#6b4a34' }, mood);   // brows held high
+      moodMouth(g, { y: 18, w: 2, color: '#7a3a30', rest: (g) => c(g, -1, 18, 2, 2, '#7a3a30') }, mood);   // at rest: a small pursed mouth
     },
   },
   // Set hair: height on top, a roll over the forehead, and a thick roll that curls under round the sides and back.
@@ -907,8 +971,9 @@ export const PARTS = {
   },
 };
 
-// The faces, in the order they were made. The viewer can put faces 4 to 6 on the three sets.
-export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_sunglasses', 'face_cateye', 'face_beard', 'face_stubble', 'face_eyeshadow', 'face_round'];
+// The eight faces. These are the only faces of travellers and players in the game. (The viewer puts the fourth,
+// fifth and sixth on the first three sets, so their order matters: anyone, female, male.)
+export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_round', 'face_cateye', 'face_beard', 'face_stubble', 'face_eyeshadow'];
 export const SETS = [
   { head: 'head_hair', face: 'face_freckles', top: 'top_coat', legs: 'legs_trousers' },
   { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },
@@ -935,20 +1000,38 @@ function assets(outfit) {
   px(g, 0, 0, ATLAS, ATLAS, '#1f1613');
   const parts = [BODY, ...['legs', 'top', 'head', 'face'].map((s) => PARTS[outfit[s]]).filter(Boolean)];
   for (const p of parts) { if (p.build) p.build(m); }
-  for (const p of parts) { if (p.paint) p.paint(g); }
-  shadeFace(g, outfit.face);
+  for (const p of parts) { if (p.paint) p.paint(g, 'neutral', false); }
+  shadeFace(g, outfit.face + ' neutral');
+  const material = materialOf(canvas);
+  const a = { geometry: m.geometry(), material, canvas, looks: new Map([['neutral', material]]), face: PARTS[outfit.face], faceKey: outfit.face };
+  cache.set(key, a);
+  return a;
+}
+function materialOf(canvas) {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.magFilter = map.minFilter = T.NearestFilter;
   map.generateMipmaps = false;
-  const material = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
-  const a = { geometry: m.geometry(), material, canvas };
-  cache.set(key, a);
-  return a;
+  return new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
+}
+// The same outfit with the face in another mood, or with the eyes shut for a blink: a copy of the picture with the
+// face painted again. It is made the first time it is asked for and kept, and everyone in that outfit shares it.
+function look(a, mood, blink) {
+  const key = blink ? mood + ' blink' : mood;
+  let material = a.looks.get(key);
+  if (material) return material;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = ATLAS;
+  const g = canvas.getContext('2d');
+  g.drawImage(a.canvas, 0, 0);
+  if (a.face) { fill(g, R.face, SKIN); a.face.paint(g, mood, blink); shadeFace(g, a.faceKey + ' ' + key); }
+  material = materialOf(canvas);
+  a.looks.set(key, material);
+  return material;
 }
 
 export function makeTraveller(outfit = FIRST_TRAVELLER) {
-  const { geometry, material, canvas } = assets(outfit);
+  const a = assets(outfit), { geometry, material, canvas } = a;
   const bones = BONES.map(([name]) => { const o = new T.Bone(); o.name = name; return o; });
   BONES.forEach(([, parent, x, y, z], i) => {
     if (parent === null) { bones[i].position.set(x, y, z); return; }
@@ -965,7 +1048,18 @@ export function makeTraveller(outfit = FIRST_TRAVELLER) {
   const gait = { stride: 1, knee: 1, kick: 1, wide: 0.105, turnout: 0.2, thigh: 1.22, taut: false, ...((PARTS[outfit.legs] && PARTS[outfit.legs].gait) || {}), tail: !!(PARTS[outfit.top] && PARTS[outfit.top].tail) };
   // bones: every bone by its name (bones.head, bones.legL ...), for code that moves him every frame
   const byName = {}; for (const o of bones) byName[o.name] = o;
-  return { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], bones: byName, triangles: geometry.index.count / 3, outfit, gait };
+  const t = { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], bones: byName, triangles: geometry.index.count / 3, outfit, gait, mood: 'neutral', blink: false };
+  // setFace('happy') gives his face that mood (one of MOODS). setFace(mood, true) is the same with the eyes shut, for a blink.
+  // (moves.js does this by itself for a traveller with a Mover: each move has its mood, and he blinks.)
+  t.setFace = (mood = 'neutral', blink = false) => {
+    if (!MOODS.includes(mood)) mood = 'neutral';
+    if (mood === 'closed' || mood === 'hurt' || mood === 'dizzy' || mood === 'laugh' || mood === 'yawn') blink = false;   // there is nothing to blink with
+    if (t.mood === mood && t.blink === blink) return;
+    t.mood = mood; t.blink = blink; mesh.material = look(a, mood, blink);
+  };
+  // the picture of his face in a mood, for a page that shows faces: a canvas of 128 x 128 with the face in its top left corner (40 x 52)
+  t.faceCanvas = (mood = 'neutral', blink = false) => look(a, mood, blink).map.image;
+  return t;
 }
 
 export const SLOTS = ['head', 'face', 'top', 'legs'];

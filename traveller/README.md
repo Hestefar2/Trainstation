@@ -6,7 +6,19 @@ He can stand, walk or run to a point in any direction, and stop there. And he ha
 - `traveller.js`: the character. Every corner is placed by hand, and shapes are made from a few large flat planes.
   One neutral body and one skeleton, with four slots on top: Head, Face, Top and Legs.
   The skull stops at a fixed hairline of six corners, and every hair or hat starts from those corners, so nothing clips.
-  A new hat, face, coat or pair of trousers is one more entry in `PARTS`.
+  A new hat, coat or pair of trousers is one more entry in `PARTS`.
+  **The faces.** There are eight, and they are the only faces of travellers and players in the game (`FACES`):
+  freckles, long lashes, moustache, round glasses, red glasses, grey beard, stubble and blue eyeshadow. Each face
+  has its own eyes, brows and mouth, and each of the three is drawn for the mood he is in. The moods are `MOODS`:
+  neutral, happy, laugh, angry, sad, surprised, hurt, closed, yawn and dizzy. `traveller.setFace('happy')` gives
+  his face a mood, and `setFace(mood, true)` is the same with the eyes shut, for a blink. What a face is known by
+  (freckles, a beard, glasses, lipstick, the colours) is the same in every mood, so a clue about it is always
+  true. A clue must never be about the shape of the eyes, the brows or the mouth, because a mood changes them.
+  A traveller with a `Mover` needs none of this: every move has its mood (`MOOD` in `moves.js`: he laughs when he
+  cheers, his eyes are shut while he dozes), `mover.mood = 'sad'` is the mood he is in when no move gives him
+  one, and he blinks every few seconds (`mover.blinks = false` stops that). Each mood of an outfit is one more
+  small picture (128 x 128), made the first time it is shown and shared by everyone in that outfit.
+  `faces.html` shows the eight going through the moods, and `checks/faces.html` every face in every mood as painted.
 - `run.js`: how he moves on flat ground, made for "tap where you want to go". Nothing is a recorded animation:
   the pose is worked out every frame, so he can set off, be sent elsewhere, or stop in the middle of a step.
   A foot on the ground stays on its spot on the floor. `new Runner(traveller)`, `runner.goTo(x, z)`, and
