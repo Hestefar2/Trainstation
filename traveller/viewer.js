@@ -339,13 +339,13 @@ function frame(now) {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(running ? (dashOn ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. A touch sends him off in a dash: ${(SPEEDS[speedAt] * DASH).toFixed(1)} metres a second.` : `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.`) : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(running ? (dashOn ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He dashes at ${(RUN_FROM * DASH).toFixed(1)} metres a second.` : `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.`) : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
   text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
   if (running) {
-    buttonRow(y, BTN, [['Next', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow motion', slow, () => { slow = !slow; }], ['Far', runFar, () => { runFar = !runFar; resize(); }], ['Dash', dashOn, () => { dashOn = !dashOn; }]]);
+    buttonRow(y, BTN, [['Next', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow', slow, () => { slow = !slow; }], ['Far', runFar, () => { runFar = !runFar; resize(); }], ['Dash', dashOn, () => { dashOn = !dashOn; }]]);
     y += BTN + 4;
     buttonRow(y, BTN, [['Slower', false, () => { faster(-1); }], ['Faster', false, () => { faster(1); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
   } else if (crowd) {

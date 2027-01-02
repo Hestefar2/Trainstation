@@ -28,7 +28,7 @@ He can stand, walk or run to a point in any direction, and stop there.
   Measured in a desktop browser, not on a phone. Nothing new is made from one frame to the next.
 - `viewer.js` and `index.html`: a page for looking at him from every side, and for watching him run
   (the Run button: tap the floor and he goes there, at the speed picked with Slower and Faster. With Dash on,
-  a touch sends him there in a dash).
+  a touch sends him there in a dash, and Slow shows it at a quarter of the speed).
 - `vendor/`: the three.js library, unchanged.
 
 To look at it, serve this folder with any web server and open `index.html`.
