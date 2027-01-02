@@ -286,22 +286,30 @@ how to run them.
 - A new move: run the check of the moves on it, standing and mirrored, and the check of the moves while he
   walks and runs if it is a move for his arms or his head.
 
-## The ticket inspector's idle
+## The ticket inspector's animations as host
 
-`inspector-anim.js` holds the ticket inspector's idle (his Form, rules N1 and N2). His walk is made later. The
-inspector himself (`../inspector/inspector.js`, `form.js`) is made by the character forms chat.
+`inspector-anim.js` holds the six animations the ticket inspector has as host (his Form, rules N1 to N8): idle,
+walk, talk, punch a ticket, hand out a ticket, point the way. The inspector himself (`../inspector/inspector.js`,
+`form.js`) is made by the character forms chat.
 
 ```js
 const him = makeInspector();
-const idle = new InspectorIdle(him);
-idle.update(dt);          // every frame
-idle.setMood('stern');    // his brows. Use this in place of him.setMood
-idle.play('punch');       // one of his small acts now: look, punch, toes, hip, tickets. Left alone he picks them himself
-idle.acts = false;        // only stand and breathe
+const anim = new InspectorAnim(him);
+anim.update(dt);                 // every frame. Left alone he stands idle
+anim.goTo(x, z); anim.stop();    // walk: he walks there at about 0.56 metres a second and stands idle again
+anim.talk(true); anim.talk(false);   // talk: until he is told to stop
+anim.play('punch');              // he reaches the punch forward and clicks it once (2.3 seconds)
+anim.play('handOut');            // the roll turns, he tears a ticket off and holds it out (3.4 seconds)
+anim.play('point', side);        // he points with the punch hand. side 1: to his left, -1: to his right (3.2 seconds)
+anim.busy                        // true while one of those three plays
+anim.setMood('stern');           // his brows. Use this in place of him.setMood
+anim.acts = false;               // idle without his own small acts
 ```
 
 He has no skeleton, so the file turns his joints. It is layers that add up: he breathes and his weight drifts from
 foot to foot, he does one small act at a time with a pause between, the tie and the loose tickets hang and come
-after him in two pieces each, he blinks, and at the end he is moved so his toes stay where they were on the floor.
-`inspector-idle.html` shows it through the lobby camera (35 degrees down, rulebooks/LOBBY.md 3b) with nothing to press, and `checks/inspector.html` is the page
-the checks load.
+after him in two pieces each, he blinks, and at the end he is moved so his feet stay on the floor. Walking, how far
+he moves is read off the foot he stands on, and his legs are moved on as far as an even speed needs, so that foot
+does not slide. Every animation starts from his stance and comes back to it. `inspector-host.html` shows all six
+through the lobby camera (35 degrees down, rulebooks/LOBBY.md 3b) with nothing to press, and
+`checks/inspector.html` is the page the checks load.
