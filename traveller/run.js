@@ -199,7 +199,7 @@ function gaitForSpeed(G, speed, out, sprinting = 1) {
   // the strides are longer and there are fewer of them, he leans further forward, his heels come up higher behind
   // him, and his arms are bent tighter and drive further back. (Not higher knees and not a wider swing of the arms
   // in front: a knee pushes out through a skirt in a turn, and a forearm goes into the chest.)
-  const sprint = sprinting * (1 - w) * smooth((speed - (SPRINT_FROM - SPRINT_IN)) / SPRINT_IN);
+  const sprint = (1 - w) * (sprinting > 1 ? 1 : sprinting * smooth((speed - (SPRINT_FROM - SPRINT_IN)) / SPRINT_IN));   // (sprinting 2: at any speed, see `only`)
   if (sprint > 0) {
     out.ground = Math.max(0.26, out.ground * (1 - SPRINT.air * sprint));
     out.cadence = (speed * out.ground) / (out.ahead + out.behind);
@@ -580,6 +580,9 @@ export class Runner {
     // Set this to a speed in metres a second and he moves at that speed: walking up to WALK_LIMIT, running
     // above it (`walking` is then not looked at). Left at null, he walks or runs at the walk's or the run's own speed.
     this.speed = null;
+    // For a page that compares them: 'walk', 'run' or 'sprint' makes him move in that way at any speed he is given,
+    // also where the game would pick another. Set it before he is sent anywhere. Left at null, the speed picks.
+    this.only = null;
     this.spedFor = null; this.top = 0; this.tuned = { ...RUN };
     this.dashed = 0; this.dashedFor = 0;
     this.tune();
@@ -619,12 +622,12 @@ export class Runner {
   // so it is the same dash every time: DASH * RUN_FROM metres a second.
   pacing() { return this.dashing || this.dashed > 0 ? RUN_FROM : this.speed; }
   // the pace he should be at: the walk (0) or the run (1)
-  paceWanted() { const given = this.pacing(); return given === null ? (this.walking ? 0 : 1) : given <= WALK_LIMIT ? 0 : 1; }
+  paceWanted() { if (this.only) return this.only === 'walk' ? 0 : 1; const given = this.pacing(); return given === null ? (this.walking ? 0 : 1) : given <= WALK_LIMIT ? 0 : 1; }
   // take the numbers of the pace and the speed he is at: G, and how much of a part's lower knees and heels applies
   tune() {
     const base = gaitAt(this.pace, this.mixed);
     if (this.pacing() === null) this.top = base.speed;
-    this.G = gaitForSpeed(base, this.top, this.tuned, 1 - this.dashed);   // (the dash is as it was made: none of the sprint in it)
+    this.G = gaitForSpeed(base, this.top, this.tuned, this.only === 'run' ? 0 : this.only === 'sprint' ? 2 : 1 - this.dashed);   // (the dash is as it was made: none of the sprint in it)
     this.kneeUp = liftShare(this.gait.knee, this.pace); this.kickUp = liftShare(this.gait.kick, this.pace);
     // (a part that asks for lower heels, such as a skirt, and a long coat get none of the sprint's higher heels: they go into the hem at the back)
     if ((this.gait.kick < 1 || this.gait.tail) && this.G.kickMore > 1) this.kickUp /= this.G.kickMore;

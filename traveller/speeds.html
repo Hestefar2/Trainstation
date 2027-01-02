@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Trainstation: walk, run and sprint at four speeds</title>
+<meta name="claude:search" content="A comparison page for a low-resolution 3D pixel-style party game set in a 1950s train station. Twelve low-polygon travellers move on the spot at once, seen from the side: three rows for the walk, the run and the sprint, and four columns for 2, 3, 4 and 5 metres a second. Nothing to press.">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 11px/1.2 system-ui, sans-serif; color: #3a2a1e; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: flex-start; justify-content: center; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  #wrap { position: relative; flex: none; }
+  .lab { position: absolute; white-space: nowrap; }
+  .row { font-weight: 700; font-size: 13px; }
+  .col { text-align: center; font-weight: 700; }
+  .game { position: absolute; box-sizing: border-box; border: 2px solid #2f7d4f; pointer-events: none; }
+  #help { position: absolute; left: 4px; right: 4px; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="wrap"><canvas id="c"></canvas></div></div>
+<script type="module" src="./speeds.js"></script>
+</body>
+</html>

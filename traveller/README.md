@@ -17,7 +17,9 @@ He can stand, walk or run to a point in any direction, and stop there. And he ha
   fewer and calmer steps, faster is longer and quicker ones. The run at 4 is the one picked for the game.
   From 3.5 metres a second he sprints, a run of its own (`SPRINT_FROM` and `SPRINT` in `run.js`): more of each
   stride in the air, a stronger lean forward, heels higher behind, arms bent tighter that drive further back.
-  It comes in between 3.2 and 3.5, also in the middle of a step, and below 3.2 there is none of it. In a skirt
+  It comes in between 3.2 and 3.5, also in the middle of a step, and below 3.2 there is none of it. (`runner.only =
+  'walk'`, `'run'` or `'sprint'` holds him to one of the three at any speed. It is for `speeds.html`, the page
+  that shows all three at 2, 3, 4 and 5 metres a second side by side, and not for the game.) In a skirt
   or a long coat the heels stay as low as in the run, because they would go into the hem at the back.
   `runner.speed = null` gives him the two plain speeds back.
   `runner.dashTo(x, z)` is the dash, for a sudden run such as to a door that was tapped: his full run with
