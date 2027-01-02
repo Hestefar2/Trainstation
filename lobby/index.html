@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Trainstation: the lobby</title>
+<meta name="claude:search" content="The lobby of a 1950s train station party game, as far as it is built: a gravel platform with an empty track, and open green land with a few trees and rocks under a pale blue sky behind it, in a low-resolution pixel style like a handheld console game. A small traveller walks where you tap, and a button lets the outline of a train arrive and leave.">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; font: 13px/1.3 system-ui, sans-serif; color: #e8dcc0; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  body.desk { background: #1b1714; }
+  body.desk canvas { outline: 3px solid #000; }
+  #ctl { position: fixed; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 6px; width: 250px; }
+  body:not(.desk) #ctl { left: 6px; right: 6px; bottom: 26px; width: auto; flex-direction: row; }
+  body:not(.desk) #ctl > button { flex: 1; }
+  body:not(.desk) #help, body:not(.desk) #shapes, body:not(.desk) #shapesTitle { display: none; }
+  .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  #ctl button { font: inherit; color: #e8dcc0; background: rgba(58,42,30,.88); border: 1px solid #8a6a40; border-radius: 4px; padding: 8px 6px; cursor: pointer; }
+  #ctl button.on { background: #c8923a; color: #1b1008; border-color: #f2c53d; }
+  #help, #shapesTitle { opacity: .8; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas></div>
+<div id="ctl">
+  <div id="help"></div>
+  <div id="shapesTitle">Phone shape</div>
+  <div class="row" id="shapes"></div>
+  <button id="train"></button>
+  <button id="outline">Show the train's place</button>
+</div>
+<script type="importmap">
+{ "imports": { "three": "../traveller/vendor/three.module.js" } }
+</script>
+<script type="module" src="./page.js"></script>
+</body>
+</html>
