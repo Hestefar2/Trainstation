@@ -311,6 +311,48 @@ def rural(root):
         L.dot(x + 0.8, y + 0.8, r, haze(LEAF[0], hz)); L.dot(x, y, r, haze(LEAF[1], hz)); L.dot(x - r * 0.3, y - r * 0.3, r * 0.5, haze(LEAF[2], hz))
     K.save('far-village', L, 16, 'a far village, kept small: roofs among trees and a church tower. Stands in front of the far hills', 'no')
 
+    # ---- a flat, open horizon. Jonas, 2 January 2027, on the platform of the models chat: "I want the horizon to have
+    # more openess to it, and flatter." Shown at half size there, so one texture pixel is about one game pixel.
+    WATER = PAL['Water']
+    L = Layer(512, 40, 2250, wrap=(True, False))                       # very flat farmland going away to the horizon
+    top = 2.5 + 1.2 * np.sin(L.X * 6.28318 / 512 * 2 + 0.6) + 0.6 * np.sin(L.X * 6.28318 / 512 * 5 + 2.0)       # almost a straight line
+    rowsy = [(40, 28, 0.0), (28, 19, 0.12), (19, 12.5, 0.26), (12.5, 8, 0.4), (8, 5, 0.52), (5, 0, 0.62)]      # bands of fields: thinner and hazier upwards
+    kinds = [GRASS[2], YB[2], blend(GRASS[3], YB[3], 0.35), GRASS[1], EARTH[2], GRASS[3], YB[3], GRASS[2]]
+    for r, (y1, y0, hz) in enumerate(rowsy):
+        wide = [96, 128, 64, 128, 256, 512][r]                         # each divides 512, so the strip repeats
+        cell = np.floor((L.X + r * 37 + (L.Y - y0) * 1.5) % 512 / wide).astype(int)
+        colr = np.zeros(L.rgb.shape)
+        for i in range(512 // wide + 1):
+            colr[cell == i] = rgb(haze(kinds[(i * 3 + r * 2) % len(kinds)], hz))
+        m = (L.Y >= y0) & (L.Y < y1) & (L.Y > top)
+        L.paint(m, colr)
+        L.paint(m & (L.Y < y0 + (1.2 if r < 3 else 0.7)), rgb(haze(LEAF[1], hz)))                       # a hedge line as a thin streak
+        edge = ((L.X + r * 37 + (L.Y - y0) * 1.5) % wide) < (1.2 if r < 3 else 0.8)
+        L.paint(m & edge, rgb(haze(LEAF[1], hz)))
+        for i in range([9, 8, 7, 6, 4, 0][r]):                         # a few tiny clumps of trees on the hedge lines
+            x = (i * 512 / max(1, [9, 8, 7, 6, 4, 1][r]) + r * 53) % 512; rr = [3.2, 2.6, 2.0, 1.5, 1.1, 1][r]
+            L.dot(x + 0.6, y0 + 0.3, rr, haze(LEAF[0], hz)); L.dot(x, y0 - 0.2, rr, haze(LEAF[1], hz)); L.dot(x - rr * 0.3, y0 - 0.2 - rr * 0.3, rr * 0.5, haze(LEAF[2], hz))
+    L.a = L.a * (L.Y > top - 0.2)
+    K.save('far-plain', L, 24, 'very flat farmland going away to the horizon: long thin fields that get thinner and hazier upwards. Its top is almost a straight line, clear above', 'sideways')
+
+    L = Layer(512, 14, 2251, wrap=(True, False))                       # one very low, long, pale rise behind the plain
+    top = 7 - 4.5 * np.sin(L.X * 6.28318 / 512 + 1.0) ** 2 - 1.2 * np.sin(L.X * 6.28318 / 512 * 3 + 0.4)
+    far = haze(blend(LEAF[2], WATER[1], 0.5), 0.55)
+    L.paint(L.Y > top, rgb(far)); L.paint((L.Y > top) & (L.Y < top + 1.2), rgb(haze(far, 0.3)))
+    K.save('far-rise', L, 4, 'one very low, long, pale blue-green rise, to stand behind the far plain. Clear above', 'sideways')
+
+    L = Layer(512, 96, 2252, wrap=(True, False))                       # a calm open sky: a little deeper blue upwards, long flat clouds near the foot
+    deep = blend(SKY, WATER[1], 0.55)
+    step = np.clip(np.floor((96 - L.Y) / 96 * 5 + (L.noise(60, 1) - 0.5) * 0.5), 0, 4) / 4      # five flat bands, not a smooth fade: it is pixel art
+    fill(L, mix(rgb(SKY)[None, None, :], rgb(deep)[None, None, :], step[..., None]))
+    n = tnoise_wide(L, 120, 7, 3) * 0.7 + tnoise_wide(L, 48, 5, 4) * 0.3
+    low = ramp(L.Y, 40, 62) * (1 - ramp(L.Y, 84, 94))
+    cloud = n * low > 0.5
+    L.paint(cloud, rgb(blend(WHITE[3], SKY, 0.25)))
+    under = cloud & ~np.roll(cloud, -3 * S // 4 * 2, 0)
+    L.paint(under, rgb(blend(WHITE[3], SKY, 0.6)))
+    K.save('sky-open', L, 12, 'a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot', 'sideways')
+
     # ================================================================ E. every soft ground here blends into its neighbour
     for i, (name, what, over) in enumerate((('meadow', 'the meadow', 'a field, a lane or a platform beside it'), ('wheat-field', 'the wheat field', 'the meadow or a lane beside it'),
                                             ('hay-field', 'the hay field', 'the meadow or a field beside it'), ('ploughed-field', 'the ploughed field', 'the meadow or a field beside it'),

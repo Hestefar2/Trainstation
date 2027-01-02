@@ -8125,6 +8125,36 @@
    "repeat": "no",
    "use": "BACKGROUND ONLY: a far village, kept small: roofs among trees and a church tower. Stands in front of the far hills"
   },
+  "far-plain": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 512,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: very flat farmland going away to the horizon: long thin fields that get thinner and hazier upwards. Its top is almost a straight line, clear above"
+  },
+  "far-rise": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 512,
+   "h": 14,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: one very low, long, pale blue-green rise, to stand behind the far plain. Clear above"
+  },
+  "sky-open": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 512,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot"
+  },
   "meadow-edge-top": {
    "kit": "rural",
    "setting": "countryside",
