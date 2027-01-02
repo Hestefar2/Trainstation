@@ -9,8 +9,8 @@ He can stand, walk or run to a point in any direction, and stop there. And he ha
   A new hat, coat or pair of trousers is one more entry in `PARTS`.
   **The faces.** There are sixteen, and they are the only faces of travellers and players in the game (`FACES`).
   The first eight: freckles, long lashes, moustache, round glasses, red glasses, grey beard, stubble and blue
-  eyeshadow. The second eight: monocle, goatee, sideburns, eye patch, plaster, half-moon glasses, eyeliner and
-  dimples. Each face has its own eyes, brows and mouth, and each of the three is drawn for the mood he is in.
+  eyeshadow. The second eight: monocle, black eye, sideburns, eye patch, mask, half-moon glasses, eyeliner and
+  joined eyebrows. Each face has its own eyes, brows and mouth, and each of the three is drawn for the mood he is in.
   The moods are `MOODS`: neutral, happy, laugh, angry, sad, surprised, hurt, closed, yawn and dizzy.
   What a face is known by (freckles, a beard, glasses, lipstick, the colours) is the same in every mood, so a
   clue about it is always true. A clue must never be about the shape of the eyes, the brows or the mouth,

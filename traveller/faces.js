@@ -14,13 +14,13 @@ const WHO = [
   { head: 'head_quiff', face: 'face_stubble', top: 'top_braces', legs: 'legs_checked' },
   { head: 'head_pillbox', face: 'face_eyeshadow', top: 'top_jacket', legs: 'legs_fullskirt' },
   { head: 'head_fedora', face: 'face_monocle', top: 'top_suit', legs: 'legs_trousers' },
-  { head: 'head_quiff', face: 'face_goatee', top: 'top_sweater', legs: 'legs_slacks' },
+  { head: 'head_quiff', face: 'face_shiner', top: 'top_sweater', legs: 'legs_slacks' },
   { head: 'head_hair', face: 'face_sideburns', top: 'top_braces', legs: 'legs_trousers' },
   { head: 'head_fedora', face: 'face_patch', top: 'top_coat', legs: 'legs_slacks' },
-  { head: 'head_quiff', face: 'face_plaster', top: 'top_sweater', legs: 'legs_capri' },
+  { head: 'head_quiff', face: 'face_mask', top: 'top_sweater', legs: 'legs_capri' },
   { head: 'head_curls', face: 'face_halfmoon', top: 'top_jacket', legs: 'legs_skirt' },
   { head: 'head_bob', face: 'face_liner', top: 'top_coat', legs: 'legs_fullskirt' },
-  { head: 'head_pillbox', face: 'face_dimples', top: 'top_blouse', legs: 'legs_capri' },
+  { head: 'head_pillbox', face: 'face_unibrow', top: 'top_blouse', legs: 'legs_capri' },
 ];
 const EACH = 2;                                  // seconds in each mood
 const HEAD = 26, NAME = 13, GAP = 6, FOOT = 44;  // game pixels kept for words
