@@ -48,7 +48,7 @@ function makePlace(color, dress, put, start, people, edge) {
   const s = scene(color), list = [], far = [], extra = dress(s) || {};
   for (const [n, x, z, a = 0, size = 1] of put) {
     const tree = TREES.includes(n), t = tree ? makeTree(n, tex) : makeThing(n, tex, size), side = Math.round(a / (Math.PI / 2)) % 2 !== 0, S = t.solid;
-    t.group.position.set(x, 0, z); t.group.rotation.y = a; t.group.scale.setScalar(size); s.add(t.group); if (size < 1) { far.push(t); continue; } rim(t.group, S);
+    t.group.position.set(x, 0, z); t.group.rotation.y = a; t.group.scale.setScalar(size); s.add(t.group); if (size < 1) { t.group.getObjectByName('shadow').visible = false; far.push(t); continue; } rim(t.group, S);
     const c = Math.cos(a), d = Math.sin(a), ox = S.x * c + S.z * d, oz = -S.x * d + S.z * c;
     list.push({ t, height: t.height, name: n, solid: S.r ? { x: x + ox, z: z + oz, r: S.r } : { x: x + ox, z: z + oz, w: side ? S.d : S.w, d: side ? S.w : S.d } });
   }
@@ -61,9 +61,9 @@ const { places, start, title: TITLE, items: ITEMS, look = () => ({ z: 0 }) } = m
 if (!show) show = start;
 
 function aim() {
-  if (places[show]) lobbyCamera(camera, W / viewH, { ...look(W, viewH), x: pan });
+  if (places[show]) lobbyCamera(camera, W / viewH, { ...look(W, viewH, up * up * (3 - 2 * up)), x: pan });
   else {
-    const two = things[show], r = two.map((t) => half(t.solid)), total = r[0] * 2 + r[1] * 2 + 0.3, tall = Math.max(two[0].height, two[1].height), far = two[0].far, stacked = total > 3.2 && !far;
+    const two = things[show], r = two.map((t) => half(t.solid)), total = r[0] * 2 + r[1] * 2 + 0.3, tall = Math.max(two[0].height, two[1].height), far = two[0].far && tall > 2, stacked = total > 3.2 && !far;
     for (const [n, q] of Object.entries(things)) for (const t of q) t.group.visible = n === show;
     // wide things stand one behind the other, narrow ones side by side
     if (stacked) { const [back, front] = two[0].height > two[1].height ? two : [two[1], two[0]]; back.group.position.set(0.35, 0, -1.9); front.group.position.set(0.35, 0, 1.6); friend.position.set(-Math.max(...two.map((t) => (t.solid.r || t.solid.w / 2))) - 0.1, 0, 1.9); }
@@ -71,8 +71,8 @@ function aim() {
     const wide = stacked ? 3.6 : total + (far ? 1.9 : 1.3); lobbyCamera(camera, W / viewH, { y: stacked ? 0.5 : tall * 0.45, wide: Math.max(wide, (stacked ? 5.4 : tall + 2) * W / viewH) });
   }
 }
-let buttons = [];
-function press(id) { if (id === 'train') { for (const p of Object.values(places)) p.extra.train.there = !p.extra.train.there; } else if (id === 'blocked') { blocked = !blocked; for (const q of rims) q.visible = blocked; } else { show = id; yaw = 0.5; pan = 0; try { history.replaceState(null, '', '#' + id); } catch { /* fine without */ } } aim(); }
+let buttons = [], up = 0, lifted = false;         // lifted: the camera glides up to the horizon and stays there
+function press(id) { if (id === 'train') { for (const p of Object.values(places)) p.extra.train.there = !p.extra.train.there; } else if (id === 'blocked') { blocked = !blocked; for (const q of rims) q.visible = blocked; } else if (id === 'horizon') { lifted = show !== 'platform' || !lifted; show = 'platform'; } else { show = id; lifted = false; yaw = 0.5; pan = 0; try { history.replaceState(null, '', '#' + id); } catch { /* fine without */ } } aim(); }
 const onPhone = matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) <= 500;
 function resize() {
   const vw = document.documentElement.clientWidth || 393, vh = document.documentElement.clientHeight || 852, dpr = devicePixelRatio || 1, rw = Math.floor(vw * dpr + 0.01), rh = Math.floor(vh * dpr + 0.01);
@@ -102,11 +102,12 @@ function frame(now = 0) {
   const dt = Math.min(0.1, (now - before) / 1000), p = places[show]; before = now; const clock = new Date();
   for (const t of p ? [...p.list.map((l) => l.t), ...p.far] : things[show]) { t.tick?.(now / 1000); t.setTime?.(clock.getHours(), clock.getMinutes()); if (!p) t.group.rotation.y = yaw; }
   if (p) step(p, dt);
+  if (up !== +lifted) { up = Math.max(0, Math.min(1, up + (lifted ? dt : -dt) / 1.6)); aim(); }
   renderer.render(p ? p.s : pair, camera);
   g.imageSmoothingEnabled = false; g.fillStyle = INK; g.fillRect(0, 0, W, H); g.drawImage(renderer.domElement, 0, 0);
   const bar = 28 + ui.FONTS.medium.height; g.fillStyle = '#FFF6DC'; g.fillRect(0, 0, W, bar); g.fillStyle = INK; g.fillRect(0, bar, W, 2);
-  ui.text(TITLE[show], 10, 7, INK, 'medium'); ui.text(p ? p.pan ? 'Tap the ground to walk. Swipe to look along the track.' : 'Tap the ground: he goes round the shadows.' : (things[show][0].far ? 'Seen from far away in the game. Drag to turn.' : 'Nobody can stand in the shadow. Drag to turn.'), 10, 17 + ui.FONTS.medium.cap, '#6B4A2F', 'small');
-  buttons = []; ITEMS.forEach((row, r) => row.forEach(([label, id], i) => { const w = Math.floor((W - 8 - 4 * row.length) / row.length), x = 6 + i * (w + 4), y = viewH + 7 + r * 42; ui.button(label, x, y, w, 38, id === 'blocked' ? blocked : id === 'train' ? places[show]?.extra.train.there : show === id); buttons.push({ x, y, w, h: 38, id }); }));
+  ui.text(lifted ? 'Horizon' : TITLE[show], 10, 7, INK, 'medium'); ui.text(lifted ? 'The camera is lifted, for events. Swipe to look along it.' : p ? p.pan ? 'Tap the ground to walk. Swipe to look along the track.' : 'Tap the ground: he goes round the shadows.' : (things[show][0].far ? 'Seen from far away in the game. Drag to turn.' : 'Nobody can stand in the shadow. Drag to turn.'), 10, 17 + ui.FONTS.medium.cap, '#6B4A2F', 'small');
+  buttons = []; ITEMS.forEach((row, r) => row.forEach(([label, id], i) => { const w = Math.floor((W - 8 - 4 * row.length) / row.length), x = 6 + i * (w + 4), y = viewH + 7 + r * 42; ui.button(label, x, y, w, 38, id === 'blocked' ? blocked : id === 'train' ? places[show]?.extra.train.there : id === 'horizon' ? lifted : show === id && !lifted); buttons.push({ x, y, w, h: 38, id }); }));
   requestAnimationFrame(frame);
 }
 resize(); requestAnimationFrame(frame);

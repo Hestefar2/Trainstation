@@ -1,4 +1,4 @@
-# The Forms of the town, draft 2
+# The Forms of the town, draft 3
 
 Jonas, 2 January 2027: "The feel of the lobby should be townish, but also rural. The view platform especially should feel like a rural buy cozy town." And: "If the horizon is shown, it is very curated, we need to be aware of this as well."
 
@@ -22,10 +22,16 @@ A1 to A7 of `FORM.md` and `../HITBOX.md` hold for everything that stands on the 
 - V2. Landmarks, one on each screen at most: a white windmill whose sails turn, and a church whose tower is too big for it.
 - V3. Hay: a stack with a pole and a fork, and a loaded cart.
 
+- V4. Stones: one large one with a flat top, and three that lean together.
+- V5. V1 to V3 are approved as models, but they do not stand in the horizon of the lobby (see below).
+
 ## The view to the north
 
-- N1. Open and flat. Jonas, 2 January 2027: "I want the horizon to have more openess to it, and flatter." The horizon is low and nearly straight, with calm sky over it. (Draft 1 had fields that rose out of the screen.)
-- N2. From the track to the sky: a grass verge, a fence, a meadow with one house, fields, a painted plain, sky. Each strip of land is thinner than the one before it.
-- N3. At most one house and one small landmark on a screen. At least half of the horizon is free.
-- N4. The farther away a thing is, the smaller it is built: houses by the fence 0.6, landmarks 0.36.
-- N5. It is finished over the whole width the camera can pan, three screens and a margin, and a little higher than an iPhone 15 shows.
+The Form is "The Horizon of the Platform" by CHARACTER FORMS: nature only, no farms, flat, open, three depths. This is how the models chat builds it.
+
+- N1. From the track to the sky: tall grass, a near meadow, a middle meadow, a far meadow, a painted plain, sky. Each strip is thinner and paler than the one in front of it. No fence, no path.
+- N2. One thing to rest the eye on for each screen: a leaning linden in the west, a stone in the middle, a birch in the east. It stands between 95 and 230 pixels from the top on an iPhone 15.
+- N3. Flowers grow in drifts, never in rows, and only white and blue, so that the red and yellow on the platform stay the brightest.
+- N4. The farther away a thing is, the smaller it is built: 0.5 to 0.6 near, 0.15 to 0.2 far.
+- N5. The camera can be lifted to the horizon for events. It keeps its angle and its lens and glides north until the level line lies in the middle.
+- N6. It is finished over the whole width the camera can pan, three screens and a margin.
