@@ -194,10 +194,10 @@ function buildPunch(m) {
 
 // ---------------------------------------------------------------- the ticket roll and its holder (rules K1 to K8)
 // K1: at his left hip, under the hand that rests there, out past the side of his body.
-// K6: the axle runs sideways, so the round side faces out from his hip and the tickets come off the front.
+// K6: the axle runs from front to back, so the tickets wound on the roll face out from his hip and the loose ones hang straight off it.
 // K7: an eight-sided drum, flat painted tickets, and a holder of a few thin steel strips.
-const ROLL = { c: [0.39, 0.665, 0.07], r: 0.125, half: 0.055 };   // K1: close under his belt
-const ROLL_A = unit([0.9, 0, -0.44]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, out from his hip, and the line that points forward across its face
+const ROLL = { c: [0.415, 0.665, 0.05], r: 0.125, half: 0.055 };   // K1: close under his belt
+const ROLL_A = unit([0.12, 0, -1]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, along his hip, and the line that points out from his hip across its round side
 const rollAt = (r, deg, side) => add(add(add(ROLL.c, mul(ROLL_H, r * Math.cos(deg * Math.PI / 180))), [0, r * Math.sin(deg * Math.PI / 180), 0]), mul(ROLL_A, side));
 export const STRIP_ROOT = rollAt(ROLL.r, 0, 0);                                  // K5: where the loose end leaves the roll
 function buildRoll(m) {
@@ -213,7 +213,7 @@ function buildRoll(m) {
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   });
   // K2: the holder, bent from steel wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
-  const top = [0.31, 0.81, 0.0], out = ROLL.half + 0.014;
+  const top = [0.31, 0.81, 0.04], out = ROLL.half + 0.014;
   for (const side of [out, -out]) {
     const t = add(top, mul(ROLL_A, side)), e = add(add(ROLL.c, mul(ROLL_A, side)), [0, -0.012, 0]);
     m.limb([{ c: t, a: 0.011, b: 0.011 }, { c: e, a: 0.011, b: 0.011 }], side > 0 ? R.steel : R.steelDark, { ref: ROLL_A });   // wire: a thin diamond, so it never turns edge-on
@@ -224,9 +224,8 @@ function buildRoll(m) {
 }
 // K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
 function buildStrip(m) {
-  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.09))), mul(ROLL_A, 0.03)), add(add(STRIP_ROOT, add([0, -0.42, 0], mul(ROLL_H, 0.27))), mul(ROLL_A, 0.1))];   // K5: both point away from him
-  // K6: the strip turns a quarter turn as it hangs, so the faces of the loose tickets come to point out from his hip
-  const across = [0, 58, 80].map((deg) => add(mul(ROLL_A, Math.cos(deg * Math.PI / 180) * ROLL.half), mul(ROLL_H, -Math.sin(deg * Math.PI / 180) * ROLL.half)));
+  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.06))), mul(ROLL_A, -0.02)), add(add(STRIP_ROOT, add([0, -0.43, 0], mul(ROLL_H, 0.21))), mul(ROLL_A, -0.06))];   // K5: both point away from him
+  const across = [0, 1, 2].map(() => mul(ROLL_A, ROLL.half));   // K6: no twist, they face the same way as the tickets on the roll
   const [x, y, w, h] = R.ticket;
   for (let i = 0; i < 2; i++) {
     const p = [[add(ends[i], across[i]), [x, y]], [add(ends[i + 1], across[i + 1]), [x + w, y]], [sub(ends[i + 1], across[i + 1]), [x + w, y + h]], [sub(ends[i], across[i]), [x, y + h]]];
