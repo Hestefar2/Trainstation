@@ -305,11 +305,11 @@ const SLICE = 0.02, CAP = 0.03;
 const CORNERS = [2, 3, 4, 6, 12];                            // how square a slice can be: 2 is an oval, 12 nearly a box
 // The points of an arm that are kept out: how far along the upper arm, the forearm or the hand each one is.
 // (The elbow is the end of the upper arm, the wrist the end of the forearm.)
-const UPPER_AT = 0.5, ABOVE_AT = 0.8, FORE_AT = 0.5, PALM_AT = 0.065, TIP_AT = 0.118;   // (`above`: on the upper arm, just above the elbow)
+const UPPER_AT = 0.5, ABOVE_AT = 0.8, FORE_AT = 0.5, PALM_AT = 0.075, TIP_AT = 0.132;   // (`above`: on the upper arm, just above the elbow)
 // Each of those points stands for a short piece of arm around it, which is a box: half its size across him as he
 // stands, along the arm, and from front to back. (A sleeve is square: a corner of it reaches further than a side.)
 const ALONG = 0.02, SPARE = 0.004;
-const PALM_BOX = [0.024, 0.02, 0.042], TIP_BOX = [0.018, 0.012, 0.028];   // the mitten is thin through the palm and wide across it
+const PALM_BOX = [0.024, 0.02, 0.046], TIP_BOX = [0.017, 0.012, 0.034];   // the mitten is thin through the palm and wide across it, and its fingertips are 14.4 cm from the wrist
 const PIECES = [
   { bone: 'hips', of: 'hips' }, { bone: 'spine', of: 'spine' }, { bone: 'chest', of: 'chest' }, { bone: 'head', of: 'head' },
   { bone: 'legL', of: 'legL' }, { bone: 'legR', of: 'legR' }, { bone: 'shinL', of: 'shinL' }, { bone: 'shinR', of: 'shinR' },
@@ -590,19 +590,47 @@ function placeCloth(cloth, B) {
     part.count = count; part.last = 0;
   }
 }
+// What is kept out of the cloth is a body: up to three boxes that are turned alike. A hand is one: its cuff, its
+// palm and its fingertips. A point of an arm is one box. A body is out of a garment when all of it is beyond one
+// and the same face. (Each box beyond some face of its own is not enough: a hand can then lie across the edge
+// of a skirt, with the edge through it.) `at`: where each box is from the first one, in his own space. `box`: half
+// its size along its three lines. `r`: how much of that size counts (see the room an arm has as he stands).
+const BODY = { n: 1, at: [new Vector3(), new Vector3(), new Vector3()], box: [null, null, null], r: [1, 1, 1] };
+const AX = new Vector3(), AY = new Vector3(), AZ = new Vector3(), OFF = [new Vector3(), new Vector3(), new Vector3()], Q4 = new Quaternion();
+// (gets the body ready, in the space of his hips as built. Q3 must turn from his own space into that.)
+function bodyTurned(turn) {
+  Q4.copy(Q3).multiply(turn);
+  AX.set(1, 0, 0).applyQuaternion(Q4); AY.set(0, 1, 0).applyQuaternion(Q4); AZ.set(0, 0, 1).applyQuaternion(Q4);
+  for (let j = 0; j < BODY.n; j++) OFF[j].copy(BODY.at[j]).applyQuaternion(Q3);
+}
+// how much room the body needs from its first box towards a face that faces (nx, ny, nz)
+function roomOf(nx, ny, nz) {
+  const ax = Math.abs(nx * AX.x + ny * AX.y + nz * AX.z), ay = Math.abs(nx * AY.x + ny * AY.y + nz * AY.z), az = Math.abs(nx * AZ.x + ny * AZ.y + nz * AZ.z);
+  let most = -Infinity;
+  for (let j = 0; j < BODY.n; j++) {
+    const b = BODY.box[j], o = OFF[j];
+    most = Math.max(most, BODY.r[j] * (b[0] * ax + b[1] * ay + b[2] * az) - (nx * o.x + ny * o.y + nz * o.z));
+  }
+  return most;
+}
+// his hand as the body: from the wrist along the fingers
+function handBody(shell) {
+  const box = shell.box, r = shell.cloth.r;
+  BODY.n = 3; BODY.at[0].set(0, 0, 0); BODY.at[1].copy(FINGERS).multiplyScalar(PALM_AT); BODY.at[2].copy(FINGERS).multiplyScalar(TIP_AT);
+  BODY.box[0] = box.cuff; BODY.box[1] = box.palm; BODY.box[2] = box.tip; BODY.r[0] = r.cuff; BODY.r[1] = r.palm; BODY.r[2] = r.tip;
+}
 // An arm cannot reach through cloth. How far along the line from S to T (both in his own space: his shoulder and
-// where his wrist is to be) can the wrist go before it meets a garment? 1: all the way, nothing is in between.
-// So a hand that a pose puts under a skirt, or on a leg inside it, stops on the skirt where the arm would go in,
-// and the arm bends by what it takes. Because it is always the same line, the hand does not jump from one side of
-// the cloth to another when what it reaches for moves about inside. (`turn`, `box`, `r`: as in pushOut.)
+// where his wrist is to be) can the body go (its first box at the wrist) before it meets a garment? 1: all the
+// way, nothing is in between. So a hand that a pose puts under a skirt, or on a leg inside it, stops on the skirt
+// where the arm would go in, and the arm bends by what it takes. Because it is always the same line, the hand does
+// not jump from one side of the cloth to another when what it reaches for moves about inside.
 const FROM = new Vector3(), TO = new Vector3();
-function clothMeets(cloth, S, T, turn, box, r) {
+function clothMeets(cloth, S, T, turn) {
   const F = FRAMES.hips, J = JOINT.hips;
   Q3.copy(F.q).conjugate();
   FROM.copy(S).sub(F.at).applyQuaternion(Q3); FROM.x += J[0]; FROM.y += J[1]; FROM.z += J[2];
   TO.copy(T).sub(F.at).applyQuaternion(Q3); TO.x += J[0]; TO.y += J[1]; TO.z += J[2];
-  Q4.copy(Q3).multiply(turn);
-  AX.set(box[0] * r, 0, 0).applyQuaternion(Q4); AY.set(0, box[1] * r, 0).applyQuaternion(Q4); AZ.set(0, 0, box[2] * r).applyQuaternion(Q4);
+  bodyTurned(turn);
   const dx = TO.x - FROM.x, dy = TO.y - FROM.y, dz = TO.z - FROM.z;
   let meets = 1;
   for (const part of cloth.parts) {
@@ -610,8 +638,7 @@ function clothMeets(cloth, S, T, turn, box, r) {
     let goesIn = 0, comesOut = meets;                          // the line is inside this garment from `goesIn` to `comesOut`
     for (let k = 0; k < n && goesIn < comesOut; k++) {
       const o = k * 4, nx = P[o], ny = P[o + 1], nz = P[o + 2];
-      const room = Math.abs(nx * AX.x + ny * AX.y + nz * AX.z) + Math.abs(nx * AY.x + ny * AY.y + nz * AY.z) + Math.abs(nx * AZ.x + ny * AZ.y + nz * AZ.z);
-      const depth = P[o + 3] + room - (nx * FROM.x + ny * FROM.y + nz * FROM.z), along = nx * dx + ny * dy + nz * dz;
+      const depth = P[o + 3] + roomOf(nx, ny, nz) - (nx * FROM.x + ny * FROM.y + nz * FROM.z), along = nx * dx + ny * dy + nz * dz;
       if (along > 1e-9) comesOut = Math.min(comesOut, depth / along);
       else if (along < -1e-9) goesIn = Math.max(goesIn, depth / along);
       else if (depth <= 0) comesOut = -1;                       // level with this face, and beyond it
@@ -620,24 +647,23 @@ function clothMeets(cloth, S, T, turn, box, r) {
   }
   return meets;
 }
-// Push the point X (in his own space) out of the cloth. (`turn`, `box`, `r`, `deep`: as in pushOut.)
-// X is out of a garment as soon as it is beyond one of its faces. If it is beyond none, it goes out through the
+// Push the body, with its first box at X (in his own space), out of the cloth. (`deep`: as in pushOut.)
+// It is out of a garment as soon as it is beyond one of its faces. If it is beyond none, it goes out through the
 // nearest face, and where other faces are about as near, some of the way towards those too, so that nothing jumps:
 // along that way until it is out. (For a straight arm, a way out across the line of the arm counts as shorter
 // than one along it: see LINE.) Says whether it has moved X.
-const COST = new Float32Array(FACES);
-const IN_HIPS = new Vector3(), AX = new Vector3(), AY = new Vector3(), AZ = new Vector3(), ARM_LINE = new Vector3(), Q4 = new Quaternion(), DEPTH = new Float32Array(FACES);
-function clothOut(cloth, X, turn, box, r, deep = 0) {
+const COST = new Float32Array(FACES), DEPTH = new Float32Array(FACES);
+const IN_HIPS = new Vector3(), ARM_LINE = new Vector3();
+function bodyOut(cloth, X, turn, deep = 0) {
   const F = FRAMES.hips, J = JOINT.hips;
   Q3.copy(F.q).conjugate();
   IN_HIPS.copy(X).sub(F.at).applyQuaternion(Q3); IN_HIPS.x += J[0]; IN_HIPS.y += J[1]; IN_HIPS.z += J[2];
-  Q4.copy(Q3).multiply(turn);                                   // the box's three lines, each as long as half the box is that way
-  AX.set(box[0] * r, 0, 0).applyQuaternion(Q4); AY.set(0, box[1] * r, 0).applyQuaternion(Q4); AZ.set(0, 0, box[2] * r).applyQuaternion(Q4);
+  bodyTurned(turn);
   ARM_LINE.copy(LINE).applyQuaternion(Q3);
   const squash = 1 - 1 / ((1 + STRAIGHT * ACROSS) * (1 + STRAIGHT * ACROSS)), lx = ARM_LINE.x, ly = ARM_LINE.y, lz = ARM_LINE.z;
   let moved = false;
   for (const part of cloth.parts) {
-    const x = IN_HIPS.x, y = IN_HIPS.y, z = IN_HIPS.z, reach = part.reach + 0.12;
+    const x = IN_HIPS.x, y = IN_HIPS.y, z = IN_HIPS.z, reach = part.reach + 0.25;
     if ((x - part.middle[0]) ** 2 + (y - part.middle[1]) ** 2 + (z - part.middle[2]) ** 2 > reach * reach) continue;
     const P = part.planes, n = part.count;
     let out = false, least = Infinity;
@@ -645,8 +671,7 @@ function clothOut(cloth, X, turn, box, r, deep = 0) {
       const k = i < 0 ? part.last : i;
       if (k >= n || (i >= 0 && k === part.last)) continue;
       const o = k * 4, nx = P[o], ny = P[o + 1], nz = P[o + 2];
-      const room = Math.abs(nx * AX.x + ny * AX.y + nz * AX.z) + Math.abs(nx * AY.x + ny * AY.y + nz * AY.z) + Math.abs(nx * AZ.x + ny * AZ.y + nz * AZ.z) - deep;
-      const d = P[o + 3] + room - (nx * x + ny * y + nz * z);
+      const d = P[o + 3] + roomOf(nx, ny, nz) - deep - (nx * x + ny * y + nz * z);
       if (d <= 0) { part.last = k; out = true; break; }
       const c = nx * lx + ny * ly + nz * lz;
       DEPTH[k] = d; COST[k] = d / Math.sqrt(1 - squash * c * c);
@@ -675,6 +700,11 @@ function clothOut(cloth, X, turn, box, r, deep = 0) {
   }
   if (moved) { X.copy(IN_HIPS); X.x -= J[0]; X.y -= J[1]; X.z -= J[2]; X.applyQuaternion(F.q).add(F.at); }
   return moved;
+}
+// the same for one box at the point X. (`turn`, `box`, `r`: as in pushOut.)
+function clothOut(cloth, X, turn, box, r, deep = 0) {
+  BODY.n = 1; BODY.at[0].set(0, 0, 0); BODY.box[0] = box; BODY.r[0] = r;
+  return bodyOut(cloth, X, turn, deep);
 }
 
 // Where his chest is, in his own space: the arms need it. (From the bones as they are now, whoever posed them.)
@@ -861,15 +891,15 @@ function turnHand(P, o, s) {
 const FINGERS = new Vector3();
 
 // Move one point of an arm out of every piece of him, and up onto the floor. `turn`: how the piece of arm around
-// the point is turned. Says whether it has moved the point.
-function outOf(shell, X, name, turn) {
+// the point is turned. (`cloth`: also out of the cloth over his legs.) Says whether it has moved the point.
+function outOf(shell, X, name, turn, cloth = true) {
   let moved = false;
   const box = shell.box[name];
   for (const piece of shell.pieces) {
     const r = piece.r[name];
     if (r > 0 && pushOut(piece, FRAMES[piece.bone], X, turn, box, r)) moved = true;
   }
-  if (shell.cloth && shell.cloth.r[name] > 0 && clothOut(shell.cloth, X, turn, box, shell.cloth.r[name])) moved = true;
+  if (cloth && shell.cloth && shell.cloth.r[name] > 0 && clothOut(shell.cloth, X, turn, box, shell.cloth.r[name])) moved = true;
   // (how far the box reaches down: its three lines, as far as each points up or down)
   const x = turn.x, y = turn.y, z = turn.z, w = turn.w;
   const low = FLOOR + box[0] * Math.abs(2 * (x * y + w * z)) + box[1] * Math.abs(1 - 2 * (x * x + z * z)) + box[2] * Math.abs(2 * (y * z - w * x));
@@ -902,8 +932,10 @@ function handDeep(shell, far) {
 const AT_WRIST = new Vector3(), AT_ELBOW = new Vector3(), AT = new Vector3(), WAS = new Vector3(), FOREARM = new Vector3();
 function keepWristOut(shell, shoulder) {
   let moved = false;
-  if (shell.cloth && shell.cloth.r.cuff > 0) {                // cloth: only as far as the arm can reach without going through it
-    const meets = clothMeets(shell.cloth, shoulder, AT_WRIST, HAND_NOW, shell.box.cuff, shell.cloth.r.cuff);
+  const cloth = shell.cloth;
+  if (cloth) {                                                // cloth: only as far as the arm can reach without going through it
+    handBody(shell);
+    const meets = clothMeets(cloth, shoulder, AT_WRIST, HAND_NOW);
     if (meets < 1) { AT_WRIST.sub(shoulder).multiplyScalar(meets).add(shoulder); moved = true; }
   }
   FOREARM.copy(AT_WRIST).sub(AT_ELBOW);
@@ -916,11 +948,13 @@ function keepWristOut(shell, shoulder) {
     }
   }
   for (let round = 0; round < 2; round++) {
-    let now = outOf(shell, AT_WRIST, 'cuff', HAND_NOW);
+    let now = false;
+    if (cloth) { handBody(shell); now = bodyOut(cloth, AT_WRIST, HAND_NOW); }   // (the hand as one, against cloth)
+    if (outOf(shell, AT_WRIST, 'cuff', HAND_NOW, false)) now = true;
     WAS.copy(AT_WRIST).addScaledVector(FINGERS, PALM_AT); AT.copy(WAS);
-    if (outOf(shell, AT, 'palm', HAND_NOW)) { AT_WRIST.add(AT).sub(WAS); now = true; }
+    if (outOf(shell, AT, 'palm', HAND_NOW, false)) { AT_WRIST.add(AT).sub(WAS); now = true; }
     WAS.copy(AT_WRIST).addScaledVector(FINGERS, TIP_AT); AT.copy(WAS);
-    if (outOf(shell, AT, 'tip', HAND_NOW)) { AT_WRIST.add(AT).sub(WAS); now = true; }
+    if (outOf(shell, AT, 'tip', HAND_NOW, false)) { AT_WRIST.add(AT).sub(WAS); now = true; }
     if (!now) break;
     moved = true;
   }
