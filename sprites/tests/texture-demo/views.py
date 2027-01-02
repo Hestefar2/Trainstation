@@ -11,6 +11,8 @@ root, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
 KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside']
 _pieces = {}
+# plants that are painted from the side: they stand up on the ground, they are not laid flat on it
+STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c']
 
 
 def piece(name):
@@ -29,6 +31,7 @@ class Sheet:
         self.P, self.x0, self.z0, self.x1, self.z1 = ppm, x0, z0, x1, z1
         self.img = Image.new('RGBA', (int(round((x1 - x0) * ppm)), int(round((z1 - z0) * ppm))))
         self.rng = np.random.RandomState(seed)
+        self.stand = []                    # the standing pieces on this floor: name, x, z
 
     def px(self, x): return int(round((x - self.x0) * self.P))
     def pz(self, z): return int(round((z - self.z0) * self.P))
@@ -56,6 +59,8 @@ class Sheet:
         self.img.paste(patch, (a, b), patch)
 
     def stamp(self, name, x, z, anchor='middle'):
+        if name in STANDING:
+            self.stand.append([name, round(float(x), 3), round(float(z), 3)]); return
         t = piece(name)
         y = self.pz(z) - (t.height if anchor == 'bottom' else t.height // 2)
         self.img.paste(t, (self.px(x) - t.width // 2, y), t)
@@ -92,13 +97,13 @@ class Sheet:
 scenes = {}
 
 
-def plane(name, sheet, kind, y=0.0, z=None, tilt=0.0, off=0.0):
+def plane(name, sheet, kind, y=0.0, z=None, tilt=0.0, off=0.0, lift=0.0):
     """Saves a sheet and notes where it goes. kind is floor (lying down), wall (standing, facing the player) or slope."""
     sheet.img.save(f'{out}/{name}.png')
     w, h = sheet.x1 - sheet.x0, sheet.z1 - sheet.z0
     cx = (sheet.x0 + sheet.x1) / 2
     if kind == 'floor':
-        return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, (sheet.z0 + sheet.z1) / 2])
+        return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, (sheet.z0 + sheet.z1) / 2], stand=sheet.stand, lift=lift)   # lift: metres over the ground
     return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, z], tilt=tilt, off=off)  # off: metres in front of the wall      # y is the foot of the wall or slope
 
 
@@ -171,19 +176,69 @@ scenes['houses'] = dict(camera=dict(kind='crowd', target=[-0.6, 2.4, -12.5], pit
                         people=[[-3.4, -10.9, 0.4], [-1.2, -10.2, -0.5], [1.4, -11.2, 2.6], [3.2, -10.4, 0.1]])
 
 # ---------------------------------------------------------------- 3. a park
-park = Sheet(-12, -30, 12, 10, seed=11)
-park.tile('gravel-path', -12, -30, 12, 10)
-park.tile('earth', 2.7, -4.2, 5.2, 1.6); park.tile('flower-bed', 2.9, -4, 5, 1.4); park.rim(2.7, -4.2, 5.2, 1.6)
-park.tile('water', -3, -12.5, 3, -8.8); park.rim(-3, -12.5, 3, -8.8)
-for x, z in ((-1.5, -11.2), (1.2, -10), (2.1, -11.8)):
-    park.stamp('lily-pads', x, z)
+# Every piece of the park kit is used as what it is. Flat: what is ground. Raised a few centimetres with a shadow:
+# stones and bricks that lie on the ground. Standing: fences, plants painted from the side. Built: hedge, wall, trees,
+# rocks and a stump get simple shapes with the textures on their faces.
+PARK = (-12, -30, 12, 10)
+park = Sheet(*PARK, seed=11)
+park.tile('gravel-path', *PARK)
+park.tile('water', -3, -12.5, 3, -8.8)
 park.lawns([(-12, -30, -2.8, 3.5), (2.8, -30, 12, -14), (6, -14, 12, 3.2), (3.6, -13.5, 6, -5.4), (-12, 5.6, -3.6, 10), (3.6, 5.2, 12, 10), (-3.2, -30, 2.8, -14)])
-park.tile('earth', 2.7, -4.2, 5.2, 1.6); park.tile('flower-bed', 2.9, -4, 5, 1.4); park.rim(2.7, -4.2, 5.2, 1.6)
+park.tile('dirt-path', -12, -6.4, -2.8, -5.0)                                  # a trodden path off to the left
+park.tile('grass-long', -12, -15.6, -8, -9); park.tile('grass-long', 8.5, -13.6, 12, -8)      # corners nobody mows
+park.tile('moss', -9, -15.6, -3.2, -14.9)                                      # the shady foot of the wall
+park.tile('daisies', -8, -4.6, -3.2, -1.2); park.tile('daisies', 6.4, -4, 9, 2)
+park.tile('earth', 2.7, -4.2, 5.2, 1.6); park.tile('flower-bed', 2.9, -4, 5, 1.4)
+park.tile('earth', -7.2, -0.5, -4.6, 2.1); park.tile('flower-bed-tulips', -7, -0.3, -4.8, 1.9)
+park.tile('earth', 6.6, -12.6, 9.8, -9.4); park.tile('cabbage-rows', 6.8, -12.4, 9.6, -9.6)
+park.tile('sand', -7.6, 6.2, -4.6, 9.0)
+park.tile('earth', -6.6, -9.4, -4.6, -7.4); park.tile('earth', 4.1, -8.6, 5.7, -7.0)   # under the trees
+park.strip('gravel-path-edge-top', 2.8, 5.2 - 10 / 32, 6.0, 5.2 + 8 / 32)
 park.scatter(G, 30, -5, -10, -2.6, 3.4); park.scatter(FL, 22, -6, -10, -3.2, 3); park.scatter(G, 12, 3.5, -12, 5, -5.6); park.scatter(FL, 10, 3.8, -12, 6, -5.8)
-park.stamp('stepping-stones', -4.2, -1.5); park.stamp('clover', -3.6, 2.4); park.stamp('clover', 4.4, -9)
+park.stamp('clover', -3.6, 2.4); park.stamp('clover', 4.4, -9); park.stamp('clover', -5.6, -3.2)
 park.scatter(LV, 10, -2.6, -10, 2.6, 9); park.scatter(['pebbles'], 6, -2.6, -10, 2.6, 9); park.scatter(['grass-patch-small', 'grass-patch-large'], 8, -2.9, -10, 3, 9)
 park.scatter(G, 10, -4.2, 5, 4.2, 6.2); park.scatter(FL, 8, -4.5, 5.8, -3.8, 9); park.scatter(FL, 8, 3.8, 5.6, 4.6, 9)
-scenes['park'] = dict(camera=dict(kind='crowd'), people='sixty', sky='#BFD9E6', planes=[plane('park-floor', park, 'floor')])
+
+raised = Sheet(*PARK)                                   # stones and bricks: they lie on the ground, 6 cm up, with a shadow
+def edging(sh, across, along, t, x0, z0, x1, z1):
+    k = t / 32
+    sh.strip(across, x0 - k, z0 - k, x1 + k, z0); sh.strip(across, x0 - k, z1, x1 + k, z1 + k)
+    sh.strip(along, x0 - k, z0, x0, z1); sh.strip(along, x1, z0, x1 + k, z1)
+edging(raised, 'pond-rim-across', 'pond-rim-along', 12, -3, -12.5, 3, -8.8)
+edging(raised, 'brick-edging-across', 'brick-edging-along', 7, 2.7, -4.2, 5.2, 1.6)
+edging(raised, 'brick-edging-across', 'brick-edging-along', 7, -7.2, -0.5, -4.6, 2.1)
+edging(raised, 'brick-edging-across', 'brick-edging-along', 7, 6.6, -12.6, 9.8, -9.4)
+raised.stamp('stepping-stones', -4.2, -2.2); raised.stamp('stepping-stones', 7.4, 0.2)
+pads = Sheet(*PARK)                                     # lily pads float just over the water
+for x, z in ((-1.5, -11.2), (1.2, -10), (2.1, -11.8), (-2.2, -9.6)):
+    pads.stamp('lily-pads', x, z)
+trellis = Sheet(-7.5, -2, -4.5, 0); trellis.tile('trellis', -7.5, -2, -4.5, 0)     # on the stone wall, off it
+
+for n in ['leaves', 'hedge-front', 'stone-wall', 'stone-wall-top', 'bark', 'leaves-dark', 'leaves-blossom', 'leaves-autumn', 'rock', 'rock-mossy',
+          'log-end', 'fence-picket', 'fence-iron']:
+    piece(n).save(f'{out}/{n}.png')
+WALL_Z = -16
+def tree(x, z, crown, trunk=1.5, size=2.2, fir=False):
+    t = [dict(x=x, y=0, z=z, w=0.45, h=trunk, d=0.45, side='bark', top='bark', shadow=[size * 0.55, size * 0.4])]
+    tiers = [(size, 1.1), (size * 0.72, 1.0), (size * 0.42, 0.9)] if fir else [(size, 1.5), (size * 0.62, 0.55)]
+    y = trunk
+    for w, h in tiers:
+        t.append(dict(x=x, y=y, z=z, w=w, h=h, d=w, side=crown, top=crown)); y += h
+    return t
+blocks = [
+    dict(x=-7.4, y=0, z=WALL_Z, w=9.2, h=2, d=0.375, side='stone-wall', top='stone-wall-top', shadow='box'),      # the dry stone wall
+    dict(x=7.4, y=0, z=WALL_Z - 0.5, w=9.2, h=1.25, d=1.5, side='hedge-front', top='leaves', shadow='box'),       # the hedge
+] + tree(-5.6, -8.4, 'leaves-blossom') + tree(4.9, -7.8, 'leaves-autumn', 1.3, 2.0) + tree(-9.5, -12.5, 'leaves-dark', 0.9, 2.4, True) + tree(10, -6.5, 'leaves', 1.7, 2.6)
+cards = [   # standing sheets that face the front: fences
+    dict(img='fence-picket', x=-7.8, y=0, z=4.9, w=8, h=44 / 32),
+    dict(img='fence-iron', x=7.8, y=0, z=4.6, w=8, h=46 / 32),
+]
+lumps = [dict(img='rock', x=3.9, z=-8.1, r=0.62), dict(img='rock-mossy', x=-3.8, z=-13.1, r=0.8), dict(img='rock-mossy', x=-3.0, z=-12.9, r=0.4),
+         dict(img='rock', x=8.6, z=-3.2, r=0.5)]
+stumps = [dict(x=-3.9, z=3.9, r=0.5, h=0.42)]
+scenes['park'] = dict(camera=dict(kind='crowd'), people='sixty', sky='#BFD9E6', blocks=blocks, cards=cards, lumps=lumps, stumps=stumps, planes=[
+    plane('park-floor', park, 'floor'), plane('park-raised', raised, 'floor', lift=0.06), plane('park-pads', pads, 'floor', lift=0.03),
+    plane('park-trellis', trellis, 'wall', 0, WALL_Z + 0.1875, off=0.12)])
 
 # ---------------------------------------------------------------- 4. inside: the ticket office, twice as close
 room = Sheet(-4, -2.6, 4, 3.2, 64, seed=12)
@@ -259,5 +314,7 @@ scenes['train'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', box
     plane('train-floor', p, 'floor'), plane('train-bed', bed, 'floor', -0.9),
     plane('train-side', w, 'wall', RAIL_TOP, SIDE), plane('train-roof', roof, 'slope', RAIL_TOP + 1.1 + 84 / 32, SIDE, 1.05)])
 
+for n in STANDING:
+    piece(n).save(f'{out}/{n}.png')
 json.dump(scenes, open(f'{out}/scenes.json', 'w'), indent=1)
 print(list(scenes))
