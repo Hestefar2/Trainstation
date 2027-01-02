@@ -32,6 +32,13 @@ async function build(sc) {
     const [x, y, z] = pl.pos;
     if (pl.kind === 'floor') {
       m.rotation.x = -Math.PI / 2; m.position.set(x, y + (pl.lift || 0), z);
+      if (pl.profile) {                              // a floor that slopes: its height follows the [z, height] points
+        m.geometry = new T.PlaneGeometry(pl.w, pl.h, 1, 64);
+        const pts = [...pl.profile].sort((a, b) => a[0] - b[0]), pos = m.geometry.attributes.position;
+        const at = (wz) => { if (wz <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (wz <= pts[i][0]) { const [z0, y0] = pts[i - 1], [z1, y1] = pts[i]; return y0 + (y1 - y0) * (wz - z0) / (z1 - z0); } return pts[pts.length - 1][1]; };
+        for (let i = 0; i < pos.count; i++) pos.setZ(i, at(z - pos.getY(i)));
+        m.position.y = 0;
+      }
       if (pl.lift) {                                 // lies on the ground a little raised: its shadow falls to the bottom right
         const sh = new T.Mesh(m.geometry, darkCopy(m.material.map));
         sh.rotation.x = -Math.PI / 2; sh.position.set(x + 0.6 * pl.lift, y + 0.008, z + 0.8 * pl.lift); sh.renderOrder = 1; m.renderOrder = 2; scene.add(sh);

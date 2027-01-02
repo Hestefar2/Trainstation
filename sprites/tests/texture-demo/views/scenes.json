@@ -17,7 +17,8 @@
      2.75
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "platform-bed.png",
@@ -181,7 +182,8 @@
       -15.973
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "platform-hedge.png",
@@ -207,7 +209,8 @@
      -19.75
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "platform-fence.png",
@@ -242,7 +245,8 @@
      3.5
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-road.png",
@@ -255,7 +259,8 @@
      -6.1
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-far.png",
@@ -268,7 +273,8 @@
      -10.85
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-wall.png",
@@ -347,7 +353,8 @@
      3.5
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-road.png",
@@ -360,7 +367,8 @@
      -6.1
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-far.png",
@@ -373,7 +381,8 @@
      -10.85
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "street-wall.png",
@@ -806,7 +815,8 @@
       6.136
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "park-raised.png",
@@ -819,7 +829,8 @@
      -10.0
     ],
     "stand": [],
-    "lift": 0.06
+    "lift": 0.06,
+    "profile": null
    },
    {
     "img": "park-pads.png",
@@ -832,7 +843,8 @@
      -10.0
     ],
     "stand": [],
-    "lift": 0.03
+    "lift": 0.03,
+    "profile": null
    },
    {
     "img": "park-trellis.png",
@@ -889,7 +901,8 @@
      0.30000000000000004
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "inside-wall.png",
@@ -941,7 +954,8 @@
      -1.25
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    }
   ]
  },
@@ -1124,7 +1138,8 @@
      2.75
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "train-bed.png",
@@ -1208,7 +1223,8 @@
       -16.177
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "train-side.png",
@@ -1308,7 +1324,8 @@
       -2.0
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "snow-lodge.png",
@@ -1484,11 +1501,29 @@
     "kind": "floor",
     "pos": [
      0.0,
-     -1.0,
+     0.0,
      -18.75
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": [
+     [
+      -7.5,
+      -0.02
+     ],
+     [
+      -8.5,
+      -0.02
+     ],
+     [
+      -15.5,
+      -1.0
+     ],
+     [
+      -30,
+      -1.0
+     ]
+    ]
    },
    {
     "img": "beach-sea-mid.png",
@@ -1497,11 +1532,29 @@
     "kind": "floor",
     "pos": [
      0.0,
-     -0.62,
+     0.0,
      -19.25
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": [
+     [
+      -8.5,
+      -0.02
+     ],
+     [
+      -11.0,
+      -0.2
+     ],
+     [
+      -15.5,
+      -0.62
+     ],
+     [
+      -30,
+      -0.62
+     ]
+    ]
    },
    {
     "img": "beach-sea-deep.png",
@@ -1514,7 +1567,8 @@
      -19.25
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "beach-sea-foam.png",
@@ -1527,7 +1581,8 @@
      -19.25
     ],
     "stand": [],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "beach-floor.png",
@@ -1606,7 +1661,8 @@
       -1.4
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "beach-lying.png",
@@ -1619,7 +1675,8 @@
      -10.0
     ],
     "stand": [],
-    "lift": 0.03
+    "lift": 0.03,
+    "profile": null
    }
   ],
   "blocks": [
@@ -1762,7 +1819,8 @@
       7.6
      ]
     ],
-    "lift": 0.0
+    "lift": 0.0,
+    "profile": null
    },
    {
     "img": "desert-lying.png",
@@ -1775,7 +1833,8 @@
      -10.0
     ],
     "stand": [],
-    "lift": 0.03
+    "lift": 0.03,
+    "profile": null
    },
    {
     "img": "desert-house.png",

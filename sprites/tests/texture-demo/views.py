@@ -97,13 +97,13 @@ class Sheet:
 scenes = {}
 
 
-def plane(name, sheet, kind, y=0.0, z=None, tilt=0.0, off=0.0, lift=0.0):
+def plane(name, sheet, kind, y=0.0, z=None, tilt=0.0, off=0.0, lift=0.0, profile=None):
     """Saves a sheet and notes where it goes. kind is floor (lying down), wall (standing, facing the player) or slope."""
     sheet.img.save(f'{out}/{name}.png')
     w, h = sheet.x1 - sheet.x0, sheet.z1 - sheet.z0
     cx = (sheet.x0 + sheet.x1) / 2
     if kind == 'floor':
-        return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, (sheet.z0 + sheet.z1) / 2], stand=sheet.stand, lift=lift)   # lift: metres over the ground
+        return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, (sheet.z0 + sheet.z1) / 2], stand=sheet.stand, lift=lift, profile=profile)   # profile: a floor that slopes, as [z, height] points   # lift: metres over the ground
     return dict(img=name + '.png', w=w, h=h, kind=kind, pos=[cx, y, z], tilt=tilt, off=off)  # off: metres in front of the wall      # y is the foot of the wall or slope
 
 
@@ -398,13 +398,16 @@ for n, x, z in (('sea-deep-pool-a', -9.8, DEEPZ + 1.6), ('sea-deep-pool-b', -3.4
 foam = Sheet(-12, -30, 12, SEA_Z)
 for z, x0, x1 in ((-11.5, -12, 4), (-14, -4, 12), (-17.5, -12, 0), (-21, 2, 12)):
     foam.strip('wave-foam', x0, z, x1, z + 12 / 32)
+# the bottom slopes: no depth at the waterline, a metre deep 7 m out, level from there. The middle water follows it, closer to the surface
+BED_Y = [[SEA_Z + 1, -0.02], [SEA_Z, -0.02], [SEA_Z - 7, -1.0], [-30, -1.0]]
+MID_Y = [[SEA_Z, -0.02], [MID + 1.5, -0.2], [MID - 3, -0.62], [-30, -0.62]]
 keep(['sea-light-net', 'sea-swell', 'sea-glints'])
 # sheets that repeat and drift: the picture, the rectangle, how deep under the surface, and how fast it drifts (metres a second)
 waters = [dict(img='sea-light-net', x0=-12, z0=DEEPZ - 2, x1=12, z1=SEA_Z - 0.3, y=-0.22, drift=[0.05, 0.03]),
           dict(img='sea-swell', x0=-12, z0=-30, x1=12, z1=DEEPZ - 1, y=-0.12, drift=[-0.07, 0.04]),
           dict(img='sea-glints', x0=-12, z0=-30, x1=12, z1=SEA_Z - 1, y=-0.02, drift=[0.12, 0.0])]
 keep(['hut-boards-blue', 'hut-boards-red', 'board-walk', 'sand-fence', 'sea-rock'])
-scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -5.5], pitch=0.55), people='sixty', sky='#BFE0EC', waters=waters, planes=[plane('beach-sea-bed', bed, 'floor', -1.0), plane('beach-sea-mid', mid, 'floor', -0.62), plane('beach-sea-deep', deep, 'floor', -0.34),
+scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -5.5], pitch=0.55), people='sixty', sky='#BFE0EC', waters=waters, planes=[plane('beach-sea-bed', bed, 'floor', profile=BED_Y), plane('beach-sea-mid', mid, 'floor', profile=MID_Y), plane('beach-sea-deep', deep, 'floor', -0.34),
     plane('beach-sea-foam', foam, 'floor', -0.01), plane('beach-floor', be, 'floor'), plane('beach-lying', lying, 'floor', lift=0.03)],
     blocks=[dict(x=7.2, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-blue', top='board-walk', shadow='box'),            # two beach huts
             dict(x=9.8, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-red', top='board-walk', shadow='box')],
