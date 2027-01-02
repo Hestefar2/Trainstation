@@ -1,11 +1,12 @@
-// A page for looking at the Traveller and his parts from every side, and for watching him run: tap the floor
-// and he runs there.
+// A page for looking at the Traveller and his parts from every side, for watching him run (tap the floor and he
+// runs there), and for watching every move he has for the minigames.
 // Like the game, the whole page is ONE small picture, about 360 pixels across: the travellers, the text and the
 // buttons are all drawn into it. Every game pixel is an exact block of k x k real screen pixels, so nothing is
 // stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, SETS_2, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
 import { Runner, WALK_SPEED, WALK_LIMIT, RUN_FROM, DASH } from './run.js';
+import { Mover, MOVES, GROUPS } from './moves.js';
 import { FONT_DATA } from './fonts.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -52,6 +53,20 @@ const RUN_SETS = [...SETS, ...SETS_2];
 const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.5, WALK_LIMIT, 2.5, 3, 3.5, RUN_FROM, 5, 6];   // metres a second
 let running = false, runner = null, runIndex = 0, slow = false, runFar = false, dashOn = false, speedAt = SPEEDS.indexOf(RUN_FROM);
 const faster = (by) => { speedAt = Math.max(0, Math.min(SPEEDS.length - 1, speedAt + by)); if (runner) runner.speed = SPEEDS[speedAt]; };
+// the moves: one traveller and the list of everything he can do. He can do them standing, walking or running
+// (then he goes round in a ring, and the picture goes with him).
+const GROUP_NAMES = Object.keys(GROUPS), PACES = ['Stands', 'Walks', 'Runs'], RING = 6;   // (the ring is wide, so he goes nearly straight)
+let moving = false, mover = null, mover0 = null, moveGroup = GROUP_NAMES[0], moveName = null, mirrored = false, pace = 0;
+let camTurn = null, camX = 0, camZ = 0;                  // the picture goes with him: the way he faces, and how far the middle of him is from his feet
+function playMove(name) {
+  moveName = name; moveGroup = MOVES[name].group;
+  if (mover) mover.play(name, { mirror: mirrored });
+}
+function setPace(to) {
+  pace = to;
+  if (!runner) return;
+  if (pace === 0) runner.stop(); else runner.speed = pace === 1 ? WALK_SPEED : RUN_FROM;
+}
 const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going
 marker.rotation.x = -Math.PI / 2; marker.position.y = 0.008; marker.visible = false;
 scene.add(marker);
@@ -59,7 +74,7 @@ function show() {
   row.clear();
   row.rotation.y = 0;
   marker.visible = false;
-  if (running) {
+  if (running || moving) {
     const t = makeTraveller({ ...RUN_SETS[runIndex] });
     const s = new T.Mesh(shadowGeo, shadowMat);
     s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
@@ -70,9 +85,16 @@ function show() {
     if (old && old.target) runner.goTo(old.target.x, old.target.z);
     row.add(t.group);
     shown = [t];
+    mover = null;
+    if (moving) {                                          // and with the move he was doing
+      const was = mover0 && !mover0.still ? moveName : null;
+      mover = mover0 = new Mover(t, runner);
+      setPace(pace);
+      if (was) mover.play(was, { mirror: mirrored });
+    }
     return;
   }
-  runner = null;
+  runner = null; mover = mover0 = null;
   if (crowd) {                      // sixty travellers with random outfits; travellers never mix female and male parts
     shown = [];
     for (let r = 0; r < 10; r++) for (let c = 0; c < 6; c++) {
@@ -158,16 +180,18 @@ function panel(x, y, w, h, fill = PAPER) {
   g.fillStyle = PAPER_DARK; g.fillRect(x + 4, y + h - 4, w - 8, 1);
 }
 let buttons = [];
-function button(label, x, y, w, h, on, action) {
+// `on`: true is chosen (red), false is not (brass), null is a button that has nothing to do just now (pale)
+function button(label, x, y, w, h, on, action, size = 'medium') {
+  const idle = on === null;
   g.fillStyle = INK; g.fillRect(x + 2, y, w - 4, h); g.fillRect(x, y + 2, w, h - 4); g.fillRect(x + 1, y + 1, w - 2, h - 2);
-  g.fillStyle = on ? RED : BRASS; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
-  g.fillStyle = on ? '#8a2c1e' : '#a87627'; g.fillRect(x + 3, y + h - 5, w - 6, 3);
-  text(label, x + Math.round((w - textWidth(label, 'medium')) / 2), y + Math.round((h - 3 - FONTS.medium.cap) / 2), on ? '#fff6e0' : INK, 'medium');
+  g.fillStyle = on ? RED : idle ? PAPER_DARK : BRASS; g.fillRect(x + 3, y + 2, w - 6, h - 4); g.fillRect(x + 2, y + 3, w - 4, h - 6);
+  g.fillStyle = on ? '#8a2c1e' : idle ? '#a8946a' : '#a87627'; g.fillRect(x + 3, y + h - 5, w - 6, 3);
+  text(label, x + Math.round((w - textWidth(label, size)) / 2), y + Math.round((h - 3 - FONTS[size].cap) / 2), on ? '#fff6e0' : idle ? SOFT : INK, size);
   buttons.push({ x, y, w, h, action, label });
 }
-function buttonRow(y, h, items) {                       // buttons of equal width across the page
-  const gap = 4, w = Math.floor((W - 8 - gap * (items.length - 1)) / items.length);
-  items.forEach(([label, on, action], i) => button(label, 4 + i * (w + gap), y, i === items.length - 1 ? W - 8 - i * (w + gap) : w, h, on, action));
+function buttonRow(y, h, items, size = 'medium', gap = 4) {   // buttons of equal width across the page
+  const w = Math.floor((W - 8 - gap * (items.length - 1)) / items.length);
+  items.forEach(([label, on, action], i) => button(label, 4 + i * (w + gap), y, i === items.length - 1 ? W - 8 - i * (w + gap) : w, h, on, action, size));
 }
 
 // ---------------------------------------------------------------- the list of parts and their tags
@@ -221,6 +245,10 @@ let far = false;
 // a phone: a touch screen with a narrow short side. Anything else counts as a computer.
 const onPhone = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) <= 500;
 const BTN = FONTS.medium.cap + 14;
+// the list of moves: small buttons, five to a row, with room for the biggest group
+const MOVE_BTN = FONTS.small.cap + 18, MOVE_COLS = 5, MOVE_ROWS = Math.ceil(Math.max(...Object.values(GROUPS).map((l) => l.length)) / MOVE_COLS);
+const movesH = () => 6 + (MOVE_BTN + 4) + MOVE_ROWS * (MOVE_BTN + 3) + 3 + 2 * (BTN + 4);
+let moveSpan = 2.75;                                     // metres of him and the air above him, from the bottom of the picture to the top
 function resize() {
   // The picture is never squeezed or stretched: every game pixel is an exact block of k x k real pixels.
   const vw = document.documentElement.clientWidth || window.innerWidth || 390, vh = document.documentElement.clientHeight || window.innerHeight || 844;
@@ -244,9 +272,13 @@ function resize() {
   measure();
   // the travellers get what the list and the buttons leave. The crowd has no list and one row of buttons,
   // the run has two rows.
-  viewH = running ? H - (2 * (BTN + 4) + 6) : crowd ? H - (BTN + 4 + 6) : H - (listH + 4 * (BTN + 4) + 8);
+  viewH = moving ? H - movesH() : running ? H - (2 * (BTN + 4) + 6) : crowd ? H - (BTN + 4 + 6) : H - (listH + 4 * (BTN + 4) + 8);
   renderer.setSize(W, viewH, false);
   camera.aspect = W / viewH;
+  if (moving) {                          // look at him from a little above: the frame puts the camera where he is
+    camera.fov = 30; moveSpan = Math.max(2.6, 1.9 / camera.aspect); camera.updateProjectionMatrix();   // (room for his highest jump under the text, and for his arms held out)
+    return;
+  }
   if (running) {                         // look down on the floor he runs on
     camera.fov = 26; camera.updateProjectionMatrix();   // from far off, so he is nearly the same size all over the floor
     const across = runFar ? 7 : 3.2;     // metres of floor from side to side, where he starts
@@ -307,7 +339,8 @@ function sendTo(px, py) {
 let yaw = -0.5, drag = null;
 const toScreen = (e) => { const r = screen.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; };
 screen.addEventListener('pointerdown', (e) => {
-  const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX }; screen.setPointerCapture(e.pointerId);
+  const [x, y] = toScreen(e); drag = { x, y, moved: 0, last: e.clientX };
+  try { screen.setPointerCapture(e.pointerId); } catch (err) { /* (a touch that is already over) */ }
   if (running && y < viewH) sendTo(x, y);                  // the run: he sets off the moment the floor is touched
 });
 screen.addEventListener('pointermove', (e) => {
@@ -315,7 +348,7 @@ screen.addEventListener('pointermove', (e) => {
   const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d);
   if (drag.y >= viewH) return;
   if (running) { const [x, y] = toScreen(e); if (y < viewH && !dashOn) sendTo(x, y); }   // and follows a finger that is dragged about (a dash is one touch)
-  else yaw += d * 0.012;
+  else yaw += d * 0.012;                                   // (the moves: the picture goes round him)
 });
 screen.addEventListener('pointerup', () => {
   if (drag && drag.moved < 6) for (const b of buttons) if (drag.x >= b.x && drag.x < b.x + b.w && drag.y >= b.y && drag.y < b.y + b.h) { b.action(); break; }
@@ -329,7 +362,28 @@ let lastFrame = 0;
 function frame(now) {
   const dt = lastFrame ? Math.min(0.25, Math.max(0, (now - lastFrame) / 1000)) : 0;
   lastFrame = now;
-  if (running) { runner.update(slow ? dt / 4 : dt); marker.visible = runner.target !== null; }
+  if (moving) {
+    const step = slow ? dt / 4 : dt;
+    if (pace > 0) {                                        // round the ring: always on towards a spot a little further round it
+      const at = Math.atan2(runner.z, runner.x) + 0.7;
+      runner.goTo(RING * Math.cos(at), RING * Math.sin(at));
+    }
+    runner.update(step); mover.update(step);
+    // The camera stays with him, a little above, and keeps the same side of him in view while he goes round
+    // the ring. A drag takes it round him.
+    const him = shown[0].group, ease = 1 - Math.exp(-dt * 4);
+    if (camTurn === null) camTurn = runner.facing;
+    camTurn += Math.atan2(Math.sin(runner.facing - camTurn), Math.cos(runner.facing - camTurn)) * ease;
+    // and when the middle of him goes far from his feet (he falls on his back), the picture goes after it
+    him.updateMatrixWorld(true);
+    shown[0].bones.hips.getWorldPosition(P3);
+    const ox = P3.x - him.position.x, oz = P3.z - him.position.z, off = Math.hypot(ox, oz), beyond = off > 0.15 ? 1 - 0.15 / off : 0;
+    camX += (ox * beyond - camX) * ease; camZ += (oz * beyond - camZ) * ease;
+    const cx = him.position.x + camX, cz = him.position.z + camZ, round = camTurn - yaw;
+    const dist = moveSpan / (2 * Math.tan((15 * Math.PI) / 180)), look = moveSpan / 2 - 0.2, tilt = 0.14;
+    camera.position.set(cx + dist * Math.sin(round) * Math.cos(tilt), look + dist * Math.sin(tilt), cz + dist * Math.cos(round) * Math.cos(tilt));
+    camera.lookAt(cx, look, cz);
+  } else if (running) { runner.update(slow ? dt / 4 : dt); marker.visible = runner.target !== null; }
   else if (crowd) row.rotation.y = yaw + 0.5; else for (const t of shown) t.group.rotation.y = yaw;
   renderer.render(scene, camera);
   g.imageSmoothingEnabled = false;
@@ -339,12 +393,34 @@ function frame(now) {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(running ? (dashOn ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He dashes at ${(RUN_FROM * DASH).toFixed(1)} metres a second.` : `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.`) : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
-  text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
+  if (!moving) text(running ? (dashOn ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He dashes at ${(RUN_FROM * DASH).toFixed(1)} metres a second.` : `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.`) : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  let textY = 12 + FONTS.medium.height + LINE;
+  if (moving) {                                            // the moves: what the chosen one is, over the line above
+    const m = moveName ? MOVES[moveName] : null, top = 12 + FONTS.medium.height;
+    text(m ? `${m.name}: ${m.what}.` : 'Pick a move below. Drag sideways to go round him.', 7, top, INK, 'small');
+    text(`${m ? (!m.loop ? 'It plays once.' : m.loop[1] > m.loop[0] ? 'It repeats until you let go.' : 'He stays like that until you let go.') : `${Object.keys(MOVES).length} moves.`} Traveller ${runIndex + 1} of ${RUN_SETS.length}.`, 7, textY, INK, 'small');
+    textY += LINE;
+  }
+  text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, textY, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
-  if (running) {
+  if (moving) {
+    buttonRow(y, MOVE_BTN, GROUP_NAMES.map((name) => [name, name === moveGroup, () => { moveGroup = name; }]), 'small', 3);
+    y += MOVE_BTN + 4;
+    const gap = 3, w = Math.floor((W - 8 - gap * (MOVE_COLS - 1)) / MOVE_COLS);
+    GROUPS[moveGroup].forEach((name, i) => {
+      const c = i % MOVE_COLS, r = Math.floor(i / MOVE_COLS);
+      button(name, 4 + c * (w + gap), y + r * (MOVE_BTN + gap), c === MOVE_COLS - 1 ? W - 8 - c * (w + gap) : w, MOVE_BTN, name === moveName, () => { playMove(name); }, 'small');
+    });
+    y += MOVE_ROWS * (MOVE_BTN + gap) + 3;
+    const m = moveName ? MOVES[moveName] : null, held = !!(m && m.loop && mover && !mover.still && !mover.ending && !mover.released);
+    buttonRow(y, BTN, [['Next', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Mirror', mirrored, () => { mirrored = !mirrored; if (moveName) playMove(moveName); }],
+      ['Slow', slow, () => { slow = !slow; }], ['Let go', held ? false : null, () => { if (mover) mover.release(); }]]);
+    y += BTN + 4;
+    buttonRow(y, BTN, [[PACES[pace], pace > 0, () => { setPace((pace + 1) % PACES.length); }], ['Again', moveName ? false : null, () => { if (moveName) playMove(moveName); }],
+      ['Back', false, () => { moving = false; pace = 0; show(); resize(); }]]);
+  } else if (running) {
     buttonRow(y, BTN, [['Next', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow', slow, () => { slow = !slow; }], ['Far', runFar, () => { runFar = !runFar; resize(); }], ['Dash', dashOn, () => { dashOn = !dashOn; }]]);
     y += BTN + 4;
     buttonRow(y, BTN, [['Slower', false, () => { faster(-1); }], ['Faster', false, () => { faster(1); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
@@ -362,7 +438,8 @@ function frame(now) {
     const page = (label, key) => [label, which === key, () => { outfits = PAGES[key](); which = key; show(); }];
     buttonRow(y, BTN, [page('Sets 1-3', 'first'), page('Faces 4-6', 'faces'), page('Sets 4-6', 'second')]);
     y += BTN + 4;
-    buttonRow(y, BTN, [['Far', far, () => { far = !far; resize(); }], ['Crowd', false, () => { crowd = true; show(); resize(); }], ['Run', false, () => { running = true; show(); resize(); }]]);
+    buttonRow(y, BTN, [['Far', far, () => { far = !far; resize(); }], ['Crowd', false, () => { crowd = true; show(); resize(); }], ['Run', false, () => { running = true; show(); resize(); }],
+      ['Moves', false, () => { moving = true; show(); resize(); }]]);
   }
   requestAnimationFrame(frame);
 }
@@ -370,4 +447,5 @@ show();
 resize();
 requestAnimationFrame(frame);
 window.__buttons = () => buttons.map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h }));
-window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : RUN_FROM); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, setDash: (on) => { dashOn = on; }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setRun: (on, index = runIndex) => { running = on; moving = false; crowd = false; runIndex = index; show(); resize(); },
+  setMoves: (on, index = runIndex) => { moving = on; running = false; crowd = false; runIndex = index; show(); resize(); }, play: (name) => playMove(name), mover: () => mover, setPace, textWidth, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : RUN_FROM); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, setDash: (on) => { dashOn = on; }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };

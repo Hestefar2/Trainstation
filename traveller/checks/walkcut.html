@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><body><script type="module">
+// Plays every move while he walks and while he runs, and looks for surfaces cutting through each other that do
+// not in the plain walk or run, and for a joint that jumps (measured in his own space, so his going along does not count).
+// ?o=[outfits]&moves=a,b&speeds=1.5,4&every=3&mirror=1&shift=5
+import * as T from '../vendor/three.module.js';
+import { Runner } from '../run.js';
+import { Mover, MOVES } from '../moves.js';
+import { make, skinned, crossings } from './cross.js';
+const q = new URLSearchParams(location.search);
+const outfits = JSON.parse(q.get('o')), names = q.get('moves') ? q.get('moves').split(',') : Object.keys(MOVES), every = +(q.get('every') || 3), mirror = q.get('mirror') === '1';
+const speeds = (q.get('speeds') || '1.5,4').split(',').map(Number), shift = +(q.get('shift') || 0);
+const JOINTS = ['handL', 'handR', 'foreL', 'foreR', 'head'];
+const out = [], INV = new T.Matrix4(), V = new T.Vector3();
+for (const o of outfits) {
+  const model = make(o), t = model.t;
+  const res = {};
+  for (const speed of speeds) {
+    const rn = new Runner(t), mv = new Mover(t, rn);
+    rn.speed = speed; rn.goTo(0, 100000);
+    const step = () => { rn.update(1 / 60); mv.update(1 / 60); t.group.updateMatrixWorld(true); };
+    const own = () => JOINTS.map((j) => { V.setFromMatrixPosition(t.bones[j].matrixWorld).applyMatrix4(INV.copy(t.group.matrixWorld).invert()); return [V.x, V.y, V.z]; });
+    for (let f = 0; f < 120 + shift; f++) step();                         // up to speed (shift: so that every move begins at another moment of the stride)
+    // the plain walk or run: what cuts in it, and how fast its joints go
+    const base = {}; let baseJump = 0, prev = null;
+    for (let f = 0; f < 150; f++) {
+      step();
+      const now = own(); if (prev) now.forEach((p, i) => { baseJump = Math.max(baseJump, Math.hypot(p[0] - prev[i][0], p[1] - prev[i][1], p[2] - prev[i][2])); }); prev = now;
+      for (const [k, c] of Object.entries(crossings(model, skinned(t)))) base[k] = Math.max(base[k] || 0, c.count);
+    }
+    const r = res[speed] = { base, baseJump, moves: {} };
+    let phase = 0;
+    for (const name of names) {
+      const m = MOVES[name], one = { cross: {}, jump: 0, jumpAt: null };
+      for (let f = 0; f < 7 + (phase++ % 5) * 4; f++) step();             // begin each at another moment of the stride
+      mv.play(name, { mirror });
+      const loops = m.loop && m.loop[1] > m.loop[0] ? 2 * (m.loop[1] - m.loop[0]) : m.loop ? 0.3 : 0;
+      let time = 0, frame = 0, released = false; prev = own();
+      while (!mv.still && time < 30) {
+        if (!released && time >= (m.loop ? m.loop[1] : 0) + loops) { mv.release(); released = true; }
+        step(); time += 1 / 60; frame++;
+        const now = own(); now.forEach((p, i) => { const d = Math.hypot(p[0] - prev[i][0], p[1] - prev[i][1], p[2] - prev[i][2]); if (d > one.jump) { one.jump = d; one.jumpAt = JOINTS[i] + ' at ' + time.toFixed(2); } }); prev = now;
+        if (frame % every) continue;
+        for (const [k, f] of Object.entries(crossings(model, skinned(t)))) {
+          if (f.count <= (base[k] || 0)) continue;                         // no more than the plain walk has
+          const c = one.cross[k] || (one.cross[k] = { poses: 0, most: 0, at: 0, pt: null }); c.poses++; if (f.count > c.most) { c.most = f.count; c.at = +time.toFixed(2); c.pt = f.pt; }
+        }
+      }
+      if (time >= 30) one.end = 'never ended';
+      r.moves[name] = one;
+    }
+  }
+  out.push({ o, res, left: model.left || {} });
+}
+window.result = out;
+</script></body></html>

@@ -473,7 +473,7 @@ export const PARTS = {
     slot: 'legs', name: 'Pencil skirt',
     tags: { is: 'skirt', has: ['pencil skirt', 'bare legs', 'high heels'], colors: ['blue', 'red shoes'], gender: 'female' },
     // a narrow skirt: short, quick steps, low knees, and the knees stay together. (squat: the most the knees bend when she crouches, see moves.js)
-    gait: { stride: 0.7, knee: 0.25, kick: 0.5, wide: 0.085, turnout: 0, thigh: 0.78, taut: true, squat: 1.9 },
+    gait: { stride: 0.7, knee: 0.25, kick: 0.5, wide: 0.085, turnout: 0, thigh: 0.78, taut: true, room: 0.015, squat: 1.9 },
     build(m) {
       const loops = [ring(WAIST, 0.105, 0.056, 0.105, 0.056), ring(0.79, 0.124, 0.076, 0.12, 0.074), ring(HIP_LINE, 0.152, 0.098, 0.142, 0.09)];
       m.skin({ loops, rect: R.skirt, us: FRONT_US, vs: [0, 0.16, 0.43], w: { hips: 1 } });
@@ -793,7 +793,7 @@ export const PARTS = {
   legs_fullskirt: {
     slot: 'legs', name: 'Full skirt',
     tags: { is: 'skirt', has: ['full skirt', 'bare legs', 'high heels'], colors: ['grey', 'black shoes'], gender: 'female' },
-    gait: { knee: 0.25, kick: 0.5, thigh: 0.85 },   // a skirt: low knees when she runs, so the skirt is not thrown up
+    gait: { knee: 0.25, kick: 0.42, thigh: 0.85, backIn: 0.05 },   // a skirt: low knees when she runs, so the skirt is not thrown up, and a back that stays out from her heels
     build(m) {
       // it swings out sideways from the waist, but stays flat front and back down to 0.58, so it fits inside the long coat and the suit jacket
       const loops = [ring(WAIST, 0.105, 0.056, 0.105, 0.056), ring(0.79, 0.124, 0.076, 0.12, 0.074), ring(0.58, 0.205, 0.116, 0.182, 0.107)];

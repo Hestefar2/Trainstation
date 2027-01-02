@@ -1,0 +1,35 @@
+<!DOCTYPE html><html><body><script type="module">
+// For one outfit: for each look and each direction in the (nod, tilt) plane, how far the head can go before
+// something of it cuts into his top. (The head is turned directly, past the limit in moves.js.)
+import * as T from '../vendor/three.module.js';
+import { loadMoves } from './movesx.js';
+import { make, skinned, crossings } from './cross.js';
+const MV = await loadMoves('HEAD_ROOM');
+const q = new URLSearchParams(location.search);
+const o = JSON.parse(q.get('o')), looks = (q.get('looks') || '0').split(',').map(Number), dirs = +(q.get('dirs') || 24);
+const model = make(o), t = model.t;
+const HEADS = ['jaw', 'jawShade', 'headSkin', 'chin', 'face', 'hair', 'hairTop', 'nose', 'noseShade'];
+const e = new T.Euler(0, 0, 0, 'YXZ');
+MV.poseWritten(t, {});
+const cuts = (look, nod, tilt) => {
+  t.bones.head.quaternion.setFromEuler(e.set(nod, look, -tilt));
+  const c = crossings(model, skinned(t));
+  for (const k of Object.keys(c)) { const [a, b] = k.split(' x '); if (HEADS.includes(a) || HEADS.includes(b)) return true; }
+  return false;
+};
+const out = { looks, dirs, rows: [], rest: cuts(0, 0, 0) };
+for (const look of looks) {
+  const row = [];
+  for (let d = 0; d < dirs; d++) {
+    const a = (d / dirs) * 2 * Math.PI, cn = Math.cos(a), sn = Math.sin(a);
+    // the first magnitude that cuts, stepping out, then narrowed down
+    let lo = 0, hi = null;
+    for (let m = 0.04; m <= 0.8001; m += 0.04) { if (cuts(look, m * cn, m * sn)) { hi = m; break; } lo = m; }
+    if (hi === null) { row.push(0.8); continue; }
+    for (let i = 0; i < 4; i++) { const mid = (lo + hi) / 2; if (cuts(look, mid * cn, mid * sn)) hi = mid; else lo = mid; }
+    row.push(+lo.toFixed(4));
+  }
+  out.rows.push(row);
+}
+window.result = out;
+</script></body></html>
