@@ -29,8 +29,8 @@ export const FORM = {
   // B2, H1: his stance, which Jonas fixed. `line` is how far forward of his ankles each part of him sits, in metres
   // (behind is negative). His head is tipped back and tilted to one side, in radians (16 and 7 degrees).
   stance: { line: { hips: -0.03, waist: -0.01, chest: 0.03, shoulders: -0.01, collar: -0.04 }, headBack: 0.28, headTilt: 0.13 },
-  // N1: the idle is made. The animations he needs as the host are added here when their list is set.
-  animations: ['idle'],
+  // N1: the six animations he has as the host. The list is the animation chat's proposal until Jonas has seen them.
+  animations: ['idle', 'walk', 'talk', 'punch', 'handOut', 'point'],
   // H5: his brows show his mood. How far each one turns, in radians.
   moods: { pleased: 0.15, neutral: 0, stern: -0.42 },
 };

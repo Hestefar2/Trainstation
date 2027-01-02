@@ -191,6 +191,16 @@ export const ARM_R = [[-0.29, 1.47, 0.13], [-0.54, 1.08, 0.06], WRIST_R, FINGERS
 // the other hand rests on his hip, just over the holder of the ticket roll, so the elbow stands out
 export const ARM_L = [[0.29, 1.47, 0.13], [0.57, 1.1, -0.08], [0.28, 0.96, 0.04], [0.18, 0.87, 0.13], [0, 0, 1]];
 
+// N7: the ticket he has torn off. One ticket to the east in the hand from his hip, held by its end so it lies on
+// from his fingers like more of his hand. It is hidden until setTicket(true) shows it.
+function buildHeldTicket(m) {
+  const [, , wrist, fingers, ref] = ARM_L, to = unit(sub(fingers, wrist)), wide = unit(cross(to, ref));
+  const a = add(fingers, mul(to, -0.03)), b = add(fingers, mul(to, 0.23)), across = mul(wide, 0.055);
+  const [x, y, w, h] = R.ticket;
+  const p = [[add(a, across), [x, y]], [add(b, across), [x + w, y]], [sub(b, across), [x + w, y + h]], [sub(a, across), [x, y + h]]];
+  m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
+}
+
 // ---------------------------------------------------------------- the ticket punch (its own Form: rules T1 to T8)
 // A conductor's punch, after the reference pictures. It is cut from flat steel, so it is written flat, as
 // (along, up) from the rivet, and every part of it lies in one plane (T6).
@@ -534,7 +544,7 @@ function assets() {
     browL: part((m) => buildBrow(m, 1), false), browR: part((m) => buildBrow(m, -1), false),
     chest: part(buildChest), hips: part(buildHips), tie: part(buildTie), tieBlade: part((m) => buildTieBlade(m, 'top')), tieEnd: part((m) => buildTieBlade(m, 'end')),
     roll: part(buildRoll), holder: part(buildHolder), strip: part((m) => buildStrip(m, 0)), stripEnd: part((m) => buildStrip(m, 1)),
-    punch: part((m) => buildPunch(m, 'body'), WRIST_R), punchHandle: part((m) => buildPunch(m, 'handle'), WRIST_R),
+    heldTicket: part(buildHeldTicket, ARM_L[2]), punch: part((m) => buildPunch(m, 'body'), WRIST_R), punchHandle: part((m) => buildPunch(m, 'handle'), WRIST_R),
   };
   for (const [side, s, arm] of [['L', 1, ARM_L], ['R', -1, ARM_R]]) {
     geo['upperArm' + side] = part((m) => buildArm(m, arm, 'upper')); geo['forearm' + side] = part((m) => buildArm(m, arm, 'fore')); geo['hand' + side] = part((m) => buildArm(m, arm, 'hand'));
@@ -562,6 +572,7 @@ export const SKULL = [0, 0.2, -0.04];
 //       tie         > tieBlade (piece), tieEnd > tieEnd
 //       shoulderL/R > upperArm, elbow > forearm, wrist > hand
 //                     wristR also carries the punch, and punchHandle > punchHandle (turns about its userData.axis)
+//                     wristL also carries heldTicket, the ticket he has torn off, hidden until setTicket(true)
 //       neck        > skull > head, glasses, glassBars, lids, and browL / browR, each under its own joint
 export function makeInspector() {
   const a = assets();
@@ -600,6 +611,7 @@ export function makeInspector() {
     const elbow = joint('elbow' + side, shoulder, stand(arm[1])); piece('forearm' + side, elbow);
     piece('hand' + side, joint('wrist' + side, elbow, stand(arm[2])));
   }
+  piece('heldTicket', joints.wristL).visible = false;   // N7
   // T7: the punch is in his working hand, and its upper handle turns about the rivet
   piece('punch', joints.wristR);
   joint('punchHandle', joints.wristR, stiff(PUNCH.rivet, WRIST_R)).userData.axis = PUNCH.axis; piece('punchHandle', joints.punchHandle);
@@ -629,6 +641,8 @@ export function makeInspector() {
     setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
     // N2: he blinks
     setBlink(on) { parts.lids.visible = !!on; },
+    // N7: the ticket he has torn off, in the hand from his hip
+    setTicket(on) { parts.heldTicket.visible = !!on; },
   };
   return self;
 }
