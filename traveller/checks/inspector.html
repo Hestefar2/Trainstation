@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>inspector check</title><body style="margin:0;background:#888"><canvas id="c"></canvas>
+<script type="module">
+import * as T from '../vendor/three.module.js';
+import { makeInspector } from '../../inspector/inspector.js';
+import { InspectorWalker, INSPECTOR } from '../inspector-anim.js';
+const r = new T.WebGLRenderer({ canvas: document.getElementById('c'), antialias: false }); r.setSize(600, 700);
+const scene = new T.Scene(); scene.background = new T.Color(0x9aa39a);
+const cam = new T.OrthographicCamera(-1.5, 1.5, 1.75, -1.75, 0.1, 50);
+scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9)); const sun = new T.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-3, 6, 4); scene.add(sun);
+const floor = new T.Mesh(new T.PlaneGeometry(20, 20), new T.MeshBasicMaterial({ color: 0x6f776f })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const him = makeInspector(); scene.add(him.group);
+const walker = new InspectorWalker(him);
+window.__i = { T, him, walker, INSPECTOR, r, scene, cam,
+  view(dir) { const a = { front: [0, 1.5, 10], side: [10, 1.5, 0], back: [0, 1.5, -10], q: [7, 4, 7], low: [6, 0.3, 6] }[dir]; cam.position.set(a[0] + him.group.position.x, a[1], a[2] + him.group.position.z); cam.lookAt(him.group.position.x, a[1] > 2 ? 1.2 : 1.5, him.group.position.z); r.render(scene, cam); } };
+</script>

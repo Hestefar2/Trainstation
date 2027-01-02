@@ -285,3 +285,21 @@ how to run them.
   to be measured again with the new part.
 - A new move: run the check of the moves on it, standing and mirrored, and the check of the moves while he
   walks and runs if it is a move for his arms or his head.
+
+## The ticket inspector's idle and walk
+
+`inspector-anim.js` holds the ticket inspector's two animations, an idle and a walk, and he has no others (his Form,
+rules N1 to N4). The inspector himself (`../inspector/inspector.js`, `form.js`) is made by the character forms chat.
+
+```js
+const him = makeInspector();
+const walker = new InspectorWalker(him);
+walker.goTo(x, z);        // he walks there and stands idle again
+walker.update(dt);        // every frame
+walker.setMood('stern');  // his brows. Use this in place of him.setMood
+```
+
+He has no skeleton, so the file turns his pivots: neck, brows, tie, loose tickets and the two legs. His arms do not
+move. His speed is not set: it is read off the foot he stands on, so a foot on the ground does not slide. With
+`INSPECTOR.swing` 0.3 and `INSPECTOR.steps` 1.7 he walks at about 0.63 metres a second. `inspector-walk.html` shows
+both, with nothing to press, and `checks/inspector.html` is the page the checks load.
