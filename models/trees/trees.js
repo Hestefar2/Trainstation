@@ -14,13 +14,13 @@ export function prepare(t) {            // hard pixels, repeated both ways
   t.wrapS = t.wrapT = T.RepeatWrapping; t.needsUpdate = true; return t;
 }
 
-const V = (x, y, z) => new T.Vector3(x, y, z);
+export const V = (x, y, z) => new T.Vector3(x, y, z);
 
 // One Batch is one texture's worth of planes: a single draw call.
-class Batch {
+export class Batch {
   constructor(k = 1) { this.k = k; this.p = []; this.u = []; this.c = []; }
-  tri(a, b, c) {                         // each corner: { p: Vector3, u, v, s: shade 0..1 }
-    for (const k of [a, b, c]) { this.p.push(k.p.x * this.k, k.p.y * this.k, k.p.z * this.k); this.u.push(k.u, k.v); this.c.push(k.s, k.s, k.s); }
+  tri(a, b, c) {                         // each corner: { p: Vector3, u, v, s: shade 0..1, or [r, g, b] }
+    for (const k of [a, b, c]) { this.p.push(k.p.x * this.k, k.p.y * this.k, k.p.z * this.k); this.u.push(k.u, k.v); if (k.s.length) this.c.push(...k.s); else this.c.push(k.s, k.s, k.s); }
   }
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }   // anticlockwise seen from outside
   mesh(map, extra = {}) {
@@ -205,7 +205,7 @@ const BUILD = { fir, 'young-fir': youngFir, linden, 'bent-linden': bentLinden, b
 const TRUNK = { fir: [0, 0.2], 'young-fir': [0, 0.2], linden: [0, 0.23], 'bent-linden': [0, 0.25], birch: [-0.1, 0.26, 0.62], 'swept-birch': [-0.3, 0.26, 0.66] };   // where the foot stands (before the size), how thick, and how far its roots reach
 // thin(true) leaves out three of every four pixels of the tree, not of its shadow, so whoever is behind it is seen (G6).
 // Whole game pixels that are there or not there: nothing is half see-through.
-function net(material, thin) {
+export function net(material, thin) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.thin = thin;
     sh.fragmentShader = 'uniform float thin;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (thin > 0.5 && (mod(floor(gl_FragCoord.x), 2.0) > 0.5 || mod(floor(gl_FragCoord.y), 2.0) > 0.5)) discard;');
