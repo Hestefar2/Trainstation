@@ -27,3 +27,9 @@ Build again:
     python3 tools/gust.py gust
 
 Needs Python with Pillow and numpy.
+
+## `tests/off-the-wall/`: pieces held off a wall, with a shadow
+
+A rule since 2 January 2027: what hangs on a wall (ivy, a rain pipe, a sign board ...) sits 10 to 15 cm in front of
+it with a dark copy of itself on the wall as its shadow. The guide is `tests/off-the-wall/README.md`, and the page
+in that folder shows it.
