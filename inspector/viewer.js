@@ -50,10 +50,12 @@ for (const [o, r] of [[inspector.group, 0.38], [traveller.group, 0.24]]) {
 }
 // the plain black shape: everything of them in one flat black
 const BLACK = new T.MeshBasicMaterial({ color: 0x101010, side: T.DoubleSide });
-const own = new Map();
+const own = new Map(), cuts = new Map();
 function setBlack(on) {
   for (const root of [inspector.group, traveller.group]) root.traverse((o) => {
     if (!o.isMesh || shadows.includes(o)) return;
+    if (o.material.transparent) { o.visible = !on; return; }   // a shadow is not part of the shape
+    if (o.material.alphaTest) { if (!own.has(o)) { own.set(o, o.material); const b = o.material.clone(); b.color.set(0x000000); b.emissive.set(0x101010); cuts.set(o, b); } o.material = on ? cuts.get(o) : own.get(o); return; }   // a sheet with holes keeps its holes
     if (!own.has(o)) own.set(o, o.material);
     o.material = on ? BLACK : own.get(o);
   });
