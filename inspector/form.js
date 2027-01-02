@@ -4,30 +4,28 @@
 // the colours and the proportions. Every 3D particular of him reads them from here, so a colour or a proportion
 // cannot drift between two particulars. A particular never changes this file. Only a new draft of the Form does.
 export const FORM = {
-  draft: 1,
+  draft: 2,
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,
+  wide: 0.6,          // B1: from elbow to elbow he is this share of his height
   // the four pieces of him, as shares of his height, from the top
-  shares: { cap: 0.10, head: 0.17, trunk: 0.40, legs: 0.33 },
-  belly: 0.40,        // B2: the belly, at half his height, is this share of his height across
-  shoulders: 0.60,    // B3: his shoulders are this share of the belly's width
-  leg: 1 / 9,         // B4: one leg is this share of the belly's width
+  shares: { cap: 0.13, head: 0.22, trunk: 0.37, legs: 0.28 },
   colours: {
     navy: '#232f63',      // vest front, cap
     chalk: '#e9e6da',     // pinstripes
     blueGrey: '#4a5578',  // back of the vest
     shirt: '#f3efe2',     // shirt, sleeves, collar
-    steam: '#f4f1ea',     // moustache, brows, hair
+    steam: '#f1efe9',     // brows, whiskers, hair
     red: '#b8432f',       // cap band, tie, sleeve garters: nowhere else
-    brass: '#d6a63a',     // badge, buttons, watch chain
+    brass: '#d6a63a',     // badge, buttons, watch chain, the rims of his glasses
     skin: '#e6b288',      // the same as the travellers
     rosy: '#de8468',      // nose
     charcoal: '#33343c',  // trousers
-    black: '#17171b',     // peak of the cap, shoes, eyes
+    black: '#17171b',     // peak of the cap, shoes, pupils
     steel: '#aab0b8',     // ticket punch
   },
-  // H4: the moustache shows his mood. How far the tips turn, in radians.
-  moods: { pleased: 0.3, neutral: 0, stern: -0.34 },
+  // H5: his brows show his mood. How far each one turns, in radians.
+  moods: { pleased: 0.15, neutral: 0, stern: -0.42 },
 };
 export const HEIGHT = FORM.traveller * FORM.tall;

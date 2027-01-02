@@ -43,7 +43,7 @@ const inspector = makeInspector();
 const traveller = makeTraveller({ ...SETS[2] });
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 const shadows = [];
-for (const [o, r] of [[inspector.group, 0.58], [traveller.group, 0.24]]) {
+for (const [o, r] of [[inspector.group, 0.5], [traveller.group, 0.24]]) {
   const s = new T.Mesh(new T.CircleGeometry(r, 8), shadowMat);
   s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
   o.add(s); scene.add(o); shadows.push(s);
@@ -65,8 +65,8 @@ function setBlack(on) {
 let yaw = -0.5, black = false, beside = true, view = 'near';   // view: 'near', 'far' (as small as in a full station), 'head'
 function place() {
   traveller.group.visible = beside && view !== 'head';
-  inspector.group.position.x = traveller.group.visible ? -0.42 : 0;
-  traveller.group.position.x = 1.02;
+  inspector.group.position.x = traveller.group.visible ? -0.45 : 0;
+  traveller.group.position.x = 1.0;
 }
 
 // ---------------------------------------------------------------- the game font: three fixed sizes
@@ -152,7 +152,7 @@ function resize() {
   place();
   const tan = Math.tan((15 * Math.PI) / 180), top = 1 - (4 * LINE + FONTS.medium.height + 16) / viewH;   // the share of the height under the text
   if (view === 'head') {                 // his head and shoulders
-    const span = Math.max(1.2 / camera.aspect, 1.0 / top), dist = span / (2 * tan), look = 2.02 + span * (1 - top) / 2;
+    const span = Math.max(1.45 / camera.aspect, 1.25 / top), dist = span / (2 * tan), look = 1.98 + span * (1 - top) / 2;
     camera.position.set(0, look + dist * 0.08, dist); camera.lookAt(0, look, 0);
     return;
   }

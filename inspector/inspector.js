@@ -1,39 +1,48 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 1 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 2 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
-// This is the model only, standing. He has no skeleton yet. His head, the two wings of his moustache and his two
-// arms are separate pieces, so they can be moved later, and the moustache already shows his three moods (H4).
+// This is the model only, standing in the pose the Form gives him. He has no skeleton yet. His head, his two
+// brows and his two arms are separate pieces, so they can be moved later, and the brows already show his moods (H5).
 //
-// How he is built, as with the travellers: every corner is placed by hand, a plane is only split where the shape
-// really turns, and nothing is round. He faces +z, his left is +x, and he is written in metres at his full height.
+// HOW THE PLANES ARE USED. The first try was stacked level outlines: every edge level or upright, every limb a
+// box. This one is built the way a drawing is: from the line he stands along, which leans, and from shapes that
+// flare and end in points.
+//   - No outline is level. Every outline round his trunk is tipped, so an edge runs at a slant.
+//   - Limbs are diamonds in cross-section, not boxes, and they taper and flare: a sleeve widens to the cuff.
+//   - What sticks out of his outline is a shard: one or two planes that end in a point (brows, whiskers, hair,
+//     the collar, the tails of the vest, the peak of the cap, the toes).
+//   - He is not the same on both sides: he leans, his head is tilted, and each arm does its own thing.
+//   - Roundness is painted, not built: the shading of a fold or of the chest is in the texture.
+// He faces +z, his left is +x, and he is written in metres.
 import * as T from '../traveller/vendor/three.module.js';
 import { FORM, HEIGHT } from './form.js';
 
 const C = FORM.colours;
-const WRITTEN = 2.475;                       // the height the corners below are written for
 
 // ---------------------------------------------------------------- the texture: one 128 x 128 picture
 export const ATLAS = 128;
 const R = { // areas in pixels: x, y, width, height
   vest: [0, 0, 80, 64],       // the front of the vest, unrolled from one side seam to the other
-  face: [80, 0, 48, 36],      // the flat front of the head
-  sleeve: [80, 36, 24, 40],   // a shirt sleeve, shoulder at the top, cuff at the bottom
-  badge: [104, 36, 24, 16],   // the front plane of the cap
+  face: [80, 0, 48, 44],      // the flat front of the head
+  sleeve: [80, 44, 24, 40],   // a shirt sleeve, shoulder at the top, cuff at the bottom
+  badge: [104, 44, 24, 16],   // the front plane of the cap
   back: [0, 64, 64, 40],      // the back of the vest
+  leg: [104, 60, 24, 24],     // a trouser leg, hip at the top
 };
 ['navy', 'shirt', 'steam', 'red', 'brass', 'skin', 'rosy', 'charcoal', 'black', 'steel', 'blueGrey'].forEach((k, i) => { R[k] = [i * 8, 104, 8, 8]; });
-R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8];
+R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8];
 
-// the vest is painted on the height from the points of the vest up to the collar
-const VEST_Y0 = 0.72, VEST_Y1 = 1.82;
-// the face plane is painted on a flat area that covers this part of the front view
-const FACE_X = 0.28, FACE_Y0 = 1.84, FACE_Y1 = 2.23;
-const facePx = (p) => [R.face[0] + ((p[0] + FACE_X) / (2 * FACE_X)) * R.face[2], R.face[1] + ((FACE_Y1 - p[1]) / (FACE_Y1 - FACE_Y0)) * R.face[3]];
+// ---------------------------------------------------------------- small vector helpers
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const mirror = (pts) => pts.map((p) => [-p[0], p[1], p[2]]);
 
 // ---------------------------------------------------------------- mesh builder
 class Mesh {
   constructor() { this.pos = []; this.uv = []; }
-  get triangles() { return this.pos.length / 9; }
   tri(a, b, c) { for (const [p, q] of [a, b, c]) { this.pos.push(p[0], p[1], p[2]); this.uv.push(q[0] / ATLAS, 1 - q[1] / ATLAS); } }
   // One flat polygon in a single colour area (or painted straight on, with `flat`).
   face(points, rect, flat) {
@@ -55,11 +64,19 @@ class Mesh {
       this.tri(a, b, c); this.tri(b, d, c);
     }
   }
-  box(cx, cy, cz, hx, hy, hz, rect) {
-    const p = (sx, sy, sz) => [cx + sx * hx, cy + sy * hy, cz + sz * hz];
-    for (const [a, b, c, d] of [[[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1]],
-      [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]], [[1, -1, -1], [1, -1, 1], [1, 1, 1], [1, 1, -1]],
-      [[-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]], [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]]]) this.face([p(...a), p(...b), p(...c), p(...d)], rect);
+  // A limb: a skin along a bent line. Each station is a diamond across the line: a wide and b deep. The diamond
+  // is what makes a limb read as a folded shape and not as a box. `tip` closes the end in a point.
+  limb(stations, rect, { vs, ref = [0, 0, 1], tip, cap = false } = {}) {
+    const loops = stations.map((s, i) => {
+      const t = unit(sub(stations[Math.min(i + 1, stations.length - 1)].c, stations[Math.max(i - 1, 0)].c));
+      const u = unit(cross(t, ref)), w = unit(cross(t, u));
+      return [add(s.c, mul(u, s.a)), add(s.c, mul(w, s.b)), add(s.c, mul(u, -s.a)), add(s.c, mul(w, -s.b))];
+    });
+    this.skin({ loops, rect, vs });
+    const last = loops[loops.length - 1], end = vs ? () => [rect[0] + rect[2] / 2, rect[1] + rect[3] - 1] : undefined;
+    if (tip) for (let i = 0; i < 4; i++) this.face([last[i], last[(i + 1) % 4], tip], rect, end);
+    else if (cap) this.face(last, rect, end);
+    return loops;
   }
   geometry() {
     const g = new T.BufferGeometry();
@@ -70,119 +87,147 @@ class Mesh {
     return g;
   }
 }
-const mirror = (pts) => pts.map((p) => [-p[0], p[1], p[2]]);
-// a four-cornered outline around a centre: front-left, front-right, back-right, back-left
-const box4 = (cx, y, cz, hx, hz) => [[cx - hx, y, cz + hz], [cx + hx, y, cz + hz], [cx + hx, y, cz - hz], [cx - hx, y, cz - hz]];
 
-// ---------------------------------------------------------------- B2, B3: the boiler
-// Seven corners round him at each height: the ridge down the middle of the front, then front, side and back on
-// each side. The belly does not round off: it comes forward to the ridge, and the buttons run down it.
-//   y, how far forward the ridge is, then (x, z) of the front corner, the side corner and the back corner.
-const ring = (y, ridge, fx, fz, sx, sz, bx, bz) => ({ ridge: [0, y, ridge], FR: [fx, y, fz], SR: [sx, y, sz], BR: [bx, y, -bz], BL: [-bx, y, -bz], SL: [-sx, y, sz], FL: [-fx, y, fz] });
+// ---------------------------------------------------------------- B2, B3: the trunk
+// He stands along a line that leans: hips a little back, chest forward, head furthest forward. So each outline
+// round him sits further forward than the one below it, and each is tipped: the front of it is lower than the back.
+// Eight corners round him: side, front and front-centre, and the same behind.
+//   y: the height at the sides.  z: how far forward the outline is.  tip: how much lower the front is than the back.
+function ring(y, z, tip, sx, fx, fz, cz, bx, bz, bcz) {
+  const f = y - tip, b = y + tip;
+  return { SL: [-sx, y, z], FL: [-fx, f, z + fz], FC: [0, f - tip * 0.4, z + cz], FR: [fx, f, z + fz], SR: [sx, y, z], BR: [bx, b, z - bz], BC: [0, b + tip * 0.4, z - bcz], BL: [-bx, b, z - bz] };
+}
 const TRUNK = [
-  ring(1.81, 0.15, 0.13, 0.12, 0.19, 0.0, 0.13, 0.14),     // collar
-  ring(1.72, 0.21, 0.22, 0.15, 0.297, 0.0, 0.2, 0.17),     // shoulders: narrow, 60% of the belly (B3)
-  ring(1.5, 0.37, 0.3, 0.25, 0.4, 0.02, 0.27, 0.22),       // chest
-  ring(1.2, 0.57, 0.36, 0.37, 0.495, 0.04, 0.32, 0.27),    // belly: the widest, at half his height (B2)
-  ring(0.95, 0.51, 0.32, 0.33, 0.44, 0.03, 0.3, 0.25),     // under the belly
-  ring(0.817, 0.4, 0.19, 0.37, 0.36, 0.02, 0.26, 0.21),    // hem: where the trunk ends and the legs begin
+  ring(1.64, 0.18, 0.02, 0.15, 0.1, 0.1, 0.13, 0.1, 0.1, 0.12),       // collar
+  ring(1.5, 0.14, 0.05, 0.4, 0.25, 0.17, 0.21, 0.25, 0.15, 0.18),     // B2: broad shoulders, sloping
+  ring(1.3, 0.09, 0.05, 0.35, 0.24, 0.23, 0.28, 0.22, 0.17, 0.2),     // chest
+  ring(0.98, 0.0, 0.04, 0.235, 0.16, 0.17, 0.2, 0.15, 0.14, 0.16),    // B2: a narrow waist
+  ring(0.8, -0.03, 0.03, 0.31, 0.2, 0.2, 0.21, 0.2, 0.17, 0.18),      // the vest flares out again over the hips
+  ring(0.7, -0.04, 0.0, 0.37, 0.23, 0.27, 0.2, 0.23, 0.19, 0.17),     // hem
 ];
-// C2: the front of the vest ends in two points with a notch between them
-TRUNK[5].ridge[1] = 0.875; TRUNK[5].FR[1] = TRUNK[5].FL[1] = 0.735;
-
-const LEG = 0.11;                            // how wide one leg is at the top
+// C2: the vest ends in two long tails in front, with a deep notch between them, and is cut short behind
+Object.assign(TRUNK[5], { FL: [-0.24, 0.47, 0.27], FR: [0.24, 0.47, 0.27], FC: [0, 0.82, 0.17], BC: [0, 0.8, -0.2] });
+TRUNK[5].BL[1] = TRUNK[5].BR[1] = 0.73;
+const VEST_Y0 = 0.46, VEST_Y1 = 1.64;
+const vestV = (p) => (VEST_Y1 - p[1]) / (VEST_Y1 - VEST_Y0);
 
 function buildBody(m) {
-  const vestV = (p) => (VEST_Y1 - p[1]) / (VEST_Y1 - VEST_Y0);
-  // the front, from side seam to side seam, is one unrolled picture: the stripes run straight up it
-  m.skin({ loops: TRUNK.map((r) => [r.SL, r.FL, r.ridge, r.FR, r.SR]), rect: R.vest, us: [0, 0.229, 0.5, 0.771, 1], vs: vestV, open: true });
+  // the front, from side seam to side seam, is one unrolled picture: the stripes follow his shape
+  m.skin({ loops: TRUNK.map((r) => [r.SL, r.FL, r.FC, r.FR, r.SR]), rect: R.vest, us: [0, 0.25, 0.5, 0.75, 1], vs: vestV, open: true });
   // C3: the back is plain
-  m.skin({ loops: TRUNK.map((r) => [r.SR, r.BR, r.BL, r.SL]), rect: R.back, us: [0, 0.26, 0.74, 1], vs: vestV, open: true });
+  m.skin({ loops: TRUNK.map((r) => [r.SR, r.BR, r.BC, r.BL, r.SL]), rect: R.back, us: [0, 0.27, 0.5, 0.73, 1], vs: vestV, open: true });
   const top = TRUNK[0];
-  m.face([top.ridge, top.FR, top.SR, top.BR, top.BL, top.SL, top.FL], R.shirt);
-  // trousers: a seat up inside the vest, and B4: two thin legs with the gap between them always open
-  const seat = [box4(0, 0.9, 0.03, 0.3, 0.2), box4(0, 0.69, 0, 0.175, 0.095)];
+  m.face([top.FC, top.FR, top.SR, top.BR, top.BC, top.BL, top.SL, top.FL], R.shirt);
+  // C4: the wing collar: two points of shirt that stand up either side of his chin
+  for (const s of [1, -1]) {
+    m.face([[0.03 * s, 1.61, 0.325], [0.17 * s, 1.63, 0.25], [0.2 * s, 1.83, 0.33]], R.shirt);
+    m.face([[0.17 * s, 1.63, 0.25], [0.17 * s, 1.65, 0.12], [0.2 * s, 1.83, 0.33]], R.shirtShade);
+  }
+  // the seat of his trousers, up inside the vest
+  const seat = [[[-0.2, 0.88, 0.12], [0.2, 0.88, 0.12], [0.2, 0.9, -0.15], [-0.2, 0.9, -0.15]], [[-0.25, 0.56, 0.12], [0.25, 0.56, 0.12], [0.25, 0.6, -0.17], [-0.25, 0.6, -0.17]]];
   m.skin({ loops: seat, rect: R.charcoal });
   m.face(seat[1], R.charcoal);
+  // B4: short legs that stand apart and widen down to the shoe, feet turned out
   for (const s of [1, -1]) {
-    const x = 0.115 * s;
-    m.skin({ loops: [box4(x, 0.71, 0, LEG / 2, 0.06), box4(x, 0.09, 0, 0.046, 0.05)], rect: R.charcoal });
-    // a small shoe: a wedge, high at the heel and low at the toe
-    const up = (z, h) => [[x - 0.058, 0, z], [x + 0.058, 0, z], [x + 0.058, h, z], [x - 0.058, h, z]];
-    const shoe = [up(-0.075, 0.09), up(0.06, 0.09), up(0.24, 0.03)];
-    m.skin({ loops: shoe, rect: R.black });
-    m.face(shoe[0], R.black); m.face(shoe[2], R.black);
+    const out = [Math.sin(0.42) * s, 0, Math.cos(0.42)];                    // the way this foot points
+    m.limb([{ c: [0.13 * s, 0.62, -0.02], a: 0.115, b: 0.13 }, { c: [0.17 * s, 0.38, -0.01], a: 0.07, b: 0.082 }, { c: [0.215 * s, 0.1, 0.0], a: 0.12, b: 0.13 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
+    // the shoe: long, with the toe coming up to a point
+    const heel = [0.215 * s, 0.0, 0.0], side = unit(cross([0, 1, 0], out));
+    const at = (along, across, up) => add(add(add(heel, mul(out, along)), mul(side, across)), [0, up, 0]);
+    const toe = at(0.41, 0, 0.09);
+    const foot = [at(-0.11, -0.085, 0), at(-0.11, 0.085, 0), at(0.2, 0.1, 0), at(0.2, -0.1, 0)], topLine = [at(-0.1, 0, 0.13), at(0.16, 0, 0.12)];
+    m.face([foot[0], foot[1], topLine[0]], R.black);
+    m.face([foot[1], foot[2], topLine[1], topLine[0]], R.black); m.face([foot[3], foot[0], topLine[0], topLine[1]], R.black);
+    m.face([foot[2], toe, topLine[1]], R.black); m.face([foot[3], topLine[1], toe], R.black);
+    m.face([foot[0], foot[1], foot[2], toe, foot[3]], R.black);
   }
 }
 
-// ---------------------------------------------------------------- B5: the big sleeves
-// Wide at the elbow and gathered to a tight cuff. Because of the belly the arm hangs a little out from his side.
-function buildArm(m, s) {
-  const sleeve = [box4(0.315 * s, 1.715, 0, 0.078, 0.085), box4(0.57 * s, 1.36, 0.01, 0.112, 0.118), box4(0.665 * s, 1.03, 0.02, 0.05, 0.056)];
-  m.skin({ loops: sleeve, rect: R.sleeve, vs: [0, 0.55, 1] });
-  m.face(sleeve[0], R.shirt);
-  const hand = [box4(0.667 * s, 1.03, 0.02, 0.04, 0.048), box4(0.69 * s, 0.9, 0.03, 0.045, 0.078), box4(0.695 * s, 0.8, 0.035, 0.03, 0.05)];
-  m.skin({ loops: hand, rect: R.skin });
-  m.face(hand[2], R.skin);
+// ---------------------------------------------------------------- B5: the sleeves
+// A sleeve starts narrow at the shoulder and widens all the way down to the wrist, where it is caught in a tight
+// cuff. The hand is a mitten that ends in a point. Each arm has its own job.
+function arm(m, shoulder, elbow, wrist, fingers, ref) {
+  const to = unit(sub(fingers, wrist));
+  m.limb([{ c: shoulder, a: 0.075, b: 0.085 }, { c: elbow, a: 0.105, b: 0.11 }, { c: add(wrist, mul(to, -0.09)), a: 0.125, b: 0.135 }, { c: wrist, a: 0.058, b: 0.062 }], R.sleeve, { vs: [0, 0.45, 0.88, 1], ref });
+  m.limb([{ c: wrist, a: 0.05, b: 0.045 }, { c: add(wrist, mul(to, 0.1)), a: 0.085, b: 0.05 }], R.skin, { ref, tip: fingers });
 }
-// C8: the ticket punch, in his right hand. Two handles that open towards the back, and a head with a slot.
-function buildPunch(m) {
-  const x = -0.69;
-  m.box(x, 0.88, 0.16, 0.022, 0.03, 0.1, R.steel);        // upper handle and jaw
-  m.box(x, 0.81, 0.12, 0.022, 0.024, 0.09, R.steel);      // lower handle
-  m.box(x, 0.86, 0.285, 0.03, 0.06, 0.035, R.steel);      // the head
-  m.box(x, 0.86, 0.325, 0.032, 0.014, 0.012, R.black);    // the slot the ticket goes in
+// A3: the hand that does the work holds the ticket punch up in front of him
+function buildArmR(m) {
+  const wrist = [-0.4, 1.12, 0.47], fingers = [-0.27, 1.21, 0.68];
+  arm(m, [-0.4, 1.47, 0.13], [-0.64, 1.07, 0.06], wrist, fingers, [0, 1, 0]);
+  // C8: the ticket punch: two handles that open, and a head that comes to a point
+  const grip = [-0.3, 1.2, 0.6];
+  m.limb([{ c: add(grip, [0.03, -0.2, -0.11]), a: 0.022, b: 0.03 }, { c: grip, a: 0.03, b: 0.045 }, { c: add(grip, [-0.02, 0.13, 0.1]), a: 0.034, b: 0.06 }], R.steel, { ref: [1, 0, 0], tip: add(grip, [-0.03, 0.2, 0.19]) });
+  m.limb([{ c: add(grip, [0.03, -0.12, -0.22]), a: 0.02, b: 0.026 }, { c: add(grip, [0, 0.01, -0.02]), a: 0.024, b: 0.03 }], R.steel, { ref: [1, 0, 0] });
+}
+// the other hand rests on his hip, so the elbow stands out
+function buildArmL(m) {
+  arm(m, [0.4, 1.47, 0.13], [0.66, 1.1, -0.08], [0.42, 0.9, 0.06], [0.27, 0.8, 0.16], [0, 0, 1]);
 }
 
-// ---------------------------------------------------------------- H1: the hourglass head
-// The head flares out downwards to a wide, heavy jaw. The cap flares out upwards. They meet at the brow.
+// ---------------------------------------------------------------- H1: the head
+// Written around the point where it sits on the collar, so it can be tilted as one piece.
+// Wide across the glasses, and narrowing to a small pointed chin.
+export const NECK = [0, 1.6, 0.21];
+const FACE_X = 0.38, FACE_Y0 = 0, FACE_Y1 = 0.62;
+const facePx = (p) => [R.face[0] + ((p[0] + FACE_X) / (2 * FACE_X)) * R.face[2], R.face[1] + ((FACE_Y1 - p[1]) / (FACE_Y1 - FACE_Y0)) * R.face[3]];
 const P = { // the named corners of his left half (+x). The right half is mirrored.
-  faceTop: [0.155, 2.23, 0.17], faceJaw: [0.27, 1.94, 0.205], faceChin: [0.17, 1.84, 0.195],
-  sideTop: [0.2, 2.23, 0.0], sideJaw: [0.315, 1.96, 0.02], sideChin: [0.2, 1.84, 0.0],
-  backTop: [0.14, 2.23, -0.17], backJaw: [0.21, 1.98, -0.19], backChin: [0.14, 1.86, -0.13],
+  brow: [0.25, 0.62, 0.2], temple: [0.36, 0.43, 0.17], cheek: [0.27, 0.17, 0.215], chin: [0, 0.0, 0.2],
+  sideTop: [0.33, 0.63, 0.0], sideMid: [0.42, 0.42, -0.03], sideLow: [0.25, 0.14, 0.01],
+  backTop: [0.22, 0.65, -0.27], backMid: [0.27, 0.4, -0.31], backLow: [0.14, 0.12, -0.19],
 };
 const L = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, [-p[0], p[1], p[2]]]));
 
 function buildHead(m) {
-  m.face([L.faceTop, P.faceTop, P.faceJaw, P.faceChin, L.faceChin, L.faceJaw], R.face, facePx);
+  m.face([L.brow, P.brow, P.temple, P.cheek, P.chin, L.cheek, L.temple], R.face, facePx);
   for (const [S, lit] of [[P, R.skin], [L, R.skinShade]]) {
-    m.face([S.faceTop, S.faceJaw, S.sideJaw, S.sideTop], lit);            // temple and cheek, flaring out to the jaw
-    m.face([S.faceJaw, S.faceChin, S.sideChin, S.sideJaw], lit);          // under the jowl
-    m.face([S.sideTop, S.sideJaw, S.backJaw, S.backTop], R.steam);        // H7: white hair at the side
-    m.face([S.sideJaw, S.sideChin, S.backChin, S.backJaw], R.skinShade);
+    m.face([S.brow, S.temple, S.sideMid, S.sideTop], lit);                // temple
+    m.face([S.temple, S.cheek, S.sideLow, S.sideMid], lit);               // cheek
+    m.face([S.cheek, P.chin, S.sideLow], R.skinShade);                    // under the jaw
+    m.face([S.sideTop, S.sideMid, S.backMid, S.backTop], R.steam);        // white hair
+    m.face([S.sideMid, S.sideLow, S.backLow, S.backMid], R.steamShade);
   }
-  m.face([L.backTop, P.backTop, P.backJaw, L.backJaw], R.steamShade);     // H7: white hair at the back
-  m.face([L.backJaw, P.backJaw, P.backChin, L.backChin], R.skinShade);    // nape
-  m.face([L.faceChin, P.faceChin, P.sideChin, P.backChin, L.backChin, L.sideChin], R.skinShade);   // under the chin: B3, no neck
-  // H5: one large pointed nose: two planes and an underside, meeting in a point
-  const bridge = [0, 2.155, 0.178], nl = [-0.068, 2.03, 0.2], nr = [0.068, 2.03, 0.2], tip = [0, 2.02, 0.39];
+  m.face([L.backTop, P.backTop, P.backMid, L.backMid], R.steam);
+  m.face([L.backMid, P.backMid, P.backLow, L.backLow], R.steamShade);
+  m.face([P.chin, P.sideLow, P.backLow, L.backLow, L.sideLow], R.skinShade);   // under the chin
+  // H4: a small nose that points down, under the bridge of his glasses
+  const bridge = [0, 0.37, 0.19], nl = [-0.05, 0.25, 0.21], nr = [0.05, 0.25, 0.21], tip = [0, 0.2, 0.37];
   m.face([bridge, nr, tip], R.rosy); m.face([bridge, nl, tip], R.rosy); m.face([nl, nr, tip], R.rosy);
-  // ears: one flap each, at the narrow part
-  const ear = [[0.215, 2.17, 0.0], [0.3, 2.165, -0.055], [0.295, 2.05, -0.055], [0.255, 2.055, 0.0]];
-  m.face(ear, R.skin); m.face(mirror(ear), R.skin);
+  // H6: whiskers that sweep back from his cheeks, and hair that streams out behind, as if he were moving fast
+  for (const s of [1, -1]) {
+    const q = (x, y, z) => [x * s, y, z];
+    m.face([q(0.4, 0.42, 0.0), q(0.3, 0.16, 0.05), q(0.6, 0.1, -0.2)], R.steam);
+    m.face([q(0.4, 0.42, 0.0), q(0.6, 0.1, -0.2), q(0.4, 0.38, -0.17)], R.steamShade);
+    m.face([q(0.27, 0.6, -0.24), q(0.27, 0.36, -0.3), q(0.4, 0.34, -0.62)], R.steam);
+    m.face([q(0.27, 0.6, -0.24), q(0.4, 0.34, -0.62), q(0.1, 0.55, -0.3)], R.steamShade);
+  }
+  m.face([[-0.2, 0.58, -0.28], [0.2, 0.58, -0.28], [0.04, 0.28, -0.72]], R.steam);
+  m.face([[-0.2, 0.58, -0.28], [0.04, 0.28, -0.72], [-0.12, 0.3, -0.32]], R.steamShade);
+  m.face([[0.2, 0.58, -0.28], [0.14, 0.3, -0.32], [0.04, 0.28, -0.72]], R.steamShade);
 
-  // H2: the cap. A narrow red band, a crown that widens to a flat top tilted up at the front, a flat black peak.
-  const six = (y, fx, fz, sx, sz, bx, bz, yf = y, yb = y) => [[-fx, yf, fz], [fx, yf, fz], [sx, y, sz], [bx, yb, -bz], [-bx, yb, -bz], [-sx, y, sz]];
-  const band0 = six(2.215, 0.17, 0.187, 0.217, 0.0, 0.152, 0.187), band1 = six(2.29, 0.175, 0.192, 0.222, 0.0, 0.156, 0.192);
-  const crown = six(2.44, 0.27, 0.335, 0.365, 0.02, 0.245, 0.3, WRITTEN, 2.4);
+  // H2: the cap. A little too big for him. A narrow red band, a crown that widens to a top tipped up at the
+  // front, and a long peak that comes to a point.
+  const six = ([f, s, b]) => [[-f[0], f[1], f[2]], f, s, b, [-b[0], b[1], b[2]], [-s[0], s[1], s[2]]];   // front-left, front-right, right, back-right, back-left, left
+  const band0 = six([[0.27, 0.6, 0.23], [0.36, 0.62, 0.0], [0.24, 0.65, -0.29]]), band1 = six([[0.275, 0.69, 0.235], [0.365, 0.71, 0.0], [0.245, 0.74, -0.295]]);
+  const crown = six([[0.31, 0.93, 0.36], [0.47, 0.87, 0.03], [0.29, 0.79, -0.37]]);
   m.skin({ loops: [band0, band1], rect: R.red });
-  // the front plane of the crown carries the brass badge
-  m.face([band1[0], band1[1], crown[1], crown[0]], R.badge, (p) => [R.badge[0] + ((p[0] + 0.27) / 0.54) * R.badge[2], R.badge[1] + ((WRITTEN - p[1]) / (WRITTEN - 2.29)) * R.badge[3]]);
+  m.face([band1[0], band1[1], crown[1], crown[0]], R.badge, (p) => [R.badge[0] + ((p[0] + 0.31) / 0.62) * R.badge[2], R.badge[1] + ((0.93 - p[1]) / 0.24) * R.badge[3]]);
   for (let i = 1; i < 6; i++) m.face([band1[i], band1[(i + 1) % 6], crown[(i + 1) % 6], crown[i]], i === 3 ? R.navyDark : R.navy);
-  m.face(crown, R.navy);
-  m.face([[-0.172, 2.222, 0.187], [0.172, 2.222, 0.187], [0.235, 2.207, 0.385], [-0.235, 2.207, 0.385]], R.black);   // the peak: one flat plane
+  // the top is folded along the middle, so it catches the light in two halves
+  const ridgeF = [0, 0.95, 0.38], ridgeB = [0, 0.82, -0.39];
+  m.face([crown[0], ridgeF, ridgeB, crown[4], crown[5]], R.navy); m.face([ridgeF, crown[1], crown[2], crown[3], ridgeB], R.navyDark);
+  const peak = [0, 0.575, 0.57];
+  m.face([[-0.27, 0.605, 0.23], [0, 0.615, 0.25], peak, [-0.2, 0.59, 0.45]], R.black); m.face([[0, 0.615, 0.25], [0.27, 0.605, 0.23], [0.2, 0.59, 0.45], peak], R.black);
 }
 
-// ---------------------------------------------------------------- H3: the moustache
-// Two wings that start under the nose and sweep out past the sides of his jaw. Each wing is two planes folded
-// along a ridge, and it turns about its root, so the tips can rise and drop (H4).
-export const MOUSTACHE_ROOT = [0, 1.985, 0.215];
-function buildWing(m, s) {
+// ---------------------------------------------------------------- H5: the brows
+// Two white tufts that start over his glasses and sweep up and out, past the sides of his cap. Each one turns
+// about its inner end, so they can lift and drop.
+export const BROW_ROOT = [0.1, 0.55, 0.215];
+function buildBrow(m, s) {
   const q = (x, y, z) => [x * s, y, z];
-  const rootTop = q(0, 2.035, 0.22), rootRidge = q(0, 1.99, 0.262), rootLow = q(0, 1.93, 0.222);
-  const midTop = q(0.225, 2.04, 0.236), midRidge = q(0.24, 1.975, 0.285), midLow = q(0.25, 1.885, 0.236), tip = q(0.47, 2.005, 0.1);
-  m.face([rootTop, midTop, midRidge, rootRidge], R.steam); m.face([midTop, tip, midRidge], R.steam);
-  m.face([rootRidge, midRidge, midLow, rootLow], R.steamShade); m.face([midRidge, tip, midLow], R.steamShade);
+  m.face([q(0.06, 0.57, 0.225), q(0.3, 0.6, 0.23), q(0.62, 0.8, 0.06)], R.steam);
+  m.face([q(0.06, 0.57, 0.225), q(0.62, 0.8, 0.06), q(0.33, 0.52, 0.19), q(0.1, 0.51, 0.222)], R.steamShade);
 }
 
 // ---------------------------------------------------------------- painting
@@ -192,16 +237,22 @@ function shade(hex, by) {
   const n = parseInt(hex.slice(1), 16);
   return '#' + [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * by))).toString(16).padStart(2, '0')).join('');
 }
+// darkens or lightens what is already painted: this is how roundness is painted on and not built
+function wash(g, x, y, w, h, color, strength) { g.globalAlpha = strength; px(g, x, y, w, h, color); g.globalAlpha = 1; }
+
 function paint(g) {
   for (const k of Object.keys(C)) if (R[k]) fill(g, R[k], C[k]);
-  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.9)); fill(g, R.navyDark, shade(C.navy, 0.8));
+  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.86)); fill(g, R.navyDark, shade(C.navy, 0.8)); fill(g, R.shirtShade, shade(C.shirt, 0.86));
   const LAPEL = shade(C.navy, 1.32), DARK = shade(C.navy, 0.62);
 
-  // C1: the front of the vest. The middle of the picture (x 40) is the ridge of the belly.
+  // C1: the front of the vest. The middle of the picture (x 40) is the middle of his chest.
   const [vx, vy, vw, vh] = R.vest, mid = vx + 40;
   fill(g, R.vest, C.navy);
   for (let i = 3; i < 40; i += 5) { px(g, mid + i, vy, 1, vh, C.chalk); px(g, mid - i - 1, vy, 1, vh, C.chalk); }   // pinstripes, wide enough to count
-  px(g, mid - 1, vy + 20, 2, vh - 20, DARK);                                       // where the two fronts meet
+  wash(g, vx, vy + 10, vw, 9, '#ffffff', 0.1);                                      // the chest catches the light
+  for (let v = 30; v < vh; v++) wash(g, vx, vy + v, vw, 1, '#060818', Math.min(0.42, (v - 30) * 0.013));   // and the tails fall into shade
+  wash(g, vx, vy, 7, vh, '#060818', 0.25); wash(g, vx + vw - 7, vy, 7, vh, '#060818', 0.25);               // as do the sides
+  px(g, mid - 1, vy + 20, 2, 26, DARK);                                            // where the two fronts meet
   for (let v = 0; v < 22; v++) {                                                   // the opening at the neck
     const w = Math.round(10 * (1 - v / 22));
     px(g, mid - w - 5, vy + v, 5, 1, LAPEL); px(g, mid + w, vy + v, 5, 1, LAPEL);  // the lapels
@@ -210,48 +261,63 @@ function paint(g) {
   }
   px(g, mid - 16, vy + 7, 6, 1, DARK); px(g, mid + 10, vy + 7, 6, 1, DARK);        // the notch in each lapel
   px(g, mid - 3, vy, 6, 3, C.red); px(g, mid - 2, vy + 3, 4, 14, C.red); px(g, mid - 1, vy + 17, 2, 3, C.red);   // C4: the short red tie
-  px(g, mid - 12, vy, 6, 3, C.shirt); px(g, mid + 6, vy, 6, 3, C.shirt);           // the two points of the collar
-  px(g, mid - 10, vy + 3, 3, 2, C.shirt); px(g, mid + 7, vy + 3, 3, 2, C.shirt);
-  for (const v of [25, 32, 39, 46]) px(g, mid - 1, vy + v, 2, 2, C.brass);         // buttons down the ridge
-  for (const s of [1, -1]) {                                                       // two flap pockets at the waist
-    const x0 = s > 0 ? mid + 11 : mid - 27;
-    px(g, x0, vy + 43, 16, 4, LAPEL); px(g, x0, vy + 47, 16, 1, DARK); px(g, x0, vy + 42, 16, 1, DARK);
+  px(g, mid + 1, vy + 3, 1, 14, shade(C.red, 0.78));
+  for (const v of [24, 30, 36, 42]) px(g, mid - 1, vy + v, 2, 2, C.brass);         // buttons
+  for (const s of [1, -1]) {                                                       // two flap pockets on the hips
+    const x0 = s > 0 ? mid + 9 : mid - 23;
+    px(g, x0, vy + 41, 14, 3, LAPEL); px(g, x0, vy + 44, 14, 1, DARK); px(g, x0, vy + 40, 14, 1, DARK);
   }
-  px(g, mid + 12, vy + 25, 9, 1, DARK);                                            // the chest pocket
-  for (let i = 0; i <= 12; i++) {                                                  // C6: the watch chain, from a button to his pocket
-    const t = i / 12, x = mid + 1 + t * 13, y = 33 + t * 9 + Math.sin(t * Math.PI) * 4;
+  px(g, mid + 11, vy + 19, 8, 1, DARK);                                            // the chest pocket
+  for (let i = 0; i <= 10; i++) {                                                  // C6: the watch chain, from a button to his pocket
+    const t = i / 10, x = mid + 1 + t * 10, y = 31 + t * 8 + Math.sin(t * Math.PI) * 3;
     px(g, x, vy + y, 1, 1, C.brass);
   }
 
   // C3: the plain back, with the strap and its buckle
-  const [bx, by, bw] = R.back;
+  const [bx, by, bw, bh] = R.back;
   fill(g, R.back, C.blueGrey);
-  px(g, bx + bw / 2, by, 1, 40, shade(C.blueGrey, 0.8));
-  px(g, bx + 12, by + 26, bw - 24, 2, shade(C.blueGrey, 0.66));
-  px(g, bx + bw / 2 - 2, by + 25, 5, 4, C.brass);
+  for (let v = 0; v < bh; v++) wash(g, bx, by + v, bw, 1, '#060818', Math.min(0.35, v * 0.009));
+  px(g, bx + bw / 2, by, 1, bh, shade(C.blueGrey, 0.72));
+  px(g, bx + 12, by + 22, bw - 24, 2, shade(C.blueGrey, 0.6));
+  px(g, bx + bw / 2 - 2, by + 21, 5, 4, C.brass);
 
-  // B5 and C5: the sleeve, with one red garter round the upper arm
+  // B5 and C5: the sleeve, with one red garter round the upper arm, and folds painted where it bunches at the cuff
   const [sx, sy, sw, sh] = R.sleeve;
   fill(g, R.sleeve, C.shirt);
-  px(g, sx, sy + 9, sw, 3, C.red);
-  px(g, sx, sy + sh - 4, sw, 4, shade(C.shirt, 0.9));
+  px(g, sx, sy + 8, sw, 3, C.red); px(g, sx, sy + 11, sw, 1, shade(C.shirt, 0.82));
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 10; j++) px(g, sx + ((i * 8 + j) % sw), sy + 23 + j, 1, 1, shade(C.shirt, 0.86));
+  px(g, sx, sy + sh - 6, sw, 1, shade(C.shirt, 0.7)); px(g, sx, sy + sh - 5, sw, 5, shade(C.shirt, 0.93));
+  px(g, sx + 2, sy + sh - 3, 2, 2, C.brass);
+
+  // the trouser leg: creases down it, and a turn-up at the bottom
+  const [lx, ly, lw, lh] = R.leg;
+  fill(g, R.leg, C.charcoal);
+  for (const [x, by2] of [[3, 1.25], [9, 0.75], [15, 1.25], [21, 0.75]]) px(g, lx + x, ly, 1, lh, shade(C.charcoal, by2));
+  px(g, lx, ly + lh - 5, lw, 1, shade(C.charcoal, 0.6)); px(g, lx, ly + lh - 4, lw, 4, shade(C.charcoal, 1.18));
 
   // H2: the badge on the front of the cap
-  const [cx, cy, cw] = R.badge, cm = cx + cw / 2;
+  const [cx, cy, cw, chh] = R.badge, cm = cx + cw / 2;
   fill(g, R.badge, C.navy);
-  px(g, cm - 2, cy + 5, 4, 1, C.brass); px(g, cm - 3, cy + 6, 6, 4, C.brass); px(g, cm - 2, cy + 10, 4, 1, C.brass); px(g, cm - 1, cy + 11, 2, 1, C.brass);
-  px(g, cm - 1, cy + 7, 2, 2, shade(C.brass, 0.7));
+  px(g, cm - 2, cy + 4, 4, 1, C.brass); px(g, cm - 3, cy + 5, 6, 5, C.brass); px(g, cm - 2, cy + 10, 4, 1, C.brass); px(g, cm - 1, cy + 11, 2, 1, C.brass);
+  px(g, cm - 1, cy + 6, 2, 3, shade(C.brass, 0.68));
+  px(g, cx, cy + chh - 1, cw, 1, shade(C.navy, 0.7));
 
-  // H6: the face. Two small dark eyes close together, under two thick white brows that touch the peak. H4: no mouth.
-  const [fx, fy, fw] = R.face, fm = fx + fw / 2;
+  // H3: the face. Two large round glasses with brass rims. Behind them his eyes are calm and half closed.
+  const [fx, fy, fw] = R.face, fm = fx + fw / 2, LID = shade(C.skin, 0.93), LINE = '#5b3a2a';
   fill(g, R.face, C.skin);
-  px(g, fx, fy, fw, 2, shade(C.skin, 0.86));                                        // the shade of the peak
+  px(g, fx, fy, fw, 3, shade(C.skin, 0.84));                                        // the shade of the peak
   for (const s of [1, -1]) {
-    const at = (d, w) => (s > 0 ? fm + d : fm - d - w);
-    px(g, at(3, 11), fy + 2, 11, 4, C.steam); px(g, at(5, 10), fy + 6, 10, 1, C.steam);   // brow
-    px(g, at(4, 3), fy + 8, 3, 3, C.black);                                           // eye
-    px(g, at(12, 5), fy + 15, 5, 2, shade(C.rosy, 1.08));                             // a warm cheek
+    const ex = fm + s * 10.5 - 0.5, ey = fy + 16.5;
+    for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+      const d = Math.hypot(x, y), X = Math.round(ex + x), Y = Math.round(ey + y);
+      if (d <= 8.3 && d > 6.9) px(g, X, Y, 1, 1, y > 3 ? shade(C.brass, 0.78) : C.brass);        // the rim
+      else if (d <= 6.9) px(g, X, Y, 1, 1, y < -3.5 ? LID : y < -2.5 ? LINE : '#f6f8f4');          // the lid, its edge, the white of the eye
+    }
+    px(g, Math.round(ex - s * 1) - 1, Math.round(ey), 3, 3, C.black);              // the pupil
+    px(g, fm + s * 12 - (s < 0 ? 4 : 0), fy + 28, 4, 2, shade(C.rosy, 1.1));       // a warm cheek
   }
+  px(g, fm - 3, fy + 14, 6, 2, C.brass);                                            // the bridge
+  px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
 }
 
 // ---------------------------------------------------------------- putting him together
@@ -269,35 +335,36 @@ function assets() {
   map.generateMipmaps = false;
   const material = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
   const part = (build) => { const m = new Mesh(); build(m); return m.geometry(); };
-  shared = {
-    canvas, material,
-    body: part(buildBody), head: part(buildHead),
-    armL: part((m) => buildArm(m, 1)), armR: part((m) => { buildArm(m, -1); buildPunch(m); }),
-    wingL: part((m) => buildWing(m, 1)), wingR: part((m) => buildWing(m, -1)),
-  };
+  shared = { canvas, material, body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
   return shared;
 }
+
+// A4: his head is tilted to one side and dips forward, as when he looks at a ticket
+const HEAD_TILT = 0.13, HEAD_DIP = 0.1;
 
 export function makeInspector() {
   const a = assets();
   const group = new T.Group(), figure = new T.Group();
-  figure.scale.setScalar(HEIGHT / WRITTEN);
   group.add(figure);
   const parts = {};
-  const add = (name, parent = figure) => { const o = new T.Mesh(a[name], a.material); parent.add(o); parts[name] = o; return o; };
-  add('body'); add('armL'); add('armR');
-  const head = add('head');
-  // each wing turns about the root of the moustache, under the nose
-  const wings = [['wingL', 1], ['wingR', -1]].map(([name, side]) => {
-    const pivot = new T.Group(); pivot.position.set(...MOUSTACHE_ROOT); head.add(pivot);
-    const o = add(name, pivot); o.position.set(-MOUSTACHE_ROOT[0], -MOUSTACHE_ROOT[1], -MOUSTACHE_ROOT[2]);
+  const piece = (name, parent = figure) => { const o = new T.Mesh(a[name], a.material); parent.add(o); parts[name] = o; return o; };
+  piece('body'); piece('armL'); piece('armR');
+  const neck = new T.Group(); neck.position.set(...NECK); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
+  piece('head', neck);
+  const brows = [['browL', 1], ['browR', -1]].map(([name, side]) => {
+    const pivot = new T.Group(); pivot.position.set(BROW_ROOT[0] * side, BROW_ROOT[1], BROW_ROOT[2]); neck.add(pivot);
+    piece(name, pivot).position.set(-BROW_ROOT[0] * side, -BROW_ROOT[1], -BROW_ROOT[2]);
     return { pivot, side };
   });
+  // B1: he is written a little off his true height, and brought to the height of the Form here
+  figure.updateMatrixWorld(true);
+  const box = new T.Box3().setFromObject(figure, true);
+  figure.scale.setScalar(HEIGHT / box.max.y);
   const self = {
-    group, parts, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
+    group, figure, parts, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
     triangles: Object.values(parts).reduce((n, o) => n + o.geometry.attributes.position.count / 3, 0),
-    // H4: the tips rise when he is pleased, lie level when he is neutral, and drop when he is stern
-    setMood(name) { self.mood = name; for (const w of wings) w.pivot.rotation.z = FORM.moods[name] * w.side; },
+    // H5: the brows lift when he is pleased, lie as they are when he is neutral, and come down when he is stern
+    setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
   };
   return self;
 }
@@ -305,14 +372,15 @@ export function makeInspector() {
 // ---------------------------------------------------------------- holding him against the Form
 // The numbers of this particular, in the same terms as the numbers of the Form (form.js), so the two can be compared.
 export function measure() {
-  const a = assets();
-  let top = 0;
-  for (const k of ['body', 'head', 'armL', 'armR', 'wingL', 'wingR']) { const p = a[k].attributes.position; for (let i = 0; i < p.count; i++) top = Math.max(top, p.getY(i)); }
-  const brow = P.faceTop[1], collar = TRUNK[0].ridge[1], hem = TRUNK[5].SR[1], belly = 2 * TRUNK[3].SR[0];
+  const him = makeInspector();
+  him.group.updateMatrixWorld(true);
+  const all = new T.Box3().setFromObject(him.group, true), k = him.figure.scale.y, top = all.max.y;
+  const span = (name) => new T.Box3().setFromObject(him.parts[name], true);
+  const brow = new T.Vector3(0, P.brow[1], P.brow[2]); him.parts.head.localToWorld(brow);
+  const collar = TRUNK[0].SL[1] * k, hem = TRUNK[5].SL[1] * k;
   return {
-    tall: (top * HEIGHT / WRITTEN) / FORM.traveller,
-    shares: { cap: (top - brow) / top, head: (brow - collar) / top, trunk: (collar - hem) / top, legs: hem / top },
-    belly: belly / top, bellyAt: TRUNK[3].SR[1] / top, shoulders: (2 * TRUNK[1].SR[0]) / belly, leg: LEG / belly,
-    moustachePastJaw: 0.47 - P.sideJaw[0],
+    tall: top / FORM.traveller,
+    wide: (span('armL').max.x - span('armR').min.x) / top,
+    shares: { cap: (top - brow.y) / top, head: (brow.y - collar) / top, trunk: (collar - hem) / top, legs: hem / top },
   };
 }
