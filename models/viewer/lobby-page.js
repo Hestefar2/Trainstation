@@ -7,6 +7,7 @@ import { makeThing, KINDS } from '../lobby/lobby.js';
 import { makeTree, prepare, KINDS as TREES } from '../trees/trees.js';
 import { makeUI, INK } from './ui.js';
 import { Ground, Walk, covered, gap, BODY } from './walk.js';
+import { lobbyCamera } from './camera.js';
 import { measure, flicker } from '../hitbox.js';
 import IMG from './images.js';
 
@@ -59,7 +60,7 @@ const places = {
   square: makePlace('#CFC1A6', (s) => {
     sheet(s, 'setts-fan', 40, 40, [0, 0, 0], { flat: true }); sheet(s, 'path-lane', 2, 26, [0, 0.005, 7.6], { flat: true });
     sheet(s, 'brick-red', 14, 5, [0, 2.5, -5.4]); sheet(s, 'stone-base', 14, 1, [0, 0.5, -5.38]); stuck(s, 'door-double', 0, 0, -5.35); stuck(s, 'door-green', -2.4, 0, -5.35); stuck(s, 'door-green', 2.4, 0, -5.35);
-  }, [['engine-fountain', 0, 0.1], ['timetable', 1.95, -3.0], ['twin-lamp', -2.55, -3.5], ['park-bench', -2.45, -0.6, Math.PI / 2], ['park-bench', 2.5, 0.2, -Math.PI / 2], ['young-fir', -2.0, 3.2, 0.5], ['lantern', 1.75, 4.1]],
+  }, [['fish-fountain', 0, 0.1], ['timetable', 1.95, -3.0], ['twin-lamp', -2.55, -3.5], ['park-bench', -2.45, -0.6, Math.PI / 2], ['park-bench', 2.5, 0.2, -Math.PI / 2], ['young-fir', -2.0, 3.2, 0.5], ['lantern', 1.75, 4.1]],
   [0.5, 3.6], [[0, -1.0, -3.3, 0.5], [1, 1.5, 1.7, -0.5]], { x0: -3, x1: 3, z0: -5, z1: 6 }),
   platform: makePlace('#C0BCB0', (s) => {
     sheet(s, 'platform-slabs', 40, 24, [0, 0, 8.05], { flat: true }); sheet(s, 'platform-edge-top', 40, tex['platform-edge-top'].image.height / 32, [0, 0.004, -3.95 + tex['platform-edge-top'].image.height / 64], { flat: true });
@@ -70,19 +71,15 @@ const places = {
 };
 
 function aim() {
-  camera.aspect = W / viewH;
-  const half44 = Math.tan((22 * Math.PI) / 180);
-  if (places[show]) { const d = 3.1 / (half44 * (W / H)); camera.fov = (2 * Math.atan(half44 * viewH / H) * 180) / Math.PI; camera.position.set(0, d * 0.55, d * 0.85); camera.lookAt(0, -0.6, 0); }
+  if (places[show]) lobbyCamera(camera, W / viewH, { z: 0 });
   else {
     const two = things[show], r = two.map((t) => half(t.solid)), total = r[0] * 2 + r[1] * 2 + 0.3, tall = Math.max(two[0].height, two[1].height), stacked = total > 3.2;
     for (const [n, q] of Object.entries(things)) for (const t of q) t.group.visible = n === show;
     // wide things stand one behind the other, narrow ones side by side
     if (stacked) { const [back, front] = two[0].height > two[1].height ? two : [two[1], two[0]]; back.group.position.set(0.35, 0, -1.9); front.group.position.set(0.35, 0, 1.6); friend.position.set(-Math.max(...two.map((t) => (t.solid.r || t.solid.w / 2))) - 0.1, 0, 1.9); }
     else { two[0].group.position.set(-total / 2 + r[0] + 0.3, 0, 0); two[1].group.position.set(total / 2 - r[1] + 0.3, 0, 0); friend.position.set(-total / 2 - 0.05, 0, 0.2); }
-    const t15 = Math.tan((15 * Math.PI) / 180), wide = stacked ? 3.6 : total + 1.3, d = Math.max(wide / camera.aspect, stacked ? 6.8 : tall + 2.2) / (2 * t15), y = stacked ? 0.5 : tall * 0.45;
-    camera.fov = 30; camera.position.set(0, y + d * 0.545, d * 0.84); camera.lookAt(0, y, 0);
+    const wide = stacked ? 3.6 : total + 1.3; lobbyCamera(camera, W / viewH, { y: stacked ? 0.5 : tall * 0.45, wide: Math.max(wide, (stacked ? 5.4 : tall + 2) * W / viewH) });
   }
-  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 const ITEMS = [[['Fountain', 'fountain'], ['Bench', 'bench'], ['Lamp post', 'lamp']], [['Clock', 'clock'], ['Board', 'board'], ['Luggage', 'luggage']], [['Walk: square', 'square'], ['Walk: platform', 'platform'], ['Show blocked', 'blocked']]];
 let buttons = [];

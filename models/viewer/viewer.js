@@ -4,6 +4,7 @@ import * as T from 'three';
 import { makeTraveller, SETS, SETS_2 } from './traveller/traveller.js';
 import { Runner } from './traveller/run.js';
 import { FONT_DATA } from './traveller/fonts.js';
+import { lobbyCamera } from './camera.js';
 import { makeTree, hides, prepare, TEXTURES, KINDS } from '../trees/trees.js';
 import IMG from './images.js';
 
@@ -102,27 +103,21 @@ function walk(now) {
 }
 
 const camera = new T.PerspectiveCamera(30, 0.5, 0.5, 120);
-let show = location.hash.slice(1) || 'all', yaw = 0.4, blocked = false, swing = 0;
+let show = location.hash.slice(1) || 'all', yaw = 0.4, blocked = false;
 const VIEWS = [...KINDS, 'place', 'all']; if (!VIEWS.includes(show)) show = 'all';
 const own = KINDS.map((n) => { const r = trees[n].solid.r, q = new T.Mesh(new T.RingGeometry(r, r + 0.06, 40), new T.MeshBasicMaterial({ color: '#CF4630' })); q.rotation.x = -Math.PI / 2; q.position.y = 0.02; q.visible = false; trees[n].group.add(q); return q; });
 function aim() {
-  camera.aspect = W / viewH;
-  if (show === 'place') {                // the view of the traveller test with sixty
-    camera.fov = (2 * Math.atan(Math.tan((22 * Math.PI) / 180) * viewH / H) * 180) / Math.PI; const d = 3.1 / (Math.tan((22 * Math.PI) / 180) * (W / H));
-    const a = swing; camera.position.set(Math.sin(a) * d * 0.85, d * 0.55, Math.cos(a) * d * 0.85); camera.lookAt(0, -0.6, 0);
-  } else if (show === 'all') {           // two of each, side by side
-    camera.fov = 30; const tan = Math.tan((15 * Math.PI) / 180), d = 6.6 / camera.aspect / (2 * tan);
-    camera.position.set(0, 0.6 + d * 0.55, d * 0.84); camera.lookAt(0, 0.6, 0);
+  if (show === 'place') lobbyCamera(camera, W / viewH);
+  else if (show === 'all') {             // two of each, side by side
+    lobbyCamera(camera, W / viewH, { y: 0.6, z: 0.3 });
     KINDS.forEach((n, i) => { trees[n].group.visible = true; trees[n].group.position.set(i % 2 ? 1.5 : -1.5, 0, -4.1 + (i >> 1) * 4.0); });
     friend.position.set(0, 0, 4.6);
   } else {
     for (const n of KINDS) trees[n].group.position.set(0, 0, 0);
-    camera.fov = 30; const t = trees[show], tan = Math.tan((15 * Math.PI) / 180), span = Math.max((t.width + 1.9) / camera.aspect, t.height + 2.4), d = span / (2 * tan);
-    camera.position.set(0, t.height * 0.47 + d * 0.42, d * 0.91); camera.lookAt(0, t.height * 0.47, 0);
+    const t = trees[show]; lobbyCamera(camera, W / viewH, { y: t.height * 0.47, wide: Math.max(t.width + 1.9, (t.height + 2.4) * W / viewH) });
     for (const n of KINDS) trees[n].group.visible = n === show;
     friend.position.set(-t.width / 2 - 0.24, 0, 0.3);
   }
-  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 
 // ---------------------------------------------------------------- the game font and plain buttons
@@ -173,7 +168,7 @@ function resize() {
 addEventListener('resize', resize);
 let drag = null; const at = (e) => { const r = screen.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
 screen.addEventListener('pointerdown', (e) => { drag = { p: at(e), last: e.clientX, moved: 0 }; try { screen.setPointerCapture(e.pointerId); } catch { /* already over */ } });
-screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); if (show === 'place') { swing = Math.max(-0.5, Math.min(0.5, swing - d * 0.004)); aim(); } else yaw += d * 0.011; });
+screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); if (show !== 'place') yaw += d * 0.011; });
 screen.addEventListener('pointerup', () => { if (drag && drag.moved < 6 && show === 'place' && drag.p[1] < viewH) walkTo(...drag.p); else if (drag && drag.moved < 6) for (const b of buttons) if (drag.p[0] >= b.x && drag.p[0] < b.x + b.w && drag.p[1] >= b.y && drag.p[1] < b.y + b.h) press(b.id); drag = null; });
 screen.addEventListener('pointercancel', () => { drag = null; });
 addEventListener('keydown', (e) => { const i = '123456789'.indexOf(e.key); if (i >= 0) press(ITEMS.flat()[i][1]); if (e.key === 'ArrowLeft') yaw -= 0.15; if (e.key === 'ArrowRight') yaw += 0.15; });
