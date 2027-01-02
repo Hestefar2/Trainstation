@@ -286,20 +286,22 @@ how to run them.
 - A new move: run the check of the moves on it, standing and mirrored, and the check of the moves while he
   walks and runs if it is a move for his arms or his head.
 
-## The ticket inspector's idle and walk
+## The ticket inspector's idle
 
-`inspector-anim.js` holds the ticket inspector's two animations, an idle and a walk, and he has no others (his Form,
-rules N1 to N4). The inspector himself (`../inspector/inspector.js`, `form.js`) is made by the character forms chat.
+`inspector-anim.js` holds the ticket inspector's idle (his Form, rules N1 and N2). His walk is made later. The
+inspector himself (`../inspector/inspector.js`, `form.js`) is made by the character forms chat.
 
 ```js
 const him = makeInspector();
-const walker = new InspectorWalker(him);
-walker.goTo(x, z);        // he walks there and stands idle again
-walker.update(dt);        // every frame
-walker.setMood('stern');  // his brows. Use this in place of him.setMood
+const idle = new InspectorIdle(him);
+idle.update(dt);          // every frame
+idle.setMood('stern');    // his brows. Use this in place of him.setMood
+idle.play('punch');       // one of his small acts now: look, punch, toes, hip, tickets. Left alone he picks them himself
+idle.acts = false;        // only stand and breathe
 ```
 
-He has no skeleton, so the file turns his pivots: neck, brows, tie, loose tickets and the two legs. His arms do not
-move. His speed is not set: it is read off the foot he stands on, so a foot on the ground does not slide. With
-`INSPECTOR.swing` 0.3 and `INSPECTOR.steps` 1.7 he walks at about 0.63 metres a second. `inspector-walk.html` shows
-both, with nothing to press, and `checks/inspector.html` is the page the checks load.
+He has no skeleton, so the file turns his joints. It is layers that add up: he breathes and his weight drifts from
+foot to foot, he does one small act at a time with a pause between, the tie and the loose tickets hang and come
+after him in two pieces each, he blinks, and at the end he is moved so his toes stay where they were on the floor.
+`inspector-idle.html` shows it from 25 degrees above with nothing to press, and `checks/inspector.html` is the page
+the checks load.
