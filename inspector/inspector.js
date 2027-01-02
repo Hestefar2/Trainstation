@@ -1,17 +1,18 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 3 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 10 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
-// This is the model only, standing in the pose the Form gives him. He has no skeleton yet. His head, his two
-// brows and his two arms are separate pieces, so they can be moved later, and the brows already show his moods (H5).
+// This is the model only, standing in the pose the Form gives him. He has no skeleton yet. The pieces that move
+// (N4) are separate: his head, his two brows, the blade of his tie, the loose end of the roll, his two arms and
+// his two legs. The brows already show his moods (H5).
 //
 // HOW THE PLANES ARE USED. The first try was stacked level outlines: every edge level or upright, every limb a
-// box. This one is built the way a drawing is: from the line he stands along, which leans, and from shapes that
+// box. This one is built the way a drawing is: from tipped outlines and from shapes that
 // flare and end in points.
 //   - No outline is level. Every outline round his trunk is tipped, so an edge runs at a slant.
 //   - Limbs are diamonds in cross-section, not boxes, and they taper and flare: a sleeve widens to the cuff.
 //   - What sticks out of his outline is a shard: one or two planes that end in a point (brows, whiskers, hair,
 //     the collar, the tails of the vest, the peak of the cap, the toes).
-//   - He is not the same on both sides: he leans, his head is tilted, and each arm does its own thing.
+//   - He is not the same on both sides: his head is tilted, each arm does its own thing, and the roll hangs at one hip.
 //   - Roundness is painted, not built: the shading of a fold or of the chest is in the texture.
 // He faces +z, his left is +x, and he is written in metres.
 import * as T from '../traveller/vendor/three.module.js';
@@ -92,8 +93,12 @@ class Mesh {
 }
 
 // ---------------------------------------------------------------- B2, B3: the trunk
-// He stands along a line that leans: hips a little back, chest forward, head furthest forward. So each outline
-// round him sits further forward than the one below it, and each is tipped: the front of it is lower than the back.
+// B2: he stands upright. He was first written along a line that leaned forward: hips back, chest forward, head
+// furthest forward. Draft 10 of the Form stands him up. Every point above his hips is brought back, the more the
+// higher it is, so his chest and his head come over his feet. His chest is still the front of him.
+const STAND = { from: 0.82, back: 0.183 };
+export const stand = (p) => [p[0], p[1], p[2] - STAND.back * Math.max(0, p[1] - STAND.from)];
+// P1: each outline round him is tipped: the front of it is lower than the back.
 // Eight corners round him: side, front and front-centre, and the same behind.
 //   y: the height at the sides.  z: how far forward the outline is.  tip: how much lower the front is than the back.
 function ring(y, z, tip, sx, fx, fz, cz, bx, bz, bcz) {
@@ -130,10 +135,14 @@ function buildBody(m) {
   const seat = [[[-0.14, 0.88, 0.09], [0.14, 0.88, 0.09], [0.14, 0.9, -0.12], [-0.14, 0.9, -0.12]], [[-0.18, 0.56, 0.09], [0.18, 0.56, 0.09], [0.18, 0.6, -0.13], [-0.18, 0.6, -0.13]]];
   m.skin({ loops: seat, rect: R.charcoal });
   m.face(seat[1], R.charcoal);
-  // B4: short legs that stand apart and widen down to the shoe, feet turned out
-  for (const s of [1, -1]) {
+}
+// B4: short legs that stand apart and widen down to the shoe, feet turned out. Each leg is its own piece and
+// turns about its hip (N4), so he can walk.
+export const HIP = [0.095, 0.62, -0.02];
+function buildLeg(m, s) {
+  {
     const out = [Math.sin(0.42) * s, 0, Math.cos(0.42)];                    // the way this foot points
-    m.limb([{ c: [0.095 * s, 0.62, -0.02], a: 0.085, b: 0.1 }, { c: [0.125 * s, 0.38, -0.01], a: 0.048, b: 0.058 }, { c: [0.16 * s, 0.1, 0.0], a: 0.085, b: 0.095 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
+    m.limb([{ c: [HIP[0] * s, HIP[1], HIP[2]], a: 0.085, b: 0.1 }, { c: [0.125 * s, 0.38, -0.01], a: 0.048, b: 0.058 }, { c: [0.16 * s, 0.1, 0.0], a: 0.085, b: 0.095 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
     // the shoe: long, with the toe coming up to a point
     const heel = [0.16 * s, 0.0, 0.0], side = unit(cross([0, 1, 0], out));
     const at = (along, across, up) => add(add(add(heel, mul(out, along)), mul(side, across)), [0, up, 0]);
@@ -475,8 +484,8 @@ function assets() {
   const gmap = new T.CanvasTexture(gc); gmap.colorSpace = T.SRGBColorSpace; gmap.magFilter = gmap.minFilter = T.NearestFilter; gmap.generateMipmaps = false;
   const cut = new T.MeshLambertMaterial({ map: gmap, flatShading: true, side: T.DoubleSide, alphaTest: 0.5 });   // pixels are there or not there
   const shadow = new T.MeshBasicMaterial({ map: gmap, color: 0x2E1C14, side: T.DoubleSide, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false });
-  const part = (build) => { const m = new Mesh(); build(m); return m.geometry(); };
-  shared = { canvas, material, cut, shadow, glasses: part(buildGlasses), glassBars: part(buildGlassBars), tie: part(buildTie), tieBlade: part(buildTieBlade), roll: part(buildRoll), strip: part(buildStrip), punch: part(buildPunch), body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
+  const part = (build, up = true) => { const m = new Mesh(); build(m); if (up) for (let i = 0; i < m.pos.length; i += 3) m.pos[i + 2] = stand([0, m.pos[i + 1], m.pos[i + 2]])[2]; return m.geometry(); };   // B2
+  shared = { canvas, material, cut, shadow, glasses: part(buildGlasses, false), glassBars: part(buildGlassBars, false), tie: part(buildTie), tieBlade: part(buildTieBlade), roll: part(buildRoll), strip: part(buildStrip), punch: part(buildPunch), body: part(buildBody), head: part(buildHead, false), legL: part((m) => buildLeg(m, 1)), legR: part((m) => buildLeg(m, -1)), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1), false), browR: part((m) => buildBrow(m, -1), false) };
   return shared;
 }
 
@@ -493,7 +502,7 @@ export function makeInspector() {
   // K8: the loose end of the roll hangs from the point where it leaves the roll, so it can swing
   const strip = new T.Group(); strip.position.set(...STRIP_ROOT); figure.add(strip);
   piece('strip', strip).position.set(-STRIP_ROOT[0], -STRIP_ROOT[1], -STRIP_ROOT[2]);
-  const neck = new T.Group(); neck.position.set(...NECK); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
+  const neck = new T.Group(); neck.position.set(...stand(NECK)); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
   piece('head', neck); piece('glassBars', neck);
   // H3: the glasses stand off his face, and their shadow lies on it, to the right and down
   const glasses = new T.Mesh(a.glasses, a.cut), shade = new T.Mesh(a.glasses, a.shadow);
@@ -501,8 +510,14 @@ export function makeInspector() {
   shade.position.set(0.6 * GL.off, -0.8 * GL.off, 0.006 - GL.off);
   neck.add(shade, glasses); parts.glasses = glasses;
   // C9: the blade of the tie hangs from a point under the knot, so it can be moved
-  const tie = new T.Group(); tie.position.set(...TIE_ROOT); figure.add(tie);
-  piece('tieBlade', tie).position.set(-TIE_ROOT[0], -TIE_ROOT[1], -TIE_ROOT[2]);
+  const tieAt = stand(TIE_ROOT), tie = new T.Group(); tie.position.set(...tieAt); figure.add(tie);
+  piece('tieBlade', tie).position.set(-tieAt[0], -tieAt[1], -tieAt[2]);
+  // N4: each leg turns about its hip
+  const legs = [['legL', 1], ['legR', -1]].map(([name, side]) => {
+    const hip = new T.Group(); hip.position.set(HIP[0] * side, HIP[1], HIP[2]); figure.add(hip);
+    piece(name, hip).position.set(-HIP[0] * side, -HIP[1], -HIP[2]);
+    return hip;
+  });
   const brows = [['browL', 1], ['browR', -1]].map(([name, side]) => {
     const pivot = new T.Group(); pivot.position.set(BROW_ROOT[0] * side, BROW_ROOT[1], BROW_ROOT[2]); neck.add(pivot);
     piece(name, pivot).position.set(-BROW_ROOT[0] * side, -BROW_ROOT[1], -BROW_ROOT[2]);
@@ -513,7 +528,7 @@ export function makeInspector() {
   const box = new T.Box3().setFromObject(figure, true);
   figure.scale.setScalar(HEIGHT / box.max.y);
   const self = {
-    group, figure, parts, tie, strip, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
+    group, figure, parts, neck, tie, strip, legs, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
     triangles: Object.values(parts).reduce((n, o) => n + o.geometry.attributes.position.count / 3, 0),
     // H5: the brows lift when he is pleased, lie as they are when he is neutral, and come down when he is stern
     setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
