@@ -271,9 +271,9 @@ function buildHead(m) {
 // the shadow falls to the right and down. Two side bars run back to his ears.
 // They are oversized: each lens is half his face across. They have a small picture of their own, GLASS_W x GLASS_H,
 // drawn at the same pixel size as the face, so the pixels of the rims and of his eyes match.
-const GLASS_W = 56, GLASS_H = 24, LENS = 11.6, LENS_X = 14.5;   // in pixels: the picture, the radius of a lens, and how far its middle is from the nose
+const GLASS_W = 50, GLASS_H = 24, LENS = 11.6, LENS_X = 12.5;   // in pixels: the picture, the radius of a lens, and how far its middle is from the nose
 const MX = (2 * FACE_X) / R.face[2], MY = (FACE_Y1 - FACE_Y0) / R.face[3];   // metres to a face pixel
-const GL = { off: 0.03, face: 0.214, eye: 0.35, hw: GLASS_W * MX / 2, hh: GLASS_H * MY / 2 };
+const GL = { off: 0.05, face: 0.214, eye: 0.373, hw: GLASS_W * MX / 2, hh: GLASS_H * MY / 2 };
 const glassPx = (p) => [((p[0] + GL.hw) / (2 * GL.hw)) * ATLAS, ((GL.eye + GL.hh - p[1]) / (2 * GL.hh)) * ATLAS];
 function buildGlasses(m) {
   const z = GL.face + GL.off, y0 = GL.eye - GL.hh, y1 = GL.eye + GL.hh;
@@ -281,7 +281,7 @@ function buildGlasses(m) {
 }
 function buildGlassBars(m) {
   const z = GL.face + GL.off;
-  for (const s of [1, -1]) m.face([[(GL.hw - 0.02) * s, 0.375, z], [(GL.hw - 0.02) * s, 0.345, z], [0.43 * s, 0.375, -0.02], [0.43 * s, 0.4, -0.02]], R.horn);
+  for (const s of [1, -1]) m.face([[0.375 * s, 0.395, z], [0.375 * s, 0.355, z], [0.42 * s, 0.39, -0.02]], R.horn);
 }
 
 // ---------------------------------------------------------------- H5: the brows
@@ -289,9 +289,11 @@ function buildGlassBars(m) {
 // about its inner end, so they can lift and drop.
 export const BROW_ROOT = [0.1, 0.55, 0.215];
 function buildBrow(m, s) {
+  // It begins in the narrow gap between the top of his glasses and the peak of the cap, and touches neither:
+  // it stays under the band of the cap and behind the glasses until it is out past the side of his face.
   const q = (x, y, z) => [x * s, y, z];
-  m.face([q(0.06, 0.57, 0.225), q(0.3, 0.6, 0.23), q(0.62, 0.8, 0.06)], R.steam);
-  m.face([q(0.06, 0.57, 0.225), q(0.62, 0.8, 0.06), q(0.33, 0.545, 0.19), q(0.1, 0.528, 0.222)], R.steamShade);
+  m.face([q(0.06, 0.553, 0.226), q(0.3, 0.572, 0.236), q(0.62, 0.8, 0.06)], R.steam);
+  m.face([q(0.06, 0.553, 0.226), q(0.62, 0.8, 0.06), q(0.34, 0.548, 0.19), q(0.1, 0.542, 0.224)], R.steamShade);
 }
 
 // ---------------------------------------------------------------- painting
@@ -369,7 +371,7 @@ function paint(g) {
   fill(g, R.face, C.skin);
   px(g, fx, fy, fw, 3, shade(C.skin, 0.84));                                        // the shade of the peak
   for (const s of [1, -1]) {
-    const ex = Math.round(fm + s * 11.5 - 0.5), ey = fy + 16;
+    const ex = Math.round(fm + s * 10.5 - 0.5), ey = fy + 16;
     px(g, ex - 4, ey - 2, 9, 2, LID); px(g, ex - 4, ey, 9, 1, LINE);               // the lid and its edge
     px(g, ex - 3, ey + 1, 7, 3, '#f6f8f4'); px(g, ex - 2, ey + 4, 5, 1, '#f6f8f4'); // the white of the eye
     px(g, ex - s * 1 - 1, ey + 1, 3, 3, C.black);                                  // the pupil
