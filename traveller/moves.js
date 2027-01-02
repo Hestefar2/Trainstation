@@ -1238,6 +1238,8 @@ const backwards = (keys) => { const end = keys[keys.length - 1][0], swap = { in:
 
 // poses that several moves use
 const onHips = { '': [0.25, 0.86, 0], e: [1, 0, -0.8], g: [-0.05, -1, 0.2], p: [-1, 0, 0] };              // hands on his hips
+// the two hands together, fingers up: the wrists stay a cuff's width apart and the fingers lean in until their tips meet
+const steeple = { e: [0.8, -1, 0], g: [-0.31, 0.83, 0.48], p: [-1, 0, 0] };
 const armsUp = { '': [0.42, 1.44, 0.05], e: [1, -0.2, -0.2] };                                           // both arms up in a V, clear of any hat
 const holdBox = { '': [0.17, 0.94, 0.27], e: [0.5, -0.6, -1], g: [0, 0.1, 1], p: [-1, 0, 0] };           // holding a box in front of him
 const pushing = { '': [0.15, 1.06, 0.37], e: [0.6, -1, -0.3], g: [0, 1, 0.25], p: [0, -0.2, 1] };         // both palms against something in front
@@ -1516,9 +1518,9 @@ const WRITTEN = {
     [1.7, {}],
   ] },
   plead: { group: 'Feelings', in: 0.3, loop: [0, 0.6], keys: [
-    [0.0, { ...two({ '': [0.024, 1.18, 0.27], e: [0.8, -1, 0], g: [0, 0.9, 0.5], p: [-1, 0, 0] }), hip: [0, -0.1, 0], lean: 0.1, nod: -0.25 }],
-    [0.3, { ...two({ '': [0.024, 1.22, 0.27], e: [0.8, -1, 0], g: [0, 0.9, 0.5], p: [-1, 0, 0] }), hip: [0, -0.06, 0], lean: 0.1, nod: -0.25 }],
-    [0.6, { ...two({ '': [0.024, 1.18, 0.27], e: [0.8, -1, 0], g: [0, 0.9, 0.5], p: [-1, 0, 0] }), hip: [0, -0.1, 0], lean: 0.1, nod: -0.25 }],
+    [0.0, { ...two({ '': [0.05, 1.18, 0.27], ...steeple }), hip: [0, -0.1, 0], lean: 0.1, nod: -0.25 }],
+    [0.3, { ...two({ '': [0.05, 1.22, 0.27], ...steeple }), hip: [0, -0.06, 0], lean: 0.1, nod: -0.25 }],
+    [0.6, { ...two({ '': [0.05, 1.18, 0.27], ...steeple }), hip: [0, -0.1, 0], lean: 0.1, nod: -0.25 }],
   ], out: 0.3 },
   fear: { group: 'Feelings', in: 0.2, loop: [0, 0.24], keys: [
     [0.0, { lean: -0.14, bend: -0.05, hip: [0.012, -0.06, -0.03], nod: 0.05, ...two({ '': [0.17, 1.2, 0.24], e: [0.8, -1, -0.2], g: [0, 1, 0.2], p: [0, -0.2, 1] }) }],
