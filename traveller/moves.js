@@ -373,7 +373,7 @@ const ABOVE_FROM = 0.6;                                    // the point above th
 const ALONG = 0.02, SPARE = 0.004;
 const PALM_BOX = [0.024, 0.02, 0.046], TIP_BOX = [0.017, 0.012, 0.034];   // the mitten is thin through the palm and wide across it, and its fingertips are 14.4 cm from the wrist
 const PIECES = [
-  { bone: 'hips', of: 'hips' }, { bone: 'spine', of: 'spine' }, { bone: 'chest', of: 'chest' }, { bone: 'head', of: 'head' },
+  { bone: 'hips', of: 'hips' }, { bone: 'spine', of: 'spine' }, { bone: 'chest', of: 'chest' }, { bone: 'head', of: 'head', corners: true },
   { bone: 'legL', of: 'legL' }, { bone: 'legR', of: 'legR' }, { bone: 'shinL', of: 'shinL' }, { bone: 'shinR', of: 'shinR' },
 ];
 const CLOTH_BONES = ['clothFL', 'clothBL', 'clothFR', 'clothBR'];
@@ -438,7 +438,8 @@ function shellOf(t) {
       }
     }
     for (let k = 0; k < n; k++) { let j = 0; while (j < CORNERS.length - 1 && worst[j][k] > 1.03) j++; e[k] = CORNERS[j]; }
-    slices[group] = { lo, n, cx, cz, a, b, e };
+    let far = 0; for (let k = 0; k < n; k++) far = Math.max(far, Math.hypot(Math.abs(cx[k]) + a[k], Math.abs(cz[k]) + b[k]));
+    slices[group] = { lo, n, cx, cz, a, b, e, far };   // (far: the furthest any of it is from the line up through its joint; for the legs, from their own middle)
   }
   const shell = { pieces: PIECES.map((p) => ({ ...p, joint: JOINT[p.bone], slices: slices[p.of] || null, r: {} })).filter((p) => p.slices), cloth: null };
   // The cloth: the corners of every triangle that has a corner on a cloth bone, one garment at a time (a coat over
@@ -837,8 +838,9 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun, shell) {
   bendArm(s, far); turnHand(P, o, s);
   if (shell) {
     let poled = false;                                      // is the elbow pointing where it was pushed to, not where the pose says?
+    let again = false;
     for (let pass = 0; pass < 3; pass++) {
-      let again = false;
+      again = false;
       // first the wrist and the hand
       AT_WRIST.copy(D).multiplyScalar(far).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(far);
       if (keepWristOut(shell, shoulder)) {
@@ -859,6 +861,10 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun, shell) {
         bendArm(s, far); turnHand(P, o, s); poled = true; again = true;
       }
       if (!again) break;
+    }
+    if (again) {                                            // still not settled: the hand has the last word (a hand inside him shows most)
+      AT_WRIST.copy(D).multiplyScalar(far).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(far);
+      if (keepWristOut(shell, shoulder)) { far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, poled); bendArm(s, far); turnHand(P, o, s); }
     }
   }
   STRAIGHT = STIFF = 0;
@@ -968,12 +974,31 @@ function outOf(shell, X, name, turn, cloth = true) {
   for (const piece of shell.pieces) {
     const r = piece.r[name];
     if (r > 0 && pushOut(piece, FRAMES[piece.bone], X, turn, box, r)) moved = true;
+    if (r > 0 && piece.corners && cornersOut(piece, FRAMES[piece.bone], X, turn, box, r)) moved = true;
   }
   if (cloth && shell.cloth && shell.cloth.r[name] > 0 && clothOut(shell.cloth, X, turn, box, shell.cloth.r[name])) moved = true;
   // (how far the box reaches down: its three lines, as far as each points up or down)
   const x = turn.x, y = turn.y, z = turn.z, w = turn.w;
   const low = FLOOR + box[0] * Math.abs(2 * (x * y + w * z)) + box[1] * Math.abs(1 - 2 * (x * x + z * z)) + box[2] * Math.abs(2 * (y * z - w * x));
   if (X.y < low) { X.y = low; moved = true; }
+  return moved;
+}
+// His head, with its hair or hat, is wider higher up than lower down, and a piece of arm that comes up beside it
+// on a slant can be outside it where its middle is and inside it with a corner. So against his head the corners
+// of the box are looked at too, each at its own height, and the box moves by what it takes to get a corner out.
+const EDGE_X = new Vector3(), EDGE_Y = new Vector3(), EDGE_Z = new Vector3(), ITS_CORNER = new Vector3(), CORNER_WAS = new Vector3(), NO_BOX = [0, 0, 0];
+function cornersOut(piece, frame, X, turn, box, r) {
+  const sl = piece.slices, J = piece.joint, reach = Math.hypot(box[0], box[1], box[2]) * r;
+  LOCAL.copy(X).sub(frame.at).applyQuaternion(Q3.copy(frame.q).conjugate());
+  const y = LOCAL.y + J[1] - sl.lo;                            // nowhere near it: a quick no
+  if (y <= -CAP - reach || y >= sl.n * SLICE + CAP + reach || Math.hypot(LOCAL.x + J[0], LOCAL.z + J[2]) >= sl.far + reach) return false;
+  EDGE_X.set(box[0] * r, 0, 0).applyQuaternion(turn); EDGE_Y.set(0, box[1] * r, 0).applyQuaternion(turn); EDGE_Z.set(0, 0, box[2] * r).applyQuaternion(turn);
+  let moved = false;
+  for (let c = 0; c < 8; c++) {
+    ITS_CORNER.copy(X).addScaledVector(EDGE_X, c & 1 ? 1 : -1).addScaledVector(EDGE_Y, c & 2 ? 1 : -1).addScaledVector(EDGE_Z, c & 4 ? 1 : -1);
+    CORNER_WAS.copy(ITS_CORNER);
+    if (pushOut(piece, frame, ITS_CORNER, turn, NO_BOX, 1)) { X.add(ITS_CORNER).sub(CORNER_WAS); moved = true; }
+  }
   return moved;
 }
 // Is the point deep inside a piece of him, or deep under the floor?
@@ -1086,11 +1111,19 @@ function give(bone, q, share, fromRun) {
 // One arm of a move: first it dangles (by `dangle`), then the move's own pose for it goes on top (by `share`).
 // Says whether it has posed the arm at all.
 function placeArm(P, o, s, shoulder, upper, fore, hand, share, dangle, walking, shell) {
-  let based = walking;                                      // is there a pose on the bones to go on from? (The walk has just put one there.)
-  if (dangle > 0 && share < 1) { poseArm(DANGLING, o, s, shoulder, upper, fore, hand, dangle, based, shell); based = true; }
-  if (share > 1e-4) poseArm(P, o, s, shoulder, upper, fore, hand, share, based, shell);
-  return share > 1e-4 || dangle > 0;
+  // (walking: there is a pose on the bones to go on from. The walk has just put one there.)
+  if (dangle > 0 && share < 1) {
+    // While the move has his body, an arm that it only partly has is one arm, part of the way from hanging to
+    // where the pose puts it. It is worked out once, so it is kept out of him as a whole: two arms worked out
+    // apart and then mixed can meet inside him.
+    for (let i = 0; i < ARM.length; i++) MIXED[o + i] = DANGLING[o + i] + (P[o + i] - DANGLING[o + i]) * share;
+    poseArm(MIXED, o, s, shoulder, upper, fore, hand, 1 - (1 - dangle) * (1 - share), walking, shell);
+    return true;
+  }
+  if (share > 1e-4) poseArm(P, o, s, shoulder, upper, fore, hand, share, walking, shell);
+  return share > 1e-4;
 }
+const MIXED = new Float32Array(N);
 
 const BODY_BONES = ['hips', 'spine', 'chest', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR', 'clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const KEPT = BODY_BONES.map(() => new Quaternion()), KEPT_AT = new Vector3();
