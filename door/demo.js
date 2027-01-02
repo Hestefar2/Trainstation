@@ -97,7 +97,6 @@ lights(inside.scene);
 
 const moves = doors.map((door) => new DoorTransition({ renderer, door, outside, inside }));
 let active = moves[0], heading = null, slow = false;
-const DASH = 2.5;                                          // on his way to a door he is this many times as quick
 
 // ---------------------------------------------------------------- exact pixels
 // One game pixel is a whole block of real pixels: 3 x 3 on most phones. Nothing is stretched or smoothed.
@@ -133,9 +132,9 @@ canvas.addEventListener('pointerdown', (e) => {
     const d = doors[i], p = d.group.position;
     const a = v.set(p.x - 1.0, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 1.0, 2.6, p.z).project(outside.camera);
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
-      // the door sets off at the tap, and he dashes for the doorway
+      // the door sets off at the tap, he dashes for the doorway, and a gust of wind is left where he stood
       gust.play(runner.x, runner.z, p.x - runner.x, p.z - 0.4 - runner.z, outside.camera);
-      heading = i; runner.goTo(p.x, p.z - 0.4); active = moves[i]; active.enter(); return;
+      heading = i; runner.dashTo(p.x, p.z - 0.4); active = moves[i]; active.enter(); return;
     }
   }
   ray.setFromCamera(ndc, outside.camera);
@@ -156,7 +155,7 @@ document.getElementById('slow').addEventListener('click', (e) => { slow = !slow;
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * (slow ? 0.15 : 1); last = now;
-  runner.update(dt * (heading !== null ? DASH : 1));
+  runner.update(dt);
   if (heading !== null) {
     // he goes out of sight as he runs in through the doorway, or when the room has covered everything
     const p = doors[heading].group.position;

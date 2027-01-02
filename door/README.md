@@ -84,8 +84,9 @@ out when it is over.
   the first move.
 - Nothing is made new from one frame to the next while the move plays.
 
-In the test page the move starts at the tap on the door, and the figure dashes for the doorway at two and a
-half times his running speed while the door is already on its way.
+In the test page the move starts at the tap on the door. The figure dashes for the doorway while the door is
+already on its way (`runner.dashTo` in `traveller/run.js`, 10 metres a second), and a gust of wind is left at
+the spot he set off from (`sprites/gust/`, one of two kinds at random).
 
 ### How the room gets into the doorway
 
