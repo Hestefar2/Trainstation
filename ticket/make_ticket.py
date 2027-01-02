@@ -54,9 +54,12 @@ def ticket(W, H, level, number='391'):
         t = text35('EAST', INK); im.alpha_composite(t, (a + 1 + (bw - t.width + 1) // 2, (H - 5) // 2))
     else:
         lw, gap, st = (7, 2, 2) if H < 40 else (round(14 * z), round(4 * z), round(4 * z))
-        lh = 10 if H < 40 else round((18 if level >= 4 else 24) * z)
-        x = a + 1 + (bw - (4 * lw + 3 * gap)) // 2; y = (H - lh) // 2 - (round(5 * z) if level >= 4 else 0)
+        lh = 9 if H < 40 else round(18 * z)
+        x = a + 1 + (bw - (4 * lw + 3 * gap)) // 2; y = (H - lh) // 2 - (round(5 * z) if H >= 40 else 2)
         for i, ch in enumerate('EAST'): im.alpha_composite(big(ch, lw, lh, st), (x + i * (lw + gap), y))
+        if level == 3:                                                            # half size: the rule stays, ADMIT ONE is a broken line
+            wd = 4 * lw + 3 * gap; d.rectangle([x, y + lh + 1, x + wd - 1, y + lh + 1], fill=INK)
+            for i in range(x + (wd - 17) // 2, x + (wd - 17) // 2 + 17, 3): d.rectangle([i, y + lh + 3, i + 1, y + lh + 4], fill=INK)
         if level >= 4:                                                            # F4: the small print
             d.rectangle([x, y + lh + 3 * zi, x + 4 * lw + 3 * gap - 1, y + lh + 4 * zi - 1], fill=INK)
             t = text35('ADMIT ONE', INK, zi); im.alpha_composite(t, (x + (4 * lw + 3 * gap - t.width) // 2, y + lh + 6 * zi))
@@ -64,6 +67,8 @@ def ticket(W, H, level, number='391'):
     if level >= 3:
         t = text35(number, RED, 2 * zi if H >= 40 else 1); low = (H - 1) / 2 + rad
         im.alpha_composite(t, ((stub - t.width) // 2 + 1, round(low + (H - low - t.height) / 2)))
+        if level == 3:
+            for i in range((stub - 8) // 2 + 1, (stub - 8) // 2 + 9, 3): d.rectangle([i, 3, i + 1, 4], fill=INK)   # SEAT as a broken line
         if level >= 4:
             t = text35('SEAT', INK, zi); im.alpha_composite(t, ((stub - t.width) // 2 + 1, round(((H - 1) / 2 - rad - t.height) / 2) + 1))
     elif level == 2: d.rectangle([2, H - 4, stub - 2, H - 3], fill=RED)

@@ -1,4 +1,4 @@
-"""One picture of every current particular of the ticket to the east (Form draft 6), at iPhone 15 size."""
+"""One picture of every current particular of the ticket to the east (Form draft 7), at iPhone 15 size."""
 import sys
 from PIL import Image, ImageDraw, ImageFont
 from make_ticket import ticket, INK
@@ -8,14 +8,14 @@ for y in range(0, GH, 36):
     for x in range(0, GW, 36):
         if (x // 36 + y // 36) % 2: d.rectangle([x, y, x + 35, y + 35], fill='#C2B499')
 f = ImageFont.truetype(sys.argv[2], 13); fb = ImageFont.truetype(sys.argv[2], 14)
-d.text((12, 8), 'The ticket to the east: the particulars of Form draft 6', fill=INK, font=fb)
+d.text((12, 8), 'The ticket to the east: the particulars of Form draft 7', fill=INK, font=fb)
 d.text((12, 26), 'iPhone 15: 393 x 852 game pixels, each 3 x 3 real pixels', fill=INK, font=f)
 def put(im, x, y):
     sh = Image.new('RGBA', im.size, (0x2E, 0x1C, 0x14, 0)); sh.putalpha(im.getchannel('A').point(lambda v: 77 if v else 0))
     g.alpha_composite(sh, (x + 1, y + 2)); g.alpha_composite(im, (x, y))
 y = 52
-for im, label in [(ticket(350, 140, 4), '1. Full format, 350 x 140: for the end of the game'), (ticket(240, 96, 4, '118'), '2. Full format, 240 x 96: the format rules come from it'),
-                  (ticket(120, 48, 4, '207'), '3. Full format, 120 x 48: the smallest with every rule'), (ticket(60, 24, 3, '054'), '4. 60 x 24: no small print, no SEAT')]:
+for im, label in [(ticket(360, 144, 4), '1. The format at 3 times: 360 x 144, for the end'), (ticket(240, 96, 4, '118'), '2. The format at 2 times: 240 x 96, the model'),
+                  (ticket(120, 48, 4, '207'), '3. The format at 1 time: 120 x 48'), (ticket(60, 24, 3, '054'), '4. The format at half size: 60 x 24, small print as lines')]:
     put(im, (GW - im.width) // 2, y); y += im.height + 6; d.text((12, y), label, fill=INK, font=f); y += 26
 put(ticket(10, 4, 1), 20, y + 4); d.text((40, y), '5. In a hand, 10 x 4: the outline and a dark bar', fill=INK, font=f); y += 30
 d.text((12, y), '6. The item icon, by the icon chat: 23, 25 and 27 squares', fill=INK, font=f); y += 22
