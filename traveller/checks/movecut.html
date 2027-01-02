@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><body><script type="module">
+// Plays every move on every outfit given, and looks for: two surfaces of different colour areas cutting through each
+// other (that do not when he stands), anything under the floor, a foot that should be on the floor and is not,
+// a joint that jumps from one frame to the next, and whether he ends standing exactly as built.
+import { Runner } from '../run.js';
+import { Mover, MOVES } from '../moves.js';
+import { make, skinned, crossings } from './cross.js';
+const q = new URLSearchParams(location.search);
+const outfits = JSON.parse(q.get('o')), names = q.get('moves') ? q.get('moves').split(',') : Object.keys(MOVES), every = +(q.get('every') || 3), mirror = q.get('mirror') === '1';
+const JOINTS = ['handL', 'handR', 'foreL', 'foreR', 'footL', 'footR', 'head', 'shinL', 'shinR'];
+const out = [];
+for (const o of outfits) {
+  const model = make(o), t = model.t, vertPiece = model.vertLabel;
+  const rest = crossings(model, skinned(t));
+  const res = {};
+  for (const name of names) {
+    const m = MOVES[name], rn = new Runner(t), mv = new Mover(t, rn), r = { cross: {}, floor: 0, floorAt: null, float: 0, floatAt: 0, jump: 0, jumpAt: null, end: true };
+    mv.play(name, { mirror });
+    const loops = m.loop && m.loop[1] > m.loop[0] ? 2 * (m.loop[1] - m.loop[0]) : m.loop ? 0.3 : 0;      // go round twice (or wait a moment), then let go
+    let time = 0, frame = 0, released = false; const prev = {};
+    while (!mv.still && time < 30) {
+      if (!released && time >= (m.loop ? m.loop[1] : 0) + loops) { mv.release(); released = true; }
+      rn.update(1 / 60); mv.update(1 / 60); time += 1 / 60; frame++;
+      t.group.updateMatrixWorld(true);
+      for (const j of JOINTS) {
+        const e = t.bones[j].matrixWorld.elements, p = [e[12], e[13], e[14]];
+        if (prev[j]) { const d = Math.hypot(p[0] - prev[j][0], p[1] - prev[j][1], p[2] - prev[j][2]); if (d > r.jump) { r.jump = d; r.jumpAt = j + ' at ' + time.toFixed(2); } }
+        prev[j] = p;
+      }
+      if (frame % every) continue;
+      const P = skinned(t);
+      for (let i = 0; i < P.length; i++) if (P[i][1] < -r.floor - 0.004) { r.floor = -P[i][1]; r.floorAt = vertPiece[i] + ' at ' + time.toFixed(2); }
+      for (const [k, f] of Object.entries(crossings(model, P))) { const c = r.cross[k] || (r.cross[k] = { poses: 0, most: 0, at: 0, pt: null }); c.poses++; if (f.count > c.most) { c.most = f.count; c.at = +time.toFixed(2); c.pt = f.pt; } }
+    }
+    // standing exactly as built?
+    const TINY = 1e-6;   // (the Runner's own standing pose is as built only to about 1e-8)
+    for (const [k, b] of Object.entries(t.bones)) { const qq = b.quaternion; if (Math.abs(qq.x) > TINY || Math.abs(qq.y) > TINY || Math.abs(qq.z) > TINY || Math.abs(qq.w - 1) > TINY) r.end = false; }
+    if (Math.abs(t.bones.hips.position.x) > TINY || Math.abs(t.bones.hips.position.y - 0.66) > TINY || Math.abs(t.bones.hips.position.z) > TINY) r.end = false;
+    for (const [k, x] of [['clothFL', 0.075], ['clothBL', 0.075], ['clothFR', -0.075], ['clothBR', -0.075]]) { const p = t.bones[k].position; if (Math.abs(p.x - x) > TINY || Math.abs(p.y) > TINY || Math.abs(p.z) > TINY) r.end = false; }
+    if (time >= 30) r.end = 'never ended';
+    res[name] = r;
+  }
+  out.push({ o, rest: Object.keys(rest), res, left: model.left || {} });
+}
+window.result = out;
+</script></body></html>

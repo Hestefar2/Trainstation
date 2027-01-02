@@ -36,6 +36,8 @@
 //   wide     the furthest from the middle of him a foot may be put down, in metres.
 //   turnout  the furthest the knee may turn outwards with the foot, in radians.
 //   taut     true for cloth that is one piece across both legs (see the cloth bones below).
+//   room     with taut: how far a thigh can lean to the side inside the hem before the hem has to go with it, in metres.
+//   backIn   how far the cloth at the back may hang in under him when he leans forward, in radians. Left out: as far as it hangs.
 // A skirt takes lower knees. A narrow skirt also takes shorter steps, and keeps the knees together.
 
 import { Matrix4, Quaternion, Vector3 } from './vendor/three.module.js';
@@ -71,7 +73,7 @@ const RUN = {
   hipTurn: 0.16, shoulderTurn: 0.1, hipTilt: 0.06,
   armSwing: 0.65, armBack: 0.25,   // the upper arm swings this far each way, around a point a little behind straight down
   elbow: 1.5, elbowPump: 0.3,      // the elbow is bent about a right angle, more when the hand comes up in front
-  armIn: 0.08,                     // the upper arms are held this much in towards the body (radians)
+  armIn: 0.048,                    // the upper arm is held this much in towards the body when the hand is furthest forward, and not at all when it is furthest back (radians)
   // the foot on the ground: it lands on the heel with the toes up by `strike`, is flat after `strikeEnd` of the
   // footfall, and from `roll` of the footfall on the heel comes up, to `push` as it leaves (radians, shares)
   strike: 0.22, strikeEnd: 0.18, roll: 0.5, push: 0.8,
@@ -221,7 +223,8 @@ const swingPitch = (k, from, to, size, G) => from + (to - from) * smooth(k * 1.1
 // A foot as the pose wants it, seen from the traveller: where it is on the floor (x to his left, z in front),
 // which way it points (yaw), how high it is carried (lift), its tilt (pitch, and `used`: the tilt it ends up
 // with), and whether it is on the ground (down).
-const newFoot = () => ({ x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0 });
+// (most: the furthest from the middle of him its ankle may be, for clothes that hold the legs together.)
+const newFoot = () => ({ x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0, most: Infinity });
 const STEADY_L = newFoot(), STEADY_R = newFoot();
 
 // Where one foot is in the steady run, for its place `u` in the cycle (0 = it lands, GAIT.ground = it leaves
@@ -260,7 +263,11 @@ function ankleOf(f, pitch, out) {
   const c = Math.cos(pitch), s = Math.sin(pitch);
   const along = pitch >= 0 ? TOE - (TOE * c - SOLE * s) : -HEEL + (HEEL * c + SOLE * s);
   const up = pitch >= 0 ? SOLE * c + TOE * s : SOLE * c - HEEL * s;
-  return out.set(f.x + Math.sin(f.yaw) * along, f.lift + up, f.z + Math.cos(f.yaw) * along);
+  let x = f.x + Math.sin(f.yaw) * along;
+  // A foot that is turned out goes outwards as its heel comes up, and the whole leg leans out with it. In a narrow
+  // skirt there is no room for that: the ankle stays where the foot may be, and the toes slide in a little.
+  if (f.most < Infinity) x = clamp(x, -f.most, f.most);
+  return out.set(x, f.lift + up, f.z + Math.cos(f.yaw) * along);
 }
 // One leg, from the hip joint J to the ankle of foot `f`: which way the thigh and the shin point (THIGH_DIR,
 // SHIN_DIR) and the line the knee bends around (H). The knee is bent by what is left over of the leg's
@@ -274,8 +281,19 @@ function bendLeg(f, kneeYaw) {
   THIGH_DIR.copy(D).multiplyScalar(Math.cos(bend)).addScaledVector(E, Math.sin(bend));
   SHIN_DIR.copy(D).multiplyScalar(Math.cos(bend)).addScaledVector(E, -Math.sin(bend));
   V.copy(THIGH_DIR).applyQuaternion(FROM_HIPS);
+  KNEE.side = V.x;
   return Math.atan2(V.z, -V.y);
 }
+const HEM_AT = 0.27;        // how far down her thigh the hem of a narrow skirt is taken to be (the same in moves.js)
+const KNEE = { side: 0 };   // how far to his left of its hip joint the knee is, seen from the hips, for a thigh 1 long (from the last bendLeg)
+// A knee that is up in front of him stays on its own side of him: at least KNEE_LOW from the middle of his hips,
+// and KNEE_HIGH when the thigh is far up (KNEE_UP in front of where cloth hangs, and more). Going straight, also
+// when he sets off and stops, his knees are always further out than that, so this changes nothing there. In a
+// sharp turn a foot is carried close to the middle with the toes in, and the knee would come up across the
+// middle, under the other half of a skirt or of a coat.
+const KNEE_LOW = 0.038, KNEE_HIGH = 0.06, KNEE_UP = [0.35, 0.85], KNEE_FROM = 0.1, THIGH_LEN = LEG / 2;
+const kneeLeast = (up) => (KNEE_LOW + (KNEE_HIGH - KNEE_LOW) * smooth((up - KNEE_UP[0]) / (KNEE_UP[1] - KNEE_UP[0]))) * smooth(up / KNEE_FROM);
+const KNEE_TURN = 1.2;      // the most a knee is turned outwards for that (radians)
 // turn a bone so that it points along `down`, with its joint bending around `hinge`
 function aim(q, hinge, down) {
   Y.copy(down).negate(); Z.crossVectors(hinge, Y);
@@ -325,9 +343,11 @@ function reachFoot(f, s, hips, hipX, hipY, hipZ, stretch, pace) {
 // the leg, and gives back how far forward the thigh points, seen from the hips.
 // (Each bone's turn is worked out on the side, in OWN, and handed to the bone in one go. The 3D library keeps
 // every bone's turn in two forms, and works the second one out again each time the first is touched.)
-function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
+function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax, hang = null) {
   J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion).add(hips.position);
-  const kneeYaw = s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);            // the knee turns a little with the foot, and hardly inwards: the knees must not cross
+  // the knee turns a little with the foot, and hardly inwards: the knees must not cross
+  // (facing: in a move he may have spun round as a whole, see moves.js. Then his knees go round with him.)
+  const kneeYaw = f.facing ? f.facing + s * clamp(s * (f.yaw - f.facing) * 0.85, -0.15, gait.turnout) : s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);
   let thigh = bendLeg(f, kneeYaw);
   // A foot in the air is carried no higher than the thigh can come up (`thigh` in the gait). In the steady
   // run it never gets there. It matters in a sharp turn, where the foot can be in front of him and lifted.
@@ -335,6 +355,15 @@ function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
     let lo = 0, hi = f.lift;
     for (let i = 0; i < 8; i++) { f.lift = (lo + hi) / 2; if (bendLeg(f, kneeYaw) > thighMax) hi = f.lift; else lo = f.lift; }
     f.lift = lo; thigh = bendLeg(f, kneeYaw);
+  }
+  // (hang: the way cloth hangs from his hips, when the Runner poses him. A move poses its own knees.)
+  if (hang !== null && thigh > hang) {
+    const least = kneeLeast(thigh - hang);
+    if (HIP_X + s * KNEE.side * THIGH_LEN < least) {
+      let lo = 0, hi = KNEE_TURN;                         // the knee is turned outwards by as little as it takes
+      for (let i = 0; i < 8; i++) { const mid = (lo + hi) / 2; bendLeg(f, kneeYaw + s * mid); if (HIP_X + s * KNEE.side * THIGH_LEN < least) lo = mid; else hi = mid; }
+      thigh = bendLeg(f, kneeYaw + s * hi);
+    }
   }
   aim(LEG_Q, H, THIGH_DIR); aim(SHIN_Q, H, SHIN_DIR);
   // The ankle only bends so far. A foot in the air hangs from the shin with the toes down, it is not held
@@ -349,19 +378,28 @@ function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
   return thigh;
 }
 
+const ARM_CLEAR = 0.2;   // how much his arms go out from his body while they come up or go down (radians, at the very start: half way up it is a quarter of this)
+const FLAP_CLEAR = 0.12; // and how much more for a thigh on the same side that is up in front of him, for each radian it is up
 // One arm: it swings with the opposite leg, the elbow bent, the hand coming in towards the middle in front.
 // `forward` is 1 when this arm is furthest forward and -1 when it is furthest back.
-function poseArm(G, s, upper, fore, hand, arms, forward, dash) {
+// `flap`: how far the thigh on this side has lifted the cloth in front of it (radians).
+function poseArm(G, s, upper, fore, hand, arms, forward, dash, flap) {
   if (fore.rotation.order !== 'YXZ') fore.rotation.order = 'YXZ';
+  // An arm that is held in (the run) comes in as it comes forward: on its way back it has to pass his hip, and
+  // the cuff of a sleeve is wide. And as the arms come up when he sets off, and go down when he stops, they go
+  // a little out from his body: a hand has to get past the front of a coat that his thigh lifts. The higher
+  // the thigh, the further out: in a turn the first step is a high one, and it brings the coat up to his hand.
+  const inward = G.armIn > 0 ? G.armIn * (0.5 + 0.5 * forward) - ARM_CLEAR * (1 - arms) : G.armIn;
+  const clear = G.armIn > 0 && arms < 1 ? FLAP_CLEAR * flap * (1 - arms) : 0;
   if (dash > 0) {
     // the dash: from the swing of the run to flung out behind him
     const back = DASH_ARM + DASH_FLUTTER * forward;
-    upper.rotation.set(lerp(-arms * (G.armSwing * forward - G.armBack), back, dash), 0, lerp(-s * arms * G.armIn, s * DASH_ARM_OUT, dash));
+    upper.rotation.set(lerp(-arms * (G.armSwing * forward - G.armBack), back, dash), 0, lerp(-s * (arms * inward - clear), s * DASH_ARM_OUT, dash));
     fore.rotation.set(lerp(-arms * (G.elbow + G.elbowPump * forward), -DASH_ELBOW, dash), -s * arms * 0.12 * (1 - dash), 0);
     hand.rotation.set(-arms * 0.2 * (1 - dash), 0, 0);
     return;
   }
-  upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * arms * G.armIn);
+  upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * (arms * inward - clear));
   fore.rotation.set(-arms * (G.elbow + G.elbowPump * forward), -s * arms * 0.12, 0);
   hand.rotation.set(-arms * 0.2, 0, 0);
 }
@@ -430,30 +468,45 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet, dash = 0
 
   // the legs
   FROM_HIPS.copy(hips.quaternion).invert();
+  V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);   // the way cloth hangs from his hips: straight down
   const thighMax = gait.thigh - G.thighCut;
-  const thighL = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, thighMax);
-  const thighR = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, thighMax);
+  const thighL = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, thighMax, hang), leanL = KNEE.side * HEM_AT;
+  const thighR = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, thighMax, hang), leanR = KNEE.side * HEM_AT;
   // Cloth that hangs over the legs (a skirt, the skirt of a coat): a leg pushes the cloth in front of it forward
   // and the cloth behind it back, and never pulls cloth along. Otherwise the cloth hangs straight down. (All
   // seen from the hips, because the cloth is sewn to the hips.) A narrow skirt is one piece across both legs,
   // so its front goes with the leg that is furthest forward and its back with the leg that is furthest back.
-  V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);
   const withL = gait.taut ? thighR : hang, withR = gait.taut ? thighL : hang;   // what the cloth on each side also goes with
   // (Every bone is set whole, also the turns that stay 0: something else may have moved it, see moves.js.)
-  B.clothFL.rotation.set(-Math.max(hang, thighL, withL), 0, 0);
-  B.clothFR.rotation.set(-Math.max(hang, thighR, withR), 0, 0);
+  const frontL = Math.max(hang, thighL, withL), frontR = Math.max(hang, thighR, withR);
+  B.clothFL.rotation.set(-frontL, 0, 0);
+  B.clothFR.rotation.set(-frontR, 0, 0);
+  // When he leans forward, the cloth at his back hangs in under him. A wide skirt lets it do that only a little
+  // (`backIn` in its gait): a heel that kicks up behind her is right under its hem, and so is a coat worn over it.
+  const backIn = gait.backIn === undefined ? Infinity : gait.backIn;
+  const backL = Math.min(hang, thighL, withL, backIn), backR = Math.min(hang, thighR, withR, backIn);
   if (dash > 0) {                                                // in the dash the cloth at his back streams out behind him
-    B.clothBL.rotation.set(-Math.min(hang, thighL, withL) + dash * DASH_STREAM, 0, 0);
-    B.clothBR.rotation.set(-Math.min(hang, thighR, withR) + dash * DASH_STREAM, 0, 0);
+    B.clothBL.rotation.set(-backL + dash * DASH_STREAM, 0, 0);
+    B.clothBR.rotation.set(-backR + dash * DASH_STREAM, 0, 0);
   } else {
-    B.clothBL.rotation.set(-Math.min(hang, thighL, withL), 0, 0);
-    B.clothBR.rotation.set(-Math.min(hang, thighR, withR), 0, 0);
+    B.clothBL.rotation.set(-backL, 0, 0);
+    B.clothBR.rotation.set(-backR, 0, 0);
+  }
+
+  // A narrow skirt is also a loop around both thighs at its hem. Going straight her thighs never lean further to
+  // a side than the skirt has room for (`room` in its gait). In a sharp turn they do, both the same way, when her
+  // hips go out over one foot. Then the hem goes to that side with them. (Only the hem is sewn to these four
+  // bones, so moving them sideways moves the hem, and the skirt stays where it is on her hips.)
+  if (gait.taut) {
+    const room = gait.room || 0, lo = leanL - room, hi = leanR + room;   // the hem has to be this far to her left at least, and at most
+    const side = lo > hi ? (lo + hi) / 2 : clamp(0, lo, hi);
+    B.clothFL.position.x = B.clothBL.position.x = HIP_X + side; B.clothFR.position.x = B.clothBR.position.x = side - HIP_X;
   }
 
   // the arms
   const beat = Math.cos(TAU * (uL + 0.03));                      // +1: the right arm is forward
-  poseArm(G, 1, B.armL, B.foreL, B.handL, arms, beat * -1, dash);
-  poseArm(G, -1, B.armR, B.foreR, B.handR, arms, beat * 1, dash);
+  poseArm(G, 1, B.armL, B.foreL, B.handL, arms, beat * -1, dash, frontL - hang);
+  poseArm(G, -1, B.armR, B.foreR, B.handR, arms, beat * 1, dash, frontR - hang);
 }
 
 // For moves.js: the legs under hips that are already turned. The hips are put at (x, y, z), or lower when a
@@ -790,5 +843,6 @@ export class Runner {
     out.z = dx * n + dz * c;
     out.yaw = f.s * clamp(f.s * wrap(f.yaw - this.facing), -TOE_IN, TOE_OUT);
     out.lift = f.lift; out.pitch = f.pitch; out.down = !f.air;
+    out.most = this.gait.taut ? this.gait.wide : Infinity;
   }
 }

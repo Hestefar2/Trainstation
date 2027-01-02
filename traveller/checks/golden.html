@@ -1,0 +1,65 @@
+<!DOCTYPE html><html><body><script type="module">
+import { makeTraveller, SETS, SETS_2 } from '../traveller.js';
+// Every pose of a fixed set of moves, as numbers, to compare one version of run.js with another.
+// ?run=./_run_old.js records with another copy of run.js.
+const { poseTraveller, Runner } = await import(new URLSearchParams(location.search).get('run') || '../run.js');
+const outfits = [SETS[0], SETS[1], SETS_2[0], SETS_2[1]];
+const go = (x, z) => (r) => r.goTo(x, z), stop = (r) => r.stop();
+const rel = (dx, dz) => (r) => r.goTo(r.x + dx, r.z + dz);
+const drag = []; for (let i = 0; i < 120; i++) drag.push([i / 60, go(2.5 * Math.sin(i / 19), 2.5 * Math.cos(i / 23))]);
+const taps = []; for (let i = 0; i < 12; i++) taps.push([i * 0.22, go(((i * 7) % 5) - 2, ((i * 3) % 4) - 1.5)]);
+// Things done one after the other. Each is [n, act]: act is done once he has stood still through n updates
+// since the one before (the first is done at once).
+const seq = (...steps) => () => { let i = 0, count = -1; return (r) => {
+  if (i >= steps.length) return;
+  if (i === 0) { steps[0][1](r); i = 1; count = -1; return; }
+  if (r.still) count++; else count = -1;
+  if (count >= steps[i][0]) { steps[i][1](r); i++; count = -1; }
+}; };
+const MOVES = [
+  ['start+stop', [[0, go(0, 3)]], 1.9, 1 / 60], ['side', [[0, go(3, 0)]], 2.2, 1 / 60], ['reverse', [[0, go(0, 6)], [0.7, go(0, -2)]], 3.2, 1 / 60],
+  ['redirect', [[0, go(0, 6)], [0.6, go(4, 1)]], 3, 1 / 60], ['tiny', [[0, go(0.1, 0)]], 1, 1 / 60], ['behind', [[0, go(0, -3)]], 2.2, 1 / 60],
+  ['zigzag', [[0, go(-2, 2)], [0.5, go(2, 2)], [1.0, go(-1, -2)]], 3.2, 1 / 60], ['halt', [[0, go(0, 6)], [0.8, stop]], 2.2, 1 / 60],
+  ['halt early', [[0, go(0, 6)], [0.1, stop]], 1.2, 1 / 60], ['drag', drag, 4, 1 / 60], ['taps', taps, 4.5, 1 / 60],
+  ['slow frames', [[0, go(0, 4)], [0.6, go(3, 1)], [1.5, go(-1, -1)]], 4.5, 1 / 20], ['very slow frames', [[0, go(2, 3)]], 3, 1 / 10], ['fast frames', [[0, go(0, 4)], [0.6, go(3, 1)]], 3, 1 / 120],
+  ['odd frames', [[0, go(-3, 1)], [0.9, go(2, -2)]], 3.5, 0.0234],
+];
+// he arrives, stands through n updates, and is sent off again
+const ends = [rel(0.4, 1.6), rel(0, -1.2), rel(1.4, 0.3), rel(-1.0, -0.8)];
+[0, 1, 2, 3, 5, 8, 13, 30, 120].forEach((n, i) => MOVES.push(['rest ' + n, [], 4.2, 1 / 60, seq([0, rel(0.3, 0.9)], [n, ends[i % 4]])]));
+// a very short way, then off again at once or after two updates
+[0.01, 0.03, 0.06, 0.12, 0.25, 0.5].forEach((d, i) => [0, 2].forEach((n) => MOVES.push(['hop ' + d + ' rest ' + n, [], 3.6, 1 / 60, seq([0, rel(d * Math.sin(i * 1.3), d * Math.cos(i * 1.3))], [n, ends[(i + n) % 4]])])));
+// stopped in the middle of a run, then off again
+[0, 1, 4].forEach((n, i) => MOVES.push(['halt rest ' + n, [[0, go(0, 6)], [0.45, stop]], 4, 1 / 60, seq([0, () => {}], [n, ends[i]])]));
+// things that should do nothing, while standing and while running
+MOVES.push(['pokes', [], 5, 1 / 60, seq([0, stop], [3, (r) => r.goTo(r.x, r.z)], [3, (r) => { r.update(0); r.update(-1); r.update(NaN); }], [2, (r) => r.update(1)], [2, rel(1.5, 1.5)], [0, (r) => { r.update(0); r.stop(); r.stop(); }], [1, rel(-0.02, 0.01)], [0, rel(0.5, -2)], [6, (r) => r.update(1)])]);
+MOVES.push(['pokes slow frames', [[0.3, (r) => { r.update(0); r.update(-1); r.update(1); }], [0.9, stop], [1.0, (r) => r.update(0.1)]], 4, 1 / 20, seq([0, rel(-2, 3)], [2, rel(0.8, 0.1)], [0, rel(0, 0.04)])]);
+const out = { moves: {}, steady: {} };
+const snap = (t, into) => { for (const b of t.mesh.skeleton.bones) into.push(b.position.x, b.position.y, b.position.z, b.quaternion.x, b.quaternion.y, b.quaternion.z, b.quaternion.w); into.push(t.group.position.x, t.group.position.z, t.group.rotation.y); };
+outfits.forEach((o, oi) => {
+  const t = makeTraveller(o);
+  const st = [];
+  for (const run of [1, 0.5, 0.15]) for (let i = 0; i < 24; i++) { poseTraveller(t, { step: i / 24 + (run < 1 ? 3 : 0), run }); snap(t, st); }
+  for (let i = 0; i < 12; i++) { poseTraveller(t, { step: i / 12, run: 0.6, lean: 0.2 }); snap(t, st); poseTraveller(t, { step: i / 12, run: 0.5, lean: -0.2, dip: 0.03 }); snap(t, st); poseTraveller(t, { step: i / 12, run: 0.8, bank: 0.15, arms: 0.4 }); snap(t, st); poseTraveller(t, { step: i / 12, run: 0.7, bank: -0.2, lean: 0.1 }); snap(t, st); }
+  poseTraveller(t, {}); snap(t, st); poseTraveller(t, { run: 0 }); snap(t, st); poseTraveller(t); snap(t, st);
+  out.steady[oi] = st;
+  MOVES.forEach(([name, script, len, dt, hook], mi) => {
+    if (mi >= 15 && oi % 2 === 0 && !name.startsWith('pokes')) return;           // the later moves: two of the four outfits
+    const r = new Runner(t, { x: 0.3 * oi, z: -0.2 * oi, facing: 0.4 * oi });
+    const act = hook ? hook() : null;
+    const rec = []; let time = 0, j = 0, stills = 0;
+    snap(t, rec);
+    while (time < len) {
+      while (j < script.length && script[j][0] <= time + 1e-9) { script[j][1](r); j++; }
+      if (act) act(r);
+      r.update(dt); time += dt;
+      snap(t, rec); rec.push(r.x, r.z, r.facing, r.run, r.step, r.arms, r.lean, r.dip, r.bank, r.still ? 1 : 0, r.moving ? 1 : 0);
+      if (r.still) stills++;
+    }
+    rec.push(stills);
+    out.moves[oi + ' ' + name] = rec;
+    t.group.position.set(0, 0, 0); t.group.rotation.set(0, 0, 0);
+  });
+});
+window.result = out;
+</script></body></html>

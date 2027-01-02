@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><body><script type="module">
+// Looks for a joint that pops: it moves much further in one frame than in the frame before and in the frame after.
+// A quick start of a move is not a pop, because the frames around it are quick too.
+// Every move on every outfit given, standing (the other way round with mirror=1), or while he walks or runs (speed=4).
+import { makeTraveller } from '../traveller.js';
+import { Runner } from '../run.js';
+import { Mover, MOVES } from '../moves.js';
+import * as T from '../vendor/three.module.js';
+const q = new URLSearchParams(location.search);
+const outfits = JSON.parse(q.get('o')), names = q.get('moves') ? q.get('moves').split(',') : Object.keys(MOVES), mirror = q.get('mirror') === '1', speed = +(q.get('speed') || 0);
+// a pop: more than LEAST metres in a frame, on top of TIMES what the joint does in the faster of the two frames around it
+const LEAST = +(q.get('least') || 0.03), TIMES = +(q.get('times') || 3);
+const JOINTS = ['handL', 'handR', 'foreL', 'foreR', 'head', 'shinL', 'shinR', 'footL', 'footR'];
+const out = [], INV = new T.Matrix4(), V = new T.Vector3();
+for (const o of outfits) {
+  const t = makeTraveller(o), res = {};
+  const rn = new Runner(t), mv = new Mover(t, rn);
+  if (speed) { rn.speed = speed; rn.goTo(0, 100000); for (let f = 0; f < 120; f++) { rn.update(1 / 60); mv.update(1 / 60); } }
+  let phase = 0;
+  for (const name of names) {
+    const m = MOVES[name];
+    // while he goes, each move begins at another moment of his stride
+    if (speed) for (let f = 0; f < 7 + (phase++ % 5) * 4; f++) { rn.update(1 / 60); mv.update(1 / 60); }
+    mv.play(name, { mirror });
+    const loops = m.loop && m.loop[1] > m.loop[0] ? 2 * (m.loop[1] - m.loop[0]) : m.loop ? 0.3 : 0;
+    let time = 0, released = false; const prev = {}, d0 = {}, d1 = {}; let worst = 0, at = '';
+    while (!mv.still && time < 30) {
+      if (!released && time >= (m.loop ? m.loop[1] : 0) + loops) { mv.release(); released = true; }
+      rn.update(1 / 60); mv.update(1 / 60); time += 1 / 60;
+      t.group.updateMatrixWorld(true); INV.copy(t.group.matrixWorld).invert();
+      for (const j of JOINTS) {
+        V.setFromMatrixPosition(t.bones[j].matrixWorld).applyMatrix4(INV); const p = [V.x, V.y, V.z];   // in his own space: his going along does not count
+        if (prev[j]) {
+          const d2 = Math.hypot(p[0] - prev[j][0], p[1] - prev[j][1], p[2] - prev[j][2]);
+          if (d0[j] !== undefined && d1[j] > LEAST + TIMES * Math.max(d0[j], d2) && d1[j] > worst) { worst = d1[j]; at = j + ' at ' + (time - 1 / 60).toFixed(2) + ' (' + (d0[j] * 100).toFixed(1) + ', ' + (d1[j] * 100).toFixed(1) + ', ' + (d2 * 100).toFixed(1) + ' cm)'; }
+          d0[j] = d1[j]; d1[j] = d2;
+        }
+        prev[j] = p;
+      }
+    }
+    if (worst > 0) res[name] = { worst, at };
+  }
+  out.push({ o, res });
+}
+window.result = out;
+</script></body></html>
