@@ -11,11 +11,11 @@ from PIL import Image
 
 root, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert', 'lost-found']
+KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert', 'lost-found', 'rural', 'lobby']
 _pieces = {}
 # plants that are painted from the side: they stand up on the ground, they are not laid flat on it
 STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b',
-            'sage-bush', 'reeds-a', 'reeds-b', 'desert-bloom', 'agave']
+            'sage-bush', 'reeds-a', 'reeds-b', 'desert-bloom', 'agave', 'poppies', 'cornflowers', 'cow-parsley']
 
 
 def piece(name):

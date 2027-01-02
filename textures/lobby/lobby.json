@@ -24,6 +24,86 @@
    "metres_tall": 1.0,
    "repeat": "no",
    "use": "a ring of foam seen from above, where falling water lands: open in the middle, to lay on the water"
+  },
+  "thatch": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a straw thatch roof in layers, for a cottage"
+  },
+  "thatch-hem": {
+   "w": 64,
+   "h": 24,
+   "metres_wide": 2.0,
+   "metres_tall": 0.75,
+   "repeat": "sideways",
+   "use": "the lower edge of a thatch roof: ragged, with gaps"
+  },
+  "hay": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "loose hay, for a heap or a bale"
+  },
+  "mill-sail": {
+   "w": 24,
+   "h": 96,
+   "metres_wide": 0.75,
+   "metres_tall": 3.0,
+   "repeat": "no",
+   "use": "one sail of a windmill: a wooden lattice with holes, the stock at its left"
+  },
+  "flower-mound-red": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "a mound of leaves and blossoms with a ragged lower edge, for a flower tub or a window box"
+  },
+  "flower-mound-yellow": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "a mound of leaves and blossoms with a ragged lower edge, for a flower tub or a window box"
+  },
+  "cottage-door": {
+   "w": 28,
+   "h": 52,
+   "metres_wide": 0.875,
+   "metres_tall": 1.625,
+   "repeat": "no",
+   "use": "the door of a cottage: green boards, a small window, a stone step"
+  },
+  "cottage-window": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "a cottage window with a white frame and a flower box"
+  },
+  "flower-top-red": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a heap of flowers seen from above: mostly blossoms, leaves between. The crown of a flower tub"
+  },
+  "flower-top-yellow": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a heap of flowers seen from above: mostly blossoms, leaves between. The crown of a flower tub"
   }
  }
 }

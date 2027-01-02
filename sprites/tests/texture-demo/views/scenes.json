@@ -456,6 +456,367 @@
    }
   ]
  },
+ "country": {
+  "camera": {
+   "kind": "crowd",
+   "target": [
+    0,
+    0.6,
+    -6.5
+   ],
+   "pitch": 0.5
+  },
+  "sky": "#BFD9E6",
+  "planes": [
+   {
+    "img": "country-hill.png",
+    "w": 24,
+    "h": 14,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -23.0
+    ],
+    "stand": [],
+    "lift": 0.0,
+    "profile": [
+     [
+      -16,
+      -0.9
+     ],
+     [
+      -19,
+      0.1
+     ],
+     [
+      -30,
+      4.6
+     ]
+    ]
+   },
+   {
+    "img": "country-bed.png",
+    "w": 24,
+    "h": 11.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     -0.9,
+     -10.25
+    ],
+    "stand": [
+     [
+      "weeds-a",
+      8.95,
+      -9.012
+     ],
+     [
+      "weeds-b",
+      -9.166,
+      -9.103
+     ],
+     [
+      "weeds-b",
+      -8.011,
+      -8.652
+     ],
+     [
+      "weeds-a",
+      -3.292,
+      -8.64
+     ],
+     [
+      "weeds-a",
+      5.1,
+      -8.849
+     ],
+     [
+      "weeds-a",
+      1.577,
+      -8.619
+     ],
+     [
+      "weeds-b",
+      8.284,
+      -8.774
+     ],
+     [
+      "weeds-a",
+      7.525,
+      -8.459
+     ],
+     [
+      "poppies",
+      3.824,
+      -10.126
+     ],
+     [
+      "cow-parsley",
+      2.562,
+      -9.979
+     ],
+     [
+      "poppies",
+      -8.254,
+      -9.721
+     ],
+     [
+      "cow-parsley",
+      -6.206,
+      -9.787
+     ],
+     [
+      "cow-parsley",
+      10.873,
+      -10.072
+     ],
+     [
+      "cornflowers",
+      2.178,
+      -9.841
+     ],
+     [
+      "cow-parsley",
+      8.402,
+      -9.789
+     ],
+     [
+      "poppies",
+      -2.146,
+      -9.827
+     ],
+     [
+      "poppies",
+      -2.066,
+      -9.705
+     ],
+     [
+      "cornflowers",
+      9.4,
+      -9.834
+     ],
+     [
+      "cornflowers",
+      -9.186,
+      -10.001
+     ],
+     [
+      "poppies",
+      7.838,
+      -9.954
+     ]
+    ],
+    "lift": 0.0,
+    "profile": null
+   },
+   {
+    "img": "country-floor.png",
+    "w": 24,
+    "h": 14.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     2.75
+    ],
+    "stand": [
+     [
+      "cow-parsley",
+      -1.5,
+      5.2
+     ],
+     [
+      "poppies",
+      -1.3,
+      7.4
+     ],
+     [
+      "cornflowers",
+      -2.6,
+      3.9
+     ]
+    ],
+    "lift": 0.0,
+    "profile": null
+   },
+   {
+    "img": "country-platform-face.png",
+    "w": 24,
+    "h": 0.875,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     -0.9,
+     -4.5
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-verge.png",
+    "w": 24,
+    "h": 0.75,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     -0.9,
+     -9.9
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-fence.png",
+    "w": 24,
+    "h": 1.125,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     -0.9,
+     -10.5
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-wheat.png",
+    "w": 8.4,
+    "h": 0.9375,
+    "kind": "wall",
+    "pos": [
+     7.8,
+     -0.9,
+     -11.6
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-hedgerow.png",
+    "w": 12,
+    "h": 1.4375,
+    "kind": "wall",
+    "pos": [
+     -6.0,
+     -0.9,
+     -16
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-far-hills.png",
+    "w": 32,
+    "h": 3,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     4.4,
+     -30
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-far-trees.png",
+    "w": 32,
+    "h": 1.25,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     4.4,
+     -29.6
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-shed.png",
+    "w": 4,
+    "h": 2.8,
+    "kind": "wall",
+    "pos": [
+     -2.0,
+     -0.9,
+     -12.6
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "country-shed-roses.png",
+    "w": 4,
+    "h": 2.8,
+    "kind": "wall",
+    "pos": [
+     -2.0,
+     -0.9,
+     -12.6
+    ],
+    "tilt": 0.0,
+    "off": 0.12
+   },
+   {
+    "img": "country-shed-valance.png",
+    "w": 4.4,
+    "h": 0.4375,
+    "kind": "wall",
+    "pos": [
+     -2.0,
+     1.5,
+     -12.4
+    ],
+    "tilt": 0.0,
+    "off": 0.1
+   }
+  ],
+  "people": [
+   [
+    -2.0,
+    -2.6,
+    3.0
+   ],
+   [
+    0.5,
+    -1.4,
+    3.3
+   ],
+   [
+    2.1,
+    -2.9,
+    2.8
+   ],
+   [
+    -0.8,
+    0.6,
+    0.3
+   ],
+   [
+    1.6,
+    1.2,
+    3.6
+   ],
+   [
+    -2.6,
+    1.8,
+    0.8
+   ]
+  ],
+  "blocks": [
+   {
+    "x": -2.0,
+    "y": -0.9,
+    "z": -14.12,
+    "w": 4,
+    "h": 2.8,
+    "d": 3,
+    "side": "wall-whitewash",
+    "top": "thatch",
+    "shadow": "box"
+   }
+  ]
+ },
  "desert": {
   "camera": {
    "kind": "crowd",

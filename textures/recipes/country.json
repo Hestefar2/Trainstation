@@ -1,0 +1,78 @@
+{
+ "name": "country",
+ "title": "A country platform",
+ "what": "A try-out for the rural kit: a gravel platform with a timber edge, a verge and a fence behind the track, fields on a hill that rises so no bare horizon shows, and far hills behind.",
+ "kits": ["ground", "rural", "track", "lobby"],
+ "field": [-12, -4.5, 12, 10],
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd", "target": [0, 0.6, -6.5], "pitch": 0.5},
+ "people": [[-2.0, -2.6, 3.0], [0.5, -1.4, 3.3], [2.1, -2.9, 2.8], [-0.8, 0.6, 0.3], [1.6, 1.2, 3.6], [-2.6, 1.8, 0.8]],
+ "sheets": [
+  {"name": "hill", "rect": [-12, -30, 12, -16], "profile": [[-16, -0.9], [-19, 0.1], [-30, 4.6]], "why": "the ground rises behind the fields, so the top of the screen is hillside and not a bare horizon", "steps": [
+   {"fill": "meadow"},
+   {"patch": "hay-field", "rect": [-11, -28.5, -3.5, -21], "why": "a patchwork of fields on the slope"},
+   {"patch": "ploughed-field", "rect": [4.5, -29, 11, -23.5]},
+   {"patch": "wheat-field", "rect": [-10.5, -19.5, -2.5, -17]},
+   {"strip": "lane-along", "rect": [0.2, -30, 1.7, -16], "why": "a lane goes up the hill from the gate"}
+  ]},
+  {"name": "bed", "rect": [-12, -16, 12, -4.5], "seed": 6, "y": -0.9, "steps": [
+   {"fill": "meadow"},
+   {"fill": "ballast", "rect": [-12, -9.6, 12, -4.5], "lapped_by": "meadow", "sides": ["top"], "why": "the meadow grows into the ballast"},
+   {"strip": "track-across", "rect": [-12, -8, 12, -5]},
+   {"patch": "wheat-field", "rect": [3.6, -15.4, 12.6, -11.6], "why": "a wheat field behind the fence"},
+   {"strip": "lane-along", "rect": [0.2, -16, 1.7, -10.4]},
+   {"scatter": ["weeds-a", "weeds-b"], "n": 8, "rect": [-10, -9.2, 10, -8.3]},
+   {"scatter": ["poppies", "cornflowers", "cow-parsley"], "n": 12, "rect": [-11, -10.2, 11, -9.7], "why": "wild flowers in the verge"},
+   {"scatter": ["flowers-white", "flowers-yellow"], "n": 10, "rect": [-11, -15, 2, -11.5]}
+  ]},
+  {"name": "floor", "seed": 12, "steps": [
+   {"fill": "platform-gravel", "why": "people walk here: light and calm"},
+   {"strip": "platform-edge-timber-top", "rect": [-12, -4.5, 12, -3.875], "why": "the edge at the track"},
+   {"patch": "meadow", "rect": [-13, 4.2, -1.9, 11], "why": "the platform has no kerb at its end: the grass comes in"},
+   {"stamp": "cow-parsley", "at": [-1.5, 5.2]},
+   {"stamp": "poppies", "at": [-1.3, 7.4]},
+   {"stamp": "cornflowers", "at": [-2.6, 3.9]},
+   {"scatter": ["grass-patch-small"], "n": 4, "rect": [-6, -3, 6, 9]},
+   {"scatter": ["leaves-a", "leaves-b"], "n": 4, "rect": [-4, -2, 4, 9]}
+  ]},
+  {"name": "platform-face", "kind": "wall", "rect": [-12, -0.875, 12, 0], "y": -0.9, "z": -4.5, "steps": [
+   {"strip": "platform-wall-sleepers"}
+  ]},
+  {"name": "verge", "kind": "wall", "rect": [-12, -0.75, 12, 0], "y": -0.9, "z": -9.9, "why": "tall grass stands along the track", "steps": [
+   {"strip": "verge-tall"}
+  ]},
+  {"name": "fence", "kind": "wall", "rect": [-12, -1.125, 12, 0], "y": -0.9, "z": -10.5, "steps": [
+   {"strip": "fence-post-rail", "rect": [-12, -1.125, 0, 0]},
+   {"strip": "fence-post-rail", "rect": [2, -1.125, 12, 0]},
+   {"stamp": "fence-gate", "at": [1, 0], "anchor": "bottom", "why": "the gate where the lane starts"}
+  ]},
+  {"name": "wheat", "kind": "wall", "rect": [3.6, -0.9375, 12, 0], "y": -0.9, "z": -11.6, "why": "wheat stands at the near edge of its field", "steps": [
+   {"strip": "wheat-edge"}
+  ]},
+  {"name": "hedgerow", "kind": "wall", "rect": [-12, -1.4375, 0, 0], "y": -0.9, "z": -16, "steps": [
+   {"strip": "hedgerow-front"}
+  ]},
+  {"name": "far-hills", "kind": "wall", "rect": [-16, -3, 16, 0], "y": 4.4, "z": -30, "why": "background only: the curated view north", "steps": [
+   {"strip": "far-hills"},
+   {"stamp": "far-village", "at": [-4, -0.5], "anchor": "bottom"}
+  ]},
+  {"name": "far-trees", "kind": "wall", "rect": [-16, -1.25, 16, 0], "y": 4.4, "z": -29.6, "steps": [
+   {"strip": "far-treeline"}
+  ]},
+  {"name": "shed", "kind": "wall", "rect": [-4, -2.8, 0, 0], "y": -0.9, "z": -12.6, "why": "a whitewashed hut by the gate, to show the wall pieces", "steps": [
+   {"fill": "wall-whitewash"},
+   {"strip": "wall-tar-foot", "rect": [-4, -0.5, 0, 0]},
+   {"stamp": "cottage-door", "at": [-3.2, 0], "anchor": "bottom"},
+   {"stamp": "cottage-window", "at": [-0.9, -0.9], "anchor": "bottom"}
+  ]},
+  {"name": "shed-roses", "kind": "wall", "rect": [-4, -2.8, 0, 0], "y": -0.9, "z": -12.6, "off": 0.12, "steps": [
+   {"stamp": "roses-climbing", "at": [-2.05, -0.3], "anchor": "bottom"}
+  ]},
+  {"name": "shed-valance", "kind": "wall", "rect": [-4.2, -0.4375, 0.2, 0], "y": 1.5, "z": -12.4, "off": 0.1, "steps": [
+   {"strip": "canopy-valance"}
+  ]}
+ ],
+ "blocks": [
+  {"x": -2.0, "y": -0.9, "z": -14.12, "w": 4, "h": 2.8, "d": 3, "side": "wall-whitewash", "top": "thatch", "shadow": "box", "why": "the hut behind its front"}
+ ]
+}

@@ -31,7 +31,8 @@
   "desert",
   "trees",
   "lobby",
-  "lost-found"
+  "lost-found",
+  "rural"
  ],
  "pieces": {
   "setts-fan": {
@@ -3485,14 +3486,14 @@
    "use": "the glass roof over the platform, with its green iron bars"
   },
   "canopy-valance": {
-   "kit": "station",
-   "setting": "railway",
+   "kit": "rural",
+   "setting": "countryside",
    "role": "model surface",
    "pixels_per_metre": 32,
    "w": 64,
-   "h": 20,
+   "h": 14,
    "repeat": "sideways",
-   "use": "the toothed wooden edge that hangs from the canopy"
+   "use": "the valance under the edge of a station canopy: white boards cut to points. Hangs 0.1 m in front of what is behind it"
   },
   "bunting": {
    "kit": "station",
@@ -7454,6 +7455,106 @@
    "repeat": "no",
    "use": "a ring of foam seen from above, where falling water lands: open in the middle, to lay on the water"
   },
+  "thatch": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a straw thatch roof in layers, for a cottage"
+  },
+  "thatch-hem": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 24,
+   "repeat": "sideways",
+   "use": "the lower edge of a thatch roof: ragged, with gaps"
+  },
+  "hay": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "loose hay, for a heap or a bale"
+  },
+  "mill-sail": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 96,
+   "repeat": "no",
+   "use": "one sail of a windmill: a wooden lattice with holes, the stock at its left"
+  },
+  "flower-mound-red": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "a mound of leaves and blossoms with a ragged lower edge, for a flower tub or a window box"
+  },
+  "flower-mound-yellow": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "a mound of leaves and blossoms with a ragged lower edge, for a flower tub or a window box"
+  },
+  "cottage-door": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 52,
+   "repeat": "no",
+   "use": "the door of a cottage: green boards, a small window, a stone step"
+  },
+  "cottage-window": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "a cottage window with a white frame and a flower box"
+  },
+  "flower-top-red": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "a heap of flowers seen from above: mostly blossoms, leaves between. The crown of a flower tub"
+  },
+  "flower-top-yellow": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "a heap of flowers seen from above: mostly blossoms, leaves between. The crown of a flower tub"
+  },
   "brick-painted-cream": {
    "kit": "lost-found",
    "setting": "room",
@@ -7783,6 +7884,646 @@
    "h": 42,
    "repeat": "no",
    "use": "the board of numbered tags: one half of a tag goes on the lost thing, the other hangs here; three hooks are empty, two tags are red"
+  },
+  "meadow": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a meadow: grass with small flowers. The hillside behind the track, a village green"
+  },
+  "wheat-field": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a field of ripe wheat, seen from above. Nobody walks in it: a field on the hillside"
+  },
+  "hay-field": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a mown hay field: pale stripes, and the cut hay lying in rows to dry"
+  },
+  "ploughed-field": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a ploughed field: brown furrows"
+  },
+  "lane-across": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "a country lane laid over grass or a field: two ruts and grass between them"
+  },
+  "lane-along": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a country lane laid over grass or a field: two ruts and grass between them"
+  },
+  "platform-gravel": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the floor of a country platform: rammed gravel, light and calm"
+  },
+  "platform-edge-timber-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the edge of a country platform at the track: a timber beam, and a worn white line behind it. Laid on the platform floor"
+  },
+  "platform-wall-sleepers": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the face of a country platform towards the track: old sleepers standing on end"
+  },
+  "wheat-edge": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 30,
+   "repeat": "sideways",
+   "use": "wheat seen from the side: stands at the near edge of a wheat field"
+  },
+  "verge-tall": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 24,
+   "repeat": "sideways",
+   "use": "a verge of tall grass seen from the side: stands along the track, a fence or a lane"
+  },
+  "hedgerow-front": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 46,
+   "repeat": "sideways",
+   "use": "a country hedgerow seen from the front: a ragged top, blossom and berries. Stands along a field or a lane"
+  },
+  "fence-post-rail": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a post and rail fence of weathered wood, seen from the front: round a field or along the track"
+  },
+  "fence-gate": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "no",
+   "use": "a five-bar field gate, one length of the post and rail fence; it stays shut"
+  },
+  "poppies": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 20,
+   "repeat": "no",
+   "use": "poppies in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "cornflowers": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 20,
+   "repeat": "no",
+   "use": "cornflowers in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "cow-parsley": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 24,
+   "repeat": "no",
+   "use": "cow parsley in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "roses-climbing": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 64,
+   "repeat": "no",
+   "use": "climbing roses on a wall. They hang 0.1 to 0.15 m off the wall, with a shadow, like the ivy"
+  },
+  "wall-whitewash": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a whitewashed wall of a cottage or a barn: rough, the courses showing faintly"
+  },
+  "wall-tar-foot": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 16,
+   "repeat": "sideways",
+   "use": "the black tarred foot of a whitewashed wall, half a metre high"
+  },
+  "barn-boards-tarred": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the black tarred boards of a barn or a shed"
+  },
+  "far-hills": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 256,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: far hills with a patchwork of fields, the sky showing over them. Stands as a flat band behind everything, 3 m tall"
+  },
+  "far-treeline": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: a far line of trees, with a poplar here and there. Stands as a flat band in front of the far hills"
+  },
+  "far-village": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 44,
+   "repeat": "no",
+   "use": "BACKGROUND ONLY: a far village, kept small: roofs among trees and a church tower. Stands in front of the far hills"
+  },
+  "meadow-edge-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-bottom": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-left": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-right": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-tl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-tr": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-bl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-br": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "wheat-field-edge-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-bottom": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-left": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-right": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-tl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-tr": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-bl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-br": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "hay-field-edge-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-bottom": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-left": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-right": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-tl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-tr": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-bl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-br": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-bottom": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-left": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-right": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-tl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-tr": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-bl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-br": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "platform-gravel-edge-top": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-bottom": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-left": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-right": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-tl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-tr": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-bl": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-br": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
   }
  }
 }

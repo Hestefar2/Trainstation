@@ -1,0 +1,528 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "meadow": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a meadow: grass with small flowers. The hillside behind the track, a village green"
+  },
+  "wheat-field": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a field of ripe wheat, seen from above. Nobody walks in it: a field on the hillside"
+  },
+  "hay-field": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a mown hay field: pale stripes, and the cut hay lying in rows to dry"
+  },
+  "ploughed-field": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a ploughed field: brown furrows"
+  },
+  "lane-across": {
+   "w": 128,
+   "h": 48,
+   "metres_wide": 4.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "a country lane laid over grass or a field: two ruts and grass between them"
+  },
+  "lane-along": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 1.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "a country lane laid over grass or a field: two ruts and grass between them"
+  },
+  "platform-gravel": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the floor of a country platform: rammed gravel, light and calm"
+  },
+  "platform-edge-timber-top": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the edge of a country platform at the track: a timber beam, and a worn white line behind it. Laid on the platform floor"
+  },
+  "platform-wall-sleepers": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the face of a country platform towards the track: old sleepers standing on end"
+  },
+  "wheat-edge": {
+   "w": 128,
+   "h": 30,
+   "metres_wide": 4.0,
+   "metres_tall": 0.9375,
+   "repeat": "sideways",
+   "use": "wheat seen from the side: stands at the near edge of a wheat field"
+  },
+  "verge-tall": {
+   "w": 128,
+   "h": 24,
+   "metres_wide": 4.0,
+   "metres_tall": 0.75,
+   "repeat": "sideways",
+   "use": "a verge of tall grass seen from the side: stands along the track, a fence or a lane"
+  },
+  "hedgerow-front": {
+   "w": 128,
+   "h": 46,
+   "metres_wide": 4.0,
+   "metres_tall": 1.4375,
+   "repeat": "sideways",
+   "use": "a country hedgerow seen from the front: a ragged top, blossom and berries. Stands along a field or a lane"
+  },
+  "fence-post-rail": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "sideways",
+   "use": "a post and rail fence of weathered wood, seen from the front: round a field or along the track"
+  },
+  "fence-gate": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "a five-bar field gate, one length of the post and rail fence; it stays shut"
+  },
+  "poppies": {
+   "w": 22,
+   "h": 20,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "poppies in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "cornflowers": {
+   "w": 22,
+   "h": 20,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "cornflowers in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "cow-parsley": {
+   "w": 22,
+   "h": 24,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "cow parsley in the grass, painted from the side: they stand at a verge or at the edge of a field"
+  },
+  "roses-climbing": {
+   "w": 48,
+   "h": 64,
+   "metres_wide": 1.5,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "climbing roses on a wall. They hang 0.1 to 0.15 m off the wall, with a shadow, like the ivy"
+  },
+  "canopy-valance": {
+   "w": 64,
+   "h": 14,
+   "metres_wide": 2.0,
+   "metres_tall": 0.4375,
+   "repeat": "sideways",
+   "use": "the valance under the edge of a station canopy: white boards cut to points. Hangs 0.1 m in front of what is behind it"
+  },
+  "wall-whitewash": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a whitewashed wall of a cottage or a barn: rough, the courses showing faintly"
+  },
+  "wall-tar-foot": {
+   "w": 64,
+   "h": 16,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "the black tarred foot of a whitewashed wall, half a metre high"
+  },
+  "barn-boards-tarred": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the black tarred boards of a barn or a shed"
+  },
+  "far-hills": {
+   "w": 256,
+   "h": 96,
+   "metres_wide": 8.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: far hills with a patchwork of fields, the sky showing over them. Stands as a flat band behind everything, 3 m tall",
+   "background_only": true
+  },
+  "far-treeline": {
+   "w": 128,
+   "h": 40,
+   "metres_wide": 4.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: a far line of trees, with a poplar here and there. Stands as a flat band in front of the far hills",
+   "background_only": true
+  },
+  "far-village": {
+   "w": 96,
+   "h": 44,
+   "metres_wide": 3.0,
+   "metres_tall": 1.375,
+   "repeat": "no",
+   "use": "BACKGROUND ONLY: a far village, kept small: roofs among trees and a church tower. Stands in front of the far hills",
+   "background_only": true
+  },
+  "meadow-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the meadow, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "meadow-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the meadow, where two of its edges meet, laid over a field, a lane or a platform beside it"
+  },
+  "wheat-field-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the wheat field, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "wheat-field-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the wheat field, where two of its edges meet, laid over the meadow or a lane beside it"
+  },
+  "hay-field-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the hay field, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "hay-field-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the hay field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the ploughed field, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "ploughed-field-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the ploughed field, where two of its edges meet, laid over the meadow or a field beside it"
+  },
+  "platform-gravel-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the gravel of the platform, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  },
+  "platform-gravel-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the gravel of the platform, where two of its edges meet, laid over grass or earth beside it"
+  }
+ }
+}

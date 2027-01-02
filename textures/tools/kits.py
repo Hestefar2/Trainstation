@@ -15,7 +15,7 @@ from ground import Layer, Stones, shade, pits, cracks, rows, stones_of, grass, t
 # ---------------------------------------------------------------- shared tools
 # Jonas, 2 January 2027: textures are for the environment, nature and buildings. An object is a model.
 SET_ASIDE = {'driftwood', 'ledger-open', 'skull', 'bones', 'campfire-ring', 'tumbleweed', 'newspaper', 'papers'}      # objects within the players' reach: models
-BACKGROUND_ONLY = {'lost-umbrellas', 'lost-hats', 'lost-parcels', 'lost-shoes', 'lost-toys', 'lost-small-things', 'lost-sports', 'lost-coats', 'chilli-strings', 'newspaper-rack'}   # objects that may be flat pictures, but only out of reach in the background
+BACKGROUND_ONLY = {'far-hills', 'far-treeline', 'far-village', 'lost-umbrellas', 'lost-hats', 'lost-parcels', 'lost-shoes', 'lost-toys', 'lost-small-things', 'lost-sports', 'lost-coats', 'chilli-strings', 'newspaper-rack'}   # objects that may be flat pictures, but only out of reach in the background
 
 
 class Kit:
