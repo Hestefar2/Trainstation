@@ -1,0 +1,81 @@
+{
+ "name": "train",
+ "title": "A train at the platform",
+ "what": "A train built from the train kit, and boxes built from the box set.",
+ "kits": ["ground", "station", "track", "train"],
+ "field": [-12.0, -4.5, 12.0, 10.0],
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd"},
+ "people": [[-0.8, -2.6, 3.1], [0.4, -1.3, 2.8], [1.3, -2.9, 3.4], [-1.5, 0.3, 0.4], [1.0, 1.5, -0.6], [-0.4, 2.5, 3.0], [1.6, 3.4, 2.4], [-1.2, 4.3, 0.2], [0.5, 5.3, 3.14], [-0.1, 0.5, 1.5], [0.2, 6.8, 3.3], [-1.0, 6.2, 2.6]],
+ "keep": ["crate-side-brace", "crate-side-cross", "crate-side-planks", "crate-side-label", "crate-top", "crate-bottom", "crate-open", "parcel-side", "parcel-top", "fruit-box-top"],
+ "sheets": [
+  {"name": "floor", "seed": 21, "steps": [
+   {"fill": "platform-slabs", "rect": [-12.0, -4.5, 12.0, 10.0]},
+   {"fill": "platform-slabs-mossy", "rect": [4.0, -0.5, 8.0, 3.5]},
+   {"fill": "platform-slabs-mossy", "rect": [-8.0, 3.5, -4.0, 7.5]},
+   {"strip": "platform-edge-top", "rect": [-12.0, -4.5, 12.0, -3.875]},
+   {"strip": "drain-channel-across", "rect": [-12.0, 1.0, 12.0, 1.25]},
+   {"stamp": "platform-number-1", "at": [0.0, -2.9]},
+   {"stamp": "oil-stain", "at": [-1.9, 4.6]},
+   {"stamp": "puddle", "at": [1.2, 6.1]},
+   {"scatter": ["leaves-a", "leaves-b", "leaves-c"], "n": 5, "rect": [-3.0, -3.0, 3.0, 9.0]}
+  ]},
+  {"name": "bed", "rect": [-12.0, -30.0, 12.0, -4.5], "seed": 22, "y": -0.9, "steps": [
+   {"fill": "ballast", "rect": [-12.0, -30.0, 12.0, -4.5]},
+   {"fill": "ballast-oily", "rect": [-12.0, -8.6, 12.0, -4.5]},
+   {"strip": "track-across", "rect": [-12.0, -8.0, 12.0, -5.0]},
+   {"strip": "track-across-overgrown", "rect": [-12.0, -12.5, 12.0, -9.5]},
+   {"fill": "cinder-path", "rect": [-12.0, -15.0, 12.0, -13.2]},
+   {"lawns": [[-12.0, -30.0, 12.0, -15.0]]},
+   {"stamp": "coal-spill", "at": [0.5, -9.0]},
+   {"scatter": ["tuft-a", "tuft-b", "tuft-c"], "n": 14, "rect": [-10.0, -17.0, 10.0, -15.3]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 10, "rect": [-10.0, -18.0, 10.0, -15.5]}
+  ]},
+  {"name": "side", "kind": "wall", "rect": [-12.0, -6.0, 12.0, 0.0], "y": -0.78, "z": -5.25, "steps": [
+   {"strip": "carriage-side-maroon", "rect": [-12.0, -3.725, -0.35, -1.1]},
+   {"strip": "carriage-side-cream-top", "rect": [-12.0, -3.725, -0.35, -2.475]},
+   {"strip": "underframe", "rect": [-12.0, -1.1, -0.35, -0.5375]},
+   {"strip": "step-board", "rect": [-12.0, -1.1, -0.35, -0.9125]},
+   {"stamp": "wheel", "at": [-10.4, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [-8.8, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [-3.55, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [-1.95, 0.0], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [-9.1, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [-7.1, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window-blind", "at": [-5.1, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [-3.1, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-door-maroon", "at": [-1.2, -1.0375], "anchor": "bottom"},
+   {"stamp": "class-number-1", "at": [-1.2, -1.75]},
+   {"stamp": "carriage-window-small", "at": [-2.2, -2.4125], "anchor": "bottom"},
+   {"stamp": "destination-board", "at": [-5.175, -1.62]},
+   {"strip": "carriage-side-green", "rect": [0.35, -3.725, 12.0, -1.1]},
+   {"strip": "underframe", "rect": [0.35, -1.1, 12.0, -0.5375]},
+   {"strip": "step-board", "rect": [0.35, -1.1, 12.0, -0.9125]},
+   {"stamp": "wheel", "at": [1.95, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [3.55, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [8.8, 0.0], "anchor": "bottom"},
+   {"stamp": "wheel", "at": [10.4, 0.0], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [3.25, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [5.25, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window-blind", "at": [7.25, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-window", "at": [9.25, -2.4125], "anchor": "bottom"},
+   {"stamp": "carriage-door-green", "at": [1.2, -1.0375], "anchor": "bottom"},
+   {"stamp": "class-number-2", "at": [1.2, -1.75]},
+   {"stamp": "carriage-window-small", "at": [2.2, -2.4125], "anchor": "bottom"},
+   {"stamp": "destination-board", "at": [7.175, -1.62]}
+  ]},
+  {"name": "roof", "kind": "slope", "rect": [-12.0, 0.0, 12.0, 1.375], "y": 2.9450000000000003, "z": -5.25, "tilt": 1.05, "steps": [
+   {"strip": "carriage-roof", "rect": [-12.0, 0.0, -0.35, 1.375]},
+   {"strip": "carriage-roof", "rect": [0.35, 0.0, 12.0, 1.375]}
+  ]}
+ ],
+ "boxes": [
+  {"x": -2.6, "y": 0, "z": -1.6, "s": 1, "yaw": 0.0, "side": ["crate-side-cross", "crate-side-planks", "crate-side-brace", "crate-side-planks"], "top": "crate-top"},
+  {"x": -2.5, "y": 1, "z": -1.7, "s": 1, "yaw": 0.25, "side": ["crate-side-planks", "crate-side-brace", "crate-side-label", "crate-side-planks"], "top": "crate-top"},
+  {"x": 2.5, "y": 0, "z": 0.8, "s": 1, "yaw": -0.2, "side": ["crate-side-brace", "crate-side-planks", "crate-side-cross", "crate-side-planks"], "top": "crate-open"},
+  {"x": 2.45, "y": 0, "z": 3.6, "s": 1, "yaw": 0.1, "side": ["crate-side-planks", "crate-side-cross", "crate-side-label", "crate-side-brace"], "top": "crate-top"},
+  {"x": -2.3, "y": 0, "z": 3.2, "s": 0.75, "yaw": 0.3, "side": ["parcel-side", "parcel-side", "parcel-side", "parcel-side"], "top": "parcel-top"},
+  {"x": -1.9, "y": 0, "z": 5.4, "s": 0.5, "yaw": -0.3, "side": ["parcel-side", "parcel-side", "parcel-side", "parcel-side"], "top": "parcel-top"},
+  {"x": 1.9, "y": 0, "z": 5.6, "s": 0.75, "yaw": 0.15, "side": ["crate-side-planks", "crate-side-planks", "crate-side-planks", "crate-side-planks"], "top": "fruit-box-top"}
+ ]
+}

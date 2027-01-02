@@ -1,0 +1,83 @@
+{
+ "name": "street",
+ "title": "A town street",
+ "what": "Paving, a road with a crossing, and four house fronts with what hangs on them a little in front of the wall.",
+ "kits": ["buildings", "ground", "inside", "street"],
+ "field": [-12.0, -3.0, 12.0, 10.0],
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd"},
+ "people": "sixty",
+ "sheets": [
+  {"name": "near", "seed": 7, "steps": [
+   {"fill": "paving-herringbone", "rect": [-12.0, -3.0, 12.0, 10.0]},
+   {"strip": "kerb-across", "rect": [-12.0, -3.0, 12.0, -2.6875]},
+   {"stamp": "hopscotch", "at": [-1.1, 6.6]},
+   {"stamp": "manhole", "at": [1.6, 5.7]},
+   {"stamp": "drain", "at": [1.9, -2.4]},
+   {"scatter": ["leaves-a", "leaves-b", "leaves-c"], "n": 6, "rect": [-4.0, -2.0, 4.0, 9.0]},
+   {"scatter": ["grass-patch-small"], "n": 4, "rect": [-5.0, -2.5, 5.0, 9.0]}
+  ]},
+  {"name": "road", "rect": [-12.0, -9.2, 12.0, -3.0], "seed": 8, "y": -0.12, "steps": [
+   {"fill": "road", "rect": [-12.0, -9.2, 12.0, -3.0]},
+   {"strip": "gutter-across", "rect": [-12.0, -3.5, 12.0, -3.0]},
+   {"strip": "gutter-across", "rect": [-12.0, -9.2, 12.0, -8.7]},
+   {"strip": "road-line-across", "rect": [-12.0, -6.2, -2.4, -6.0438]},
+   {"strip": "road-line-across", "rect": [2.6, -6.2, 12.0, -6.0438]},
+   {"strip": "zebra-across", "rect": [-2.0, -7.6, 2.0, -4.6]},
+   {"stamp": "road-crack-a", "at": [-4.5, -6.5]},
+   {"stamp": "road-crack-b", "at": [5.0, -5.0]},
+   {"stamp": "manhole", "at": [4.2, -7.3]},
+   {"stamp": "puddle", "at": [-5.5, -4.2]}
+  ]},
+  {"name": "far", "rect": [-12.0, -12.5, 12.0, -9.2], "seed": 9, "steps": [
+   {"fill": "slabs", "rect": [-12.0, -12.5, 12.0, -9.2]},
+   {"strip": "kerb-across", "rect": [-12.0, -9.5125, 12.0, -9.2]},
+   {"scatter": ["grass-patch-small", "leaves-a", "leaves-b", "leaves-c"], "n": 8, "rect": [-10.0, -12.3, 10.0, -9.8]}
+  ]},
+  {"name": "wall", "kind": "wall", "rect": [-12.0, -7.5, 12.0, 0.0], "seed": 10, "z": -12.5, "steps": [
+   {"fill": "brick-red", "rect": [-12.0, -7.5, -5.0, -1.0]},
+   {"fill": "stone-base", "rect": [-12.0, -1.0, -5.0, 0.0]},
+   {"strip": "cornice", "rect": [-12.0, -7.5, -5.0, -7.1875]},
+   {"strip": "cornice", "rect": [-12.0, -3.9, -5.0, -3.5875]},
+   {"stamp": "door-green", "at": [-7.3, 0.0], "anchor": "bottom"},
+   {"stamp": "window", "at": [-9.8, -1.2], "anchor": "bottom"},
+   {"stamp": "window", "at": [-9.8, -4.3], "anchor": "bottom"},
+   {"stamp": "window", "at": [-7.3, -4.3], "anchor": "bottom"},
+   {"fill": "plaster-cream", "rect": [-5.0, -7.5, 2.0, -1.0]},
+   {"fill": "stone-base", "rect": [-5.0, -1.0, 2.0, 0.0]},
+   {"strip": "cornice", "rect": [-5.0, -7.5, 2.0, -7.1875]},
+   {"strip": "cornice", "rect": [-5.0, -3.9, 2.0, -3.5875]},
+   {"stamp": "door-brown", "at": [-0.3, 0.0], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [-2.8, -1.2], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [-2.8, -4.3], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [-0.3, -4.3], "anchor": "bottom"},
+   {"fill": "brick-yellow", "rect": [2.0, -7.5, 8.0, -1.0]},
+   {"fill": "stone-base", "rect": [2.0, -1.0, 8.0, 0.0]},
+   {"strip": "cornice", "rect": [2.0, -7.5, 8.0, -7.1875]},
+   {"strip": "cornice", "rect": [2.0, -3.9, 8.0, -3.5875]},
+   {"stamp": "door-green", "at": [6.2, 0.0], "anchor": "bottom"},
+   {"stamp": "window", "at": [3.7, -1.2], "anchor": "bottom"},
+   {"stamp": "window", "at": [3.7, -4.3], "anchor": "bottom"},
+   {"stamp": "window", "at": [6.2, -4.3], "anchor": "bottom"},
+   {"fill": "plaster-blue", "rect": [8.0, -7.5, 12.0, -1.0]},
+   {"fill": "stone-base", "rect": [8.0, -1.0, 12.0, 0.0]},
+   {"strip": "cornice", "rect": [8.0, -7.5, 12.0, -7.1875]},
+   {"strip": "cornice", "rect": [8.0, -3.9, 12.0, -3.5875]},
+   {"stamp": "door-brown", "at": [11.2, 0.0], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [8.7, -1.2], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [8.7, -4.3], "anchor": "bottom"},
+   {"stamp": "window-shutters", "at": [11.2, -4.3], "anchor": "bottom"}
+  ]},
+  {"name": "wall-ivy", "kind": "wall", "rect": [-12.0, -7.5, 12.0, 0.0], "z": -12.5, "off": 0.15, "steps": [
+   {"stamp": "ivy", "at": [2.0, -6.5]},
+   {"stamp": "ivy", "at": [-4.6, -2.9]},
+   {"stamp": "ivy", "at": [-10.6, -6.5]}
+  ]},
+  {"name": "wall-awning", "kind": "wall", "rect": [-12.0, -7.5, 12.0, 0.0], "z": -12.5, "off": 0.2, "steps": [
+   {"strip": "awning-red", "rect": [-3.8, -3.875, -1.8, -2.75], "why": "the awning sits over the ground floor window of the cream house: centred on it, its foot just over the top of the window"}
+  ]},
+  {"name": "roof", "kind": "slope", "rect": [-12.0, 0.0, 12.0, 3.0], "y": 7.5, "z": -12.4, "tilt": 1.0, "steps": [
+   {"fill": "roof-tiles", "rect": [-12.0, 0.0, 12.0, 3.0]}
+  ]}
+ ]
+}

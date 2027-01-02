@@ -1,0 +1,35 @@
+{
+ "name": "inside",
+ "title": "The ticket office",
+ "what": "A room, twice as close as the places outdoors: a floor, walls, a counter.",
+ "kits": ["inside"],
+ "field": [-4.0, -2.6, 4.0, 3.2],
+ "sky": "#2B2420",
+ "camera": {"kind": "inside", "pitch": 24, "px": 120, "look": [1.15, -0.2]},
+ "people": [[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]],
+ "sheets": [
+  {"name": "floor", "ppm": 64, "seed": 12, "steps": [
+   {"fill": "floor-tiles", "rect": [-4.0, -2.6, 4.0, 3.2]},
+   {"fill": "carpet", "rect": [-0.9, -1.0, 0.9, 3.2]},
+   {"strip": "carpet-edge-along", "rect": [-0.9938, -1.0, -0.9, 3.2]},
+   {"strip": "carpet-edge-along", "rect": [0.9, -1.0, 0.9938, 3.2]}
+  ]},
+  {"name": "wall", "kind": "wall", "rect": [-4.0, -3.5, 4.0, 0.0], "ppm": 64, "z": -2.6, "steps": [
+   {"fill": "wallpaper", "rect": [-4.0, -3.5, 4.0, -1.5]},
+   {"strip": "wall-panelling", "rect": [-4.0, -1.5, 4.0, 0.0]},
+   {"strip": "skirting", "rect": [-4.0, -0.1875, 4.0, 0.0]},
+   {"fill": "wall-boards", "rect": [1.75, -3.25, 3.75, -1.5]}
+  ]},
+  {"name": "wall-shelves", "kind": "wall", "rect": [-4.0, -3.5, 4.0, 0.0], "ppm": 64, "z": -2.6, "off": 0.1, "steps": [
+   {"strip": "shelf-board", "rect": [1.75, -2.9, 3.75, -2.525]},
+   {"strip": "shelf-board", "rect": [1.75, -2.3, 3.75, -1.925]},
+   {"strip": "shelf-board", "rect": [1.75, -1.75, 3.75, -1.375]}
+  ]},
+  {"name": "counter", "kind": "wall", "rect": [-4.0, -1.0, 4.0, 0.0], "ppm": 64, "z": -1.0, "steps": [
+   {"fill": "counter-front", "rect": [-4.0, -1.0, 4.0, 0.0]}
+  ]},
+  {"name": "counter-top", "rect": [-4.0, -1.5, 4.0, -1.0], "ppm": 64, "y": 1.0, "steps": [
+   {"strip": "counter-top", "rect": [-4.0, -1.5, 4.0, -1.0]}
+  ]}
+ ]
+}

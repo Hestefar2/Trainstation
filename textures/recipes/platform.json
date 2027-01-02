@@ -1,0 +1,41 @@
+{
+ "name": "platform",
+ "title": "The station platform",
+ "what": "A platform of slabs, two tracks on ballast below it, and a lawn with a hedge and a fence behind.",
+ "kits": ["ground", "park", "track"],
+ "field": [-12.0, -4.5, 12.0, 10.0],
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd"},
+ "people": "sixty",
+ "sheets": [
+  {"name": "floor", "seed": 5, "steps": [
+   {"fill": "platform-slabs", "rect": [-12.0, -4.5, 12.0, 10.0]},
+   {"strip": "platform-edge-top", "rect": [-12.0, -4.5, 12.0, -3.875]},
+   {"stamp": "puddle", "at": [-1.3, 6.3]},
+   {"stamp": "drain", "at": [1.7, 5.4]},
+   {"scatter": ["leaves-a", "leaves-b", "leaves-c"], "n": 7, "rect": [-4.0, -3.0, 4.0, 9.0]},
+   {"scatter": ["grass-patch-small"], "n": 4, "rect": [-5.0, -3.0, 5.0, 9.0]}
+  ]},
+  {"name": "bed", "rect": [-12.0, -30.0, 12.0, -4.5], "seed": 6, "y": -0.9, "steps": [
+   {"fill": "ballast", "rect": [-12.0, -30.0, 12.0, -4.5]},
+   {"strip": "track-across", "rect": [-12.0, -8.0, 12.0, -5.0]},
+   {"strip": "track-across", "rect": [-12.0, -12.5, 12.0, -9.5]},
+   {"strip": "track-across-boards", "rect": [3.0, -8.0, 5.0, -5.0]},
+   {"lawns": [[-12.0, -30.0, 12.0, -15.0]]},
+   {"strip": "gravel-edge-top", "rect": [-12.0, -15.4375, 12.0, -14.8125]},
+   {"scatter": ["weeds-a", "weeds-b"], "n": 16, "rect": [-10.0, -13.5, 10.0, -5.2]},
+   {"scatter": ["gravel-spill"], "n": 6, "rect": [-10.0, -15.8, 10.0, -15.2]},
+   {"scatter": ["tuft-a", "tuft-b", "tuft-c"], "n": 14, "rect": [-10.0, -17.0, 10.0, -15.3]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 12, "rect": [-10.0, -18.0, 10.0, -15.5]}
+  ]},
+  {"name": "hedge", "kind": "wall", "rect": [-12.0, -1.25, 2.0, 0.0], "y": -0.9, "z": -19, "steps": [
+   {"strip": "hedge-front", "rect": [-12.0, -1.25, 2.0, 0.0]}
+  ]},
+  {"name": "hedge-top", "rect": [-12.0, -20.5, 2.0, -19.0], "y": 0.35, "steps": [
+   {"fill": "leaves", "rect": [-12.0, -20.5, 2.0, -19.0]}
+  ]},
+  {"name": "fence", "kind": "wall", "rect": [2.0, -1.375, 12.0, 0.0], "y": -0.9, "z": -19, "steps": [
+   {"strip": "fence-picket", "rect": [2.0, -1.375, 12.0, 0.0]}
+  ]}
+ ]
+}

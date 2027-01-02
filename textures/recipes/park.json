@@ -1,0 +1,91 @@
+{
+ "name": "park",
+ "title": "The park",
+ "what": "Lawns, earth, paths, flower beds, a pond, hedges and fences.",
+ "kits": ["ground", "park"],
+ "field": [-12.0, -30.0, 12.0, 10.0],
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd"},
+ "people": "sixty",
+ "keep": ["leaves", "hedge-front", "stone-wall", "stone-wall-top", "bark", "rock", "rock-mossy", "log-end", "fence-picket", "fence-iron"],
+ "sheets": [
+  {"name": "floor", "seed": 11, "steps": [
+   {"fill": "gravel-path", "rect": [-12.0, -30.0, 12.0, 10.0]},
+   {"fill": "water", "rect": [-3.0, -12.5, 3.0, -8.8]},
+   {"lawns": [[-12.0, -30.0, -2.8, 3.5], [2.8, -30.0, 12.0, -14.0], [6.0, -14.0, 12.0, 3.2], [3.6, -13.5, 6.0, -5.4], [-12.0, 5.6, -3.6, 10.0], [3.6, 5.2, 12.0, 10.0], [-3.2, -30.0, 2.8, -14.0]]},
+   {"fill": "dirt-path", "rect": [-12.0, -6.4, -2.8, -5.0], "why": "a trodden path off to the left"},
+   {"fill": "grass-long", "rect": [-12.0, -15.6, -8.0, -9.0], "why": "corners nobody mows"},
+   {"fill": "grass-long", "rect": [8.5, -13.6, 12.0, -8.0]},
+   {"fill": "moss", "rect": [-9.0, -15.6, -3.2, -14.9], "why": "the shady foot of the wall"},
+   {"fill": "daisies", "rect": [-8.0, -4.6, -3.2, -1.2]},
+   {"fill": "daisies", "rect": [6.4, -4.0, 9.0, 2.0]},
+   {"fill": "earth", "rect": [2.7, -4.2, 5.2, 1.6]},
+   {"fill": "flower-bed", "rect": [2.9, -4.0, 5.0, 1.4]},
+   {"fill": "earth", "rect": [-7.2, -0.5, -4.6, 2.1]},
+   {"fill": "flower-bed-tulips", "rect": [-7.0, -0.3, -4.8, 1.9]},
+   {"fill": "earth", "rect": [6.6, -12.6, 9.8, -9.4]},
+   {"fill": "cabbage-rows", "rect": [6.8, -12.4, 9.6, -9.6]},
+   {"fill": "sand", "rect": [-7.6, 6.2, -4.6, 9.0]},
+   {"strip": "gravel-path-edge-top", "rect": [2.8, 4.8875, 6.0, 5.45]},
+   {"scatter": ["tuft-a", "tuft-b", "tuft-c"], "n": 30, "rect": [-5.0, -10.0, -2.6, 3.4]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 22, "rect": [-6.0, -10.0, -3.2, 3.0]},
+   {"scatter": ["tuft-a", "tuft-b", "tuft-c"], "n": 12, "rect": [3.5, -12.0, 5.0, -5.6]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 10, "rect": [3.8, -12.0, 6.0, -5.8]},
+   {"stamp": "clover", "at": [-3.6, 2.4]},
+   {"stamp": "clover", "at": [4.4, -9.0]},
+   {"stamp": "clover", "at": [-5.6, -3.2]},
+   {"scatter": ["leaves-a", "leaves-b", "leaves-c"], "n": 10, "rect": [-2.6, -10.0, 2.6, 9.0]},
+   {"scatter": ["pebbles"], "n": 6, "rect": [-2.6, -10.0, 2.6, 9.0]},
+   {"scatter": ["grass-patch-small", "grass-patch-large"], "n": 8, "rect": [-2.9, -10.0, 3.0, 9.0]},
+   {"scatter": ["tuft-a", "tuft-b", "tuft-c"], "n": 10, "rect": [-4.2, 5.0, 4.2, 6.2]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 8, "rect": [-4.5, 5.8, -3.8, 9.0]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 8, "rect": [3.8, 5.6, 4.6, 9.0]}
+  ]},
+  {"name": "raised", "lift": 0.06, "steps": [
+   {"strip": "pond-rim-across", "rect": [-3.375, -12.875, 3.375, -12.5]},
+   {"strip": "pond-rim-across", "rect": [-3.375, -8.8, 3.375, -8.425]},
+   {"strip": "pond-rim-along", "rect": [-3.375, -12.5, -3.0, -8.8]},
+   {"strip": "pond-rim-along", "rect": [3.0, -12.5, 3.375, -8.8]},
+   {"strip": "brick-edging-across", "rect": [2.4813, -4.4188, 5.4188, -4.2]},
+   {"strip": "brick-edging-across", "rect": [2.4813, 1.6, 5.4188, 1.8188]},
+   {"strip": "brick-edging-along", "rect": [2.4813, -4.2, 2.7, 1.6]},
+   {"strip": "brick-edging-along", "rect": [5.2, -4.2, 5.4188, 1.6]},
+   {"strip": "brick-edging-across", "rect": [-7.4188, -0.7188, -4.3812, -0.5]},
+   {"strip": "brick-edging-across", "rect": [-7.4188, 2.1, -4.3812, 2.3188]},
+   {"strip": "brick-edging-along", "rect": [-7.4188, -0.5, -7.2, 2.1]},
+   {"strip": "brick-edging-along", "rect": [-4.6, -0.5, -4.3812, 2.1]},
+   {"strip": "brick-edging-across", "rect": [6.3812, -12.8187, 10.0188, -12.6]},
+   {"strip": "brick-edging-across", "rect": [6.3812, -9.4, 10.0188, -9.1813]},
+   {"strip": "brick-edging-along", "rect": [6.3812, -12.6, 6.6, -9.4]},
+   {"strip": "brick-edging-along", "rect": [9.8, -12.6, 10.0188, -9.4]},
+   {"stamp": "stepping-stones", "at": [-4.2, -2.2]},
+   {"stamp": "stepping-stones", "at": [7.4, 0.2]}
+  ]},
+  {"name": "pads", "lift": 0.03, "steps": [
+   {"stamp": "lily-pads", "at": [-1.5, -11.2]},
+   {"stamp": "lily-pads", "at": [1.2, -10.0]},
+   {"stamp": "lily-pads", "at": [2.1, -11.8]},
+   {"stamp": "lily-pads", "at": [-2.2, -9.6]}
+  ]},
+  {"name": "trellis", "kind": "wall", "rect": [-7.5, -2.0, -4.5, 0.0], "z": -15.8125, "off": 0.12, "steps": [
+   {"fill": "trellis", "rect": [-7.5, -2.0, -4.5, 0.0], "why": "on the stone wall, off it"}
+  ]}
+ ],
+ "blocks": [
+  {"x": -7.4, "y": 0, "z": -16, "w": 9.2, "h": 2, "d": 0.375, "side": "stone-wall", "top": "stone-wall-top", "shadow": "box"},
+  {"x": 7.4, "y": 0, "z": -16.5, "w": 9.2, "h": 1.25, "d": 1.5, "side": "hedge-front", "top": "leaves", "shadow": "box"}
+ ],
+ "cards": [
+  {"img": "fence-picket", "x": -7.8, "y": 0, "z": 4.9, "w": 8, "h": 1.375},
+  {"img": "fence-iron", "x": 7.8, "y": 0, "z": 4.6, "w": 8, "h": 1.4375}
+ ],
+ "lumps": [
+  {"img": "rock", "x": 3.9, "z": -8.1, "r": 0.62},
+  {"img": "rock-mossy", "x": -3.8, "z": -13.1, "r": 0.8},
+  {"img": "rock-mossy", "x": -3.0, "z": -12.9, "r": 0.4},
+  {"img": "rock", "x": 8.6, "z": -3.2, "r": 0.5}
+ ],
+ "stumps": [
+  {"x": -3.9, "z": 3.9, "r": 0.5, "h": 0.42}
+ ]
+}

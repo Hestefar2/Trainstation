@@ -1,0 +1,9 @@
+{
+ "name": "houses",
+ "title": "The house fronts",
+ "what": "The same street, seen from close to the house fronts.",
+ "sky": "#BFD9E6",
+ "camera": {"kind": "crowd", "target": [-1.5, 2.4, -12.5], "pitch": 0.3},
+ "people": [[-3.4, -10.9, 0.4], [-1.2, -10.2, -0.5], [1.4, -11.2, 2.6], [3.2, -10.4, 0.1]],
+ "sheets_of": "street"
+}

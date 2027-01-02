@@ -1,0 +1,100 @@
+{
+ "name": "oasis",
+ "title": "The oasis",
+ "what": "Water in layers, mud and grass round it, a channel to a field, a hut.",
+ "kits": ["desert", "ground"],
+ "field": [-4.0, -11.5, 6.0, -2.5],
+ "sky": "#E9D9B8",
+ "camera": {"kind": "crowd", "target": [0, 0.6, -3.6], "pitch": 0.5},
+ "people": [[-1.6, -2.3, 3.0], [1.4, -2.1, 3.3], [5.6, 0.6, 2.4], [-5.2, 2.4, 0.5], [-6, -7, 1.6], [2.4, 7.4, 3.1], [-1.6, 7.8, 0.2]],
+ "sheets": [
+  {"name": "bed", "profile": [[-2.5, -0.02], [-3.5, -0.02], [-5.0, -0.6], [-9.0, -0.6], [-10.5, -0.02], [-11.5, -0.02]], "steps": [
+   {"fill": "oasis-bed", "rect": [-4.0, -11.5, 6.0, -2.5]}
+  ]},
+  {"name": "mid", "rect": [-3.0, -10.5, 5.0, -3.5], "seed": 43, "y": -0.3, "steps": [
+   {"fill": "oasis-mid", "rect": [-0.1, -8.6, 3.3, -5.4]},
+   {"edges_of": "oasis-mid", "rect": [-0.1, -8.6, 3.3, -5.4], "size": 32},
+   {"stamp": "oasis-mid-pool-a", "at": [-2.1, -8.1], "why": "two loose pools in those shallows"},
+   {"stamp": "oasis-mid-pool-b", "at": [-2.0, -5.8]}
+  ]},
+  {"name": "floor", "rect": [-12.0, -30.0, 12.0, 10.0], "seed": 34, "steps": [
+   {"fill": "desert-sand", "rect": [-12.0, -30.0, 12.0, 10.0]},
+   {"fill": "red-sand", "rect": [6.6, -16.0, 12.0, -10.4], "why": "red sand under the red cliff"},
+   {"edges_of": "red-sand", "rect": [6.6, -16.0, 12.5, -10.4]},
+   {"fill": "scrub-ground", "rect": [-12.0, 0.4, -4.6, 10.0]},
+   {"lawns": [[-5.6, -13.1, 7.6, -0.9]], "why": "grass grows round the water"},
+   {"fill": "trodden-path", "rect": [-12.0, -7.9, -4.2, -6.1], "why": "the path from the village to the water"},
+   {"lap": "desert-sand", "rect": [-12.0, -7.9, -5.6, -6.1], "sides": ["top", "bottom"]},
+   {"lap": "grass", "rect": [-5.6, -7.9, -4.2, -6.1], "sides": ["top", "bottom"]},
+   {"fill": "mud-damp", "rect": [-4.2, -11.7, 6.2, -2.3], "why": "mud at the shore"},
+   {"lap": "grass", "rect": [-4.2, -11.7, 6.2, -2.3]},
+   {"hole": [-3.0, -10.5, 5.0, -3.5], "why": "the water shows through here"},
+   {"lap": "mud-damp", "rect": [-3.0, -10.5, 5.0, -3.5]},
+   {"fill": "field-furrows", "rect": [-4.0, 1.0, 4.0, 6.0], "why": "a field, watered from the pond"},
+   {"strip": "water-channel-along", "rect": [0.2, -3.0, 0.7625, 0.4375]},
+   {"strip": "water-channel-across", "rect": [-4.0, 0.4375, 4.0, 1.0]},
+   {"strip": "hoof-prints-along", "rect": [6.9, -1.6, 7.525, 2.4], "why": "animals come to drink"},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 12, "rect": [-5.4, -12.9, 7.4, -12.0]},
+   {"scatter": ["flowers-white", "flowers-yellow", "flowers-blue"], "n": 10, "rect": [-5.4, -2.0, 7.4, -1.1]},
+   {"stamp": "reeds-a", "at": [-3.5, -9.0]},
+   {"stamp": "reeds-b", "at": [-3.4, -4.9]},
+   {"stamp": "reeds-b", "at": [5.5, -8.4]},
+   {"stamp": "reeds-a", "at": [5.4, -4.6]},
+   {"stamp": "reeds-a", "at": [-1.0, -10.9]},
+   {"stamp": "reeds-b", "at": [2.6, -11.0]},
+   {"stamp": "reeds-a", "at": [3.9, -3.0]},
+   {"stamp": "reeds-b", "at": [-2.0, -2.9]},
+   {"stamp": "desert-bloom", "at": [-5.0, -3.4]},
+   {"stamp": "desert-bloom", "at": [6.8, -9.6]},
+   {"stamp": "agave", "at": [-8.4, 1.8]},
+   {"stamp": "sage-bush", "at": [-6.4, 4.6]},
+   {"stamp": "agave", "at": [10.4, 4.2]},
+   {"stamp": "sage-bush", "at": [8.2, 7.4]},
+   {"stamp": "dry-bush-a", "at": [-10.6, -2.6]},
+   {"stamp": "desert-grass", "at": [6.2, 5.4]},
+   {"stamp": "agave", "at": [-10.8, -13.0]}
+  ]},
+  {"name": "raised", "rect": [-12.0, -30.0, 12.0, 10.0], "lift": 0.06, "steps": [
+   {"strip": "edging-sandstone-across", "rect": [-4.3125, 0.125, 4.3125, 0.4375]},
+   {"strip": "edging-sandstone-across", "rect": [-4.3125, 6.0, 4.3125, 6.3125]},
+   {"strip": "edging-sandstone-along", "rect": [-4.3125, 0.4375, -4.0, 6.0]},
+   {"strip": "edging-sandstone-along", "rect": [4.0, 0.4375, 4.3125, 6.0]},
+   {"strip": "rock-rubble-across", "rect": [6.6, -11.95, 12.0, -11.0125], "why": "fallen from the cliff"}
+  ]},
+  {"name": "lying", "rect": [-12.0, -30.0, 12.0, 10.0], "lift": 0.03, "steps": [
+   {"stamp": "stepping-stones-desert", "at": [2.6, -2.35]},
+   {"stamp": "reed-mat", "at": [-10.5, -9.2]},
+   {"stamp": "woven-rug-blue", "at": [-6.2, -9.5]},
+   {"stamp": "saddle-blanket", "at": [9.6, 2.6]},
+   {"stamp": "woven-rug-green", "at": [7.4, 2.5]}
+  ]},
+  {"name": "hut", "kind": "wall", "rect": [6.9, -2.3, 10.3, 0.0], "z": 1.53, "steps": [
+   {"stamp": "doorway-open", "at": [7.9, 0.0], "anchor": "bottom"},
+   {"stamp": "adobe-window-arched", "at": [9.4, -0.6], "anchor": "bottom"}
+  ]},
+  {"name": "hut-curtain", "kind": "wall", "rect": [6.9, -2.3, 10.3, 0.0], "z": 1.53, "off": 0.1, "steps": [
+   {"stamp": "curtain-striped", "at": [7.9, -0.3125], "anchor": "bottom"},
+   {"stamp": "lattice-arched", "at": [9.4, -0.9125], "anchor": "bottom"}
+  ]},
+  {"name": "hut-hem", "kind": "wall", "rect": [6.7, -0.6875, 10.5, 0.0], "y": 1.6724999999999999, "z": 1.5, "off": 0.15, "steps": [
+   {"strip": "palm-thatch-hem", "rect": [6.7, -0.6875, 10.5, 0.0]}
+  ]}
+ ],
+ "waters": [
+  {"img": "oasis-glints", "x0": -3, "z0": -10.5, "x1": 5, "z1": -3.5, "y": -0.03, "drift": [0.06, 0.0]}
+ ],
+ "blocks": [
+  {"x": 8.6, "y": 0, "z": 0, "w": 3.4, "h": 2.3, "d": 3, "side": "adobe-wall-white", "top": "palm-thatch", "shadow": "box"},
+  {"x": -8.6, "y": 0, "z": -11.6, "w": 3.4, "h": 2.2, "d": 3, "side": "tent-cloth-striped", "top": "tent-cloth-plain", "shadow": "box"},
+  {"x": 9.6, "y": 0, "z": -14, "w": 6, "h": 4.5, "d": 4, "side": "red-rock-b", "top": "red-rock-top", "shadow": "box"}
+ ],
+ "cards": [
+  {"img": "fence-reed", "x": 1, "y": 0, "z": -13.6, "w": 10, "h": 1.25},
+  {"img": "fence-posts-rope", "x": -8.6, "y": 0, "z": -5.2, "w": 4, "h": 1.125}
+ ],
+ "lumps": [
+  {"img": "red-rock-top", "x": 11, "z": -9.4, "r": 0.6},
+  {"img": "red-rock-top", "x": -11, "z": 3.4, "r": 0.5}
+ ],
+ "keep": ["adobe-wall-white", "fence-reed", "oasis-glints", "palm-thatch", "tent-cloth-plain", "tent-cloth-striped"]
+}

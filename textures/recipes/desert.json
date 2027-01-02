@@ -1,0 +1,108 @@
+{
+ "name": "desert",
+ "title": "A desert village",
+ "what": "Several desert grounds, a road, adobe houses with doorways and windows in layers.",
+ "kits": ["desert"],
+ "field": [-12.0, -30.0, 12.0, 10.0],
+ "sky": "#E9D9B8",
+ "camera": {"kind": "crowd", "target": [0, 0.6, -5], "pitch": 0.5},
+ "people": "sixty",
+ "sheets": [
+  {"name": "floor", "seed": 33, "steps": [
+   {"fill": "desert-sand", "rect": [-12.0, -30.0, 12.0, 10.0], "why": "loose sand where nobody walks"},
+   {"fill": "scrub-ground", "rect": [3.4, -5.5, 12.0, 10.0], "why": "open country to the right: stubble and stones"},
+   {"fill": "dune-ripples", "rect": [-12.0, 5.4, -3.8, 10.0], "why": "a dune at the left"},
+   {"strip": "dune-crest-across", "rect": [-12.0, 6.6, -4.0, 7.5375]},
+   {"fill": "hardpan", "rect": [-9.0, -11.5, 9.0, -9.0], "why": "the square in front of the houses, baked hard"},
+   {"lap": "desert-sand", "rect": [-9.0, -11.5, 9.0, -9.0], "sides": ["left", "right"]},
+   {"fill": "clay-tiles", "rect": [-3.0, -14.0, 3.0, -11.5], "why": "the terrace of the middle house"},
+   {"fill": "stony-ground", "rect": [-9.0, -14.0, -3.0, -11.5], "why": "bare stony ground at the old house, river cobbles at the white one"},
+   {"fill": "cobbles-river", "rect": [3.0, -14.0, 9.0, -11.5]},
+   {"fill": "flagstones-sandstone", "rect": [-1.0, -11.5, 1.0, -9.0], "why": "flags from the road to the door"},
+   {"fill": "desert-road", "rect": [-12.0, -9.0, 12.0, -5.5]},
+   {"fill": "hardpan-edge-bottom", "px": [96, 664, 672, 692], "why": "the hard earth laps over the road"},
+   {"fill": "hardpan-edge-top", "px": [96, 572, 352, 600], "why": "and over the foot of the terrace"},
+   {"fill": "hardpan-edge-top", "px": [416, 572, 672, 600]},
+   {"lap": "hardpan", "rect": [-1.0, -11.5, 1.0, -9.0], "sides": ["left", "right"], "why": "and over both sides of the flags"},
+   {"strip": "road-line-yellow-across", "rect": [-12.0, -7.3281, 12.0, -7.1719]},
+   {"fill": "desert-sand-edge-bottom", "px": [0, 664, 96, 692]},
+   {"fill": "desert-sand-edge-bottom", "px": [672, 664, 768, 692]},
+   {"fill": "desert-sand-edge-top", "px": [0, 764, 768, 792]},
+   {"stamp": "desert-sand-patch", "at": [-5.0, -7.9]},
+   {"stamp": "desert-sand-patch", "at": [6.5, -6.4]},
+   {"fill": "trodden-path", "rect": [-1.0, -5.5, 1.0, 10.0], "why": "the path people take down from the road"},
+   {"lap": "desert-sand", "rect": [-1.0, -5.5, 1.0, 10.0], "sides": ["left", "right"]},
+   {"strip": "tyre-tracks-along", "rect": [-3.6, -5.2, -1.85, 10.0], "why": "a lorry left the road here"},
+   {"fill": "cracked-earth", "rect": [-11.0, -1.5, -4.5, 4.5], "why": "a dried-out pool"},
+   {"edges_of": "cracked-earth", "rect": [-11.0, -1.5, -4.5, 4.5]},
+   {"strip": "snake-track-along", "rect": [-7.0, 7.8, -6.5, 10.0], "why": "a snake crossed the dune"},
+   {"strip": "hoof-prints-along", "rect": [6.2, -5.0, 6.825, -1.0], "why": "from the road to the camp"},
+   {"stamp": "desert-stones", "at": [3.2, 3.6]},
+   {"stamp": "desert-stones", "at": [-2.6, -3.4]},
+   {"stamp": "desert-stones", "at": [10.8, 5.8]},
+   {"stamp": "flowers-desert-red", "at": [-4.0, 0.6], "why": "where the pool was"},
+   {"stamp": "flowers-desert-orange", "at": [-3.9, 3.2]},
+   {"stamp": "flowers-desert-red", "at": [-10.6, -2.0]},
+   {"stamp": "sage-bush", "at": [4.2, -3.6]},
+   {"stamp": "agave", "at": [3.6, 1.6]},
+   {"stamp": "agave", "at": [10.6, -3.2]},
+   {"stamp": "desert-bloom", "at": [-4.2, 1.8]},
+   {"stamp": "dry-bush-a", "at": [11.0, 5.0]},
+   {"stamp": "desert-grass", "at": [5.2, 5.6]},
+   {"stamp": "desert-grass", "at": [9.6, 7.4]},
+   {"stamp": "sage-bush", "at": [6.6, 8.2]},
+   {"stamp": "dry-bush-b", "at": [-10.8, -4.2]},
+   {"stamp": "agave", "at": [-9.6, -10.6]},
+   {"stamp": "desert-grass", "at": [10.2, -10.8]}
+  ]},
+  {"name": "lying", "lift": 0.03, "steps": [
+   {"stamp": "woven-blanket", "at": [1.9, -12.7]},
+   {"stamp": "reed-mat", "at": [5.0, -12.8]},
+   {"stamp": "saddle-blanket", "at": [9.3, -0.4]},
+   {"stamp": "woven-rug-green", "at": [5.7, 0.8]}
+  ]},
+  {"name": "house", "kind": "wall", "rect": [-9.0, -3.5, 9.0, 0.0], "z": -14, "steps": [
+   {"fill": "adobe-wall-worn", "rect": [-9.0, -3.5, -3.0, 0.0]},
+   {"fill": "adobe-wall", "rect": [-3.0, -3.5, 3.0, 0.0]},
+   {"fill": "adobe-wall-white", "rect": [3.0, -3.5, 9.0, 0.0]},
+   {"fill": "adobe-bricks", "rect": [-9.0, -3.5, -7.7, -2.3], "why": "where the plaster has fallen off the old house"},
+   {"fill": "painted-tiles", "rect": [-3.0, -0.5, 3.0, 0.0], "why": "the middle house: a band of painted tiles along the foot"},
+   {"stamp": "adobe-door", "at": [0.0, 0.0], "anchor": "bottom"},
+   {"stamp": "adobe-window", "at": [-2.1, -1.3], "anchor": "bottom"},
+   {"stamp": "adobe-window", "at": [2.1, -1.3], "anchor": "bottom"},
+   {"stamp": "wall-niche", "at": [-8.3, -1.4], "anchor": "bottom", "why": "the old house"},
+   {"stamp": "doorway-open", "at": [-6.6, 0.0], "anchor": "bottom"},
+   {"stamp": "adobe-window-arched", "at": [-3.8, -1.1], "anchor": "bottom"},
+   {"strip": "sand-drift-wall", "rect": [-9.0, -0.75, -7.4, 0.0]},
+   {"strip": "wall-band-painted", "rect": [3.0, -1.25, 9.0, -0.875], "why": "the white house: a painted band, a blue door, shutters"},
+   {"stamp": "adobe-door-blue", "at": [5.0, 0.0], "anchor": "bottom"},
+   {"stamp": "adobe-window-glazed", "at": [7.5, -0.95], "anchor": "bottom"}
+  ]},
+  {"name": "house-beams", "kind": "wall", "rect": [-9.0, -3.5, 9.0, 0.0], "z": -14, "off": 0.12, "steps": [
+   {"strip": "beam-ends", "rect": [-9.0, -3.2, 3.0, -2.7625]}
+  ]},
+  {"name": "house-hung", "kind": "wall", "rect": [-9.0, -3.5, 9.0, 0.0], "z": -14, "off": 0.08, "steps": [
+   {"stamp": "woven-rug-blue", "at": [-5.0, -0.5], "anchor": "bottom", "why": "a rug on the old wall, peppers by the blue door"},
+   {"stamp": "chilli-strings", "at": [6.15, -0.95], "anchor": "bottom"},
+   {"stamp": "curtain-striped", "at": [-6.6, -0.3125], "anchor": "bottom"},
+   {"stamp": "lattice-arched", "at": [-3.8, -1.4125], "anchor": "bottom"},
+   {"stamp": "shutters-blue", "at": [7.5, -1.1375], "anchor": "bottom"}
+  ]},
+  {"name": "house-awning", "kind": "wall", "rect": [-9.0, -3.6, 9.0, 0.0], "z": -14, "off": 0.2, "steps": [
+   {"strip": "awning-ochre", "rect": [6.5, -3.375, 8.5, -2.25], "why": "over the window with the shutters"}
+  ]}
+ ],
+ "blocks": [
+  {"x": 0, "y": 0, "z": -16.06, "w": 18, "h": 3.5, "d": 4, "side": "adobe-wall", "top": "adobe-roof", "shadow": "box"},
+  {"x": 5, "y": 0, "z": -19.5, "w": 12, "h": 6, "d": 4, "side": "red-rock", "top": "red-rock-top", "shadow": "box"},
+  {"x": -7.5, "y": 0, "z": -20, "w": 9, "h": 5, "d": 4, "side": "red-rock-b", "top": "red-rock-top", "shadow": "box"}
+ ],
+ "cards": [
+  {"img": "fence-posts-rope", "x": 8.6, "y": 0, "z": -2.0, "w": 6, "h": 1.125}
+ ],
+ "lumps": [
+  {"img": "red-rock-top", "x": 10.6, "z": 2.2, "r": 0.6},
+  {"img": "red-rock-top", "x": -10.4, "z": -3.2, "r": 0.5}
+ ],
+ "keep": ["adobe-roof", "adobe-wall", "fence-posts-rope", "red-rock", "red-rock-b", "red-rock-top"]
+}

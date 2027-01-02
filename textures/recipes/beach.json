@@ -1,0 +1,103 @@
+{
+ "name": "beach",
+ "title": "The beach",
+ "what": "Sand in several surfaces and the sea in layers over a bed that slopes.",
+ "kits": ["beach"],
+ "field": [-12.0, -30.0, 12.0, -7.5],
+ "sky": "#BFE0EC",
+ "camera": {"kind": "crowd", "target": [0, 0.2, -5.5], "pitch": 0.55},
+ "people": "sixty",
+ "sheets": [
+  {"name": "sea-bed", "profile": [[-7.5, -0.02], [-8.5, -0.02], [-15.5, -1.0], [-30, -1.0]], "steps": [
+   {"fill": "sea-bed", "rect": [-12.0, -30.0, 12.0, -7.5], "why": "with its ragged edge and a few loose pools towards the beach; then the light, then the glints and the foam on top."}
+  ]},
+  {"name": "sea-mid", "rect": [-12.0, -30.0, 12.0, -8.5], "seed": 41, "profile": [[-8.5, -0.02], [-11.0, -0.2], [-15.5, -0.62], [-30, -0.62]], "steps": [
+   {"fill": "sea-mid", "rect": [-12.0, -30.0, 12.0, -12.5]},
+   {"fill": "sea-mid-edge-bottom", "px": [0, 550, 768, 598]},
+   {"stamp": "sea-mid-pool-b", "at": [-8.6, -11.0]},
+   {"stamp": "sea-mid-pool-a", "at": [-2.2, -10.8]},
+   {"stamp": "sea-mid-pool-b", "at": [3.6, -11.05]},
+   {"stamp": "sea-mid-pool-a", "at": [9.4, -10.9]}
+  ]},
+  {"name": "sea-deep", "rect": [-12.0, -30.0, 12.0, -8.5], "seed": 42, "y": -0.34, "steps": [
+   {"fill": "sea-deep", "rect": [-12.0, -30.0, 12.0, -19.0]},
+   {"fill": "sea-deep-edge-bottom", "px": [0, 342, 768, 390]},
+   {"stamp": "sea-deep-pool-a", "at": [-9.8, -17.4]},
+   {"stamp": "sea-deep-pool-b", "at": [-3.4, -17.2]},
+   {"stamp": "sea-deep-pool-a", "at": [2.4, -17.5]},
+   {"stamp": "sea-deep-pool-b", "at": [8.2, -17.25]}
+  ]},
+  {"name": "sea-foam", "rect": [-12.0, -30.0, 12.0, -8.5], "y": -0.01, "steps": [
+   {"strip": "wave-foam", "rect": [-12.0, -11.5, 4.0, -11.125]},
+   {"strip": "wave-foam", "rect": [-4.0, -14.0, 12.0, -13.625]},
+   {"strip": "wave-foam", "rect": [-12.0, -17.5, 0.0, -17.125]},
+   {"strip": "wave-foam", "rect": [2.0, -21.0, 12.0, -20.625]}
+  ]},
+  {"name": "floor", "rect": [-12.0, -30.0, 12.0, 10.0], "seed": 32, "steps": [
+   {"fill": "beach-sand", "rect": [-12.0, -8.5, 12.0, 10.0]},
+   {"fill": "beach-sand-wet", "rect": [-12.0, -8.5, 12.0, -6.9]},
+   {"fill": "beach-sand-edge-top", "px": [0, 719, 768, 747]},
+   {"strip": "surf-top", "rect": [-12.0, -9.1, 12.0, -7.725]},
+   {"fill": "beach-sand-trodden", "rect": [-3.5, -4.0, 3.5, 2.0], "why": "the court, trodden by the players"},
+   {"lap": "beach-sand", "rect": [-3.5, -4.0, 3.5, 2.0]},
+   {"strip": "court-line-across", "rect": [-3.0, -3.5, 3.0, -3.3438]},
+   {"strip": "court-line-across", "rect": [-3.0, 1.5, 3.0, 1.6562]},
+   {"strip": "court-line-along", "rect": [-3.0, -3.5, -2.8438, 1.6562]},
+   {"strip": "court-line-along", "rect": [2.8438, -3.5, 3.0, 1.6562]},
+   {"fill": "board-walk", "rect": [-12.0, 6.0, 12.0, 8.0], "why": "a board walk along the back of the beach"},
+   {"fill": "beach-sand-edge-bottom", "px": [0, 1144, 768, 1172]},
+   {"fill": "beach-sand-edge-top", "px": [0, 1196, 768, 1224]},
+   {"stamp": "beach-sand-patch", "at": [-6.0, 7.1]},
+   {"stamp": "beach-sand-patch", "at": [3.4, 6.8]},
+   {"strip": "footprints-sand", "rect": [-7.6, -6.8, -6.975, -0.8], "why": "from the towels to the water"},
+   {"stamp": "seaweed", "at": [-9.6, -6.5564], "why": "the line where the sea leaves things"},
+   {"stamp": "shells", "at": [-5.2, -6.3791]},
+   {"stamp": "starfish", "at": [-1.4, -6.8464]},
+   {"stamp": "seaweed", "at": [2.6, -6.4711]},
+   {"stamp": "shells", "at": [6.4, -6.5709]},
+   {"stamp": "beach-pebbles", "at": [9.8, -6.6916]},
+   {"stamp": "beach-pebbles", "at": [-2.8, -6.6837]},
+   {"stamp": "tide-pool", "at": [9.2, -5.4]},
+   {"stamp": "dune-grass-b", "at": [-11.0, 5.4], "why": "dune grass along the board walk and by the huts"},
+   {"stamp": "dune-grass-b", "at": [-9.2, 5.6]},
+   {"stamp": "dune-grass-b", "at": [-4.4, 5.5]},
+   {"stamp": "dune-grass-a", "at": [0.8, 5.6]},
+   {"stamp": "dune-grass-b", "at": [5.2, 5.5]},
+   {"stamp": "dune-grass-b", "at": [8.4, 5.6]},
+   {"stamp": "dune-grass-b", "at": [11.2, 5.4]},
+   {"stamp": "dune-grass-b", "at": [-10.4, 8.6]},
+   {"stamp": "dune-grass-a", "at": [-2.0, 8.7]},
+   {"stamp": "dune-grass-b", "at": [6.4, 8.6]},
+   {"stamp": "dune-grass-b", "at": [10.6, 8.8]},
+   {"stamp": "dune-grass-a", "at": [5.6, -1.6]},
+   {"stamp": "dune-grass-a", "at": [11.4, -1.4]}
+  ]},
+  {"name": "lying", "rect": [-12.0, -30.0, 12.0, 10.0], "lift": 0.03, "steps": [
+   {"stamp": "towel-red-stripes", "at": [-9.4, 1.2]},
+   {"stamp": "towel-blue", "at": [-8.1, 1.3]},
+   {"stamp": "towel-yellow-dots", "at": [-6.2, 1.0]},
+   {"stamp": "towel-green-check", "at": [6.2, 2.6]},
+   {"stamp": "towel-sunset", "at": [7.5, 2.7]},
+   {"stamp": "straw-mat", "at": [10.4, 2.4]},
+   {"stamp": "picnic-blanket", "at": [-8.0, 4.0]}
+  ]}
+ ],
+ "waters": [
+  {"img": "sea-light-net", "x0": -12, "z0": -21.0, "x1": 12, "z1": -8.8, "y": -0.22, "drift": [0.05, 0.03]},
+  {"img": "sea-swell", "x0": -12, "z0": -30, "x1": 12, "z1": -20.0, "y": -0.12, "drift": [-0.07, 0.04]},
+  {"img": "sea-glints", "x0": -12, "z0": -30, "x1": 12, "z1": -9.5, "y": -0.02, "drift": [0.12, 0.0]}
+ ],
+ "blocks": [
+  {"x": 7.2, "y": 0, "z": -2.6, "w": 2, "h": 2.5, "d": 2, "side": "hut-boards-blue", "top": "board-walk", "shadow": "box"},
+  {"x": 9.8, "y": 0, "z": -2.6, "w": 2, "h": 2.5, "d": 2, "side": "hut-boards-red", "top": "board-walk", "shadow": "box"}
+ ],
+ "cards": [
+  {"img": "sand-fence", "x": -8, "y": 0, "z": 5.7, "w": 6, "h": 1.25}
+ ],
+ "lumps": [
+  {"img": "sea-rock", "x": -9, "z": -11.2, "r": 0.9, "y": -0.398},
+  {"img": "sea-rock", "x": -7.6, "z": -10.6, "r": 0.5, "y": -0.314},
+  {"img": "sea-rock", "x": 10.8, "z": -7.6, "r": 0.6}
+ ],
+ "keep": ["board-walk", "hut-boards-blue", "hut-boards-red", "sand-fence", "sea-glints", "sea-light-net", "sea-rock", "sea-swell"]
+}

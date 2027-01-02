@@ -1,0 +1,90 @@
+{
+ "name": "snow",
+ "title": "Snow, with the lodge",
+ "what": "Several snow surfaces, each where it makes sense, ice, and a log lodge.",
+ "kits": ["snow"],
+ "field": [-12.0, -30.0, 12.0, 10.0],
+ "sky": "#C9D8E6",
+ "camera": {"kind": "crowd", "target": [0, 0.6, -4.5], "pitch": 0.5},
+ "people": "sixty",
+ "sheets": [
+  {"name": "floor", "seed": 31, "steps": [
+   {"fill": "snow", "rect": [-12.0, -30.0, 12.0, 10.0], "why": "plain snow where people have been about"},
+   {"fill": "snow-deep", "rect": [-12.0, -30.0, 12.0, -14.0], "why": "deep drifts behind the lodge, where nobody goes"},
+   {"fill": "snow-deep", "rect": [-12.0, -10.0, -7.6, -1.6], "why": "and in the fields beside the paths"},
+   {"fill": "snow-deep", "rect": [-12.0, 1.2, -1.7, 10.0]},
+   {"fill": "earth-frozen", "rect": [-12.0, -1.2, 12.0, 0.8], "why": "the cart track past the lodge"},
+   {"fill": "snow-edge-bottom", "px": [0, 914, 768, 942]},
+   {"fill": "snow-edge-top", "px": [0, 966, 768, 994]},
+   {"fill": "grass-frosty", "rect": [-7.4, -8.8, -1.9, -2.6], "why": "a lawn in the sun beside the path: frost, not snow"},
+   {"lap": "snow", "rect": [-7.4, -8.8, -1.9, -2.6]},
+   {"fill": "snow-thawing", "rect": [2.4, 3.0, 7.4, 7.0], "why": "a sunny corner where it thaws"},
+   {"lap": "snow", "rect": [2.4, 3.0, 7.4, 7.0]},
+   {"fill": "setts-snowy", "rect": [-8.0, -12.0, 6.0, -10.2], "why": "the yard in front of the lodge, swept"},
+   {"fill": "snow-edge-top", "px": [116, 614, 588, 642]},
+   {"fill": "path-slabs-snowy", "rect": [-1.0, -10.2, 1.0, 10.0], "why": "the slab path from the cart track to the door, swept"},
+   {"fill": "snow-packed", "rect": [2.0, -3.2, 8.8, -2.1], "why": "trodden flat where people stand by the ice"},
+   {"fill": "snow-edge-top", "px": [436, 873, 678, 901]},
+   {"fill": "ice", "rect": [2.4, -7.6, 8.4, -3.2], "why": "a frozen pond"},
+   {"strip": "ski-tracks-along", "rect": [-4.6, 1.4, -3.85, 10.0], "why": "someone skied across the field"},
+   {"strip": "sledge-tracks-across", "rect": [2.2, 8.0, 12.0, 9.25]},
+   {"stamp": "snow-patch-large", "at": [4.4, -5.6], "why": "snow blown onto the ice"},
+   {"stamp": "snow-patch-small", "at": [7.0, -4.4]},
+   {"stamp": "snow-patch-small", "at": [-5.5, -0.3], "why": "and left on the track"},
+   {"stamp": "snow-patch-large", "at": [5.8, -0.1]},
+   {"stamp": "dry-grass-a", "at": [-6.6, -7.6], "why": "old grass on the lawn and where it thaws"},
+   {"stamp": "dry-grass-a", "at": [-4.4, -6.2]},
+   {"stamp": "dry-grass-a", "at": [-2.6, -8.0]},
+   {"stamp": "dry-grass-b", "at": [-6.2, -3.6]},
+   {"stamp": "dry-grass-b", "at": [-3.0, -3.8]},
+   {"stamp": "dry-grass-a", "at": [-5.2, -4.8]},
+   {"stamp": "dry-grass-a", "at": [3.2, 4.0]},
+   {"stamp": "dry-grass-b", "at": [5.6, 5.8]},
+   {"stamp": "dry-grass-a", "at": [6.6, 3.8]}
+  ]},
+  {"name": "raised", "lift": 0.08, "steps": [
+   {"strip": "pond-rim-snowy-across", "rect": [2.025, -7.975, 8.775, -7.6]},
+   {"strip": "pond-rim-snowy-across", "rect": [2.025, -3.2, 8.775, -2.825]},
+   {"strip": "pond-rim-snowy-along", "rect": [2.025, -7.6, 2.4, -3.2]},
+   {"strip": "pond-rim-snowy-along", "rect": [8.4, -7.6, 8.775, -3.2]},
+   {"stamp": "stepping-stones-snowy", "at": [4.6, -8.95], "why": "from the yard down to the pond"},
+   {"strip": "snow-bank-along", "rect": [-1.625, -10.2, -1.0, -1.5]},
+   {"strip": "snow-bank-along", "rect": [1.0, -10.2, 1.625, -1.5]},
+   {"strip": "snow-bank-along", "rect": [-1.625, 1.1, -1.0, 10.0]},
+   {"strip": "snow-bank-along", "rect": [1.0, 1.1, 1.625, 10.0]},
+   {"stamp": "snow-heap", "at": [-9.2, -9.7], "why": "heaps shovelled off the yard"},
+   {"stamp": "snow-heap", "at": [7.6, -9.6]}
+  ]},
+  {"name": "lodge", "kind": "wall", "rect": [-8.0, -4.0, 6.0, 0.0], "z": -12, "steps": [
+   {"fill": "log-wall-snowy", "rect": [-8.0, -4.0, 6.0, -1.0]},
+   {"strip": "stone-foot-snowy", "rect": [-8.0, -1.0, 6.0, 0.0]},
+   {"stamp": "lodge-door", "at": [0.0, 0.0], "anchor": "bottom"},
+   {"stamp": "lodge-window", "at": [-3.6, -1.25], "anchor": "bottom"},
+   {"stamp": "lodge-window", "at": [3.4, -1.25], "anchor": "bottom"}
+  ]},
+  {"name": "lodge-ends", "kind": "wall", "rect": [-8.0, -4.0, 6.0, 0.0], "z": -12, "off": 0.1, "steps": [
+   {"strip": "log-ends-along", "rect": [-8.0, -4.0, -7.5, -1.0]},
+   {"strip": "log-ends-along", "rect": [5.5, -4.0, 6.0, -1.0]}
+  ]},
+  {"name": "lodge-icicles", "kind": "wall", "rect": [-8.5, -4.0, 6.5, 0.0], "z": -12, "off": 0.2, "steps": [
+   {"strip": "icicles", "rect": [-8.5, -4.0, 6.5, -3.1875], "why": "they hang from the edge of the roof"}
+  ]},
+  {"name": "lodge-roof", "kind": "slope", "rect": [-8.5, 0.0, 6.5, 3.0], "y": 4, "z": -11.75, "tilt": 1.0, "steps": [
+   {"fill": "roof-shingles-snowy", "rect": [-8.5, 0.0, 6.5, 3.0]}
+  ]}
+ ],
+ "blocks": [
+  {"x": -5.8, "y": 0, "z": -11.55, "w": 2, "h": 1.5, "d": 0.6, "side": "firewood-stack", "top": "roof-snow", "shadow": "box"},
+  {"x": 9.5, "y": 0, "z": -13, "w": 5, "h": 2, "d": 2, "side": "fir-snowy", "top": "snow", "shadow": "box"}
+ ],
+ "cards": [
+  {"img": "fence-rails-snowy", "x": -7, "y": 0, "z": 1.1, "w": 10, "h": 1.25},
+  {"img": "fence-rails-snowy", "x": 7, "y": 0, "z": 1.1, "w": 10, "h": 1.25}
+ ],
+ "lumps": [
+  {"img": "rock-snowy", "x": 9.4, "z": -5.2, "r": 0.7},
+  {"img": "rock-snowy", "x": 8.9, "z": -8.3, "r": 0.45},
+  {"img": "rock-snowy", "x": -9.6, "z": -5, "r": 0.6}
+ ],
+ "keep": ["fence-rails-snowy", "fir-snowy", "firewood-stack", "rock-snowy", "roof-snow", "snow"]
+}
