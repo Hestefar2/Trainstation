@@ -1,0 +1,45 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "fir-skirt": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the hem of a fir crown: needle sprays hanging down, pointed tips. The top 20 rows are solid"
+  },
+  "linden-skirt": {
+   "w": 64,
+   "h": 32,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the hem of a linden crown: round clumps of leaves, a scalloped hem. The top 17 rows are solid"
+  },
+  "birch-skirt": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the hem of a birch crown: small light leaves in thin hanging strands, with gaps. The lowest 24 rows are the hem"
+  },
+  "bark-birch": {
+   "w": 32,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the bark of a birch: cream white with short dark marks across"
+  },
+  "bark-linden": {
+   "w": 32,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the bark of a linden: grey-brown with upright furrows"
+  }
+ }
+}

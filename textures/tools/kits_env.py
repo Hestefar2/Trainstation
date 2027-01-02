@@ -1004,7 +1004,100 @@ def kit_desert(root):
     K.close()
 
 
+# ---------------------------------------------------------------- 4. trees: what the tree models are covered with
+def kit_trees(root):
+    """Asked for by the models chat (Jonas: "You can ask textures for help for textures"). The models are theirs; these are
+    the surfaces: the hem of a crown that is built as stacked skirts, and bark. No light from one side, since a piece
+    goes all the way round a tree: only lighter above and darker below."""
+    K = Kit(root, 'trees', 32)
+    LEAF, GRASS, GP, DRY, WHITE, BLACK, BED, BASE = (PAL[n] for n in ('Leaves', 'Grass', 'Green paint', 'Dry grass', 'White paint', 'Engine black', 'Track bed', 'Stone base'))
+    wrapx = lambda L, cx: np.minimum(np.abs(L.X - cx), L.w - np.abs(L.X - cx))
+
+    # ---- fir: sprays of needles hanging down, pointed tips of uneven length
+    L = Layer(64, 32, 1101, wrap=(True, False))
+    m = L.Y < 20
+    for i in range(16):
+        cx, ln, wd = i * 4 + L.rng.uniform(-1, 1), L.rng.uniform(4, 11.5), L.rng.uniform(2.2, 3.2)
+        m |= (L.Y >= 19) & (wrapx(L, cx) < wd * (1 - (L.Y - 19) / ln))
+    depth = L.Y + (L.noise(7, 1) - 0.5) * 6
+    colr = np.where((depth < 6)[..., None], rgb(LEAF[1]), np.where((depth < 14)[..., None], rgb(GP[2]), np.where((depth < 22)[..., None], rgb(GP[1]), rgb(GP[0]))))
+    L.paint(m, colr)
+    for i in range(150):                                               # the sprays: a spine and needles to both sides, pointing down
+        x, y = L.rng.uniform(0, 64), L.rng.uniform(1, 24)
+        c = [LEAF[2], LEAF[1], GP[3], GP[2], GP[1]][min(4, int(y / 5.2))]
+        ln = L.rng.uniform(3.5, 6)
+        for sx in (-1, 0, 1):
+            L.stroke(x, y, x + sx * ln * 0.45, y + ln * (1 if sx == 0 else 0.7), 0.8, c, 0.9)
+    L.a = L.a * m                                                      # nothing outside the hem
+    K.save('fir-skirt', L, 8, 'the hem of a fir crown: needle sprays hanging down, pointed tips. The top 20 rows are solid', 'sideways')
+
+    # ---- linden: round clumps of leaves, a scalloped hem
+    L = Layer(64, 32, 1102, wrap=(True, False))
+    m = L.Y < 17
+    for i in range(11):
+        cx, cy, r_ = i * 64 / 11 + L.rng.uniform(-1, 1), L.rng.uniform(17, 23), L.rng.uniform(4.2, 6.4)
+        m |= np.hypot(wrapx(L, cx), L.Y - cy) < r_
+    L.paint(m, rgb(LEAF[0]))
+    clumps = sorted([(L.rng.uniform(0, 64), L.rng.uniform(-1, 26), L.rng.uniform(3.2, 5)) for i in range(70)], key=lambda c: c[1])
+    for x, y, r_ in clumps:                                            # each clump: dark under it, its colour, light on its upper side
+        L.dot(x, y + 1.2, r_, LEAF[0]); L.dot(x, y, r_ - 0.4, LEAF[1]); L.dot(x, y - r_ * 0.35, r_ * 0.62, LEAF[2])
+        if y < 12:
+            L.dot(x, y - r_ * 0.55, r_ * 0.3, LEAF[3], 0.9)
+        for j in range(3):
+            L.dot(x + L.rng.uniform(-r_, r_) * 0.7, y + L.rng.uniform(-0.2, 0.8) * r_, 0.7, LEAF[0], 0.7)
+    L.a = L.a * m
+    K.save('linden-skirt', L, 8, 'the hem of a linden crown: round clumps of leaves, a scalloped hem. The top 17 rows are solid', 'sideways')
+
+    # ---- birch: small light leaves in thin hanging strands, a long uneven hem with gaps
+    L = Layer(64, 48, 1103, wrap=(True, False))
+    holes = (L.noise(5, 2) > 0.74) & (L.Y > 9)
+    m = (L.Y < 24 + (L.noise(6, 1) - 0.5) * 5) & ~holes
+    L.paint(m, rgb(GRASS[0]))
+    for i in range(330):                                               # the leaves of the crown itself
+        x, y = L.rng.uniform(0, 64), L.rng.uniform(0, 25)
+        L.dot(x, y, L.rng.uniform(1.0, 1.5), [GRASS[1], GRASS[2], GRASS[2], GRASS[3], DRY[3]][int(L.rng.uniform(0, 5) * (0.55 + 0.45 * (1 - y / 25)))])
+    L.a = L.a * m
+    for i in range(24):                                                # the strands: a thread of leaves each, swaying a little
+        x, ln = i * 64 / 24 + L.rng.uniform(-1, 1), L.rng.uniform(5, 23) * (1 if i % 5 else 0.3)
+        ph, y = L.rng.uniform(0, 6.28), 19.0
+        while y < 24 + ln:
+            xx = x + 1.3 * np.sin(y * 0.33 + ph)
+            L.dot(xx + 0.5, y + 0.6, 1.25, GRASS[0]); L.dot(xx, y, 1.2, [GRASS[2], GRASS[1], GRASS[3], GRASS[2], DRY[3]][int(L.rng.uniform(0, 5))])
+            y += L.rng.uniform(2.0, 2.9)
+    K.save('birch-skirt', L, 8, 'the hem of a birch crown: small light leaves in thin hanging strands, with gaps. The lowest 24 rows are the hem', 'sideways')
+
+    # ---- bark
+    L = Layer(32, 64, 1104)                                            # birch: cream white with short dark marks across
+    fill(L, patches(L, [WHITE[2], WHITE[3], WHITE[1]], 8, 1, [0.5, 0.8]))
+    for i in range(7):                                                 # thin grey rings where the bark peels
+        y = L.rng.uniform(0, 64)
+        band(L, -2, y, 34, y + 0.8, WHITE[0], 0.7)
+    for i in range(20):
+        x, y, ln = L.rng.uniform(0, 32), L.rng.uniform(0, 64), L.rng.uniform(2.5, 9)
+        L.stroke(x, y, x + ln, y + L.rng.uniform(-0.4, 0.4), L.rng.uniform(1.6, 2.4), BLACK[1])
+        L.stroke(x + ln * 0.15, y, x + ln * 0.85, y, 1.2, BLACK[0])
+        if i % 4 == 0:                                                 # an eye where a branch was
+            L.dot(x + ln / 2, y, 2.0, BLACK[1]); L.dot(x + ln / 2, y, 0.9, BLACK[3])
+    specks(L, 60, [WHITE[0], BASE[2]], 0.4, 0.8, 0.7)
+    K.save('bark-birch', L, 8, 'the bark of a birch: cream white with short dark marks across')
+
+    L = Layer(32, 64, 1105)                                            # linden: calm grey-brown with upright furrows
+    fill(L, patches(L, [BED[2], BED[1], BED[3]], 7, 1, [0.55, 0.82]))
+    for i in range(8):
+        x = i * 4 + L.rng.uniform(-0.8, 0.8)
+        y = L.rng.uniform(0, 20)
+        while y < 64 + 20:
+            ln = L.rng.uniform(8, 20)
+            x1 = x + L.rng.uniform(-0.9, 0.9)
+            L.stroke(x, y, x1, y + ln, 1.2, BED[0]); L.stroke(x, y + 1, x1, y + ln - 1, 0.5, BLACK[1], 0.8)
+            L.stroke(x + 2, y + 1.5, x1 + 2, y + ln - 1.5, 0.7, BED[3], 0.55)       # the ridge between two furrows, a little lighter
+            y += ln + L.rng.uniform(1.5, 5); x = x1
+    specks(L, 50, [BED[0], BED[3]], 0.4, 0.8, 0.6)
+    K.save('bark-linden', L, 8, 'the bark of a linden: grey-brown with upright furrows')
+    K.close()
+
+
 if __name__ == '__main__':
     root, want = sys.argv[1], sys.argv[2:] or ['snow', 'beach', 'desert']
     for name in want:
-        dict(snow=kit_snow, beach=kit_beach, desert=kit_desert)[name](root)
+        dict(snow=kit_snow, beach=kit_beach, desert=kit_desert, trees=kit_trees)[name](root)
