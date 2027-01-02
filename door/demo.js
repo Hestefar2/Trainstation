@@ -149,14 +149,16 @@ canvas.addEventListener('pointerdown', (e) => {
       gust.play(runner.x, runner.z, p.x - runner.x, p.z - 0.4 - runner.z, outside.camera);
       heading = i; runner.dashTo(p.x, p.z - 0.4); active = moves[i]; active.enter();
       active.setOver(player.group);                        // he is drawn over the flying door, not under it
-      meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI }); meRunner.dashTo(ME.x, ME.z);   // and his copy runs into the room
+      // he has to be in through the doorway and out of sight before his copy is seen in the room: the further he has to go, the quicker he is
+      hurry = Math.max(1, Math.hypot(p.x - runner.x, p.z - runner.z) / 1.1);
+      meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI }); meIn = false;
       return;
     }
   }
   ray.setFromCamera(ndc, outside.camera);
   if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(8, hit.z))); }
 });
-let emerging = false, coming = false;
+let emerging = false, coming = false, hurry = 1, meIn = true;
 function comeOut() {
   heading = null; emerging = true;
   meRunner.dashTo(ME.x, ME.away);                          // his copy in the room turns round and leaves at once
@@ -179,12 +181,15 @@ document.getElementById('slow').addEventListener('click', (e) => { slow = !slow;
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * (slow ? 0.15 : 1); last = now;
-  runner.update(dt);
+  runner.update(dt * (heading !== null ? hurry : 1));
   if (active.state !== 'outside') meRunner.update(dt);
   if (heading !== null) {
     // he goes out of sight as he runs in through the doorway, or when the room has covered everything
     const p = doors[heading].group.position;
-    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') { player.group.visible = false; active.setOver(null); }
+    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') {
+      player.group.visible = false; active.setOver(null);
+      if (!meIn) { meIn = true; meRunner.dashTo(ME.x, ME.z); }   // only now does his copy run into the room
+    }
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
   if (emerging && active.state === 'leaving' && active.progress < 0.5) emerge();

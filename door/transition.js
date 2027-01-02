@@ -65,8 +65,9 @@ const CENTRE = [0, 0.74];         // it travels along its track to the middle of
 const BOW = 0.42;                 // how far the track bows out to the side, as a share of how far the door has to go
 const BOW_LEAST = 0.16;           // and at least this much, as a share of half the screen's width: a door in the middle swings too
 const YAW = 0.13, ROLL = 0.04;    // how much it turns and leans into the curve (radians, for half a screen's width in one move)
+const SHAKE = 0.07, SHAKE_FOR = 0.3, SHAKES = 3;   // on the way in the door shakes as it is tapped: this far (radians), for this share of the move, this many times
 const MOST = 0.26;                // and the most it ever turns (radians)
-const OPEN = [0.04, 0.7];         // the leaves swing open
+const OPEN = [0, 0.36];           // the leaves swing open
 const ROOM = [0.08, 1];           // the room drifts closer
 const WIDE_OPEN = 1.75;           // the leaves, in radians: about 100 degrees
 const STAY_OPEN = 0.3, SHUT = 0.3;    // on the way out: seconds the landed door stays open, and seconds the leaves take to shut
@@ -244,8 +245,9 @@ export class DoorTransition {
     // going that way. So it swings out as it sets off along the curve and swings back as it comes to the middle.
     const across = ((-x0 + 2 * (1 - 2 * slide) * bow * nx) * rate) / this.tx;
     const yaw = Math.max(-MOST, Math.min(MOST, across * YAW));
+    const k = between(u, 0, SHAKE_FOR), shake = this.state === 'entering' ? SHAKE * Math.sin(2 * Math.PI * SHAKES * k) * (1 - k) * (1 - k) : 0;
     q.copy(rest.turn).slerp(this.facing, slide);
-    q.multiply(this.spin.setFromAxisAngle(UP, yaw)).multiply(this.spin.setFromAxisAngle(AHEAD, -yaw * (ROLL / YAW)));
+    q.multiply(this.spin.setFromAxisAngle(UP, yaw)).multiply(this.spin.setFromAxisAngle(AHEAD, -yaw * (ROLL / YAW) + shake));
     door.body.quaternion.copy(rest.groupTurn).invert().multiply(q);
     door.setOpen(WIDE_OPEN * (this.state === 'leaving' ? 1 : swing(between(u, OPEN[0], OPEN[1]))));   // on the way out they stay open
     // the room: it starts a little further away, and is home when the move ends
