@@ -11,11 +11,12 @@ the bottom right. When a sprite has a direction, the sheet has one row per direc
 
 ## `gust/`: the gust of wind for the dash to a door
 
-Left behind at the spot the traveller dashes off from when a door is tapped. Three bands of wind shoot out along
-his run, the long one rolls up into a curl, and they thin out and are gone.
+Left behind at the spot the traveller dashes off from when a door is tapped. A few thin, wiggly bands of wind shoot out
+along his run, thin out and are gone. There are two kinds, and one is picked at random each time. The colours are
+close to the ground's, so it blends in: it is seen often, and should not draw the eye.
 
-- `gust.png`: 8 frames across, 16 directions down, each frame 48 x 48 (1.5 m square). Four colours: white and the
-  Water row.
+- `gust.png`: 8 frames across, 2 kinds x 16 directions down, each frame 48 x 48 (1.5 m square). Colours: the
+  White paint row.
 - 8 frames of 50 ms: 0.4 seconds, played once, starting at the tap. The dash is over within half a second.
 - It stays where he started, 0.2 m behind him and centred 0.6 m up. It does not follow him.
 - On an iPhone 15 it is about 90 game pixels across in the middle of the screen, the height of a traveller.
