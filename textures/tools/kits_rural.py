@@ -353,6 +353,107 @@ def rural(root):
     L.paint(under, rgb(blend(WHITE[3], SKY, 0.6)))
     K.save('sky-open', L, 12, 'a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot', 'sideways')
 
+    # ================================================================ G. wild nature for the platform's horizon, in three depths
+    # Jonas, 2 January 2027: "this is also too many farms, i dont want any farms, i want nature." From draft 1 of the Form
+    # for the platform's horizon: nature only and wild, nothing in rows or lines, no path; near drawn in full, the middle
+    # simpler, the far only soft shapes and bands of colour, each calmer and paler than the one in front; quieter than the
+    # platform; no pattern that shows within one screen (so these tiles are 256 wide, 8 metres, more than a screen); it
+    # ends in sky in one level line.
+    dry = blend(GRASS[3], YB[3], 0.3)
+
+    def wild(seed, hz, blades, tussocks, flowers, name, use):
+        """One depth of the wild meadow: the same land, with less drawn and more haze the further away it is."""
+        L = Layer(256, 128, seed)
+        h = lambda c: haze(c, hz)
+        if blades:
+            grass(L, np.full((L.H, L.W), 2.0), blades)
+            if hz:
+                L.rgb = mix(L.rgb, rgb(SKY)[None, None, :], hz)
+        else:
+            fill(L, h(GRASS[2]))
+        n = tnoise_wide(L, 80, 34, 2) * 0.6 + tnoise_wide(L, 34, 16, 3) * 0.4          # large uneven patches, half a step apart: soft
+        L.paint(n > 0.64, mix(L.rgb, rgb(h(GRASS[3]))[None, None, :], 0.55 if blades else 1.0))
+        L.paint(n < 0.32, mix(L.rgb, rgb(h(blend(GRASS[1], GRASS[2], 0.6)))[None, None, :], 0.55 if blades else 1.0))
+        L.paint((tnoise_wide(L, 60, 20, 5) > 0.72) & (L.noise(9, 6) > 0.3), mix(L.rgb, rgb(h(dry))[None, None, :], 0.5))       # drier grass, in drifts
+        for i in range(tussocks):                                      # tussocks, strewn, never along a line
+            x, y = L.rng.uniform(0, 256), L.rng.uniform(0, 128)
+            if blades:
+                L.dot(x, y + 0.6, 2.2, h(GRASS[0]), 0.7)
+                for k in range(5):
+                    a = (k - 2) * 0.42 + L.rng.uniform(-0.12, 0.12); ln = L.rng.uniform(3.5, 6)
+                    L.stroke(x, y, x + np.sin(a) * ln, y - np.cos(a) * ln, 1.1, h([GRASS[1], GRASS[2], GRASS[3]][k % 3]))
+            else:
+                L.dot(x, y, L.rng.uniform(1.0, 1.7), h(blend(GRASS[1], GRASS[2], 0.5)), 0.8); L.dot(x - 0.5, y - 0.8, 0.8, h(GRASS[3]), 0.8)
+        drift = tnoise_wide(L, 70, 18, 8)
+        done = 0
+        while done < flowers:                                          # flowers in loose drifts
+            x, y = L.rng.uniform(0, 256), L.rng.uniform(0, 128)
+            if drift[int(y * S) % L.H, int(x * S) % L.W] < 0.58:
+                continue
+            done += 1
+            L.dot(x, y, 0.9 if blades else 0.8, h([FW, blend(FY, FW, 0.45), FW, blend(FY, FW, 0.45), FB][done % 5] if blades else [FW, blend(FY, FW, 0.5)][done % 2]), 0.95 if blades else 0.8)
+        K.save(name, L, 16 if blades else 8, use)
+
+    wild(2260, 0.06, 0.28, 44, 60, 'wild-meadow-near', 'wild meadow, near: uneven grass in large soft patches, tussocks and drifts of flowers. Softer than `meadow`. 8 m wide, so no repeat shows within one screen')
+    wild(2261, 0.2, 0, 34, 110, 'wild-meadow-mid', 'wild meadow, middle: calmer and paler, soft patches and drifts of pale yellow and white flowers')
+    wild(2267, 0.34, 0, 0, 0, 'wild-meadow-far', 'wild meadow, far: calmer and paler again; it meets the foot of `wild-plain` in colour')
+
+    L = Layer(256, 16, 2268, wrap=(True, False))                       # an uneven low edge of soft grass, to hide the line between two depths
+    top = 8 + (L.noise(20, 1) - 0.5) * 9 + (L.noise(6, 2) - 0.5) * 5
+    L.paint(L.Y > top, np.where((L.noise(12, 3) > 0.55)[..., None], rgb(haze(GRASS[3], 0.1)), rgb(haze(GRASS[2], 0.1))))
+    for i in range(150):
+        x = L.rng.uniform(0, 256); t0 = float(top[0, int(x * S) % L.W]); ln = L.rng.uniform(2, 5.5)
+        L.stroke(x, t0 + 2, x + L.rng.uniform(-1.5, 1.5), t0 + 2 - ln, 1.0, haze([GRASS[1], GRASS[2], GRASS[3]][i % 3], 0.1))
+    K.save('wild-grass-edge', L, 8, 'an uneven, low edge of soft grass, clear above: stands where two depths of the wild meadow meet, to hide the line', 'sideways')
+
+    def shrub(L, x, y, r, cols, flat=1.0):
+        L.dot(x + r * 0.25, y + r * 0.3 * flat, r, cols[0]); L.dot(x, y, r, cols[1]); L.dot(x - r * 0.3, y - r * 0.32 * flat, r * 0.55, cols[2])
+
+    for name, seed, w, h, blossom in (('wild-bush-a', 2262, 44, 32, FW), ('wild-bush-b', 2263, 34, 24, None)):      # near: bushes, painted from the side
+        L = Layer(w, h, seed, wrap=(False, False))
+        for i in range(int(w * 0.7)):
+            x = L.rng.uniform(5, w - 5); top = h * 0.25 + (abs(x - w / 2) / (w / 2)) ** 2 * h * 0.5
+            y = L.rng.uniform(top, h - 4); r = L.rng.uniform(2.6, 4.4)
+            shrub(L, x, y, r, [LEAF[0], LEAF[1], LEAF[2]] if i % 3 else [LEAF[1], LEAF[2], LEAF[3]])
+        for i in range(int(w * 0.3)):
+            x = L.rng.uniform(6, w - 6); y = L.rng.uniform(h * 0.3, h - 8)
+            if blossom and L.a[int(y * S), int(x * S)] > 0.5:
+                L.dot(x, y, 0.9, blend(blossom, FY, 0.15))
+        band(L, 4, h - 3, w - 4, h, LEAF[0], 0.8, 1.2)
+        K.save(name, L, 12, 'a wild bush, painted from the side: it stands in the wild grass', 'no')
+
+    L = Layer(34, 22, 2264, wrap=(False, False))                       # stones half sunk in the grass: part of the ground
+    for x, y, rx, ry in ((10, 12, 7, 4.5), (23, 9, 6, 4), (22, 16, 4.5, 3)):
+        iy, ix, X, Y = L.win(x - rx - 2, y - ry - 2, x + rx + 2, y + ry + 2)
+        d = np.hypot((X - x) / rx, (Y - y) / ry)
+        L.paint_win(iy, ix, np.clip((1 - d) * 6 + 0.5, 0, 1), rgb(BASE[2]))
+        d2 = np.hypot((X - x + rx * 0.25) / (rx * 0.6), (Y - y + ry * 0.3) / (ry * 0.55))
+        L.paint_win(iy, ix, np.clip((1 - d2) * 6 + 0.5, 0, 1), rgb(BASE[3]))
+        L.paint_win(iy, ix, np.clip((1 - d) * 6 + 0.5, 0, 1) * (Y > y + ry * 0.45), rgb(BASE[1]))
+        for k in range(4):                                             # grass grows up against them
+            gx = x - rx + k * rx * 0.6 + L.rng.uniform(-1, 1)
+            L.stroke(gx, y + ry + 1, gx + L.rng.uniform(-1, 1), y + ry - 2.5, 1.0, GRASS[1 + k % 2])
+    K.save('stones-wild', L, 10, 'a few stones half sunk in the grass: part of the ground, walked over', 'no')
+
+    L = Layer(512, 40, 2266, wrap=(True, False))                       # far: only soft shapes and bands of colour, ending in one level line
+    tw = 6.28318 / 512
+    bands = [(0.34, GRASS[2]), (0.42, blend(GRASS[2], GRASS[3], 0.6)), (0.52, blend(LEAF[2], WATER[1], 0.35)), (0.6, blend(GRASS[3], WATER[2], 0.4)), (0.68, blend(LEAF[2], WATER[1], 0.6))]
+    edges_y = [40, 27, 18, 11, 6.5, 3]
+    for i, (hz, c) in enumerate(bands):
+        y1 = edges_y[i] + (2.2 - i * 0.4) * np.sin(L.X * tw * (2 + i) + i * 1.7) + (1.2 - i * 0.2) * np.sin(L.X * tw * (5 + 2 * i) + i)
+        L.paint((L.Y > 3) & (L.Y <= (y1 if i else 41)), rgb(haze(c, hz)))
+    for i in range(30):                                                # long uneven drifts of paler grass and of flowers
+        t = L.rng.rand() ** 1.3; y = 38 - t * 31; x = L.rng.uniform(0, 512)
+        rx = (34 - 20 * t) * L.rng.uniform(0.6, 1.5); ry = max(0.7, 2.0 - 1.5 * t)
+        iy, ix, X, Y = L.win(x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1)
+        c = [blend(GRASS[3], YB[3], 0.3), blend(FY, FW, 0.5), GRASS[3], FW][i % 4]
+        L.paint_win(iy, ix, np.clip((1 - np.hypot((X - x) / rx, (Y - y) / ry)) * 5 + 0.5, 0, 1) * 0.55, rgb(haze(c, 0.4 + 0.25 * t)))
+    for i in range(9):                                                 # a few tiny soft trees, far apart
+        t = L.rng.uniform(0.15, 0.8); y = 37 - t * 30; x = (i * 57 + L.rng.uniform(0, 40)) % 512; r = 3.6 - 2.6 * t
+        L.dot(x + r * 0.3, y + r * 0.3, r, haze(LEAF[1], 0.4 + 0.25 * t)); L.dot(x, y, r, haze(LEAF[2], 0.4 + 0.25 * t))
+    L.a = L.a * (L.Y > 3)
+    K.save('wild-plain', L, 16, 'far wild land: soft bands of colour, long drifts of grass and flowers and a few tiny soft trees, paler upwards, ending in sky in one level line. Clear above. Stands behind everything', 'sideways')
+
     # ================================================================ E. every soft ground here blends into its neighbour
     for i, (name, what, over) in enumerate((('meadow', 'the meadow', 'a field, a lane or a platform beside it'), ('wheat-field', 'the wheat field', 'the meadow or a lane beside it'),
                                             ('hay-field', 'the hay field', 'the meadow or a field beside it'), ('ploughed-field', 'the ploughed field', 'the meadow or a field beside it'),

@@ -231,6 +231,71 @@
    "use": "BACKGROUND ONLY: a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot",
    "background_only": true
   },
+  "wild-meadow-near": {
+   "w": 256,
+   "h": 128,
+   "metres_wide": 8.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "wild meadow, near: uneven grass in large soft patches, tussocks and drifts of flowers. Softer than `meadow`. 8 m wide, so no repeat shows within one screen"
+  },
+  "wild-meadow-mid": {
+   "w": 256,
+   "h": 128,
+   "metres_wide": 8.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "wild meadow, middle: calmer and paler, soft patches and drifts of pale yellow and white flowers"
+  },
+  "wild-meadow-far": {
+   "w": 256,
+   "h": 128,
+   "metres_wide": 8.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "wild meadow, far: calmer and paler again; it meets the foot of `wild-plain` in colour"
+  },
+  "wild-grass-edge": {
+   "w": 256,
+   "h": 16,
+   "metres_wide": 8.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "an uneven, low edge of soft grass, clear above: stands where two depths of the wild meadow meet, to hide the line"
+  },
+  "wild-bush-a": {
+   "w": 44,
+   "h": 32,
+   "metres_wide": 1.375,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a wild bush, painted from the side: it stands in the wild grass"
+  },
+  "wild-bush-b": {
+   "w": 34,
+   "h": 24,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "a wild bush, painted from the side: it stands in the wild grass"
+  },
+  "stones-wild": {
+   "w": 34,
+   "h": 22,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a few stones half sunk in the grass: part of the ground, walked over"
+  },
+  "wild-plain": {
+   "w": 512,
+   "h": 40,
+   "metres_wide": 16.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: far wild land: soft bands of colour, long drifts of grass and flowers and a few tiny soft trees, paler upwards, ending in sky in one level line. Clear above. Stands behind everything",
+   "background_only": true
+  },
   "meadow-edge-top": {
    "w": 128,
    "h": 28,
