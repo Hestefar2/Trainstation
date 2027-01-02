@@ -524,8 +524,8 @@ def build(root):
     save('grass', grass_tile(110), 16, 'lawn')
     for i, side in enumerate(('top', 'bottom', 'left', 'right')):
         save(f'grass-edge-{side}', grass_edge(111 + i, side), 12, f'the ragged {side} edge of a lawn, laid over the stones', 'sideways' if side in ('top', 'bottom') else 'up and down')
-    for i, corner in enumerate(('top-left', 'top-right', 'bottom-left', 'bottom-right')):
-        save(f'grass-corner-{corner}', grass_corner(115 + i, corner), 12, f'the {corner} corner of a lawn', 'no')
+    for i, (corner, short) in enumerate((('top-left', 'tl'), ('top-right', 'tr'), ('bottom-left', 'bl'), ('bottom-right', 'br'))):      # named like every other ground: -corner-tl, -tr, -bl, -br
+        save(f'grass-corner-{short}', grass_corner(115 + i, corner), 12, f'the {corner} corner of a lawn', 'no')
     save('grass-patch-small', grass_patch(120, 20), 12, 'grass growing up between the stones', 'no')
     save('grass-patch-large', grass_patch(121, 36), 12, 'grass growing up between the stones', 'no')
     save('tuft-a', tuft(122), 8, 'a tuft of long grass', 'no')

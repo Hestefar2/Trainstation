@@ -7,7 +7,7 @@ SETTING = dict(ground='town', track='railway', street='town', buildings='town', 
                snow='snow', beach='beach', desert='desert', trees='models', lobby='models', **{'lost-found': 'room'})
 # the first rule that fits gives the role; order matters
 RULES = [
-    ('blend', r'-(edge|corner)-(top|bottom|left|right|tl|tr|bl|br|top-left|top-right|bottom-left|bottom-right)$|^border-|^sand-edge|-patch(-small|-large)?$|^snow-heap$|^gravel-spill$'),
+    ('blend', r'-(edge|corner)-(top|bottom|left|right|tl|tr|bl|br)$|^border-|^sand-edge|-patch(-small|-large)?$|^snow-heap$|^gravel-spill$'),
     ('water', r'^water$|^sea-|^oasis-(water|bed|mid|glints)|^surf-|^wave-foam$|^ice$|^puddle|^tide-pool$|^lily-pads$|^water-channel|^pond-rim|^water-(fall|splash)$'),
     ('standing plant', r'^tuft-|^weeds-|^dune-grass|^dry-grass|^dry-bush|^desert-grass$|^sage-bush$|^reeds-|^desert-bloom$|^agave$'),
     ('fence', r'^fence-|^sand-fence$|^platform-fence$|^trellis$|^lattice-screen$|^balcony-rail$|^hedge-front$|^stone-wall'),

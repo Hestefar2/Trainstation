@@ -164,7 +164,7 @@
    "repeat": "up and down",
    "use": "the ragged right edge of a lawn, laid over the stones"
   },
-  "grass-corner-top-left": {
+  "grass-corner-tl": {
    "kit": "ground",
    "setting": "town",
    "role": "blend",
@@ -174,7 +174,7 @@
    "repeat": "no",
    "use": "the top-left corner of a lawn"
   },
-  "grass-corner-top-right": {
+  "grass-corner-tr": {
    "kit": "ground",
    "setting": "town",
    "role": "blend",
@@ -184,7 +184,7 @@
    "repeat": "no",
    "use": "the top-right corner of a lawn"
   },
-  "grass-corner-bottom-left": {
+  "grass-corner-bl": {
    "kit": "ground",
    "setting": "town",
    "role": "blend",
@@ -194,7 +194,7 @@
    "repeat": "no",
    "use": "the bottom-left corner of a lawn"
   },
-  "grass-corner-bottom-right": {
+  "grass-corner-br": {
    "kit": "ground",
    "setting": "town",
    "role": "blend",

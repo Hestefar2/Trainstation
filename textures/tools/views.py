@@ -72,7 +72,7 @@ class Sheet:
             self.tile('grass-edge-bottom', a, d - 8, c, d + 20, True)
             self.tile('grass-edge-left', a - 20, b, a + 8, d, True)
             self.tile('grass-edge-right', c - 8, b, c + 20, d, True)
-            for name, x, y in (('top-left', a - 20, b - 20), ('top-right', c - 8, b - 20), ('bottom-left', a - 20, d - 8), ('bottom-right', c - 8, d - 8)):
+            for name, x, y in (('tl', a - 20, b - 20), ('tr', c - 8, b - 20), ('bl', a - 20, d - 8), ('br', c - 8, d - 8)):
                 t = piece('grass-corner-' + name)
                 self.img.paste(t, (x, y), t)
         for x0, z0, x1, z1 in rects:
