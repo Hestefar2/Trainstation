@@ -477,6 +477,35 @@ def rural(root):
     L.a = L.a * (L.Y > 3)
     K.save('wild-plain', L, 16, 'far wild land: soft bands of colour, long drifts of grass and flowers and a few tiny soft trees, paler upwards, ending in sky in one level line. Clear above. Stands behind everything', 'sideways')
 
+    # ---- two surfaces for low terrain built of a few large tilted planes (asked for by the models chat, after Jonas: "have some
+    # polygons, low count, but cleverly used, to make some terrain"). No painted light or shade: each plane gets its own light.
+    L = Layer(128, 128, 2270)                                          # the grass of wild-meadow-near on a slope: large calm patches, no upright tufts
+    g0 = haze(GRASS[2], 0.06)
+    fill(L, g0)
+    n = L.noise(44, 1) * 0.6 + L.noise(20, 2) * 0.4
+    L.paint(n > 0.62, rgb(haze(blend(GRASS[2], GRASS[3], 0.55), 0.06)))
+    L.paint(n < 0.34, rgb(haze(blend(GRASS[1], GRASS[2], 0.6), 0.06)))
+    L.paint((L.noise(30, 5) > 0.74) & (L.noise(8, 6) > 0.3), rgb(haze(blend(GRASS[3], dry, 0.5), 0.06)))
+    specks(L, 140, [haze(GRASS[3], 0.06), haze(blend(GRASS[1], GRASS[2], 0.5), 0.06)], 0.5, 0.9, 0.55)
+    for i in range(14):
+        L.dot(L.rng.uniform(0, 128), L.rng.uniform(0, 128), 0.8, [FW, blend(FY, FW, 0.45)][i % 2], 0.9)
+    K.save('wild-slope', L, 8, 'the grass of the wild meadow for a tilted plane: large calm patches, no upright tufts, no painted light. For low terrain built of a few planes')
+
+    CS = PAL['Carved stone']
+    L = Layer(64, 64, 2271)                                            # pale warm grey rock: large flat patches, a few cracks, no light or shade
+    r0 = blend(BASE[2], CS[2], 0.5)
+    fill(L, r0)
+    n = L.noise(26, 1) * 0.65 + L.noise(11, 2) * 0.35
+    L.paint(n > 0.62, rgb(blend(BASE[3], CS[2], 0.5)))
+    L.paint(n < 0.33, rgb(blend(BASE[2], CS[1], 0.5)))
+    for x0, y0, steps in ((8, 4, 9), (44, 30, 8), (20, 44, 6)):        # cracks that wander
+        x, y = x0, y0
+        for k in range(steps):
+            nx, ny = x + L.rng.uniform(-2.5, 3.5), y + L.rng.uniform(2.5, 4.5)
+            L.stroke(x, y, nx, ny, 0.9, blend(BASE[1], BASE[0], 0.5), 0.9); x, y = nx, ny
+    specks(L, 60, [blend(BASE[2], CS[1], 0.5), CS[3]], 0.4, 0.8, 0.5)
+    K.save('rock-plane', L, 8, 'pale warm grey rock for a tilted plane: large flat patches and a few cracks, no painted light or shade. Goes with `rock-mossy`')
+
     # ================================================================ E. every soft ground here blends into its neighbour
     for i, (name, what, over) in enumerate((('meadow', 'the meadow', 'a field, a lane or a platform beside it'), ('wheat-field', 'the wheat field', 'the meadow or a lane beside it'),
                                             ('hay-field', 'the hay field', 'the meadow or a field beside it'), ('ploughed-field', 'the ploughed field', 'the meadow or a field beside it'),

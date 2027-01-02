@@ -305,6 +305,22 @@
    "use": "BACKGROUND ONLY: far wild land: soft bands of colour, long drifts of grass and flowers and a few tiny soft trees, paler upwards, ending in sky in one level line. Clear above. Stands behind everything",
    "background_only": true
   },
+  "wild-slope": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the grass of the wild meadow for a tilted plane: large calm patches, no upright tufts, no painted light. For low terrain built of a few planes"
+  },
+  "rock-plane": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "pale warm grey rock for a tilted plane: large flat patches and a few cracks, no painted light or shade. Goes with `rock-mossy`"
+  },
   "meadow-edge-top": {
    "w": 128,
    "h": 28,
