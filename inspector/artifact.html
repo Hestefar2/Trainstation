@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trainstation: the ticket inspector</title>
+<meta name="claude:search" content="A viewer for a low-polygon 3D character: the ticket inspector of a train station game, a large man in a peaked cap with a white moustache and a pinstriped vest, standing beside a smaller traveller. Drag to turn him, and tap buttons to change his mood, see his plain black shape, or see him small. The whole page is one low resolution picture about 360 pixels across with a pixel font. Character model viewer, turntable.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  /* the one and only picture: drawn small, and every one of its pixels is an exact block of real pixels */
+  #screen { position: fixed; left: 0; top: 0; display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="screen"></canvas>
+<script type="module" src="./inspector/viewer.js"></script>
+</body>
+</html>

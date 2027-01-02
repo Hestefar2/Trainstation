@@ -1,0 +1,44 @@
+<!DOCTYPE html><html><body><script type="module">
+// The dash on every outfit given: surfaces cutting through each other, anything under the floor, and does he end as built.
+import { make, skinned, crossings } from './cross.js';
+import { loadRun } from './runset.js';
+const { Runner } = await loadRun(new URLSearchParams(location.search).get('set'));
+const q = new URLSearchParams(location.search);
+const outfits = JSON.parse(q.get('o')), speed = +(q.get('speed') || 4);
+// [name, which way he faces first, is he already running, where he dashes to (x, z), what happens after (seconds, then goTo x z or 'stop')]
+const CASES = [
+  ['ahead 5 m', 0, false, [0, 5], null],
+  ['behind him 4 m', Math.PI, false, [0, 4], null],
+  ['to his left 3 m', -Math.PI / 2, false, [0, 3], null],
+  ['short, 1.2 m', 0, false, [0, 1.2], null],
+  ['while running, back to the right', 0, true, [2, -2], null],
+  ['sent elsewhere after 0.2 s', 0, false, [0, 6], [0.2, 2.5, 1]],
+  ['stopped after 0.25 s', 0, false, [0, 6], [0.25, 'stop']],
+  ['dash after dash', 0, false, [0, 3], [0.2, 'dash', -2, 1]],
+];
+const out = [];
+for (const o of outfits) {
+  const model = make(o), t = model.t, res = {};
+  const rest = crossings(model, skinned(t));
+  for (const [name, face, pre, to, then] of CASES) {
+    const rn = new Runner(t, { facing: face }); rn.speed = speed;
+    const r = { cross: {}, floor: 0, floorAt: '', end: true, time: 0 };
+    if (pre) { rn.goTo(0, 30); for (let j = 0; j < 80; j++) rn.update(1 / 60); }
+    if (q.get('plain')) rn.goTo(rn.x + to[0], rn.z + to[1]); else rn.dashTo(rn.x + to[0], rn.z + to[1]);
+    let time = 0, did = false;
+    while (time < 6 && !(rn.still && time > 0.1)) {
+      if (then && !did && time >= then[0]) { did = true; if (then[1] === 'stop') rn.stop(); else if (then[1] === 'dash') { if (q.get('plain')) rn.goTo(rn.x + then[2], rn.z + then[3]); else rn.dashTo(rn.x + then[2], rn.z + then[3]); } else rn.goTo(rn.x + then[1], rn.z + then[2]); }
+      rn.update(1 / 60); time += 1 / 60;
+      const P = skinned(t);
+      for (let i = 0; i < P.length; i++) if (P[i][1] < -r.floor - 0.004) { r.floor = -P[i][1]; r.floorAt = model.vertLabel[i] + ' at ' + time.toFixed(2); }
+      for (const [k, f] of Object.entries(crossings(model, P))) { const c = r.cross[k] || (r.cross[k] = { poses: 0, most: 0, at: 0, first: +time.toFixed(2), pt: null, dashed: 0 }); c.poses++; if (f.count > c.most) { c.most = f.count; c.at = +time.toFixed(2); c.pt = f.pt; c.dashed = +rn.dashed.toFixed(2); } }
+    }
+    r.time = +time.toFixed(2);
+    for (const b of Object.values(t.bones)) { const qq = b.quaternion; if (Math.abs(qq.x) > 1e-6 || Math.abs(qq.y) > 1e-6 || Math.abs(qq.z) > 1e-6 || Math.abs(qq.w - 1) > 1e-6) r.end = false; }
+    if (time >= 6) r.end = 'never came to rest';
+    res[name] = r;
+  }
+  out.push({ o, rest: Object.keys(rest), res });
+}
+window.result = out;
+</script></body></html>

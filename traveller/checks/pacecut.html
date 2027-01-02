@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><body><script type="module">
+// The plain walk and run at one speed, on every outfit given, through many ways of setting off, turning and stopping:
+// surfaces cutting through each other, anything under the floor, and does he end as built.
+import { make, skinned, crossings } from './cross.js';
+const q = new URLSearchParams(location.search);
+const { Runner } = await import(q.get('run') || '../run.js');
+const outfits = JSON.parse(q.get('o')), speed = +(q.get('speed') || 4);
+const DIRS = [[0, 'ahead'], [Math.PI, 'behind'], [Math.PI / 2, 'to one side'], [-Math.PI / 2, 'to the other side'], [Math.PI * 0.75, 'back and aside'], [0.5, 'a little aside']];
+const far = Math.min(4, Math.max(1.5, speed * 2));
+const CASES = [];
+for (const [a, name] of DIRS) for (const d of [0.4, 1.2, far]) CASES.push({ name: 'from rest, ' + name, pre: 0, to: [d * Math.sin(a), d * Math.cos(a)] });
+for (let n = 40; n < 64; n += 3) for (const [a, name] of DIRS.slice(1)) CASES.push({ name: 'while going, sent ' + name, pre: n, to: [2 * Math.sin(a), 2 * Math.cos(a)] });
+for (let n = 4; n < 64; n += 5) CASES.push({ name: 'stopped on the way', pre: n, stop: true });
+for (const m of [0, 2, 5, 9, 14, 20, 30]) CASES.push({ name: 'stopped, then off again', pre: 45, stop: true, again: m });
+const out = [];
+const only = q.get('only') !== null ? +q.get('only') : -1, first = q.get('first') !== null ? +q.get('first') : only, shot = q.get('shot') !== null ? +q.get('shot') : -1, trace = [];
+for (const o of outfits) {
+  const model = make(o), t = model.t, res = {};
+  if (q.get('detail')) model.detail = q.get('detail');
+  const rest = crossings(model, skinned(t));
+  CASES.forEach((c, ci) => {
+    if (only >= 0 && (ci < first || ci > only)) return;
+    const rn = new Runner(t, { facing: 0.7 * ci }); rn.speed = speed;
+    const r = res[c.name] || (res[c.name] = { cross: {}, floor: 0, floorAt: '', end: true, time: 0 });
+    const look = (time, tag) => {
+      const P = skinned(t);
+      if (ci === only) { const cs = crossings(model, P), cf = Math.cos(rn.facing), sf = Math.sin(rn.facing); trace.push([+time.toFixed(3), tag.includes('before') ? 'before' : '', Object.entries(cs).map(([k, f]) => { const dx = f.pt[0] - rn.x, dz = f.pt[2] - rn.z; return k + ' ' + f.count + ' own ' + JSON.stringify([+(dx * cf - dz * sf).toFixed(3), f.pt[1], +(dx * sf + dz * cf).toFixed(3)]); }).join('; ')]); }
+      for (let i = 0; i < P.length; i++) if (P[i][1] < -r.floor - 0.004) { r.floor = -P[i][1]; r.floorAt = model.vertLabel[i] + ' at ' + time.toFixed(2) + ' ' + tag; }
+      for (const [k, f] of Object.entries(crossings(model, P))) { const e = r.cross[k] || (r.cross[k] = { poses: 0, most: 0, at: '', pt: null }); e.poses++; if (f.count > e.most) { e.most = f.count; e.at = time.toFixed(2) + 's ' + tag; e.pt = f.pt; } }
+    };
+    const f = rn.facing, turned = (v) => [v[0] * Math.cos(f) + v[1] * Math.sin(f), -v[0] * Math.sin(f) + v[1] * Math.cos(f)];
+    let time = 0;
+    if (c.pre) { const a = turned([0, 30]); rn.goTo(rn.x + a[0], rn.z + a[1]); for (let j = 0; j < c.pre; j++) { rn.update(1 / 60); time += 1 / 60; look(time, 'case ' + ci + ' before'); } }
+    if (c.stop) rn.stop(); else { const a = turned(c.to); rn.goTo(rn.x + a[0], rn.z + a[1]); }
+    let since = 0, again = c.again !== undefined, t0 = time;
+    while (time - t0 < 9 && !(rn.still && time > 0.1 && !again)) {
+      if (again && since >= c.again) { again = false; const a = turned([1.5, 1]); rn.goTo(rn.x + a[0], rn.z + a[1]); }
+      rn.update(1 / 60); time += 1 / 60; since++;
+      look(time - t0, 'case ' + ci);
+      if (ci === only && shot >= 0 && time - t0 >= shot - 1e-6) {
+        window.shotOf = t; window.shotAt = +(time - t0).toFixed(3);
+        const B = t.bones, r3 = (v) => +v.toFixed(3), foot = (f) => ({ x: r3(f.x), z: r3(f.z), yaw: r3(f.yaw), lift: r3(f.lift), air: f.air, down: f.down });
+        window.dump = { at: [r3(rn.x), r3(rn.z), r3(rn.facing)], group: [r3(t.group.position.x), r3(t.group.position.z), r3(t.group.rotation.y)], run: r3(rn.run), pace: r3(rn.pace), L: foot(rn.feet.L), R: foot(rn.feet.R),
+          hips: [r3(B.hips.rotation.x), r3(B.hips.rotation.y), r3(B.hips.rotation.z), r3(B.hips.position.x), r3(B.hips.position.y), r3(B.hips.position.z)],
+          cloth: ['clothFL', 'clothBL', 'clothFR', 'clothBR'].map((k) => r3(B[k].rotation.x)), gait: t.gait, legL: B.legL.quaternion.toArray().map(r3), legEuler: [r3(B.legL.rotation.x), r3(B.legL.rotation.y), r3(B.legL.rotation.z), B.legL.rotation.order], shinL: B.shinL.quaternion.toArray().map(r3),
+          ring: (() => { const P = skinned(t), pos = t.mesh.geometry.attributes.position, out = []; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); if (x > 0.02 && x < 0.12 && (Math.abs(y - 0.5) < 0.002 || Math.abs(y - 0.36) < 0.002) && model.vertLabel[i] === 'bareLeg') out.push('built ' + [x, y, pos.getZ(i)].map(r3) + ' now ' + P[i].map(r3)); } return out; })(),
+          who: Object.values(crossings(model, skinned(t))).flatMap((f) => f.who || []) };
+        break;
+      }
+    }
+    r.time = Math.max(r.time, +(time - t0).toFixed(2));
+    for (const b of Object.values(t.bones)) { const qq = b.quaternion; if (Math.abs(qq.x) > 1e-6 || Math.abs(qq.y) > 1e-6 || Math.abs(qq.z) > 1e-6 || Math.abs(qq.w - 1) > 1e-6) r.end = false; }
+    for (const [k, x] of [['clothFL', 0.075], ['clothBL', 0.075], ['clothFR', -0.075], ['clothBR', -0.075]]) if (Math.abs(t.bones[k].position.x - x) > 1e-9) r.end = 'the hem is not back: ' + k + ' ' + t.bones[k].position.x;
+    if (time - t0 >= 9) r.end = 'never came to rest';
+    if (window.shotOf) return;
+    t.group.position.set(0, 0, 0); t.group.rotation.set(0, 0, 0);
+  });
+  out.push({ o, rest: Object.keys(rest), res, cases: CASES.length });
+}
+if (window.shotOf) { const { look } = await import('./look.js'); look(window.shotOf, { yaws: (q.get('yaws') || '0,-1.57,3.14,1.57').split(',').map(Number), y0: +(q.get('y0') || -0.05), y1: +(q.get('y1') || 1.85), w: +(q.get('w') || 400), h: +(q.get('h') || 560) }); }
+window.trace = trace;
+window.result = out;
+</script></body></html>
