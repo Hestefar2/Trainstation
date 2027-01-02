@@ -44,12 +44,14 @@ const hisShadow = shade(0.22), itemShadow = shade(0.22);
 
 // ---------------------------------------------------------------- the traveller
 const OUTFITS = [...SETS, ...SETS_2];
+const SPEEDS = [RUN_FROM, 3.5, 3, 2.5];            // metres a second: the run picked for the game, and the slower runs (up to 2 he walks)
+let speedAt = 0;
 let outfit = 0, t = null, runner = null, mover = null;
 function dress() {
   const at = runner ? { x: runner.x, z: runner.z, facing: runner.facing } : { x: 0, z: 1.2, facing: 0 };
   if (t) scene.remove(t.group);
   t = makeTraveller({ ...OUTFITS[outfit] }); scene.add(t.group);
-  runner = new Runner(t, at); runner.speed = RUN_FROM; mover = new Mover(t, runner);
+  runner = new Runner(t, at); runner.speed = SPEEDS[speedAt]; mover = new Mover(t, runner);
 }
 dress();
 
@@ -121,6 +123,7 @@ canvas.addEventListener('pointerdown', (e) => {
 const btn = (id, fn) => { const b = document.getElementById(id); b.addEventListener('click', () => fn(b)); };
 btn('near', (b) => { near = !near; b.classList.toggle('on', near); });
 btn('slow', (b) => { slow = !slow; b.classList.toggle('on', slow); });
+btn('speed', (b) => { speedAt = (speedAt + 1) % SPEEDS.length; runner.speed = SPEEDS[speedAt]; b.textContent = `Speed: ${SPEEDS[speedAt].toFixed(1)}`; });
 btn('next', () => { if (item.state === 'wait' || item.state === 'gap') { outfit = (outfit + 1) % OUTFITS.length; dress(); } });
 
 // ---------------------------------------------------------------- every frame
