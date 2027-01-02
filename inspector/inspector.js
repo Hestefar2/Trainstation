@@ -1,4 +1,4 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 10 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 11 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
 // This is the model only, standing in the pose the Form gives him. He has no skeleton yet. The pieces that move
