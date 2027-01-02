@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Trainstation: platform views</title>
-<meta name="claude:search" content="A test page comparing six camera views of a 1950s train station platform in a low-resolution pixel style like a handheld console game. A maroon and cream train stands at the top, travellers, clocks, benches and luggage stand on pale stone slabs, and buttons switch between views with and without perspective on an upright phone screen.">
+<meta name="claude:search" content="A test page comparing three camera views of a 1950s train station platform in a low-resolution pixel style like a handheld console game. A maroon and cream train stands at the top, travellers, clocks, benches and luggage stand on pale stone slabs, and buttons switch between views with and without perspective on an upright phone screen.">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: manipulation; font: 13px/1.3 system-ui, sans-serif; color: #e8dcc0; }
   #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
   body.desk { background: #1b1714; }
-  body.desk canvas { outline: 3px solid #000; }
+  body.desk #c { outline: 3px solid #000; }
+  #wrap { position: relative; }
+  #over { position: absolute; left: 0; top: 0; pointer-events: none; }
   #ctl { position: fixed; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 6px; width: 250px; }
   body:not(.desk) #ctl { left: 6px; right: 6px; bottom: 26px; width: auto; }
   body:not(.desk) #help, body:not(.desk) #shapes, body:not(.desk) #shapesTitle { display: none; }
@@ -22,14 +24,14 @@
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="c"></canvas></div>
+<div id="stage"><div id="wrap"><canvas id="c"></canvas><canvas id="over"></canvas></div></div>
 <div id="ctl">
   <div id="help"></div>
   <div id="shapesTitle">Phone shape</div>
   <div class="row" id="shapes"></div>
   <div id="say"></div>
   <div class="row" id="views"></div>
-  <button id="frame">Show what every phone sees</button>
+  <button id="plan">Show the plan over it</button>
 </div>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js", "./traveller/vendor/three.module.js": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" } }
