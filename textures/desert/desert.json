@@ -1257,6 +1257,330 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it",
    "batch": 2
+  },
+  "stony-ground-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the stony ground, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the stony ground, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the stony ground, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the stony ground, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "stony-ground-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "scrub-ground-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the scrub, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the scrub, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the scrub, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the scrub, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the scrub, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the scrub, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the scrub, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "scrub-ground-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the scrub, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "salt-flat-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the salt flat, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the salt flat, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the salt flat, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the salt flat, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "salt-flat-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it",
+   "blending": true
+  },
+  "dry-wash-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the dry wash, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the dry wash, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the dry wash, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the dry wash, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the dry wash, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the dry wash, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the dry wash, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "dry-wash-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the dry wash, where two of its edges meet, laid over the sand beside it",
+   "blending": true
+  },
+  "desert-sand-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it",
+   "blending": true
+  },
+  "desert-sand-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it",
+   "blending": true
+  },
+  "desert-sand-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it",
+   "blending": true
+  },
+  "desert-sand-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it",
+   "blending": true
   }
  }
 }

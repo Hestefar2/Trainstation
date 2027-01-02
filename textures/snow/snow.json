@@ -344,6 +344,258 @@
    "metres_tall": 1.25,
    "repeat": "sideways",
    "use": "a fence of posts and rails with snow on it, seen from the front; it stands"
+  },
+  "snow-deep-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the deep snow, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the deep snow, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the deep snow, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the deep snow, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-deep-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it",
+   "blending": true
+  },
+  "snow-packed-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the packed snow, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the packed snow, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the packed snow, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the packed snow, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the packed snow, where two of its edges meet, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the packed snow, where two of its edges meet, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the packed snow, where two of its edges meet, laid over the loose snow beside it",
+   "blending": true
+  },
+  "snow-packed-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the packed snow, where two of its edges meet, laid over the loose snow beside it",
+   "blending": true
+  },
+  "grass-frosty-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the frosty grass, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the frosty grass, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the frosty grass, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the frosty grass, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "grass-frosty-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it",
+   "blending": true
+  },
+  "snow-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it",
+   "blending": true
+  },
+  "snow-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it",
+   "blending": true
+  },
+  "snow-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it",
+   "blending": true
+  },
+  "snow-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it",
+   "blending": true
   }
  }
 }

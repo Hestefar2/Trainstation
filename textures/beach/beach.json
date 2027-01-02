@@ -408,6 +408,42 @@
    "metres_tall": 0.625,
    "repeat": "no",
    "use": "a wider clump of dune grass; it stands"
+  },
+  "beach-sand-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it",
+   "blending": true
+  },
+  "beach-sand-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it",
+   "blending": true
+  },
+  "beach-sand-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it",
+   "blending": true
+  },
+  "beach-sand-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it",
+   "blending": true
   }
  }
 }
