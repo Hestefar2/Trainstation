@@ -306,6 +306,39 @@ function overFloor(hem, a, way, hips, s, floor) {
   while (way < 0 && to > a) to -= 2 * Math.PI;
   return Math.abs(to - a) > Math.PI ? a : to;
 }
+// The cloth that hangs over his legs, one garment at a time (a coat over a skirt is two): the corners of every
+// triangle that has a corner on a cloth bone and none on an arm. Of each corner: where it is as built, which
+// cloth bone it goes with (its place in CLOTH_BONES, or -1) and by how much. Found once for each mesh.
+const CLOTH_BONES = ['clothFL', 'clothBL', 'clothFR', 'clothBR'];
+const GARMENTS = new WeakMap();
+function garmentsOf(g) {
+  if (GARMENTS.has(g)) return GARMENTS.get(g);
+  const pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, idx = g.index.array;
+  const isArm = (v) => (sw.getX(v) > 0 && /^(arm|fore|hand)/.test(BONES[si.getX(v)][0])) || (sw.getY(v) > 0 && /^(arm|fore|hand)/.test(BONES[si.getY(v)][0]));
+  const clothAt = (v) => {
+    const a = CLOTH_BONES.indexOf(BONES[si.getX(v)][0]), b = CLOTH_BONES.indexOf(BONES[si.getY(v)][0]);
+    return sw.getX(v) > 0 && a >= 0 ? [a, sw.getX(v)] : sw.getY(v) > 0 && b >= 0 ? [b, sw.getY(v)] : [-1, 0];
+  };
+  // (the texture can split one corner into several: the same place and the same bone is one corner)
+  const ids = new Map(), corners = [], group = [];
+  const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
+  const corner = (v) => {
+    const [bone, goes] = clothAt(v), key = [pos.getX(v), pos.getY(v), pos.getZ(v), goes].map((n) => Math.round(n * 1e5)).join(',') + ',' + bone;
+    if (!ids.has(key)) { ids.set(key, corners.length); group.push(corners.length); corners.push({ at: [pos.getX(v), pos.getY(v), pos.getZ(v)], bone, goes }); }
+    return ids.get(key);
+  };
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i], b = idx[i + 1], c = idx[i + 2];
+    if (clothAt(a)[0] < 0 && clothAt(b)[0] < 0 && clothAt(c)[0] < 0) continue;
+    if (isArm(a) || isArm(b) || isArm(c)) continue;
+    const t = [corner(a), corner(b), corner(c)];
+    group[root(t[1])] = root(t[0]); group[root(t[2])] = root(t[0]);
+  }
+  const garments = new Map();
+  corners.forEach((c, i) => { const r = root(i); if (!garments.has(r)) garments.set(r, []); garments.get(r).push(c); });
+  GARMENTS.set(g, [...garments.values()]);
+  return GARMENTS.get(g);
+}
 // the lowest edges of the cloth of one traveller, measured once from his mesh (travellers in the same clothes share it)
 const HEMS = new WeakMap();
 function hemsOf(t) {
@@ -328,23 +361,26 @@ function hemsOf(t) {
   hems.layered = most - least > 0.01;                  // two things hang over his legs (a coat over a skirt): they go with the bones by different amounts
   // A narrow skirt is also a loop around both thighs at its hem. How wide that loop is (its narrowest corner,
   // from the middle of her), and how far the outside of a thigh is from her hip joint where the skirt is.
+  // (Under a coat the skirt is the narrower of the two: each garment is measured on its own.)
   hems.tube = null;
-  if (any && t.gait && t.gait.taut) {
+  if (any && t.gait && t.gait.taut && g.index) {
     let side = Infinity, low = 0, out = 0;
-    for (const k of ['FL', 'BL', 'FR', 'BR']) {
-      const bone = BONES.findIndex((b) => b[0] === 'cloth' + k); let far = 0;
-      for (let i = 0; i < pos.count; i++) for (let j = 0; j < 2; j++) {
-        if ((j ? si.getY(i) : si.getX(i)) !== bone || (j ? sw.getY(i) : sw.getX(i)) < 0.5) continue;
-        far = Math.max(far, Math.abs(pos.getX(i))); low = Math.min(low, pos.getY(i) - HIP);
+    for (const garment of garmentsOf(g)) {
+      let least = Infinity, lowest = 0;
+      for (let k = 0; k < 4; k++) {
+        let far = -1;
+        for (const c of garment) if (c.bone === k && c.goes >= 0.5) { far = Math.max(far, Math.abs(c.at[0])); lowest = Math.min(lowest, c.at[1] - HIP); }
+        least = far < 0 ? -1 : Math.min(least, far);           // (a garment that does not hang from all four is not a loop)
+        if (far < 0) break;
       }
-      side = Math.min(side, far);
+      if (least >= 0 && least < side) { side = least; low = lowest; }
     }
     const legs = ['legL', 'shinL', 'legR', 'shinR'].map((n) => BONES.findIndex((b) => b[0] === n));
     for (let i = 0; i < pos.count; i++) {
       const mine = (sw.getX(i) > 0 && legs.includes(si.getX(i))) || (sw.getY(i) > 0 && legs.includes(si.getY(i)));
       if (mine && pos.getY(i) - HIP > low - 0.08) out = Math.max(out, Math.abs(pos.getX(i)) - HIP_X);
     }
-    hems.tube = { side, out: out + TUBE_SPARE };
+    if (side < Infinity) hems.tube = { side, out: out + TUBE_SPARE };
   }
   HEMS.set(g, any ? hems : null);
   return HEMS.get(g);
@@ -376,7 +412,6 @@ const PIECES = [
   { bone: 'hips', of: 'hips' }, { bone: 'spine', of: 'spine' }, { bone: 'chest', of: 'chest' }, { bone: 'head', of: 'head', corners: true },
   { bone: 'legL', of: 'legL' }, { bone: 'legR', of: 'legR' }, { bone: 'shinL', of: 'shinL' }, { bone: 'shinR', of: 'shinR' },
 ];
-const CLOTH_BONES = ['clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const OWN_MIDDLE = { legL: true, legR: true, shinL: true, shinR: true };   // measured around its own middle, not around the middle of his body
 const POINTS = ['cuff', 'palm', 'tip', 'elbow', 'upper', 'above', 'fore', 'foreUp', 'foreLow'];
 const FORE_POINTS = [['foreUp', 0.25], ['fore', FORE_AT], ['foreLow', 0.75]];   // the points along his forearm, and how far down it each is
@@ -445,29 +480,9 @@ function shellOf(t) {
   // The cloth: the corners of every triangle that has a corner on a cloth bone, one garment at a time (a coat over
   // a skirt is two). Kept of each corner: where it is as built, which cloth bone it goes with, and by how much.
   {
-    const clothAt = (v) => {
-      const a = CLOTH_BONES.indexOf(BONES[si.getX(v)][0]), b = CLOTH_BONES.indexOf(BONES[si.getY(v)][0]);
-      return sw.getX(v) > 0 && a >= 0 ? [a, sw.getX(v)] : sw.getY(v) > 0 && b >= 0 ? [b, sw.getY(v)] : [-1, 0];
-    };
-    // (the texture can split one corner into several: the same place and the same bone is one corner)
-    const ids = new Map(), corners = [], group = [];
-    const root = (i) => (group[i] === i ? i : (group[i] = root(group[i])));
-    const corner = (v) => {
-      const [bone, goes] = clothAt(v), key = [pos.getX(v), pos.getY(v), pos.getZ(v), goes].map((n) => Math.round(n * 1e5)).join(',') + ',' + bone;
-      if (!ids.has(key)) { ids.set(key, corners.length); group.push(corners.length); corners.push({ at: [pos.getX(v), pos.getY(v), pos.getZ(v)], bone, goes }); }
-      return ids.get(key);
-    };
-    for (let i = 0; i < idx.length; i += 3) {
-      const a = idx[i], b = idx[i + 1], c = idx[i + 2];
-      if (clothAt(a)[0] < 0 && clothAt(b)[0] < 0 && clothAt(c)[0] < 0) continue;
-      if (isArm(a) || isArm(b) || isArm(c)) continue;
-      const t = [corner(a), corner(b), corner(c)];
-      group[root(t[1])] = root(t[0]); group[root(t[2])] = root(t[0]);
-    }
-    const garments = new Map();
-    corners.forEach((c, i) => { const g = root(i); if (!garments.has(g)) garments.set(g, []); garments.get(g).push(c); });
+    const garments = garmentsOf(g);
     const parts = [];
-    for (const all of garments.values()) {
+    for (const all of garments) {
       // a corner that lies on the line between two others, and goes with the same bone as both, adds nothing
       const same = (p, q) => p.bone === q.bone && Math.abs(p.goes - q.goes) < 1e-6, far = (p, q) => Math.hypot(p.at[0] - q.at[0], p.at[1] - q.at[1], p.at[2] - q.at[2]);
       const list = all.filter((c) => !all.some((p) => p !== c && same(p, c) && all.some((q) => q !== c && q !== p && same(q, c) && far(p, c) + far(c, q) - far(p, q) < 1e-6 && far(p, c) > 1e-6 && far(c, q) > 1e-6)));
