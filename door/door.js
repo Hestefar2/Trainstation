@@ -6,7 +6,7 @@
 // and the little there is of detail (two panels on each leaf) is painted on, not modelled. Only the knobs stick out.
 //
 // The door has two halves:
-//   the WALL part stays on the building: the dark doorway you see when the door has gone, and the threshold;
+//   the WALL part stays on the building: only the threshold. Where the door was, the wall itself is seen;
 //   the BODY is the part that moves: the wooden frame, the two leaves on their hinges, and the PORTAL, a flat
 //       sheet that fills the opening. transition.js shows the room on that sheet.
 //
@@ -113,11 +113,9 @@ class Mesh {
 }
 
 // ---------------------------------------------------------------- the wall part (stays on the building)
+// Nothing is left on the wall where the door was: when the door flies off, what is seen there is the wall itself.
+// Only the threshold stays, one wooden step on the ground.
 function buildWall(m) {
-  // the dark doorway, with a strip of floor at its foot so it reads as a way in and not as a black sheet
-  m.face([[-OUT, 0, 0.004], [OUT, 0, 0.004], [OUT, TOP, 0.004], [-OUT, TOP, 0.004]], R.ink);
-  m.face([[-HW, 0.05, 0.006], [HW, 0.05, 0.006], [HW * 0.7, 0.45, 0.006], [-HW * 0.7, 0.45, 0.006]], R.floor);
-  // the threshold: one wooden step
   m.block(-OUT - 0.08, 0, 0, OUT + 0.08, 0.05, 0.4, R.shade, null, R.shade, R.shade, R.lit, null);
 }
 

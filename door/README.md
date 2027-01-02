@@ -23,7 +23,8 @@ Built the same way as the travellers: every corner placed by hand, flat shading,
 panels, and a brass knob where the leaves meet. Colours come from the wood and brass rows in
 `palette/palette.json`.
 
-The door has two parts. The dark doorway and the threshold belong to the wall and stay where they are. The
+The door has two parts. The threshold belongs to the wall and stays where it is. Nothing else is left behind:
+when the door flies off, the wall itself is seen where it was. The
 frame with the two leaves on their hinges is `door.body`: that is the part that flies.
 
 ```js
