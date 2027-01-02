@@ -303,5 +303,5 @@ idle.acts = false;        // only stand and breathe
 He has no skeleton, so the file turns his joints. It is layers that add up: he breathes and his weight drifts from
 foot to foot, he does one small act at a time with a pause between, the tie and the loose tickets hang and come
 after him in two pieces each, he blinks, and at the end he is moved so his toes stay where they were on the floor.
-`inspector-idle.html` shows it from 25 degrees above with nothing to press, and `checks/inspector.html` is the page
+`inspector-idle.html` shows it through the lobby camera (35 degrees down, rulebooks/LOBBY.md 3b) with nothing to press, and `checks/inspector.html` is the page
 the checks load.
