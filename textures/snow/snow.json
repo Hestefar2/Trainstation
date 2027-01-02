@@ -600,6 +600,150 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it",
    "blending": true
+  },
+  "snow-thawing-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the thawing snow, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the thawing snow, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the thawing snow, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the thawing snow, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "snow-thawing-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it",
+   "blending": true
+  },
+  "earth-frozen-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the frozen earth, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the frozen earth, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the frozen earth, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the frozen earth, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it",
+   "blending": true
+  },
+  "earth-frozen-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it",
+   "blending": true
   }
  }
 }

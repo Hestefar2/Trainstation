@@ -448,6 +448,150 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it",
    "blending": true
+  },
+  "beach-sand-trodden-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the trodden sand, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the trodden sand, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the trodden sand, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the trodden sand, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-trodden-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the wet sand, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the wet sand, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the wet sand, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the wet sand, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the wet sand, where two of its edges meet, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the wet sand, where two of its edges meet, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the wet sand, where two of its edges meet, laid over the dry sand beside it",
+   "blending": true
+  },
+  "beach-sand-wet-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the wet sand, where two of its edges meet, laid over the dry sand beside it",
+   "blending": true
   }
  }
 }

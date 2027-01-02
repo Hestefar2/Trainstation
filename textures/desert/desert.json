@@ -1585,6 +1585,222 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it",
    "blending": true
+  },
+  "trodden-path-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the trodden path, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the trodden path, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the trodden path, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the trodden path, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "trodden-path-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it",
+   "blending": true
+  },
+  "dune-ripples-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the rippled sand, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the rippled sand, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the rippled sand, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the rippled sand, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it",
+   "blending": true
+  },
+  "dune-ripples-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it",
+   "blending": true
+  },
+  "field-furrows-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the field, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the field, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the field, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the field, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the field, where two of its edges meet, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the field, where two of its edges meet, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the field, where two of its edges meet, laid over the earth or the sand beside it",
+   "blending": true
+  },
+  "field-furrows-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the field, where two of its edges meet, laid over the earth or the sand beside it",
+   "blending": true
   }
  }
 }

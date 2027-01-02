@@ -2434,6 +2434,406 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the clover, where two of its edges meet, laid over the grass or the earth beside it"
   },
+  "grass-long-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the long grass, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the long grass, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the long grass, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the long grass, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the long grass, where two of its edges meet, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the long grass, where two of its edges meet, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the long grass, where two of its edges meet, laid over the mown grass or the earth beside it"
+  },
+  "grass-long-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the long grass, where two of its edges meet, laid over the mown grass or the earth beside it"
+  },
+  "sand-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the sand of a sand pit or a path, laid over the grass or the earth beside it"
+  },
+  "sand-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the sand of a sand pit or a path, laid over the grass or the earth beside it"
+  },
+  "sand-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the sand of a sand pit or a path, laid over the grass or the earth beside it"
+  },
+  "sand-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the sand of a sand pit or a path, laid over the grass or the earth beside it"
+  },
+  "sand-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the sand of a sand pit or a path, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "sand-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the sand of a sand pit or a path, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "sand-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the sand of a sand pit or a path, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "sand-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the sand of a sand pit or a path, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "flower-bed-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the flower bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the flower bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the flower bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the flower bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the flower bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the flower bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the flower bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the flower bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the tulip bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the tulip bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the tulip bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the tulip bed, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the tulip bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the tulip bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the tulip bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "flower-bed-tulips-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the tulip bed, where two of its edges meet, laid over the grass or a path beside it"
+  },
+  "cabbage-rows-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the cabbage patch, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the cabbage patch, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the cabbage patch, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the cabbage patch, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the cabbage patch, where two of its edges meet, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the cabbage patch, where two of its edges meet, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the cabbage patch, where two of its edges meet, laid over the earth or the grass beside it"
+  },
+  "cabbage-rows-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the cabbage patch, where two of its edges meet, laid over the earth or the grass beside it"
+  },
   "carriage-side-green": {
    "kit": "train",
    "setting": "railway",
@@ -3944,6 +4344,166 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it"
   },
+  "snow-thawing-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the thawing snow, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the thawing snow, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the thawing snow, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the thawing snow, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it"
+  },
+  "snow-thawing-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the thawing snow, where two of its edges meet, laid over the snow or the earth beside it"
+  },
+  "earth-frozen-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the frozen earth, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the frozen earth, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the frozen earth, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the frozen earth, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it"
+  },
+  "earth-frozen-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the frozen earth, where two of its edges meet, laid over the snow or the grass beside it"
+  },
   "beach-sand": {
    "kit": "beach",
    "setting": "beach",
@@ -4493,6 +5053,166 @@
    "h": 28,
    "repeat": "no",
    "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-trodden-edge-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the trodden sand, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-edge-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the trodden sand, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-edge-left": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the trodden sand, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-edge-right": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the trodden sand, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-corner-tl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-corner-tr": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-corner-bl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it"
+  },
+  "beach-sand-trodden-corner-br": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the trodden sand, where two of its edges meet, laid over the loose sand beside it"
+  },
+  "beach-sand-wet-edge-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the wet sand, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-edge-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the wet sand, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-edge-left": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the wet sand, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-edge-right": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the wet sand, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-corner-tl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the wet sand, where two of its edges meet, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-corner-tr": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the wet sand, where two of its edges meet, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-corner-bl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the wet sand, where two of its edges meet, laid over the dry sand beside it"
+  },
+  "beach-sand-wet-corner-br": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the wet sand, where two of its edges meet, laid over the dry sand beside it"
   },
   "desert-sand": {
    "kit": "desert",
@@ -6283,6 +7003,246 @@
    "h": 28,
    "repeat": "no",
    "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it"
+  },
+  "trodden-path-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the trodden path, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the trodden path, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the trodden path, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the trodden path, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "trodden-path-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the trodden path, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "dune-ripples-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the rippled sand, laid over the plain sand beside it"
+  },
+  "dune-ripples-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the rippled sand, laid over the plain sand beside it"
+  },
+  "dune-ripples-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the rippled sand, laid over the plain sand beside it"
+  },
+  "dune-ripples-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the rippled sand, laid over the plain sand beside it"
+  },
+  "dune-ripples-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it"
+  },
+  "dune-ripples-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it"
+  },
+  "dune-ripples-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it"
+  },
+  "dune-ripples-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the rippled sand, where two of its edges meet, laid over the plain sand beside it"
+  },
+  "field-furrows-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the field, laid over the earth or the sand beside it"
+  },
+  "field-furrows-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the field, laid over the earth or the sand beside it"
+  },
+  "field-furrows-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the field, laid over the earth or the sand beside it"
+  },
+  "field-furrows-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the field, laid over the earth or the sand beside it"
+  },
+  "field-furrows-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the field, where two of its edges meet, laid over the earth or the sand beside it"
+  },
+  "field-furrows-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the field, where two of its edges meet, laid over the earth or the sand beside it"
+  },
+  "field-furrows-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the field, where two of its edges meet, laid over the earth or the sand beside it"
+  },
+  "field-furrows-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the field, where two of its edges meet, laid over the earth or the sand beside it"
   },
   "fir-skirt": {
    "kit": "trees",
