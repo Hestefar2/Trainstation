@@ -64,7 +64,33 @@ const STANCE = 0.26;                                        // the furthest from
 const LAP_MOST = 1.6;                                       // how far a thigh can come up against the hips (radians). A long top allows less: `lap` in traveller.js
 const TUCK = 0.15;                                          // and how gently he comes up against that
 const BEND_MOST = 0.5, TWIST_MOST = 0.5;                    // the most his back bends forward or back, and twists
-const NOD_MOST = 0.28, TILT_MOST = 0.24;                    // the most his head nods down, and tilts to a side: more and his jaw is in his collar
+// How far his head can nod and tilt before his jaw is in his collar or his hair in his shoulders. It depends on
+// which way he is looking, so it is a table, measured on the model: the rows are how far he looks to his left
+// (0, 0.15 ... 1.05; to his right is the same the other way round), the columns are the way the head goes, 15
+// degrees apart (the first is straight down, the seventh is straight over to his left, the thirteenth is
+// straight back), and each number is how far it can go that way on every top and every head there is (the
+// least of what was measured around that place, and never more than half a radian). When a top with a higher
+// collar or a head with longer hair is added, it has to be measured again.
+const HEAD_ROOM = [
+  [0.26, 0.20, 0.17, 0.16, 0.16, 0.17, 0.19, 0.21, 0.28, 0.48, 0.50, 0.50, 0.50, 0.50, 0.50, 0.48, 0.28, 0.21, 0.19, 0.17, 0.16, 0.16, 0.17, 0.20],   // look 0.00
+  [0.26, 0.21, 0.19, 0.18, 0.18, 0.19, 0.20, 0.23, 0.29, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.49, 0.28, 0.21, 0.19, 0.17, 0.16, 0.16, 0.17, 0.20],   // look 0.15
+  [0.26, 0.22, 0.21, 0.19, 0.19, 0.19, 0.21, 0.25, 0.33, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.33, 0.25, 0.21, 0.20, 0.20, 0.20, 0.22, 0.28],   // look 0.30
+  [0.27, 0.24, 0.22, 0.21, 0.20, 0.21, 0.22, 0.26, 0.36, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.37, 0.30, 0.27, 0.26, 0.26, 0.27, 0.30, 0.34],   // look 0.45
+  [0.22, 0.18, 0.17, 0.17, 0.17, 0.18, 0.21, 0.25, 0.37, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.42, 0.36, 0.33, 0.33, 0.33, 0.35, 0.37, 0.29],   // look 0.60
+  [0.16, 0.14, 0.14, 0.14, 0.14, 0.16, 0.19, 0.25, 0.35, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.48, 0.43, 0.41, 0.41, 0.41, 0.43, 0.29, 0.20],   // look 0.75
+  [0.15, 0.13, 0.12, 0.12, 0.13, 0.14, 0.18, 0.23, 0.33, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.49, 0.49, 0.50, 0.37, 0.26, 0.18],   // look 0.90
+  [0.15, 0.13, 0.12, 0.12, 0.12, 0.14, 0.17, 0.20, 0.29, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.42, 0.33, 0.26, 0.18],   // look 1.05
+];
+const HEAD_LOOKS = 0.15, HEAD_WAYS = 24, HEAD_SPARE = 0.93, LOOK_MOST = HEAD_LOOKS * (HEAD_ROOM.length - 1);
+// the most his head can go the way `way` (the angle from nodding straight down round to tilting left) when he looks `look` to his left
+function headRoom(look, way) {
+  if (look < 0) { look = -look; way = -way; }
+  const r = Math.min(look / HEAD_LOOKS, HEAD_ROOM.length - 1), r0 = Math.min(HEAD_ROOM.length - 2, Math.floor(r)), rk = r - r0;
+  let c = (way / (2 * Math.PI)) * HEAD_WAYS; c -= Math.floor(c / HEAD_WAYS) * HEAD_WAYS;
+  const c0 = Math.floor(c) % HEAD_WAYS, c1 = (c0 + 1) % HEAD_WAYS, ck = c - Math.floor(c);
+  const a = HEAD_ROOM[r0], b = HEAD_ROOM[r0 + 1];
+  return HEAD_SPARE * ((a[c0] + (a[c1] - a[c0]) * ck) * (1 - rk) + (b[c0] + (b[c1] - b[c0]) * ck) * rk);
+}
 const BACK_IN = 0.12;                                       // a coat over a skirt: the most the coat swings in under him at the back
 
 // ---------------------------------------------------------------- a pose: one number for each of these
@@ -341,6 +367,7 @@ const CORNERS = [2, 3, 4, 6, 12];                            // how square a sli
 // The points of an arm that are kept out: how far along the upper arm, the forearm or the hand each one is.
 // (The elbow is the end of the upper arm, the wrist the end of the forearm.)
 const UPPER_AT = 0.5, ABOVE_AT = 0.8, FORE_AT = 0.5, PALM_AT = 0.075, TIP_AT = 0.132;   // (`above`: on the upper arm, just above the elbow)
+const ABOVE_FROM = 0.6;                                    // the point above the elbow is as thick as the arm is from this far down the upper arm to the elbow
 // Each of those points stands for a short piece of arm around it, which is a box: half its size across him as he
 // stands, along the arm, and from front to back. (A sleeve is square: a corner of it reaches further than a side.)
 const ALONG = 0.02, SPARE = 0.004;
@@ -455,8 +482,8 @@ function shellOf(t) {
   }
   // how thick his arm is at the elbow, at the cuff and half way up the upper arm (the left arm is measured)
   const foreL = BONES.findIndex((b) => b[0] === 'foreL'), handL = BONES.findIndex((b) => b[0] === 'handL'), armL = BONES.findIndex((b) => b[0] === 'armL');
-  const elbow = [0.02, ALONG, 0.02], cuff = [0.02, ALONG, 0.02], upper = [0, ALONG, 0];
-  const halfUp = SHOULDER[1] + UPPER[1] * UPPER_AT, slope = UPPER[0] / UPPER[1], slopeF = FORE[0] / FORE[1];
+  const elbow = [0.02, ALONG, 0.02], cuff = [0.02, ALONG, 0.02], upper = [0, ALONG, 0], above = [0, ALONG, 0];
+  const halfUp = SHOULDER[1] + UPPER[1] * UPPER_AT, lowUp = SHOULDER[1] + UPPER[1] * ABOVE_FROM, slope = UPPER[0] / UPPER[1], slopeF = FORE[0] / FORE[1];
   const widen = (box, x, z) => { box[0] = Math.max(box[0], Math.abs(x) + SPARE); box[2] = Math.max(box[2], Math.abs(z) + SPARE); };
   for (let v = 0; v < pos.count; v++) {
     const on = (bone) => (si.getX(v) === bone ? sw.getX(v) : 0) + (si.getY(v) === bone ? sw.getY(v) : 0);
@@ -464,9 +491,11 @@ function shellOf(t) {
     if (on(foreL) > 0 && on(armL) > 0) widen(elbow, x - ELBOW[0] - (y - ELBOW[1]) * slope, z);   // the ring at the elbow goes with both
     if ((on(foreL) > 0 || on(handL) > 0) && y > WRIST[1] - 0.012 && y < WRIST[1] + 0.05) widen(cuff, x - WRIST[0] - (y - WRIST[1]) * slopeF, z);
     if (on(armL) >= 0.99 && y < halfUp + 0.07) widen(upper, x - SHOULDER[0] - (y - SHOULDER[1]) * slope, z);   // the hem of a short sleeve
+    if (on(armL) >= 0.99 && y < lowUp) widen(above, x - SHOULDER[0] - (y - SHOULDER[1]) * slope, z);           // the same, when it is wide and low on the arm
   }
   upper[0] = Math.max(upper[0], elbow[0]); upper[2] = Math.max(upper[2], elbow[2]);
-  const box = { elbow, cuff, upper, above: elbow, fore: [(elbow[0] + cuff[0]) / 2, ALONG, (elbow[2] + cuff[2]) / 2], palm: PALM_BOX, tip: TIP_BOX };
+  above[0] = Math.max(above[0], elbow[0]); above[2] = Math.max(above[2], elbow[2]);
+  const box = { elbow, cuff, upper, above, fore: [(elbow[0] + cuff[0]) / 2, ALONG, (elbow[2] + cuff[2]) / 2], palm: PALM_BOX, tip: TIP_BOX };
   shell.box = box;
   // As he stands, his arms hang close beside him, and a move must not undo that: against each piece, nothing
   // about an arm is taken to be bigger than the room it has there as he stands, however the arm is turned about
@@ -1154,10 +1183,10 @@ export class Mover {
     // the head
     const head = clamp(P[I.head], 0, 1);
     if (head > 1e-4) {
-      let nod = P[I.nod], tilt = P[I.tilt];
-      const far = Math.hypot(Math.max(0, nod) / NOD_MOST, tilt / TILT_MOST);   // down and to a side it only goes so far
-      if (far > 1) { if (nod > 0) nod /= far; tilt /= far; }
-      turned(Q2, P[I.look], nod, tilt);
+      const look = clamp(P[I.look], -LOOK_MOST, LOOK_MOST); let nod = P[I.nod], tilt = P[I.tilt];
+      const far = Math.hypot(nod, tilt);                           // down and to a side it only goes so far
+      if (far > 1e-6) { const most = headRoom(look, Math.atan2(tilt, nod)); if (far > most) { nod *= most / far; tilt *= most / far; } }
+      turned(Q2, look, nod, tilt);
       give(B.head, Q2, head, walking); has.head = !walking;
     } else if (has.head) { has.head = false; B.head.quaternion.identity(); }
     // The arms. An arm that the move does not speak of hangs from the shoulder whatever his back does, while the
@@ -1531,7 +1560,7 @@ const WRITTEN = {
   sit: { group: 'Action', loop: [0.6, 0.6], keys: [
     [0.0, {}],
     [0.25, { hip: [0, -0.08, -0.12], lean: 0.35, bend: 0.1, ...two({ '': [0.24, 0.78, 0.18] }) }],
-    [0.6, { hip: [0, -0.24, -0.29], lean: 0.04, ...two({ hold: [0.1, 0.56, -0.1], g: [0, -0.2, 1], p: [0, -1, 0], e: [0.8, -0.3, -1] }) }],
+    [0.6, { hip: [0, -0.24, -0.29], lean: 0.04, seat: 0.38, ...two({ hold: [0.1, 0.56, -0.1], g: [0, -0.2, 1], p: [0, -1, 0], e: [0.8, -0.3, -1] }) }],
     [1.0, { hip: [0, -0.1, -0.14], lean: 0.4, bend: 0.1, ...two({ '': [0.24, 0.78, 0.18] }) }],
     [1.35, {}],
   ] },
