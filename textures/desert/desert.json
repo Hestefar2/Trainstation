@@ -843,13 +843,22 @@
    "use": "a door painted sea blue, under a wooden beam",
    "batch": 2
   },
-  "doorway-curtain": {
+  "doorway-open": {
    "w": 40,
    "h": 76,
    "metres_wide": 1.25,
    "metres_tall": 2.375,
    "repeat": "no",
-   "use": "an open doorway with a striped curtain",
+   "use": "an open doorway: the thick wall round it, the dark room, daylight on its floor, the step. Flat, part of the wall",
+   "batch": 2
+  },
+  "curtain-striped": {
+   "w": 36,
+   "h": 64,
+   "metres_wide": 1.125,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "a striped curtain in two halves on a pole, parted towards the foot: it hangs 0.12 m in front of `doorway-open`, so the dark room shows between the halves and its shadow falls in the opening",
    "batch": 2
   },
   "adobe-window-shutters": {

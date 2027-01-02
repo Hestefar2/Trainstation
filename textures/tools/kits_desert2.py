@@ -447,19 +447,35 @@ def batch2(K, strata, sand_ground, sand_over):
     band(L, -1, 73, 45, 78, ROCK[3], 1, 0.8); band(L, -1, 76.5, 45, 78, ROCK[1], 1, 0.4)
     K.save('adobe-door-blue', L, 16, 'a door painted sea blue, under a wooden beam', 'no')
 
-    L = Layer(40, 76, 1002, wrap=(False, False))                       # a doorway with a curtain
+    # a doorway with a curtain, in two layers: the opening is part of the wall, the curtain hangs in front of it
+    L = Layer(40, 76, 1002, wrap=(False, False))
     band(L, 0, 0, 40, 72, ADOBE[1], 1, 1.5); band(L, 0, 0, 39, 71, ADOBE[3], 1, 1.5); band(L, 4, 4, 36, 72, DARK)
-    hem = 61 + 2.5 * np.sin(L.X * 0.55)
-    cur = (L.X > 5) & (L.X < 35) & (L.Y > 6.5) & (L.Y < hem)
-    idx = np.floor((L.X - 5 + 1.2 * np.sin(L.Y * 0.16)) / 5).astype(int) % 3
-    colr = np.array([rgb(c) for c in (RED[2], BRASS[2], WHITE[2])])[idx]
-    fold = np.sin((L.X - 5) * 1.05 + 0.6 * np.sin(L.Y * 0.1))
-    colr = np.clip(colr * (1 + 0.1 * ((fold > 0.45).astype(float) - (fold < -0.45)))[..., None], 0, 1)
-    colr[cur & (L.Y > hem - 1.3)] = rgb(RED[0])
-    L.paint(cur, colr)
-    band(L, 3, 4.6, 37, 6.4, LOG[1]); band(L, 3, 4.6, 37, 5.2, LOG[3])
+    band(L, 4, 4, 7, 72, blend(DARK, ADOBE[0], 0.45), 1, 0.5); band(L, 4, 4, 36, 7, blend(DARK, ADOBE[0], 0.3), 1, 0.5)      # the thickness of the wall, lit from the left
+    L.paint((L.Y > 58) & (L.Y < 72) & (L.X > 7) & (L.X < 36) & (L.X - 7 < (L.Y - 58) * 1.6), rgb(blend(DARK, ADOBE[1], 0.35)))     # daylight falls in over the floor
     band(L, -1, 71, 41, 76, ROCK[3], 1, 0.8); band(L, -1, 74.5, 41, 76, ROCK[1], 1, 0.4)
-    K.save('doorway-curtain', L, 16, 'an open doorway with a striped curtain', 'no')
+    K.save('doorway-open', L, 12, 'an open doorway: the thick wall round it, the dark room, daylight on its floor, the step. Flat, part of the wall', 'no')
+
+    L = Layer(36, 64, 1003, wrap=(False, False))                       # the curtain: two halves on a pole, parted towards the foot
+    gap = np.clip((L.Y - 12) * 0.13, 0, 6.5) + 0.6 * np.sin(L.Y * 0.35)
+    left = L.X < 18
+    sway = np.where(left, -1, 1) * gap * np.clip(1 - np.abs(L.X - 18) / 16, 0, 1)      # the cloth is pulled away from the middle
+    hem = 60 + 1.6 * np.sin(L.X * 0.8) - 0.25 * gap
+    cur = (L.X > 2) & (L.X < 34) & (L.Y > 4) & (L.Y < hem) & (np.abs(L.X - 18) > gap)
+    u = L.X - sway
+    idx = np.floor((u - 2 + 1.0 * np.sin(L.Y * 0.16)) / 5.33).astype(int) % 3
+    colr = np.array([rgb(c) for c in (RED[2], BRASS[2], WHITE[2])])[idx]
+    fold = np.sin(u * 1.18 + 0.5 * np.sin(L.Y * 0.09))
+    colr = np.clip(colr * (1 + 0.13 * ((fold > 0.35).astype(float) - 1.3 * (fold < -0.45)))[..., None], 0, 1)
+    colr[cur & (np.abs(L.X - 18) < gap + 1.2) & (L.Y > 12)] = rgb(RED[1])               # the inner hems
+    colr[cur & (L.Y > hem - 1.4)] = rgb(RED[0])
+    L.paint(cur, colr)
+    for x in np.arange(3, 34, 2.0):                                    # a fringe
+        if abs(x - 18) > 7.2:
+            L.dot(x, 60.6 + 1.6 * np.sin(x * 0.8) - 1.5, 0.55, BRASS[1])
+    band(L, 0, 2.2, 36, 4.4, LOG[1]); band(L, 0, 2.2, 36, 3.0, LOG[3]); L.dot(0.9, 3.3, 1.2, LOG[0]); L.dot(35.1, 3.3, 1.2, LOG[0])
+    for x in np.arange(4, 33, 4.0):
+        L.dot(x, 3.3, 0.9, BRASS[2])                                   # rings
+    K.save('curtain-striped', L, 16, 'a striped curtain in two halves on a pole, parted towards the foot: it hangs 0.12 m in front of `doorway-open`, so the dark room shows between the halves and its shadow falls in the opening', 'no')
 
     L = Layer(56, 46, 1003, wrap=(False, False))                       # a window with painted shutters
     x0 = 13

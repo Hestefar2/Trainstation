@@ -569,12 +569,12 @@ hs.tile('painted-tiles', -3, -0.5, 3, 0)                        # the middle hou
 hs.stamp('adobe-door', 0, 0, 'bottom')
 for x in (-2.1, 2.1):
     hs.stamp('adobe-window', x, -1.3, 'bottom')
-hs.stamp('wall-niche', -8.3, -1.4, 'bottom'); hs.stamp('doorway-curtain', -6.6, 0, 'bottom'); hs.stamp('adobe-window-lattice', -3.8, -1.1, 'bottom')     # the old house
+hs.stamp('wall-niche', -8.3, -1.4, 'bottom'); hs.stamp('doorway-open', -6.6, 0, 'bottom'); hs.stamp('adobe-window-lattice', -3.8, -1.1, 'bottom')     # the old house
 hs.strip('sand-drift-wall', -9, -24 / 32, -7.4, 0)
 hs.strip('wall-band-painted', 3, -1.25, 9, -1.25 + 12 / 32)     # the white house: a painted band, a blue door, shutters
 hs.stamp('adobe-door-blue', 5, 0, 'bottom'); hs.stamp('adobe-window-shutters', 7.5, -0.95, 'bottom')
 beams = Sheet(-9, -3.5, 9, 0); beams.strip('beam-ends', -9, -3.2, 3, -3.2 + 14 / 32)
-hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom')        # a rug on the old wall, peppers by the blue door
+hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom'); hang.stamp('curtain-striped', -6.6, -10 / 32, 'bottom')        # a rug on the old wall, peppers by the blue door
 awn = Sheet(-9, -3.6, 9, 0); awn.strip('awning-ochre', 6.5, -2.25 - 36 / 32, 8.5, -2.25)       # over the window with the shutters
 on_ground = Sheet(*FIELD)                                       # cloths and a fire ring lie on the ground
 for n, x, z in (('woven-blanket', 1.9, HZ + 1.3), ('reed-mat', 5.0, HZ + 1.2), ('saddle-blanket', 9.3, -0.4), ('woven-rug-green', 5.7, 0.8)):
@@ -620,14 +620,14 @@ oraised.strip('rock-rubble-across', 6.6, -11.95, 12, -11.95 + 30 / 32)        # 
 olying = Sheet(*FIELD)
 for n, x, z in (('stepping-stones-desert', 2.6, PZ1 + 1.15), ('reed-mat', -10.5, -9.2), ('woven-rug-blue', -6.2, -9.5), ('saddle-blanket', 9.6, 2.6), ('woven-rug-green', 7.4, 2.5)):
     olying.stamp(n, x, z)
-hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-curtain', 7.9, 0, 'bottom'); hut.stamp('adobe-window-lattice', 9.4, -0.6, 'bottom')
+hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-open', 7.9, 0, 'bottom'); hcur = Sheet(6.9, -2.3, 10.3, 0); hcur.stamp('curtain-striped', 7.9, -10 / 32, 'bottom'); hut.stamp('adobe-window-lattice', 9.4, -0.6, 'bottom')
 hem = Sheet(6.7, -22 / 32, 10.5, 0); hem.strip('palm-thatch-hem', 6.7, -22 / 32, 10.5, 0)
 keep(['oasis-glints', 'adobe-wall-white', 'palm-thatch', 'tent-cloth-striped', 'tent-cloth-plain', 'fence-reed'])
 scenes['oasis'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -3.6], pitch=0.5), sky='#E9D9B8', people=[[-1.6, -2.3, 3.0], [1.4, -2.1, 3.3], [5.6, 0.6, 2.4], [-5.2, 2.4, 0.5], [-6, -7, 1.6], [2.4, 7.4, 3.1], [-1.6, 7.8, 0.2]],
     waters=[dict(img='oasis-glints', x0=PX0, z0=PZ0, x1=PX1, z1=PZ1, y=-0.03, drift=[0.06, 0.0])],
     planes=[plane('oasis-bed', obed, 'floor', profile=OB_Y), plane('oasis-mid', omid, 'floor', -0.3), plane('oasis-floor', oa, 'floor'),
             plane('oasis-raised', oraised, 'floor', lift=0.06), plane('oasis-lying', olying, 'floor', lift=0.03),
-            plane('oasis-hut', hut, 'wall', 0, 1.53), plane('oasis-hut-hem', hem, 'wall', 2.3 - 22 / 32 + 0.06, 1.5, off=0.15)],
+            plane('oasis-hut', hut, 'wall', 0, 1.53), plane('oasis-hut-curtain', hcur, 'wall', 0, 1.53, off=0.1), plane('oasis-hut-hem', hem, 'wall', 2.3 - 22 / 32 + 0.06, 1.5, off=0.15)],
     blocks=[dict(x=8.6, y=0, z=0, w=3.4, h=2.3, d=3, side='adobe-wall-white', top='palm-thatch', shadow='box'),            # a hut with a palm thatch
             dict(x=-8.6, y=0, z=-11.6, w=3.4, h=2.2, d=3, side='tent-cloth-striped', top='tent-cloth-plain', shadow='box'),   # a tent, as a plain box for its cloth
             dict(x=9.6, y=0, z=-14, w=6, h=4.5, d=4, side='red-rock-b', top='red-rock-top', shadow='box')],
