@@ -353,6 +353,29 @@ def rural(root):
     L.paint(under, rgb(blend(WHITE[3], SKY, 0.6)))
     K.save('sky-open', L, 12, 'a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot', 'sideways')
 
+    # a tall sky, for when the lobby's camera glides north until the level line is in the middle of the phone (rule C2b of
+    # the Form: the horizon must hold up when seen from the lobby, for events). Its lowest 96 rows are `sky-open` itself.
+    L = Layer(512, 480, 2253, wrap=(True, False))
+    top_c = blend(WATER[1], WATER[0], 0.35)
+    step = np.clip(np.floor((480 - L.Y) / 480 * 8 + (L.noise(90, 1) - 0.5) * 0.5), 0, 7) / 7       # eight flat bands upwards
+    step[L.Y < 6] = 1.0                                                # the top rows are one flat colour
+    fill(L, mix(rgb(deep)[None, None, :], rgb(top_c)[None, None, :], step[..., None]))
+    for cx, cy, rx, ry, k in ((70, 400, 95, 20, 1), (330, 330, 120, 26, 2), (180, 235, 80, 17, 3), (455, 160, 100, 20, 4), (250, 90, 70, 14, 5)):      # a few large soft clouds, each at another height
+        for dx in (-512, 0, 512):
+            d = np.hypot((L.X - cx - dx) / rx, (L.Y - cy) / ry)
+            body = (1 - d) + (tnoise_wide(L, 46, 9, 10 + k) - 0.5) * 0.9 + (tnoise_wide(L, 18, 5, 20 + k) - 0.5) * 0.35
+            flat = body * (1 - 0.6 * ramp(L.Y, cy + ry * 0.25, cy + ry * 0.7))                      # a flat foot
+            m = flat > 0.22
+            L.paint(m, rgb(blend(WHITE[3], SKY, 0.25)))
+            L.paint(m & ((flat < 0.4) & (L.Y > cy)), rgb(blend(WHITE[3], SKY, 0.6)))               # its shaded underside
+    im_top = L.finish(20).convert('RGB')
+    low = Image.open(f'{K.dir}/sky-open.png').convert('RGB')
+    whole = Image.new('RGB', (512, 576)); whole.paste(im_top, (0, 0)); whole.paste(low, (0, 480))
+    whole.save(f'{K.dir}/sky-tall.png')
+    K.made['sky-tall'] = dict(w=512, h=576, metres_wide=16.0, metres_tall=18.0, repeat='sideways', background_only=True,
+                              use='BACKGROUND ONLY: a tall sky for a view with the level line in the middle of the phone. Its lowest 96 rows are `sky-open`; above, deeper blue in flat bands and a few large soft clouds. Its top row is one flat colour, to go on with above it')
+    print('sky-tall top row', '#%02X%02X%02X' % whole.getpixel((0, 0)), len(set(whole.crop((0, 0, 512, 1)).getdata())), 'colour(s)')
+
     # ================================================================ G. wild nature for the platform's horizon, in three depths
     # Jonas, 2 January 2027: "this is also too many farms, i dont want any farms, i want nature." From draft 1 of the Form
     # for the platform's horizon: nature only and wild, nothing in rows or lines, no path; near drawn in full, the middle

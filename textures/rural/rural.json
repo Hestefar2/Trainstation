@@ -231,6 +231,15 @@
    "use": "BACKGROUND ONLY: a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot",
    "background_only": true
   },
+  "sky-tall": {
+   "w": 512,
+   "h": 576,
+   "metres_wide": 16.0,
+   "metres_tall": 18.0,
+   "repeat": "sideways",
+   "background_only": true,
+   "use": "BACKGROUND ONLY: a tall sky for a view with the level line in the middle of the phone. Its lowest 96 rows are `sky-open`; above, deeper blue in flat bands and a few large soft clouds. Its top row is one flat colour, to go on with above it"
+  },
   "wild-meadow-near": {
    "w": 256,
    "h": 128,

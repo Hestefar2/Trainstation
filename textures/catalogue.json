@@ -8155,6 +8155,16 @@
    "repeat": "sideways",
    "use": "BACKGROUND ONLY: a calm open sky: the sky colour #BFD9E6 at the foot, a little deeper blue upwards, a few long flat soft clouds near the foot"
   },
+  "sky-tall": {
+   "kit": "rural",
+   "setting": "countryside",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 512,
+   "h": 576,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: a tall sky for a view with the level line in the middle of the phone. Its lowest 96 rows are `sky-open`; above, deeper blue in flat bands and a few large soft clouds. Its top row is one flat colour, to go on with above it"
+  },
   "wild-meadow-near": {
    "kit": "rural",
    "setting": "countryside",
