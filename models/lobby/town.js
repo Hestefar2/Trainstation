@@ -4,7 +4,7 @@ import { V } from '../trees/trees.js';
 
 export const TOWN_KINDS = { flowers: ['flower-barrel', 'flower-crate'], milk: ['milk-stand', 'milk-cart'], sign: ['name-board', 'signpost'],
   cottage: ['thatch-cottage', 'timber-cottage'], landmark: ['windmill', 'church'], hay: ['haystack', 'hay-cart'] };
-export const TOWN_TEXTURES = ['tin', 'barrel-staves', 'iron-green', 'iron-black', 'brass', 'boards-brown', 'boards-white', 'crate-side-planks', 'crate-top', 'sign-face-station', 'sign-face-arrow-left', 'sign-face-arrow-right', 'engine-wheel-small', 'flat-wagon-deck',
+export const TOWN_TEXTURES = ['tin', 'tin-churn', 'barrel-staves', 'iron-green', 'iron-black', 'brass', 'boards-brown', 'boards-white', 'crate-side-planks', 'crate-top', 'sign-face-station', 'sign-face-arrow-left', 'sign-face-arrow-right', 'engine-wheel-small', 'flat-wagon-deck',
   'stone-wall', 'stone-base', 'stone-carved', 'plaster-cream', 'timber-frame', 'roof-tiles', 'roof-slate', 'brick-red', 'window-arched', 'window-round', 'clock-face', 'earth', 'bark',
   'thatch', 'thatch-hem', 'hay', 'mill-sail', 'flower-mound-red', 'flower-mound-yellow', 'flower-top-red', 'flower-top-yellow', 'cottage-door', 'cottage-window', 'roses-climbing'];
 
@@ -15,8 +15,8 @@ const mound = (k, name, [x, y, z], r, h, { n = 8, turn = 0, stretch = [1, 1] } =
   for (let i = 0; i < n; i++) { B.quad(rows[0][i], rows[0][i + 1], rows[1][i + 1], rows[1][i]); B.tri(rows[1][i], rows[1][i + 1], rows[2][i]); }
 };
 const churn = (k, [x, y, z], s = 1) => {
-  k.lathe('tin', [[y, 0.18 * s, 1.15], [y + 0.44 * s, 0.19 * s, 1.4], [y + 0.58 * s, 0.11 * s, 1.45], [y + 0.64 * s, 0.11 * s, 1]], { n: 8, at: [x, z], lid: false });
-  k.lathe('tin', [[y + 0.64 * s, 0.15 * s, 1.1], [y + 0.71 * s, 0.15 * s, 1.5], [y + 0.76 * s, 0.05 * s, 1.6]], { n: 8, at: [x, z] });
+  k.lathe('tin-churn', [[y, 0.18 * s, 1.15], [y + 0.44 * s, 0.19 * s, 1.4], [y + 0.58 * s, 0.11 * s, 1.45], [y + 0.64 * s, 0.11 * s, 1]], { n: 8, at: [x, z], lid: false });
+  k.lathe('tin-churn', [[y + 0.64 * s, 0.15 * s, 1.1], [y + 0.71 * s, 0.15 * s, 1.5], [y + 0.76 * s, 0.05 * s, 1.6]], { n: 8, at: [x, z] });
   for (const e of [-1, 1]) k.tube('iron-black', [[x + e * 0.14 * s, y + 0.5 * s, z, 0.022], [x + e * 0.22 * s, y + 0.53 * s, z, 0.022], [x + e * 0.2 * s, y + 0.4 * s, z, 0.022]], { n: 4, s: 1.3 });
 };
 const stick = (k, name, x, y, z, w, h, s = 1.1) => k.face(name, V(x - w / 2, y, z), V(x + w / 2, y, z), V(x + w / 2, y + h, z), V(x - w / 2, y + h, z), { fit: true, s });   // a door, a window: hung on a wall that faces +z
