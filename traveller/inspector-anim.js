@@ -9,7 +9,11 @@
 //   anim.play('handOut');                         // the roll turns, he tears a ticket off and holds it out
 //   anim.play('point', side);                     // he points the way with the punch hand. side 1: to his left, -1: to his right
 //   anim.busy                                     // true while one of those three plays
-//   anim.setMood('pleased' | 'neutral' | 'stern');   // his brows (H5). Use this in place of him.setMood.
+//   anim.setMood('angry');                        // HIS FACE: the mood he is in until told otherwise. One of the ten moods the
+//                                                 // travellers have (MOODS in inspector.js). Use this in place of him.setMood.
+//                                                 // His animations put their own face on top for a moment and give it back:
+//                                                 // his mouth opens and shuts when he talks, he smiles when he has punched a
+//                                                 // ticket, hands one out, points the way or rises on his toes.
 //   anim.acts = false;                            // standing idle, only stand and breathe (no small acts of his own)
 //
 // He has no skeleton. He is a tree of joints, and this file only turns those joints. Nothing on him is stiff (N2),
@@ -26,7 +30,7 @@
 //     Each one starts with a small move the other way, goes a little too far and settles.
 //   3 WHAT HANGS. The tie and the loose tickets are two pieces each. They hang down whatever his body does, come
 //     after it late, and the end piece comes after the first.
-//   4 HIS EYES. He blinks, and sometimes twice.
+//   4 HIS FACE. He blinks, and sometimes twice. His eyes and mouth are one of ten painted faces, and his brows turn.
 //   5 HIS FEET STAY ON THE FLOOR. After everything is turned, he is moved so the lowest point of his feet is on the
 //     floor. Walking, how far he moves is read off the foot he stands on, so that foot does not slide. His speed is
 //     what his steps give.
@@ -63,12 +67,14 @@ export const ACTS = {
     j('shoulderR', -0.18 * up, 0, -0.14 * up); j('elbowR', -0.34 * up - 0.06 * c, 0.12 * up, 0);
     j('wristR', 0.1 * up + 0.12 * c, -0.25 * up, 0);
     me.handle += 0.3 * c;
+    if (t > 0.95 && t < 1.9) me.face = 'happy';
     j('skull', 0.1 * hold(t, 0.25, 0.8, 1.6, 2.4, 0.08), -0.3 * hold(t, 0.25, 0.8, 1.6, 2.4, 0.1), 0);
     me.brow += 0.1 * (tap(t, 0.95, 0.3) + tap(t, 1.25, 0.3));
   } },
   toes: { long: 2.6, run(t, j, s, me) {
     const dip = tap(t, 0, 0.5) * 0.5 + 0.6 * Math.max(0, ring(t, 1.75, 11, 4.5)), up = hold(t, 0.35, 0.8, 1.35, 1.75, 0.1);
     me.knees += 0.1 * dip; me.toes += 0.3 * up;
+    if (t > 0.55 && t < 1.75) me.face = 'happy';
     j('waist', -0.06 * up + 0.04 * dip, 0, 0); j('neck', -0.05 * up + 0.03 * dip, 0, 0);
     j('shoulderL', 0, 0, 0.05 * up); j('shoulderR', 0, 0, -0.05 * up);
     me.brow += 0.12 * up;
@@ -104,6 +110,7 @@ export const HOST = {
     const ready = -0.3 * tap(t, 0, 0.45), out = hold(t, 0.25, 0.75, 1.45, 2.2, 0.1), c = tap(t, 0.95, 0.2), kick = ring(t, 1.05, 14, 6);
     arm(j, 'R', POSE.punch, out); j('shoulderR', -0.2 * ready, 0, 0); j('elbowR', 0.2 * ready - 0.1 * c, 0, 0); j('wristR', 0.15 * c + 0.1 * kick, 0, 0);
     me.handle += 0.38 * c;
+    if (t > 1.0 && t < 2.0) me.face = 'happy';
     j('waist', 0.07 * out + 0.03 * c, -0.12 * out, 0); j('neck', 0.1 * out, 0, 0); j('skull', 0.05 * out, -0.1 * out, 0);
     me.knees += 0.04 * out + 0.03 * c;
     me.brow += 0.14 * tap(t, 0.9, 0.5);
@@ -116,7 +123,8 @@ export const HOST = {
     arm(j, 'L', POSE.handOut, give); j('shoulderL', 0.1 * reach, 0, -0.1 * reach); j('elbowL', 0.15 * reach, 0, 0.35 * reach); j('wristL', 0.3 * tear, 0, 0.3 * tear);
     me.brow += 0.14 * hold(t, 1.5, 1.9, 2.4, 3.0, 0.2);
     me.knees += 0.03 * give;
-    me.ticket = t > 1.0 && t < 3.25;                                       // (the torn-off ticket is in his hand)
+    me.ticket = t > 1.0 && t < 3.25;
+    if (t > 1.6 && t < 3.0) me.face = 'happy';                                       // (the torn-off ticket is in his hand)
   } },
   point: { long: 3.2, run(t, j, s, me) {
     const ready = tap(t, 0, 0.5), out = hold(t, 0.3, 0.85, 2.2, 3.1, 0.14), shake = ring(t, 0.85, 13, 5);
@@ -124,6 +132,7 @@ export const HOST = {
     arm(j, 'R', s < 0 ? POSE.pointRight : POSE.pointLeft, out); j('shoulderR', 0, s * 0.2 * ready, -0.05 * shake); j('wristR', 0.08 * shake, 0, 0);
     j('waist', -0.03 * out, s * ((s > 0 ? 0.38 : 0.22) * out - 0.08 * ready), -s * 0.05 * out); j('skull', 0, s * (0.5 * out - 0.1 * ready), -s * 0.08 * out);
     me.toes += 0.14 * hold(t, 0.45, 0.85, 1.9, 2.4, 0.1); me.knees += 0.05 * ready;
+    if (t > 0.6 && t < 2.4) me.face = 'happy';
     me.brow += 0.16 * hold(t, 0.4, 0.8, 1.6, 2.4, 0.2);
   } },
 };
@@ -144,7 +153,7 @@ export class InspectorAnim {
     this.him = him; this.acts = true;
     this.x = x; this.z = z; this.facing = facing; this.target = null; this.still = true; this.speed = 0;
     this.walk = 0; this.phase = 0;      // how much he is walking (0 to 1), and where he is in his two steps
-    this.talking = false; this.talkW = 0; this.busy = false;
+    this.talking = false; this.talkW = 0; this.busy = false; this.mood = him.mood || 'neutral'; this.face = null;
     this.clock = Math.random() * 20;
     const J = him.joints;
     this.J = J;
@@ -177,7 +186,7 @@ export class InspectorAnim {
     this.brow = 0; this.handle = 0; this.knees = 0; this.toes = 0; this.roll = 0; this.pull = 0;
   }
 
-  setMood(name) { this.him.setMood(name); for (const b of this.brows) { b.base = b.joint.rotation.z; b.wrote = b.base; } }
+  setMood(name) { this.mood = name; this.him.setMood(name); for (const b of this.brows) { b.base = b.joint.rotation.z; b.wrote = b.base; } }
   goTo(x, z) { this.target = { x, z }; }
   stop() { this.target = null; }
   talk(on) { this.talking = !!on; }
@@ -209,7 +218,7 @@ export class InspectorAnim {
     dt = clamp(dt, 0, 0.1);
     const him = this.him, J = this.J, add = this.add, t = (this.clock += dt);
     for (const name in J) { if (name === 'browL' || name === 'browR') continue; const r = this.rest[name]; J[name].rotation.set(r[0], r[1], r[2]); }
-    this.brow = 0; this.handle = 0; this.knees = 0; this.toes = 0; this.roll = 0; this.pull = 0; this.ticket = false;
+    this.brow = 0; this.handle = 0; this.knees = 0; this.toes = 0; this.roll = 0; this.pull = 0; this.ticket = false; this.face = null;
 
     // ---- where he is going
     const W = WALK;
@@ -267,6 +276,7 @@ export class InspectorAnim {
       add('shoulderL', 0, k * 0.05 * Math.sin(t * 1.1 + 2), k * 0.03 * big);
       this.brow += k * (0.05 * beat * word + 0.14 * big);
       this.toes += k * 0.06 * big;
+      if (k > 0.5) this.face = big > 0.8 ? 'laugh' : beat * word > 0.12 ? 'happy' : 'neutral';      // (his mouth opens on each beat of what he says)
     }
 
     // ---- the walk: each leg stands for half the time and is carried for the other half
@@ -295,7 +305,9 @@ export class InspectorAnim {
     this.blinkIn -= dt;
     if (this.blinkIn < 0 && this.blinkFor <= 0) { this.blinkFor = 0.11; this.blinkIn = this.again ? 2.5 + 4 * Math.random() : Math.random() < 0.25 ? 0.22 : 2.5 + 4 * Math.random(); this.again = this.blinkIn < 1; }
     this.blinkFor -= dt;
-    him.setBlink(this.blinkFor > 0);
+    // (the face an animation asks for shows only while he is in no mood of his own, or a glad one)
+    const glad = this.mood === 'neutral' || this.mood === 'happy' || this.mood === 'pleased';
+    if (him.setFace) him.setFace(this.face && glad ? this.face : this.mood, this.blinkFor > 0); else him.setBlink(this.blinkFor > 0);
     if (him.setTicket) him.setTicket(!!this.ticket);
     for (const b of this.brows) {
       if (b.joint.rotation.z !== b.wrote) b.base = b.joint.rotation.z;      // (someone set his mood: that is what he goes on from)

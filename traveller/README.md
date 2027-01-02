@@ -302,7 +302,7 @@ anim.play('punch');              // he reaches the punch forward and clicks it o
 anim.play('handOut');            // the roll turns, he tears a ticket off and holds it out (3.4 seconds)
 anim.play('point', side);        // he points with the punch hand. side 1: to his left, -1: to his right (3.2 seconds)
 anim.busy                        // true while one of those three plays
-anim.setMood('stern');           // his brows. Use this in place of him.setMood
+anim.setMood('angry');           // his face: one of the travellers' ten moods, kept until told otherwise. Use this in place of him.setMood
 anim.acts = false;               // idle without his own small acts
 ```
 
@@ -310,6 +310,9 @@ He has no skeleton, so the file turns his joints. It is layers that add up: he b
 foot to foot, he does one small act at a time with a pause between, the tie and the loose tickets hang and come
 after him in two pieces each, he blinks, and at the end he is moved so his feet stay on the floor. Walking, how far
 he moves is read off the foot he stands on, and his legs are moved on as far as an even speed needs, so that foot
-does not slide. Every animation starts from his stance and comes back to it. `inspector-host.html` shows all six
+does not slide. His face is one of ten painted faces (the travellers' moods). His animations put their own face on for a moment
+and give it back: his mouth opens and shuts when he talks, and he smiles when he has punched a ticket, hands one
+out, points the way or rises on his toes. That only shows while he is neutral or happy, so a stern inspector stays
+stern. Every animation starts from his stance and comes back to it. `inspector-host.html` shows all six
 through the lobby camera (35 degrees down, rulebooks/LOBBY.md 3b) with nothing to press, and
 `checks/inspector.html` is the page the checks load.
