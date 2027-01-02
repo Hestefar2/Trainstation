@@ -1,0 +1,29 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "stone-carved": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "smooth pale carved stone for a fountain or a statue: no joints, a few worn spots and one hairline crack"
+  },
+  "water-fall": {
+   "w": 32,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "falling water seen from the front, about a quarter of it open: it runs downwards, top and bottom meet"
+  },
+  "water-splash": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a ring of foam seen from above, where falling water lands: open in the middle, to lay on the water"
+  }
+ }
+}

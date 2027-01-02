@@ -272,6 +272,16 @@
      ]
     },
     {
+     "name": "Carved stone",
+     "use": "the fountain, a statue: smooth stone, a little lighter and warmer than the stone base",
+     "colors": [
+      "#9F9685",
+      "#B5AD9B",
+      "#C6BFAE",
+      "#D6D0C0"
+     ]
+    },
+    {
      "name": "Green paint",
      "use": "doors, the kiosk, benches",
      "colors": [

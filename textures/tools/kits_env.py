@@ -1110,7 +1110,79 @@ def kit_trees(root):
     K.close()
 
 
+
+def kit_lobby(root):
+    """Asked for by the models chat for the fountain and the statue of the lobby (Jonas: "Make some models for a fountian,
+    and other stuff that can be in the lobby"). Only the three surfaces the other kits lack. No light from one side:
+    each goes round a model."""
+    K = Kit(root, 'lobby', 32)
+    CS, WATER, WHITE = (PAL[n] for n in ('Carved stone', 'Water', 'White paint'))
+
+    # ---- carved stone: smooth, calm, no joints; a few worn spots and one hairline crack
+    L = Layer(64, 64, 1201)
+    n = L.noise(22, 1) * 0.65 + L.noise(9, 2) * 0.35
+    half = lambda a_, b_: mix(rgb(a_), rgb(b_), 0.5)                 # the blotches are half steps of the row, so the stone stays calm
+    fill(L, np.where((n > 0.62)[..., None], half(CS[2], CS[3]), np.where((n < 0.33)[..., None], half(CS[2], CS[1]), rgb(CS[2]))))
+    specks(L, 150, [CS[1], CS[3]], 0.4, 0.7, 0.5)                   # the grain of the stone
+    for x, y, r_ in ((14, 46, 2.6), (45, 12, 2.0), (52, 50, 1.6), (25, 20, 1.4), (6, 8, 1.2)):      # worn spots: a shallow pit, darker in its middle
+        for i in range(5):
+            L.dot(x + L.rng.uniform(-r_, r_) * 0.7, y + L.rng.uniform(-r_, r_) * 0.5, r_ * L.rng.uniform(0.45, 0.8), CS[1], 0.9)
+        L.dot(x, y, r_ * 0.45, CS[0], 0.75)
+    x, y = 36.0, 24.0                                               # the hairline crack: thin, with no lit side
+    for i in range(9):
+        nx, ny = x + L.rng.uniform(-2.0, 1.2), y + L.rng.uniform(2.0, 3.6)
+        L.stroke(x, y, nx, ny, 0.8, CS[0], 0.8 if i < 7 else 0.5)
+        x, y = nx, ny
+    K.save('stone-carved', L, 8, 'smooth pale carved stone for a fountain or a statue: no joints, a few worn spots and one hairline crack')
+
+    # ---- falling water, seen from the front: upright strands with light ones in between, and open slits
+    L = Layer(32, 64, 1202)
+    fill(L, rgb(WATER[2]))
+    r = L.rng
+    for i in range(30):                                             # the strands: darker water, long
+        x, y, ln = r.randint(0, 32) + 0.5, r.uniform(0, 64), r.uniform(9, 28)
+        L.stroke(x, y, x, y + ln, 1.0 + (r.rand() < 0.45), WATER[1], 1.0)
+    for i in range(7):                                              # a few short dark ones
+        x, y = r.randint(0, 32) + 0.5, r.uniform(0, 64)
+        L.stroke(x, y, x, y + r.uniform(3, 7), 1.0, WATER[0], 0.85)
+    slits, gone = [], np.zeros((L.H, L.W), bool)
+    wx = lambda c: np.minimum(np.abs(L.X - c), 32 - np.abs(L.X - c))      # distances that wrap round
+    while gone.reshape(64, S, 32, S).mean(axis=(1, 3)).round().mean() < 0.25:
+        x, y, ln, w = r.randint(0, 32), r.uniform(0, 64), r.uniform(7, 19), 1 + (r.rand() < 0.5)
+        dy = np.minimum(np.abs(L.Y - y), 64 - np.abs(L.Y - y))      # 0 in the middle of the slit
+        half = np.where(dy > ln / 2 - 2.5, 0.5, w / 2)              # a wide slit narrows to one pixel at both ends
+        gone |= (wx(x + w / 2) < half) & (dy < ln / 2)
+        slits.append((x, y, ln, w))
+    for x, y, ln, w in slits:                                       # light water runs down beside most slits, and on past them
+        if r.rand() < 0.75:
+            xs = x - 0.5 if r.rand() < 0.5 else x + w + 0.5
+            L.stroke(xs, y - ln / 2 - r.uniform(0, 4), xs, y + ln / 2 + r.uniform(2, 9), 1.0, WATER[3], 1.0)
+    for i in range(16):                                             # and loose light streaks, each with a drop ahead of it
+        x, y, ln = r.randint(0, 32) + 0.5, r.uniform(0, 64), r.uniform(4, 13)
+        L.stroke(x, y, x, y + ln, 1.0, WATER[3], 1.0)
+        L.dot(x, y + ln + 2.5, 0.5, WATER[3], 1.0)
+    L.a[gone] = 0
+    K.save('water-fall', L, 6, 'falling water seen from the front, about a quarter of it open: it runs downwards, top and bottom meet')
+
+    # ---- the splash: a broken ring of foam seen from above, open in the middle
+    L = Layer(32, 32, 1203, wrap=(False, False))
+    dx, dy = L.X - 16, L.Y - 16
+    rad, ang = np.hypot(dx, dy), np.arctan2(dy, dx)
+    ring = 10.4 + 0.6 * np.sin(ang * 3 + 0.7) + (L.noise(6, 1) - 0.5) * 1.2       # where the ring runs: nearly round
+    wide = 1.9 + (L.noise(4, 2) - 0.5) * 1.6
+    breaks = np.sin(ang * 7 + 1.3) + 0.8 * np.sin(ang * 11 + 0.4) + (L.noise(4, 3) - 0.5) * 0.8      # it is broken here and there, the breaks point at the middle
+    m = (np.abs(rad - ring) < wide) & (breaks < 1.05) & (rad < 14.6)
+    L.paint(m, np.where((np.abs(rad - ring) > wide - 0.9)[..., None], rgb(WATER[3]), np.where((L.noise(4, 4) > 0.62)[..., None], rgb(WHITE[2]), rgb(WHITE[3]))))
+    for i in range(34):                                             # bubbles beside the ring, inside and outside it
+        a_, d_ = L.rng.uniform(0, 6.2832), L.rng.choice([-1, 1]) * L.rng.uniform(2.6, 4.4)
+        rr = 10.4 + d_
+        if 6.0 < rr < 14.4:
+            L.dot(16 + rr * np.cos(a_), 16 + rr * np.sin(a_), L.rng.uniform(0.5, 1.0), WHITE[3] if L.rng.rand() < 0.6 else WATER[3], 1.0)
+    K.save('water-splash', L, 6, 'a ring of foam seen from above, where falling water lands: open in the middle, to lay on the water', 'no')
+    K.close()
+
+
 if __name__ == '__main__':
     root, want = sys.argv[1], sys.argv[2:] or ['snow', 'beach', 'desert']
     for name in want:
-        dict(snow=kit_snow, beach=kit_beach, desert=kit_desert, trees=kit_trees)[name](root)
+        dict(snow=kit_snow, beach=kit_beach, desert=kit_desert, trees=kit_trees, lobby=kit_lobby)[name](root)
