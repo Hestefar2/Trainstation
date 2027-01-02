@@ -305,7 +305,7 @@ const SLICE = 0.02, CAP = 0.03;
 const CORNERS = [2, 3, 4, 6, 12];                            // how square a slice can be: 2 is an oval, 12 nearly a box
 // The points of an arm that are kept out: how far along the upper arm, the forearm or the hand each one is.
 // (The elbow is the end of the upper arm, the wrist the end of the forearm.)
-const UPPER_AT = 0.5, FORE_AT = 0.5, PALM_AT = 0.065, TIP_AT = 0.118;
+const UPPER_AT = 0.5, ABOVE_AT = 0.8, FORE_AT = 0.5, PALM_AT = 0.065, TIP_AT = 0.118;   // (`above`: on the upper arm, just above the elbow)
 // Each of those points stands for a short piece of arm around it, which is a box: half its size across him as he
 // stands, along the arm, and from front to back. (A sleeve is square: a corner of it reaches further than a side.)
 const ALONG = 0.02, SPARE = 0.004;
@@ -316,7 +316,7 @@ const PIECES = [
 ];
 const CLOTH_BONES = ['clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const OWN_MIDDLE = { legL: true, legR: true, shinL: true, shinR: true };   // measured around its own middle, not around the middle of his body
-const POINTS = ['cuff', 'palm', 'tip', 'elbow', 'upper', 'fore'];
+const POINTS = ['cuff', 'palm', 'tip', 'elbow', 'upper', 'above', 'fore'];
 const SHELLS = new WeakMap();
 function shellOf(t) {
   const g = t.mesh && t.mesh.geometry;
@@ -431,7 +431,7 @@ function shellOf(t) {
     if (on(armL) >= 0.99 && y < halfUp + 0.07) widen(upper, x - SHOULDER[0] - (y - SHOULDER[1]) * slope, z);   // the hem of a short sleeve
   }
   upper[0] = Math.max(upper[0], elbow[0]); upper[2] = Math.max(upper[2], elbow[2]);
-  const box = { elbow, cuff, upper, fore: [(elbow[0] + cuff[0]) / 2, ALONG, (elbow[2] + cuff[2]) / 2], palm: PALM_BOX, tip: TIP_BOX };
+  const box = { elbow, cuff, upper, above: elbow, fore: [(elbow[0] + cuff[0]) / 2, ALONG, (elbow[2] + cuff[2]) / 2], palm: PALM_BOX, tip: TIP_BOX };
   shell.box = box;
   // As he stands, his arms hang close beside him, and a move must not undo that: against each piece, nothing
   // about an arm is taken to be bigger than the room it has there as he stands, however the arm is turned about
@@ -439,7 +439,8 @@ function shellOf(t) {
   const along = Math.hypot(FORE[0], FORE[1]), fx = FORE[0] / along, fy = FORE[1] / along;
   const rest = {
     cuff: [WRIST[0], WRIST[1]], palm: [WRIST[0] + fx * PALM_AT, WRIST[1] + fy * PALM_AT], tip: [WRIST[0] + fx * TIP_AT, WRIST[1] + fy * TIP_AT],
-    elbow: [ELBOW[0], ELBOW[1]], upper: [SHOULDER[0] + UPPER[0] * UPPER_AT, SHOULDER[1] + UPPER[1] * UPPER_AT], fore: [ELBOW[0] + FORE[0] * FORE_AT, ELBOW[1] + FORE[1] * FORE_AT],
+    elbow: [ELBOW[0], ELBOW[1]], upper: [SHOULDER[0] + UPPER[0] * UPPER_AT, SHOULDER[1] + UPPER[1] * UPPER_AT], above: [SHOULDER[0] + UPPER[0] * ABOVE_AT, SHOULDER[1] + UPPER[1] * ABOVE_AT],
+    fore: [ELBOW[0] + FORE[0] * FORE_AT, ELBOW[1] + FORE[1] * FORE_AT],
   };
   const still = new Quaternion(), X = new Vector3(), frame = { at: new Vector3(), q: still };
   STRAIGHT = 0;
@@ -743,21 +744,20 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun, shell) {
       // first the wrist and the hand
       AT_WRIST.copy(D).multiplyScalar(far).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(far);
       if (keepWristOut(shell, shoulder)) {
-        far = aimAt(shoulder);
-        if (!poled || !poleAt(shoulder, far)) POLE.set(s * P[o + 3], P[o + 4], P[o + 5]);
+        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, poled);
         bendArm(s, far); turnHand(P, o, s); again = true;
       }
       // then the elbow, and the middle of the upper arm and of the forearm
       elbowNow(s, shoulder); lineNow(far);
       if (keepElbowOut(shell, shoulder)) {
-        far = aimAt(shoulder); if (!poleAt(shoulder, far)) POLE.set(s * P[o + 3], P[o + 4], P[o + 5]);
+        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, true);
         bendArm(s, far);
         // An elbow can only go round the line from the shoulder to the wrist. Where that does not take it far
         // enough (the arm is nearly straight), the wrist goes with it: across that line, as a swing of the whole arm.
         WAS.copy(AT_ELBOW); elbowNow(s, shoulder); lineNow(far);
         AT.copy(WAS).sub(AT_ELBOW); AT.addScaledVector(LINE, -AT.dot(LINE));
         AT_WRIST.addScaledVector(AT, far / UPPER_LEN); AT_ELBOW.copy(WAS);   // (the wrist is that much further from the shoulder)
-        far = aimAt(shoulder); if (!poleAt(shoulder, far)) POLE.set(s * P[o + 3], P[o + 4], P[o + 5]);
+        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, true);
         bendArm(s, far); turnHand(P, o, s); poled = true; again = true;
       }
       if (!again) break;
@@ -778,6 +778,16 @@ function lineNow(far) {
   LINE.copy(D).applyQuaternion(CHEST_Q);
   const k = clamp((far / ARM_LEN - STRAIGHT_FROM) / (STRAIGHT_AT - STRAIGHT_FROM), 0, 1);
   STRAIGHT = k * k * (3 - 2 * k);
+}
+// Point the elbow again after his arm has been moved out of something: at where the elbow was pushed to (if it
+// was: `pushed`), else the way the pose says. A straight arm keeps to the pose: its elbow lies on the line of the
+// arm, and pointing it at every small push would only turn the arm about itself (and a sleeve is square: turned,
+// it needs more room, and is pushed again).
+function pointElbow(P, o, s, shoulder, far, pushed) {
+  lineNow(far);
+  if (pushed && STRAIGHT < 1 && poleAt(shoulder, far)) {
+    if (STRAIGHT > 0) { V.set(s * P[o + 3], P[o + 4], P[o + 5]).normalize(); POLE.normalize().lerp(V, STRAIGHT); }
+  } else POLE.set(s * P[o + 3], P[o + 4], P[o + 5]);
 }
 // The upper arm and the forearm, seen from the chest: the wrist `far` from the shoulder along D, the elbow
 // pointing the way POLE says.
@@ -916,14 +926,16 @@ function keepWristOut(shell, shoulder) {
   }
   return moved;
 }
-// The elbow (at AT_ELBOW), and the middle of the upper arm and of the forearm: moved out of him. The middle of
-// the forearm takes the elbow and the wrist along alike. Says whether anything had to move.
+// The elbow (at AT_ELBOW), two points on the upper arm and the middle of the forearm: moved out of him. The
+// middle of the forearm takes the elbow and the wrist along alike. Says whether anything had to move.
 function keepElbowOut(shell, shoulder) {
   let moved = false;
   for (let round = 0; round < 2; round++) {
     let now = outOf(shell, AT_ELBOW, 'elbow', UPPER_NOW);
     WAS.copy(AT_ELBOW).sub(shoulder).multiplyScalar(UPPER_AT).add(shoulder); AT.copy(WAS);
     if (outOf(shell, AT, 'upper', UPPER_NOW)) { AT_ELBOW.addScaledVector(AT.sub(WAS), 1 / UPPER_AT); now = true; }
+    WAS.copy(AT_ELBOW).sub(shoulder).multiplyScalar(ABOVE_AT).add(shoulder); AT.copy(WAS);
+    if (outOf(shell, AT, 'above', UPPER_NOW)) { AT_ELBOW.addScaledVector(AT.sub(WAS), 1 / ABOVE_AT); now = true; }
     WAS.copy(AT_WRIST).sub(AT_ELBOW).multiplyScalar(FORE_AT).add(AT_ELBOW); AT.copy(WAS);
     if (outOf(shell, AT, 'fore', FORE_NOW)) { AT.sub(WAS); AT_ELBOW.add(AT); AT_WRIST.add(AT); now = true; }
     if (!now) break;
