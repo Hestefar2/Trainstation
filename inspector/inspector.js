@@ -161,7 +161,7 @@ function buildArmR(m) {
 }
 // the other hand rests on his hip, so the elbow stands out
 function buildArmL(m) {
-  arm(m, [0.29, 1.47, 0.13], [0.55, 1.1, -0.08], [0.3, 0.9, 0.05], [0.19, 0.8, 0.14], [0, 0, 1]);
+  arm(m, [0.29, 1.47, 0.13], [0.55, 1.1, -0.08], [0.28, 0.96, 0.04], [0.18, 0.87, 0.13], [0, 0, 1]);   // just over the holder of the ticket roll
 }
 
 // ---------------------------------------------------------------- the ticket punch (its own Form: rules T1 to T8)
@@ -193,11 +193,11 @@ function buildPunch(m) {
 }
 
 // ---------------------------------------------------------------- the ticket roll and its holder (rules K1 to K8)
-// K1: at his right hip, under the hand with the punch, out past the side of his body.
-// K6: the roll is turned, so from the front both its round side and the faces of the tickets show.
-// K7: an eight-sided drum, flat painted tickets, and a holder of a few thin brass strips.
-const ROLL = { c: [-0.41, 0.64, 0.1], r: 0.125, half: 0.055 };
-const ROLL_A = unit([-0.7, 0, 0.7]), ROLL_H = unit(cross([0, 1, 0], ROLL_A));   // its axle, and the level line across its face
+// K1: at his left hip, under the hand that rests there, out past the side of his body.
+// K6: the axle runs sideways, so the round side faces out from his hip and the tickets come off the front.
+// K7: an eight-sided drum, flat painted tickets, and a holder of a few thin steel strips.
+const ROLL = { c: [0.44, 0.6, 0.07], r: 0.125, half: 0.055 };
+const ROLL_A = unit([0.97, 0, -0.22]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, out from his hip, and the line that points forward across its face
 const rollAt = (r, deg, side) => add(add(add(ROLL.c, mul(ROLL_H, r * Math.cos(deg * Math.PI / 180))), [0, r * Math.sin(deg * Math.PI / 180), 0]), mul(ROLL_A, side));
 export const STRIP_ROOT = rollAt(ROLL.r, 0, 0);                                  // K5: where the loose end leaves the roll
 function buildRoll(m) {
@@ -212,22 +212,22 @@ function buildRoll(m) {
     const p = [[rollAt(ROLL.r, a, ROLL.half), [u0, v0]], [rollAt(ROLL.r, b, ROLL.half), [u1, v0]], [rollAt(ROLL.r, b, -ROLL.half), [u1, v1]], [rollAt(ROLL.r, a, -ROLL.half), [u0, v1]]];
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   });
-  // K2: the holder, bent from brass wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
-  const top = [-0.285, 0.86, 0.02], out = ROLL.half + 0.014;
+  // K2: the holder, bent from steel wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
+  const top = [0.33, 0.8, 0.0], out = ROLL.half + 0.014;
   for (const side of [out, -out]) {
     const t = add(top, mul(ROLL_A, side)), e = add(add(ROLL.c, mul(ROLL_A, side)), [0, -0.012, 0]);
-    m.limb([{ c: t, a: 0.011, b: 0.011 }, { c: e, a: 0.011, b: 0.011 }], side > 0 ? R.brass : R.brassDark, { ref: ROLL_A });   // wire: a thin diamond, so it never turns edge-on
+    m.limb([{ c: t, a: 0.011, b: 0.011 }, { c: e, a: 0.011, b: 0.011 }], side > 0 ? R.steel : R.steelDark, { ref: ROLL_A });   // wire: a thin diamond, so it never turns edge-on
   }
   const a = add(top, mul(ROLL_A, out)), b = add(top, mul(ROLL_A, -out));
-  m.face([add(a, [0, 0.025, 0]), add(b, [0, 0.025, 0]), b, a], R.brass);                     // the bar
-  m.face([[-0.19, 0.93, 0.03], [-0.21, 0.84, 0.05], add(top, [0, -0.01, 0.01]), add(top, [0, 0.03, 0])], R.brassDark);   // the clip over his waist
+  m.face([add(a, [0, 0.025, 0]), add(b, [0, 0.025, 0]), b, a], R.steel);                     // the bar
+  m.face([[0.2, 0.86, 0.02], [0.22, 0.78, 0.04], add(top, [0, -0.01, 0.01]), add(top, [0, 0.03, 0])], R.steelDark);   // the clip over his waist
 }
 // K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
 function buildStrip(m) {
-  const ends = [STRIP_ROOT, add(STRIP_ROOT, add([0, -0.27, 0], mul(ROLL_H, 0.03))), add(add(STRIP_ROOT, add([0, -0.46, 0], mul(ROLL_H, 0.2))), mul(ROLL_A, 0.05))];
+  const ends = [STRIP_ROOT, add(STRIP_ROOT, add([0, -0.27, 0], mul(ROLL_H, 0.03))), add(add(STRIP_ROOT, add([0, -0.46, 0], mul(ROLL_H, 0.2))), mul(ROLL_A, 0.07))];   // forward and outward, away from him
   const [x, y, w, h] = R.ticket;
   for (let i = 0; i < 2; i++) {
-    const p = [[add(ends[i], mul(ROLL_A, ROLL.half)), [x, y + h]], [add(ends[i + 1], mul(ROLL_A, ROLL.half)), [x + w, y + h]], [add(ends[i + 1], mul(ROLL_A, -ROLL.half)), [x + w, y]], [add(ends[i], mul(ROLL_A, -ROLL.half)), [x, y]]];   // the word reads down the strip, not mirrored
+    const p = [[add(ends[i], mul(ROLL_A, ROLL.half)), [x, y]], [add(ends[i + 1], mul(ROLL_A, ROLL.half)), [x + w, y]], [add(ends[i + 1], mul(ROLL_A, -ROLL.half)), [x + w, y + h]], [add(ends[i], mul(ROLL_A, -ROLL.half)), [x, y + h]]];   // the word reads down the strip, not mirrored
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   }
 }
@@ -438,7 +438,7 @@ function paint(g) {
   const [qx, qy] = R.rollSide;
   for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) {
     const d = Math.hypot(x - 9.5, y - 9.5);
-    px(g, qx + x, qy + y, 1, 1, d < 1.3 ? C.brass : d < 3 ? C.ink : d > 8.6 ? shade(C.cardShade, 0.88) : Math.floor(d) % 2 ? C.card : C.cardShade);
+    px(g, qx + x, qy + y, 1, 1, d < 1.3 ? C.steel : d < 3 ? C.ink : d > 8.6 ? shade(C.cardShade, 0.88) : Math.floor(d) % 2 ? C.card : C.cardShade);
   }
 }
 
