@@ -191,7 +191,21 @@ function frame(now) {
   runner.update(dt * (heading !== null ? hurry : 1));
   if (active.state !== 'outside') meRunner.update(dt);
   if (heading !== null) {
-    if (active.state === 'inside') { player.group.visible = false; active.setOver(null); }   // the room has covered everything
+    // Until he reaches the flying door he is drawn over everything. From the moment he is inside its opening on the
+    // screen he is green-screened into it: drawn only inside the opening. So he runs into the door, and is gone as
+    // he passes its border.
+    if (active.state === 'entering' && active.over.object) {
+      const door = active.door, w = door.openW / 2, h = door.openH / 2;
+      door.portal.updateWorldMatrix(true, false);
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      for (const [cx, cy] of [[-w, -h], [w, -h], [w, h], [-w, h]]) {
+        v.set(cx, cy, 0).applyMatrix4(door.portal.matrixWorld).project(outside.camera);
+        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+      }
+      v.set(runner.x, 0.9, runner.z).project(outside.camera);
+      if (v.x > x0 && v.x < x1 && v.y > y0 && v.y < y1) { active.setOver(null); active.setThrough(player.group); }
+    }
+    if (active.state === 'inside') { player.group.visible = false; active.setOver(null); active.setThrough(null); }   // the room has covered everything
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
   if (emerging && active.state === 'leaving' && active.progress < 0.5) emerge();
