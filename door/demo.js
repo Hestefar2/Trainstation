@@ -147,18 +147,25 @@ canvas.addEventListener('pointerdown', (e) => {
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
       // the door sets off at the tap, he dashes for the doorway, and a gust of wind is left where he stood
       gust.play(runner.x, runner.z, p.x - runner.x, p.z - 0.4 - runner.z, outside.camera);
-      heading = i; runner.dashTo(p.x, p.z - 0.4); active = moves[i]; active.enter();
-      active.setOver(player.group);                        // he is drawn over the flying door, not under it
-      // he has to be in through the doorway and out of sight before his copy is seen in the room: the further he has to go, the quicker he is
-      hurry = Math.max(1, Math.hypot(p.x - runner.x, p.z - runner.z) / 1.1);
-      meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI }); meIn = false;
+      // He runs for the door and straight on through its point, in one line, until he is past the edge of the screen.
+      // He is drawn over everything on the way, and he is quick enough to be off the screen before the room has covered it.
+      let dx = p.x - runner.x, dz = p.z - runner.z; const far = Math.hypot(dx, dz) || 1; dx /= far; dz /= far;
+      let reach = far;
+      for (; reach < far + 40; reach += 0.5) {
+        v.set(runner.x + dx * reach, 0.9, runner.z + dz * reach).project(outside.camera);
+        if (Math.abs(v.x) > 1.25 || Math.abs(v.y) > 1.25) break;
+      }
+      hurry = Math.max(1, reach / 3.2);
+      heading = i; runner.dashTo(runner.x + dx * (reach + 2), runner.z + dz * (reach + 2)); active = moves[i]; active.enter();
+      active.setOver(player.group);
+      meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI }); meRunner.dashTo(ME.x, ME.z);   // and his copy runs into the room
       return;
     }
   }
   ray.setFromCamera(ndc, outside.camera);
   if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(8, hit.z))); }
 });
-let emerging = false, coming = false, hurry = 1, meIn = true;
+let emerging = false, coming = false, hurry = 1;
 function comeOut() {
   heading = null; emerging = true;
   meRunner.dashTo(ME.x, ME.away);                          // his copy in the room turns round and leaves at once
@@ -184,12 +191,7 @@ function frame(now) {
   runner.update(dt * (heading !== null ? hurry : 1));
   if (active.state !== 'outside') meRunner.update(dt);
   if (heading !== null) {
-    // he goes out of sight as he runs in through the doorway, or when the room has covered everything
-    const p = doors[heading].group.position;
-    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') {
-      player.group.visible = false; active.setOver(null);
-      if (!meIn) { meIn = true; meRunner.dashTo(ME.x, ME.z); }   // only now does his copy run into the room
-    }
+    if (active.state === 'inside') { player.group.visible = false; active.setOver(null); }   // the room has covered everything
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
   if (emerging && active.state === 'leaving' && active.progress < 0.5) emerge();
