@@ -443,7 +443,7 @@ function shellOf(t) {
     fore: [ELBOW[0] + FORE[0] * FORE_AT, ELBOW[1] + FORE[1] * FORE_AT],
   };
   const still = new Quaternion(), X = new Vector3(), frame = { at: new Vector3(), q: still };
-  STRAIGHT = 0;
+  STRAIGHT = STIFF = 0;
   for (const piece of shell.pieces) {
     frame.at.set(piece.joint[0], piece.joint[1], piece.joint[2]);
     for (const name of POINTS) {
@@ -507,7 +507,7 @@ function pushOut(piece, frame, X, turn, box, r, deep = 0) {
   let share = 1;                                               // how much of the way out is the level one
   if (way !== 0) {
     LOCAL.set(0, 1, 0).applyQuaternion(q);                     // the piece's own up
-    const squash = 1 - 1 / ((1 + STRAIGHT * ACROSS) * (1 + STRAIGHT * ACROSS));   // (a straight arm: see LINE)
+    const squash = 1 - 1 / ((1 + STIFF * ACROSS) * (1 + STIFF * ACROSS));   // (an arm that cannot give way along its own line: see LINE)
     const costAlong = 1 / Math.sqrt(1 - squash * LOCAL.dot(LINE) ** 2), costLevel = 1 / Math.sqrt(1 - squash * OUT.dot(LINE) ** 2);
     LOCAL.applyQuaternion(Q3);                                 // and as the box at X sees it
     along += Math.max(0, (box[0] * Math.abs(LOCAL.x) + box[1] * Math.abs(LOCAL.y) + box[2] * Math.abs(LOCAL.z)) * r - SLICE);   // (a slice already covers the slices next to it)
@@ -660,7 +660,7 @@ function bodyOut(cloth, X, turn, deep = 0) {
   IN_HIPS.copy(X).sub(F.at).applyQuaternion(Q3); IN_HIPS.x += J[0]; IN_HIPS.y += J[1]; IN_HIPS.z += J[2];
   bodyTurned(turn);
   ARM_LINE.copy(LINE).applyQuaternion(Q3);
-  const squash = 1 - 1 / ((1 + STRAIGHT * ACROSS) * (1 + STRAIGHT * ACROSS)), lx = ARM_LINE.x, ly = ARM_LINE.y, lz = ARM_LINE.z;
+  const squash = 1 - 1 / ((1 + STIFF * ACROSS) * (1 + STIFF * ACROSS)), lx = ARM_LINE.x, ly = ARM_LINE.y, lz = ARM_LINE.z;
   let moved = false;
   for (const part of cloth.parts) {
     const x = IN_HIPS.x, y = IN_HIPS.y, z = IN_HIPS.z, reach = part.reach + 0.25;
@@ -793,21 +793,23 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun, shell) {
       if (!again) break;
     }
   }
-  STRAIGHT = 0;
+  STRAIGHT = STIFF = 0;
   give(upper, UPPER_Q, share, fromRun); give(fore, FORE_Q, share, fromRun); give(hand, HAND_Q, share, fromRun);
 }
-// The line from the shoulder to the wrist, in his own space, and how straight the arm is (0: well bent, 1: straight).
-// A straight arm cannot give way along its own line: it has to bend for that, and its elbow then goes a long way
-// for a small push, or it cannot give way at all. So where a point of a straight arm has to move out of
-// something, ways are measured as if everything were ACROSS + 1 times as long along that line: a way out across
-// the line is taken before a way out along it. (This is still a nearest way out, so nothing jumps because of it.)
+// The line from the shoulder to the wrist, in his own space, and how straight the arm is (STRAIGHT. 0: well bent,
+// 1: straight) and how stiff along that line (STIFF: 1 when it is straight, and also when it is bent as far as an
+// elbow goes). A straight arm cannot give way along its own line: it has to bend for that, and its elbow then
+// goes a long way for a small push. And an arm that is bent all the way cannot come any nearer to the shoulder.
+// So where a point of a stiff arm has to move out of something, ways are measured as if everything were
+// ACROSS + 1 times as long along that line: a way out across the line is taken before a way out along it.
+// (This is still a nearest way out, so nothing jumps because of it.)
 const LINE = new Vector3(0, -1, 0);
-let STRAIGHT = 0;
-const STRAIGHT_FROM = 0.86, STRAIGHT_AT = 0.96, ACROSS = 3;
+let STRAIGHT = 0, STIFF = 0;
+const STRAIGHT_FROM = 0.86, STRAIGHT_AT = 0.96, BENT_FROM = 1.25, ACROSS = 3;
 function lineNow(far) {
   LINE.copy(D).applyQuaternion(CHEST_Q);
-  const k = clamp((far / ARM_LEN - STRAIGHT_FROM) / (STRAIGHT_AT - STRAIGHT_FROM), 0, 1);
-  STRAIGHT = k * k * (3 - 2 * k);
+  const k = clamp((far / ARM_LEN - STRAIGHT_FROM) / (STRAIGHT_AT - STRAIGHT_FROM), 0, 1), b = clamp((BENT_FROM - far / ARM_MIN) / (BENT_FROM - 1), 0, 1);
+  STRAIGHT = k * k * (3 - 2 * k); STIFF = Math.max(STRAIGHT, b * b * (3 - 2 * b));
 }
 // Point the elbow again after his arm has been moved out of something: at where the elbow was pushed to (if it
 // was: `pushed`), else the way the pose says. A straight arm keeps to the pose: its elbow lies on the line of the
@@ -936,7 +938,11 @@ function keepWristOut(shell, shoulder) {
   if (cloth) {                                                // cloth: only as far as the arm can reach without going through it
     handBody(shell);
     const meets = clothMeets(cloth, shoulder, AT_WRIST, HAND_NOW);
-    if (meets < 1) { AT_WRIST.sub(shoulder).multiplyScalar(meets).add(shoulder); moved = true; }
+    if (meets < 1) {
+      // (no nearer to the shoulder than a bent arm has it: from there it goes out sideways, see LINE)
+      AT_WRIST.sub(shoulder); const far = AT_WRIST.length(), to = Math.max(far * meets, Math.min(far, ARM_MIN));
+      AT_WRIST.multiplyScalar(to / far).add(shoulder); lineNow(to); moved = true;
+    }
   }
   FOREARM.copy(AT_WRIST).sub(AT_ELBOW);
   if (handDeep(shell, 1)) {
