@@ -13,6 +13,11 @@ from ground import Layer, Stones, shade, pits, cracks, rows, stones_of, grass, t
 
 
 # ---------------------------------------------------------------- shared tools
+# Jonas, 2 January 2027: textures are for the environment, nature and buildings. An object is a model.
+SET_ASIDE = {'ledger-open', 'skull', 'bones', 'campfire-ring', 'tumbleweed', 'newspaper', 'papers'}      # objects within the players' reach: models
+BACKGROUND_ONLY = {'lost-umbrellas', 'lost-hats', 'lost-parcels', 'lost-shoes', 'lost-toys', 'lost-small-things', 'lost-sports', 'lost-coats', 'chilli-strings'}   # objects that may be flat pictures, but only out of reach in the background
+
+
 class Kit:
     def __init__(self, root, name, ppm):
         self.dir, self.name, self.ppm, self.made = os.path.join(root, name), name, ppm, {}
@@ -22,8 +27,12 @@ class Kit:
         im = L.finish(colors)
         if np.asarray(im)[..., 3].min() == 255:
             im = im.convert('RGB')
+        if name in SET_ASIDE:                                         # a picture of an object, not a surface: kept, but not in the kit
+            os.makedirs(f'{self.dir}/../set-aside/{self.name}', exist_ok=True); im.save(f'{self.dir}/../set-aside/{self.name}/{name}.png'); return
         im.save(f'{self.dir}/{name}.png')
-        self.made[name] = dict(w=im.width, h=im.height, metres_wide=im.width / self.ppm, metres_tall=im.height / self.ppm, repeat=repeat, use=use)
+        if name in BACKGROUND_ONLY:
+            use = 'BACKGROUND ONLY: ' + use
+        self.made[name] = dict(w=im.width, h=im.height, metres_wide=im.width / self.ppm, metres_tall=im.height / self.ppm, repeat=repeat, use=use, **({'background_only': True} if name in BACKGROUND_ONLY else {}))
 
     def close(self):
         json.dump({'texture_pixels_per_metre': self.ppm, 'textures': self.made}, open(f'{self.dir}/{self.name}.json', 'w'), indent=1)

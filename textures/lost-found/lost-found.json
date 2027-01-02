@@ -151,7 +151,8 @@
    "metres_wide": 1.0,
    "metres_tall": 0.96875,
    "repeat": "sideways",
-   "use": "rolled umbrellas and walking sticks standing in a bay: lost things that are not bags; they stand a little in front of the back of the bay"
+   "use": "BACKGROUND ONLY: rolled umbrellas and walking sticks standing in a bay: lost things that are not bags; they stand a little in front of the back of the bay",
+   "background_only": true
   },
   "lost-hats": {
    "w": 128,
@@ -159,7 +160,8 @@
    "metres_wide": 2.0,
    "metres_tall": 0.4375,
    "repeat": "sideways",
-   "use": "a row of lost hats on a shelf: bowlers, trilbies, a straw boater, a cap, a lady's hat"
+   "use": "BACKGROUND ONLY: a row of lost hats on a shelf: bowlers, trilbies, a straw boater, a cap, a lady's hat",
+   "background_only": true
   },
   "lost-parcels": {
    "w": 128,
@@ -167,7 +169,8 @@
    "metres_wide": 2.0,
    "metres_tall": 0.5625,
    "repeat": "sideways",
-   "use": "parcels in brown paper tied with string, a long roll and a tin, some with a tag: lost things that are not bags"
+   "use": "BACKGROUND ONLY: parcels in brown paper tied with string, a long roll and a tin, some with a tag: lost things that are not bags",
+   "background_only": true
   },
   "lost-shoes": {
    "w": 128,
@@ -175,7 +178,8 @@
    "metres_wide": 2.0,
    "metres_tall": 0.34375,
    "repeat": "sideways",
-   "use": "single shoes and boots in a row: nobody loses a pair"
+   "use": "BACKGROUND ONLY: single shoes and boots in a row: nobody loses a pair",
+   "background_only": true
   },
   "lost-toys": {
    "w": 128,
@@ -183,7 +187,8 @@
    "metres_wide": 2.0,
    "metres_tall": 0.5625,
    "repeat": "sideways",
-   "use": "lost toys on a shelf: a teddy bear, a tin engine, a ball, a toy boat and a rag doll"
+   "use": "BACKGROUND ONLY: lost toys on a shelf: a teddy bear, a tin engine, a ball, a toy boat and a rag doll",
+   "background_only": true
   },
   "lost-small-things": {
    "w": 128,
@@ -191,7 +196,8 @@
    "metres_wide": 2.0,
    "metres_tall": 0.3125,
    "repeat": "sideways",
-   "use": "small lost things in a row: gloves, books, spectacles, a flask, a camera, a watch"
+   "use": "BACKGROUND ONLY: small lost things in a row: gloves, books, spectacles, a flask, a camera, a watch",
+   "background_only": true
   },
   "lost-sports": {
    "w": 64,
@@ -199,7 +205,8 @@
    "metres_wide": 1.0,
    "metres_tall": 0.96875,
    "repeat": "sideways",
-   "use": "lost sports things leaning in a bay: a tennis racket, a cricket bat, a fishing rod, a hockey stick and a butterfly net"
+   "use": "BACKGROUND ONLY: lost sports things leaning in a bay: a tennis racket, a cricket bat, a fishing rod, a hockey stick and a butterfly net",
+   "background_only": true
   },
   "lost-coats": {
    "w": 128,
@@ -207,7 +214,8 @@
    "metres_wide": 2.0,
    "metres_tall": 1.40625,
    "repeat": "sideways",
-   "use": "lost coats and a scarf hanging from a rail: it hangs off the wall, with its shadow on the wall behind"
+   "use": "BACKGROUND ONLY: lost coats and a scarf hanging from a rail: it hangs off the wall, with its shadow on the wall behind",
+   "background_only": true
   },
   "counter-flap": {
    "w": 56,
@@ -232,14 +240,6 @@
    "metres_tall": 0.875,
    "repeat": "sideways",
    "use": "a brass grille for over the hatch: bars with a row of rings at the top; one sees through it"
-  },
-  "ledger-open": {
-   "w": 50,
-   "h": 32,
-   "metres_wide": 0.78125,
-   "metres_tall": 0.5,
-   "repeat": "no",
-   "use": "the ledger where every lost thing is written down, open on the counter with a pen on it"
   },
   "sign-face-lost-found": {
    "w": 128,

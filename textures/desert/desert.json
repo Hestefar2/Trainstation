@@ -129,14 +129,6 @@
    "repeat": "up and down",
    "use": "a trail of boot prints in the sand"
   },
-  "bones": {
-   "w": 34,
-   "h": 24,
-   "metres_wide": 1.0625,
-   "metres_tall": 0.75,
-   "repeat": "no",
-   "use": "bones bleached by the sun"
-  },
   "desert-stones": {
    "w": 26,
    "h": 22,
@@ -911,8 +903,9 @@
    "metres_wide": 0.875,
    "metres_tall": 1.4375,
    "repeat": "no",
-   "use": "strings of red peppers and yellow gourds hung up to dry; hangs in front of the wall",
-   "batch": 2
+   "use": "BACKGROUND ONLY: strings of red peppers and yellow gourds hung up to dry; hangs in front of the wall",
+   "batch": 2,
+   "background_only": true
   },
   "lattice-screen": {
    "w": 32,
@@ -966,24 +959,6 @@
    "metres_tall": 2.25,
    "repeat": "no",
    "use": "three stepping stones of sandstone; they lie raised, with a shadow",
-   "batch": 2
-  },
-  "campfire-ring": {
-   "w": 40,
-   "h": 40,
-   "metres_wide": 1.25,
-   "metres_tall": 1.25,
-   "repeat": "no",
-   "use": "a burnt-out camp fire: ash and charred wood in a ring of stones",
-   "batch": 2
-  },
-  "skull": {
-   "w": 28,
-   "h": 24,
-   "metres_wide": 0.875,
-   "metres_tall": 0.75,
-   "repeat": "no",
-   "use": "the skull of a cow, bleached by the sun",
    "batch": 2
   },
   "hoof-prints-along": {
@@ -1074,15 +1049,6 @@
    "metres_tall": 1.0,
    "repeat": "no",
    "use": "a wider clump of reeds; they stand",
-   "batch": 2
-  },
-  "tumbleweed": {
-   "w": 24,
-   "h": 22,
-   "metres_wide": 0.75,
-   "metres_tall": 0.6875,
-   "repeat": "no",
-   "use": "a tumbleweed: a ball of dry twigs; it stands",
    "batch": 2
   },
   "desert-bloom": {

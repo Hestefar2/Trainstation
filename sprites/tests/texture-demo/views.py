@@ -13,7 +13,7 @@ KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'i
 _pieces = {}
 # plants that are painted from the side: they stand up on the ground, they are not laid flat on it
 STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b',
-            'sage-bush', 'reeds-a', 'reeds-b', 'tumbleweed', 'desert-bloom', 'agave']
+            'sage-bush', 'reeds-a', 'reeds-b', 'desert-bloom', 'agave']
 
 
 def piece(name):
@@ -240,7 +240,6 @@ room = Sheet(-4, -2.6, 4, 3.2, 64, seed=12)
 room.tile('floor-tiles', -4, -2.6, 4, 3.2)
 room.tile('carpet', -0.9, -1.0, 0.9, 3.2)
 room.strip('carpet-edge-along', -0.9 - 6 / 64, -1.0, -0.9, 3.2); room.strip('carpet-edge-along', 0.9, -1.0, 0.9 + 6 / 64, 3.2)
-room.stamp('papers', 1.5, 0.9); room.stamp('papers', -1.6, 1.8)
 back = Sheet(-4, -3.5, 4, 0, 64)
 back.tile('wallpaper', -4, -3.5, 4, -1.5); back.strip('wall-panelling', -4, -1.5, 4, 0); back.strip('skirting', -4, -12 / 64, 4, 0)
 back.tile('wall-boards', 1.75, -3.25, 3.75, -1.5)
@@ -318,7 +317,7 @@ lcard = Sheet(*LW, 64); lcard.stamp('card-hanging', CX0 + 0.5, -(CY0 + 0.42), 'b
 CZ, CXA = -1.0, 0.9                                             # the counter: its front, and where it begins
 lcf = Sheet(CXA, -1, 4.4, 0, 64); lcf.tile('matchboard-green', CXA, -1, 4.4, 0)
 lct = Sheet(CXA, CZ - 0.5, 4.4, CZ, 64); lct.strip('counter-top', CXA, CZ - 0.5, 4.4, CZ)
-lct.stamp('counter-flap', CXA + 28 * Q, CZ - 0.5 + 13 * Q); lct.stamp('ledger-open', 2.15, CZ - 0.5 + 16 * Q)       # the flap lets the attendant through; the ledger lies where he stands
+lct.stamp('counter-flap', CXA + 28 * Q, CZ - 0.5 + 13 * Q)       # the flap lets the attendant through
 lg = Sheet(2.6, -56 * Q, 3.6, 0, 64); lg.strip('grille-brass', 2.6, -56 * Q, 3.6, 0)                                 # where the three dollars are paid
 scenes['lostfound'] = dict(camera=dict(kind='inside', pitch=24, px=120, look=[1.25, -0.6]), people=[[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]], sky='#2B2420', planes=[
     plane('lf-floor', lfl, 'floor'), plane('lf-rug', lrug, 'floor', lift=0.02), plane('lf-wall', lw, 'wall', 0, -3.0), plane('lf-things', lt, 'wall', 0, -3.0, off=0.12),
@@ -555,9 +554,9 @@ de.strip('tyre-tracks-along', -3.6, -5.2, -3.6 + 56 / 32, 10)   # a lorry left t
 de.tile('cracked-earth', -11, -1.5, -4.5, 4.5); rim_of(de, 'desert-sand', -11, -1.5, -4.5, 4.5)  # a dried-out pool
 de.strip('snake-track-along', -7, 7.8, -7 + 16 / 32, 10)        # a snake crossed the dune
 de.strip('hoof-prints-along', 6.2, -5.0, 6.2 + 20 / 32, -1.0)   # from the road to the camp
-de.stamp('skull', -9.6, 8.4); de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -2.6, -3.4); de.stamp('desert-stones', 10.8, 5.8)
+de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -2.6, -3.4); de.stamp('desert-stones', 10.8, 5.8)
 de.stamp('flowers-desert-red', -4.0, 0.6); de.stamp('flowers-desert-orange', -3.9, 3.2); de.stamp('flowers-desert-red', -10.6, -2)     # where the pool was
-for n, x, z in (('sage-bush', 4.2, -3.6), ('agave', 3.6, 1.6), ('tumbleweed', 8.8, 3.2), ('agave', 10.6, -3.2), ('desert-bloom', -4.2, 1.8), ('dry-bush-a', 11, 5),
+for n, x, z in (('sage-bush', 4.2, -3.6), ('agave', 3.6, 1.6), ('agave', 10.6, -3.2), ('desert-bloom', -4.2, 1.8), ('dry-bush-a', 11, 5),
                 ('desert-grass', 5.2, 5.6), ('desert-grass', 9.6, 7.4), ('sage-bush', 6.6, 8.2), ('dry-bush-b', -10.8, -4.2), ('agave', -9.6, HZ + 3.4), ('desert-grass', 10.2, HZ + 3.2)):
     de.stamp(n, x, z)
 hs = Sheet(-9, -3.5, 9, 0)                                      # three house fronts, each its own kind of wall
@@ -575,7 +574,7 @@ beams = Sheet(-9, -3.5, 9, 0); beams.strip('beam-ends', -9, -3.2, 3, -3.2 + 14 /
 hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom')        # a rug on the old wall, peppers by the blue door
 awn = Sheet(-9, -3.6, 9, 0); awn.strip('awning-ochre', 6.5, -2.25 - 36 / 32, 8.5, -2.25)       # over the window with the shutters
 on_ground = Sheet(*FIELD)                                       # cloths and a fire ring lie on the ground
-for n, x, z in (('woven-blanket', 1.9, HZ + 1.3), ('reed-mat', 5.0, HZ + 1.2), ('campfire-ring', 7.6, 0.4), ('saddle-blanket', 9.3, -0.4), ('woven-rug-green', 5.7, 0.8)):
+for n, x, z in (('woven-blanket', 1.9, HZ + 1.3), ('reed-mat', 5.0, HZ + 1.2), ('saddle-blanket', 9.3, -0.4), ('woven-rug-green', 5.7, 0.8)):
     on_ground.stamp(n, x, z)
 keep(['red-rock', 'red-rock-b', 'red-rock-top', 'adobe-wall', 'adobe-roof', 'fence-posts-rope'])
 scenes['desert'] = dict(camera=DESERT_CAM, people='sixty', sky='#E9D9B8', planes=[
@@ -604,7 +603,7 @@ oa.strip('hoof-prints-along', 6.9, -1.6, 6.9 + 20 / 32, 2.4)    # animals come t
 oa.scatter(FL, 12, PX0 - 2.4, PZ0 - 2.4, PX1 + 2.4, PZ0 - 1.5); oa.scatter(FL, 10, PX0 - 2.4, PZ1 + 1.5, PX1 + 2.4, PZ1 + 2.4)
 for n, x, z in (('reeds-a', PX0 - 0.5, -9), ('reeds-b', PX0 - 0.4, -4.9), ('reeds-b', PX1 + 0.5, -8.4), ('reeds-a', PX1 + 0.4, -4.6), ('reeds-a', -1, PZ0 - 0.4), ('reeds-b', 2.6, PZ0 - 0.5),
                 ('reeds-a', 3.9, PZ1 + 0.5), ('reeds-b', -2, PZ1 + 0.6), ('desert-bloom', -5, -3.4), ('desert-bloom', 6.8, -9.6), ('agave', -8.4, 1.8), ('sage-bush', -6.4, 4.6),
-                ('tumbleweed', -10.2, 6.6), ('agave', 10.4, 4.2), ('sage-bush', 8.2, 7.4), ('dry-bush-a', -10.6, -2.6), ('desert-grass', 6.2, 5.4), ('agave', -10.8, -13)):
+                ('agave', 10.4, 4.2), ('sage-bush', 8.2, 7.4), ('dry-bush-a', -10.6, -2.6), ('desert-grass', 6.2, 5.4), ('agave', -10.8, -13)):
     oa.stamp(n, x, z)
 obed = Sheet(PX0 - 1, PZ0 - 1, PX1 + 1, PZ1 + 1); obed.tile('oasis-bed', PX0 - 1, PZ0 - 1, PX1 + 1, PZ1 + 1)
 OB_Y = [[PZ1 + 1, -0.02], [PZ1, -0.02], [PZ1 - 1.5, -0.6], [PZ0 + 1.5, -0.6], [PZ0, -0.02], [PZ0 - 1, -0.02]]       # shallow at both shores, 60 cm deep in the middle
@@ -616,7 +615,7 @@ oraised = Sheet(*FIELD)
 edging(oraised, 'edging-sandstone-across', 'edging-sandstone-along', 10, -4, 1 - 18 / 32, 4, 6)
 oraised.strip('rock-rubble-across', 6.6, -11.95, 12, -11.95 + 30 / 32)        # fallen from the cliff
 olying = Sheet(*FIELD)
-for n, x, z in (('stepping-stones-desert', 2.6, PZ1 + 1.15), ('campfire-ring', -8.2, -8.9), ('reed-mat', -10.5, -9.2), ('woven-rug-blue', -6.2, -9.5), ('saddle-blanket', 9.6, 2.6), ('woven-rug-green', 7.4, 2.5)):
+for n, x, z in (('stepping-stones-desert', 2.6, PZ1 + 1.15), ('reed-mat', -10.5, -9.2), ('woven-rug-blue', -6.2, -9.5), ('saddle-blanket', 9.6, 2.6), ('woven-rug-green', 7.4, 2.5)):
     olying.stamp(n, x, z)
 hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-curtain', 7.9, 0, 'bottom'); hut.stamp('adobe-window-lattice', 9.4, -0.6, 'bottom')
 hem = Sheet(6.7, -22 / 32, 10.5, 0); hem.strip('palm-thatch-hem', 6.7, -22 / 32, 10.5, 0)
@@ -648,8 +647,8 @@ ha.tile('flagstones-sandy', 3.4, -3.6, 9.6, 2.4); rim_of(ha, 'desert-sand', 3.4,
 ha.tile('mosaic-worn', 4.5, -2.6, 8.5, 1.4)
 ha.strip('tyre-tracks-along', 1.5, -4.2, 1.5 + 56 / 32, 10)     # a lorry comes to meet the train
 ha.strip('hoof-prints-along', -2.2, 0.4, -2.2 + 20 / 32, 4.4)
-ha.stamp('skull', -7.2, -1.8); ha.stamp('desert-stones', 10.6, 4.8); ha.stamp('bones', 10.2, -5.2); ha.stamp('flowers-desert-orange', -3.1, -4.3)
-for n, x, z in (('tumbleweed', 8.6, -5.4), ('tumbleweed', -9.4, -5.2), ('sage-bush', -10.4, -4.5), ('agave', 10.6, 3.6), ('sage-bush', 3, 6.6), ('desert-bloom', -3.0, 0.8),
+ha.stamp('desert-stones', 10.6, 4.8); ha.stamp('flowers-desert-orange', -3.1, -4.3)
+for n, x, z in (('sage-bush', -10.4, -4.5), ('agave', 10.6, 3.6), ('sage-bush', 3, 6.6), ('desert-bloom', -3.0, 0.8),
                 ('dry-bush-a', -6, 1), ('desert-grass', 6.4, 5.8), ('agave', 9.6, -10.6), ('dry-bush-b', 10.8, -11.4), ('desert-grass', -8.2, -11.4)):
     ha.stamp(n, x, z)
 HB = -11.2                                                      # the front of the halt building
