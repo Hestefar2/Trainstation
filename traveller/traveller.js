@@ -279,10 +279,12 @@ function jawColor(g, fromRow, lit, shade) {
 function noseColor(g, light, shade) { fill(g, R.nose, light); fill(g, R.noseShade, shade); }
 
 // long sleeves: shoulder, elbow, cuff
+// The cuff goes with the hand, as a real cuff sits on the wrist: when the hand bends or turns, the end of the
+// sleeve bends and turns with it, so the hand can never come out through the side of its cuff.
 function sleeves(m, cuffWidth = 0.044) {
   sides((s, k) => m.skin({
     loops: [box4(0.165 * s, 1.105, 0, 0.034, 0.04), box4(0.225 * s, 0.9, 0, 0.034, 0.038), box4(0.272 * s, 0.695, 0, cuffWidth, cuffWidth + 0.004)],
-    rect: R.sleeve, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.5, ['fore' + k]: 0.5 }, { ['fore' + k]: 1 }],
+    rect: R.sleeve, w: [{ ['arm' + k]: 1 }, { ['arm' + k]: 0.5, ['fore' + k]: 0.5 }, { ['hand' + k]: 1 }],
   }));
 }
 // trousers: a seat up to the waist, two legs, and wedge shoes.
