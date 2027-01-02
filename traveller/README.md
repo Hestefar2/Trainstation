@@ -92,7 +92,7 @@ To look at it, serve this folder with any web server and open `index.html`.
 | `behind` | Looks back over his shoulder | plays once |  |
 | `watch` | Looks at his watch | plays once |  |
 | `tap` | Taps a foot, impatient | repeats | `tap` |
-| `yawn` | Yawns behind a hand | plays once |  |
+| `yawn` | Stretches both arms and yawns | plays once |  |
 | `scratch` | Scratches his head | plays once |  |
 | `pat` | Pats his pockets and finds nothing | plays once |  |
 | `doze` | Nods off on his feet and jerks awake | repeats |  |

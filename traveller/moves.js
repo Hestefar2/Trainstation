@@ -2055,7 +2055,7 @@ WRITTEN.putDown = { group: 'Work', keys: backwards(WRITTEN.lift.keys), marks: { 
 const WHAT = {
   idle: 'Stands and breathes, shifting a little', shift: 'Puts his weight on one leg and waits', look: 'Looks to one side, then the other',
   lookUp: 'Looks up, as at a clock or a board', behind: 'Looks back over his shoulder', watch: 'Looks at his watch', tap: 'Taps a foot, impatient',
-  yawn: 'Yawns behind a hand', scratch: 'Scratches his head', pat: 'Pats his pockets and finds nothing', doze: 'Nods off on his feet and jerks awake',
+  yawn: 'Stretches both arms and yawns', scratch: 'Scratches his head', pat: 'Pats his pockets and finds nothing', doze: 'Nods off on his feet and jerks awake',
   wave: 'Waves a hand', waveBig: 'Waves a whole arm over his head', handUp: 'Holds a hand up: me', point: 'Points ahead and holds it',
   nod: 'Nods: yes', shake: 'Shakes his head: no', shrug: 'Shrugs', bow: 'Bows', tipHat: 'Lifts his hat', salute: 'Salutes and holds it',
   clap: 'Claps his hands', beckon: 'Waves someone over', stop: 'Holds a palm out: stop', refuse: 'Waves it away: no thanks', talk: 'Talks with his hands',
