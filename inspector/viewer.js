@@ -1,11 +1,11 @@
 // A page for looking at the Ticket Inspector from every side, beside a traveller, and for holding him against
-// his Form: his three moods, his plain black shape, and how big he is in a full station.
+// his Form: his ten moods, his plain black shape, and how big he is in a full station.
 // Like the game, the whole page is ONE small picture, about 360 pixels across. Every game pixel is an exact block
 // of k x k real screen pixels, so nothing is stretched, smoothed or filtered. Hard edges.
 import * as T from '../traveller/vendor/three.module.js';
 import { makeTraveller, SETS } from '../traveller/traveller.js';
 import { FONT_DATA } from '../traveller/fonts.js';
-import { makeInspector } from './inspector.js';
+import { makeInspector, MOODS } from './inspector.js';
 import { FORM, HEIGHT } from './form.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -149,7 +149,7 @@ function resize() {
   screen.style.width = cw + 'px'; screen.style.height = ch + 'px';
   screen.style.left = snap((vw - cw) / 2) + 'px'; screen.style.top = snap((vh - ch) / 2) + 'px';
   screen.width = W; screen.height = H;
-  viewH = H - (3 * (BTN + 4) + 6);
+  viewH = H - (4 * (BTN + 4) + 6);
   renderer.setSize(W, viewH, false);
   camera.aspect = W / viewH;
   camera.fov = 30; camera.updateProjectionMatrix();
@@ -217,8 +217,7 @@ function frame() {
   y = viewH + 6;
   buttonRow(y, BTN, [['Front', near(yaw, 0), () => { yaw = 0; }], ['Turned', near(yaw, -0.6), () => { yaw = -0.6; }], ['Side', near(yaw, -1.5708), () => { yaw = -1.5708; }], ['Back', near(yaw, 3.1416), () => { yaw = 3.1416; }]]);
   y += BTN + 4;
-  buttonRow(y, BTN, ['pleased', 'neutral', 'stern'].map((m) => [m[0].toUpperCase() + m.slice(1), inspector.mood === m, () => inspector.setMood(m)]));
-  y += BTN + 4;
+  for (const row of [MOODS.slice(0, 5), MOODS.slice(5)]) { buttonRow(y, BTN, row.map((m) => [m[0].toUpperCase() + m.slice(1), inspector.mood === m, () => inspector.setMood(m)]), 'small'); y += BTN + 4; }
   buttonRow(y, BTN, [['Black', black, () => { black = !black; setBlack(black); }], ['Traveller', beside && view !== 'head' ? true : view === 'head' ? null : false, () => { beside = !beside; resize(); }],
     ['Above', above, () => { above = !above; resize(); }], ['Far', view === 'far', () => { view = view === 'far' ? 'near' : 'far'; resize(); }], ['Head', view === 'head', () => { view = view === 'head' ? 'near' : 'head'; resize(); }]]);
   requestAnimationFrame(frame);

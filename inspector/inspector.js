@@ -1,9 +1,9 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 13 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 14 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
 // This is the model only, standing in the pose the Form gives him. He has no skeleton yet. The pieces that move
 // (N4) are separate: his head, his two brows, the blade of his tie, the loose end of the roll, his two arms and
-// his two legs. The brows already show his moods (H5).
+// his two legs. He has the travellers' ten moods (H6).
 //
 // HOW THE PLANES ARE USED. The first try was stacked level outlines: every edge level or upright, every limb a
 // box. This one is built the way a drawing is: from tipped outlines and from shapes that
@@ -371,19 +371,6 @@ function buildGlassBars(m) {
   for (const s of [1, -1]) m.face([[0.375 * s, 0.395, z], [0.375 * s, 0.355, z], [0.42 * s, 0.39, -0.02]], R.horn);
 }
 
-// N2: he blinks. The closed lids are two small sheets just in front of his eyes, behind the glasses. They are
-// hidden until setBlink(true) shows them.
-R.lid = [0, 114, 9, 6];
-function buildLids(m) {
-  const fm = R.face[0] + R.face[2] / 2, ey = R.face[1] + 16, z = GL.face + 0.014;
-  const at = (x, y) => [(x - R.face[0]) * MX - FACE_X, FACE_Y1 - (y - R.face[1]) * MY, z];
-  for (const s of [1, -1]) {
-    const ex = Math.round(fm + s * 10.5 - 0.5), x0 = ex - 4, x1 = ex + 5, y0 = ey, y1 = ey + 6;
-    const q = [[at(x0, y0), [R.lid[0], R.lid[1]]], [at(x1, y0), [R.lid[0] + 9, R.lid[1]]], [at(x1, y1), [R.lid[0] + 9, R.lid[1] + 6]], [at(x0, y1), [R.lid[0], R.lid[1] + 6]]];
-    m.tri(q[0], q[1], q[2]); m.tri(q[0], q[2], q[3]);
-  }
-}
-
 // ---------------------------------------------------------------- H5: the brows
 // Two white tufts that start over his glasses and sweep up and out, past the sides of his cap. Each one turns
 // about its inner end, so they can lift and drop.
@@ -466,20 +453,7 @@ function paint(g) {
   px(g, cm - 1, cy + 6, 2, 3, shade(C.brass, 0.68));
   px(g, cx, cy + chh - 1, cw, 1, shade(C.navy, 0.7));
 
-  // The face. His eyes are calm and half closed. The glasses are not painted here: they are their own sheet.
-  const [fx, fy, fw] = R.face, fm = fx + fw / 2, LID = shade(C.skin, 0.9), LINE = '#5b3a2a';
-  fill(g, R.face, C.skin);
-  px(g, fx, fy, fw, 3, shade(C.skin, 0.84));                                        // the shade of the peak
-  for (const s of [1, -1]) {
-    const ex = Math.round(fm + s * 10.5 - 0.5), ey = fy + 16;
-    px(g, ex - 4, ey - 2, 9, 2, LID); px(g, ex - 4, ey, 9, 1, LINE);               // the lid and its edge
-    px(g, ex - 3, ey + 1, 7, 3, '#f6f8f4'); px(g, ex - 2, ey + 4, 5, 1, '#f6f8f4'); // the white of the eye
-    px(g, ex - s * 1 - 1, ey + 1, 3, 3, C.black);                                  // the pupil
-    px(g, fm + s * 12 - (s < 0 ? 4 : 0), fy + 28, 4, 2, shade(C.rosy, 1.1));       // a warm cheek
-  }
-  px(g, R.lid[0], R.lid[1], 9, 6, C.skin); px(g, R.lid[0], R.lid[1], 9, 4, LID); px(g, R.lid[0], R.lid[1] + 4, 9, 1, LINE);   // a closed lid: it comes down, and its edge lies at the bottom of the eye
-  px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
-
+  paintFace(g, 'neutral', false);
 
   // The ticket to the east, as its own Form says, at the smallest size that still carries the word: a darker stub
   // on the left with a red bar, the perforation, a red frame, and EAST in letters 3 wide and 5 tall.
@@ -515,6 +489,75 @@ function paintGlasses(g) {
 }
 
 // ---------------------------------------------------------------- putting him together
+// ---------------------------------------------------------------- H6: his ten faces
+// The same ten moods as a traveller, by the same names. A mood changes his eyes and his mouth here, and his brows
+// in makeInspector. The glasses are not painted here: they are their own sheet, and the eyes are drawn to be read
+// through them. `laugh` and `yawn` have their eyes shut, as the travellers' do.
+export const MOODS = ['neutral', 'happy', 'laugh', 'angry', 'sad', 'surprised', 'hurt', 'closed', 'yawn', 'dizzy'];
+const OLD_MOODS = { pleased: 'happy', stern: 'angry' };   // the names he had before draft 14
+const SHUT = { laugh: 1, hurt: 1, closed: 1, yawn: 1, dizzy: 1 };
+function paintFace(g, mood, blink) {
+  const [fx, fy, fw] = R.face, fm = fx + fw / 2, LID = shade(C.skin, 0.9), LINE = '#5b3a2a', WHITE = '#f6f8f4', IN = '#4a1f1c', TONGUE = '#c9584a';
+  fill(g, R.face, C.skin);
+  px(g, fx, fy, fw, 3, shade(C.skin, 0.84));                                        // the shade of the peak
+  const eyes = blink && !SHUT[mood] ? 'closed' : mood;
+  for (const s of [1, -1]) {
+    const ex = Math.round(fm + s * 10.5 - 0.5), ey = fy + 16;
+    const o = (i, y, w, h, c) => px(g, s > 0 ? ex + i : ex - i - w + 1, y, w, h, c);   // i counts from the middle of the eye outward, so both eyes mirror
+    if (eyes === 'neutral' || eyes === 'happy') {                                   // calm, under lowered lids
+      px(g, ex - 4, ey - 2, 9, 2, LID); px(g, ex - 4, ey, 9, 1, LINE);
+      px(g, ex - 3, ey + 1, 7, 3, WHITE); px(g, ex - 2, ey + 4, 5, 1, WHITE);
+      px(g, ex - s * 1 - 1, ey + 1, 3, 3, C.black);
+      if (eyes === 'happy') { px(g, ex - 3, ey + 4, 7, 1, LID); px(g, ex - 3, ey + 5, 7, 1, shade(C.rosy, 1.05)); }   // the cheek comes up under the eye
+    } else if (eyes === 'laugh') {                                                  // shut in an arc
+      px(g, ex - 2, ey + 1, 5, 1, LINE); px(g, ex - 3, ey + 2, 1, 1, LINE); px(g, ex + 3, ey + 2, 1, 1, LINE); px(g, ex - 4, ey + 3, 1, 2, LINE); px(g, ex + 4, ey + 3, 1, 2, LINE);
+    } else if (eyes === 'angry') {                                                  // the lid comes down at a slant to the nose
+      px(g, ex - 3, ey + 1, 7, 4, WHITE);
+      o(-4, ey - 2, 9, 3, LID); o(-4, ey + 1, 6, 1, LID); o(-4, ey + 2, 3, 1, LID);
+      o(2, ey, 3, 1, LINE); o(-1, ey + 1, 3, 1, LINE); o(-4, ey + 2, 3, 1, LINE);
+      o(-2, ey + 2, 3, 3, C.black); px(g, ex - 3, ey + 4, 1, 1, C.skin); px(g, ex + 3, ey + 4, 1, 1, C.skin);
+    } else if (eyes === 'sad') {                                                    // the lid slants down to the outside, and he looks down
+      px(g, ex - 3, ey + 1, 7, 4, WHITE);
+      o(-4, ey - 2, 9, 2, LID); o(-1, ey, 6, 1, LID); o(2, ey + 1, 3, 1, LID);
+      o(-4, ey - 1 + 1, 3, 1, LINE); o(-1, ey + 1, 3, 1, LINE); o(2, ey + 2, 3, 1, LINE);
+      o(-2, ey + 2, 3, 3, C.black); px(g, ex - 3, ey + 4, 1, 1, C.skin); px(g, ex + 3, ey + 4, 1, 1, C.skin);
+    } else if (eyes === 'surprised') {                                              // wide and round, the pupil small
+      px(g, ex - 3, ey - 3, 7, 10, WHITE); px(g, ex - 4, ey - 2, 9, 8, WHITE);
+      px(g, ex - 3, ey - 4, 7, 1, LINE); px(g, ex - 4, ey - 3, 1, 1, LINE); px(g, ex + 4, ey - 3, 1, 1, LINE);
+      px(g, ex - 1, ey, 3, 3, C.black);
+    } else if (eyes === 'hurt') {                                                   // squeezed shut: two lines that run together toward the nose
+      for (let i = 0; i < 4; i++) { o(3 - 2 * i, ey + i, 2, 1, LINE); o(3 - 2 * i, ey + 6 - i, 2, 1, LINE); }
+    } else if (eyes === 'dizzy') {                                                  // a cross where each eye was
+      for (let i = -3; i <= 3; i++) { px(g, ex + i, ey + 2 + i, 1, 1, C.black); px(g, ex + i, ey + 2 - i, 1, 1, C.black); px(g, ex + i + (i < 0 ? 1 : -1) * (i !== 0), ey + 2 + i, 1, 1, C.black); px(g, ex + i + (i < 0 ? 1 : -1) * (i !== 0), ey + 2 - i, 1, 1, C.black); }
+    } else {                                                                        // closed, yawn, or a blink: the lid is down, level and calm
+      px(g, ex - 4, ey - 2, 9, 6, LID); px(g, ex - 4, ey + 4, 9, 1, LINE);
+    }
+    px(g, fm + s * 12 - (s < 0 ? 4 : 0), fy + 28, 4, 2, shade(C.rosy, 1.1));       // a warm cheek
+  }
+  const my = fy + 36, both = (x, y, w, h, c) => { px(g, fm + x, y, w, h, c); px(g, fm - x - w, y, w, h, c); };
+  if (mood === 'happy') {                                                           // an open smile that shows his teeth
+    px(g, fm - 5, my - 2, 10, 1, LINE); px(g, fm - 5, my - 1, 10, 1, WHITE); px(g, fm - 4, my, 8, 1, IN); px(g, fm - 3, my + 1, 6, 1, LINE);
+    both(5, my - 3, 1, 2, LINE); both(4, my, 1, 1, LINE); both(3, my + 1, 1, 1, LINE);
+  } else if (mood === 'laugh') {                                                    // wide open
+    px(g, fm - 6, my - 3, 12, 1, LINE); px(g, fm - 5, my - 2, 10, 1, WHITE); px(g, fm - 5, my - 1, 10, 2, IN); px(g, fm - 4, my + 1, 8, 1, IN); px(g, fm - 3, my + 1, 6, 1, TONGUE); px(g, fm - 3, my + 2, 6, 1, TONGUE); px(g, fm - 2, my + 3, 4, 1, LINE);
+    both(6, my - 4, 1, 2, LINE); both(5, my - 2, 1, 3, LINE); both(4, my + 1, 1, 1, LINE); both(3, my + 2, 1, 1, LINE); both(2, my + 3, 1, 1, LINE);
+  } else if (mood === 'angry') {                                                    // pressed flat, the ends turned down
+    px(g, fm - 5, my - 1, 10, 1, LINE); both(5, my, 1, 1, LINE); both(6, my + 1, 1, 1, LINE);
+  } else if (mood === 'sad') {                                                      // small, the ends turned down
+    px(g, fm - 3, my - 1, 6, 1, LINE); both(3, my, 1, 1, LINE); both(4, my + 1, 1, 1, LINE);
+  } else if (mood === 'surprised') {                                                // a small round mouth
+    px(g, fm - 2, my - 2, 4, 5, LINE); px(g, fm - 3, my - 1, 6, 3, LINE); px(g, fm - 2, my - 1, 4, 3, IN);
+  } else if (mood === 'hurt') {                                                     // clenched teeth
+    px(g, fm - 6, my - 2, 12, 4, LINE); px(g, fm - 5, my - 1, 10, 2, WHITE); for (const x of [-3, -1, 1]) px(g, fm + x, my - 1, 1, 2, shade(C.skin, 0.6));
+  } else if (mood === 'yawn') {                                                     // tall and open
+    px(g, fm - 3, my - 4, 6, 8, LINE); px(g, fm - 4, my - 3, 8, 5, LINE); px(g, fm - 3, my - 3, 6, 5, IN); px(g, fm - 2, my + 2, 4, 1, IN); px(g, fm - 2, my + 1, 4, 2, TONGUE); px(g, fm - 3, my - 3, 6, 1, WHITE);
+  } else if (mood === 'dizzy') {                                                    // a wavy line
+    for (let i = -6; i < 6; i++) px(g, fm + i, my - 1 + ((((i + 6) >> 1) % 2) ? 1 : 0), 1, 1, LINE);
+  } else {                                                                          // neutral and closed: his small smile
+    px(g, fm - 4, my, 8, 1, LINE); both(4, my - 1, 2, 1, LINE); both(6, my - 2, 1, 1, LINE);
+  }
+}
+
 let shared = null;
 function assets() {
   if (shared) return shared;
@@ -540,7 +583,7 @@ function assets() {
     return m.geometry();
   };
   const geo = {
-    glasses: part(buildGlasses, false), glassBars: part(buildGlassBars, false), head: part(buildHead, false), lids: part(buildLids, false),
+    glasses: part(buildGlasses, false), glassBars: part(buildGlassBars, false), head: part(buildHead, false),
     browL: part((m) => buildBrow(m, 1), false), browR: part((m) => buildBrow(m, -1), false),
     chest: part(buildChest), hips: part(buildHips), tie: part(buildTie), tieBlade: part((m) => buildTieBlade(m, 'top')), tieEnd: part((m) => buildTieBlade(m, 'end')),
     roll: part(buildRoll), holder: part(buildHolder), strip: part((m) => buildStrip(m, 0)), stripEnd: part((m) => buildStrip(m, 1)),
@@ -550,7 +593,7 @@ function assets() {
     geo['upperArm' + side] = part((m) => buildArm(m, arm, 'upper')); geo['forearm' + side] = part((m) => buildArm(m, arm, 'fore')); geo['hand' + side] = part((m) => buildArm(m, arm, 'hand'));
     geo['thigh' + side] = part((m) => buildLeg(m, s, 'thigh')); geo['shin' + side] = part((m) => buildLeg(m, s, 'shin')); geo['foot' + side] = part((m) => buildLeg(m, s, 'foot'));
   }
-  shared = { canvas, material, cut, shadow, ...geo };
+  shared = { g, map, canvas, material, cut, shadow, ...geo };
   return shared;
 }
 
@@ -619,7 +662,6 @@ export function makeInspector() {
   const neck = joint('neck', waist, stand(NECK)); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT);
   const skull = new T.Group(); skull.name = 'skull'; skull.position.set(...SKULL); skull.userData.at = SKULL; neck.add(skull); joints.skull = skull;
   piece('head', skull); piece('glassBars', skull);
-  piece('lids', skull).visible = false;
   // H3: the glasses stand off his face, and their shadow lies on it, to the right and down
   const glasses = piece('glasses', skull, a.cut), shade = new T.Mesh(a.glasses, a.shadow);
   glasses.renderOrder = 2; shade.renderOrder = 1;
@@ -637,10 +679,23 @@ export function makeInspector() {
   const self = {
     group, figure, parts, joints, neck, tie, strip, legs, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
     triangles: Object.values(parts).reduce((n, o) => n + o.geometry.attributes.position.count / 3, 0),
-    // H5: the brows lift when he is pleased, lie as they are when he is neutral, and come down when he is stern
-    setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
+    blink: false,
+    // H6: his ten faces. setFace paints his eyes and mouth for a mood, with his eyes shut for a blink. It paints
+    // only when the face changes, so it can be called every frame. It leaves the brows alone.
+    setFace(name, blink = false) {
+      name = OLD_MOODS[name] || name; blink = !!blink;
+      if (!MOODS.includes(name)) throw new Error('The inspector has no mood called ' + name);
+      if (a.face !== name + blink) { paintFace(a.g, name, blink); a.map.needsUpdate = true; a.face = name + blink; }
+      self.mood = name; self.blink = blink;
+    },
+    // H5 and H6: setMood is setFace and the brows. A brow turns by the number of the Form, or by its own of a pair (dizzy).
+    setMood(name) {
+      self.setFace(name, self.blink);
+      const turn = FORM.moods[self.mood];
+      for (const b of brows) b.pivot.rotation.z = (Array.isArray(turn) ? turn[b.side > 0 ? 0 : 1] : turn) * b.side;
+    },
     // N2: he blinks
-    setBlink(on) { parts.lids.visible = !!on; },
+    setBlink(on) { self.setFace(self.mood, on); },
     // N7: the ticket he has torn off, in the hand from his hip
     setTicket(on) { parts.heldTicket.visible = !!on; },
   };

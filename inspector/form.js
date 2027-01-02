@@ -4,7 +4,7 @@
 // the colours and the proportions. Every 3D particular of him reads them from here, so a colour or a proportion
 // cannot drift between two particulars. A particular never changes this file. Only a new draft of the Form does.
 export const FORM = {
-  draft: 13,
+  draft: 14,
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,
@@ -31,7 +31,8 @@ export const FORM = {
   stance: { line: { hips: -0.03, waist: -0.01, chest: 0.03, shoulders: -0.01, collar: -0.04 }, headBack: 0.28, headTilt: 0.13 },
   // N1: the six animations he has as the host. The list is the animation chat's proposal until Jonas has seen them.
   animations: ['idle', 'walk', 'talk', 'punch', 'handOut', 'point'],
-  // H5: his brows show his mood. How far each one turns, in radians.
-  moods: { pleased: 0.15, neutral: 0, stern: -0.42 },
+  // H5 and H6: his ten moods, by the travellers' names. How far his brows turn in each, in radians: up is more,
+  // down is less. A pair is his left brow and his right brow.
+  moods: { neutral: 0, happy: 0.15, laugh: 0.24, angry: -0.42, sad: -0.52, surprised: 0.32, hurt: -0.3, closed: 0, yawn: 0.1, dizzy: [0.28, -0.45] },
 };
 export const HEIGHT = FORM.traveller * FORM.tall;
