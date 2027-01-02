@@ -19,3 +19,17 @@ Open `lobby/index.html` from a web server at the root of the repository.
 - `platform-views/`: the earlier test of six camera views.
 
 Not made yet: the train, the things on the platform, travellers, the other three screens, and panning between them.
+
+## Klip and the panning (2 Jan 2027)
+
+- **Klip**, the Ticket Inspector, stands on the platform at x 0, z -2.6: between the two doors of the train, his back
+  to the track. His model and animations are the ones in `models/viewer/inspector/` (made by the character forms and
+  animation chats), used unchanged. The player walks round him.
+- **Panning** is `pan.js`. The camera rests at x -6.3, 0 and 6.3, one screen apart. A finger that goes sideways more
+  than 10 points is a swipe: the world follows the finger, and on letting go the camera glides to the next rest if the
+  swipe went a fifth of a screen or was a quick flick, and back if not. Past the last rest the world resists and
+  springs back. Anything else is a tap, and a tap walks.
+- **The camera sent by the game**: `pan.goTo(x)`. The button "Klip hands out a ticket" sends the camera from wherever
+  it is to Klip, he tears a ticket off, and the camera goes back to where it was. Swipes wait while this runs.
+- The camera is moved by whole game pixels, so the picture does not shimmer while it pans.
+- Only sideways for now. South of the platform nothing is built yet.
