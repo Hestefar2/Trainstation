@@ -634,54 +634,82 @@ scenes['oasis'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -3.6], pitch=0.
     cards=[dict(img='fence-reed', x=1, y=0, z=PZ0 - 3.1, w=10, h=40 / 32), dict(img='fence-posts-rope', x=-8.6, y=0, z=-5.2, w=4, h=36 / 32)],
     lumps=[dict(img='red-rock-top', x=11, z=-9.4, r=0.6), dict(img='red-rock-top', x=-11, z=3.4, r=0.5)])
 
-# ---- 10. a halt in the desert: a track half under the sand, a halt of sandstone, a water tank, a ruin
-ha = Sheet(*FIELD, seed=35)
-ha.tile('desert-sand', *FIELD)
-ha.tile('salt-flat', -12, -30, 12, -16.5)                       # a salt flat to the horizon
-ha.tile('desert-sand-edge-top', ha.px(-12), ha.pz(-16.5) - 20, ha.px(12), ha.pz(-16.5) + 8, True)
-ha.strip('track-across-sandy', -12, -9.5, 12, -6.5)
-ha.tile('dry-wash', -12, -3.8, -2.6, 0.2); ends_of(ha, 'desert-sand', -12, -3.8, -2.6, 0.2)      # a dry river bed comes in from the left
-ha.tile('desert-sand-edge-left', ha.px(-2.6) - 20, ha.pz(-3.8), ha.px(-2.6) + 8, ha.pz(0.2), True)
-ha.tile('dune-ripples', -12, 2.4, -3.2, 10)                     # dunes at the left
-ha.strip('dune-crest-across', -12, 3.4, -4.6, 3.4 + 30 / 32); ha.strip('dune-crest-across', -12, 7.2, -4.6, 7.2 + 30 / 32)
-ha.strip('dune-crest-along', -4.6, 2.6, -4.6 + 30 / 32, 10)      # the dunes end in a crest that runs down the screen
-ha.tile('flagstones-sandstone', -1, -4.4, 1, 3); ha.tile('flagstones-sandy', -1, 3, 1, 10); sides_of(ha, 'desert-sand', -1, -4.4, 1, 10)    # the way to the platform
-ha.tile('flagstones-sandy', 3.4, -3.6, 9.6, 2.4); rim_of(ha, 'desert-sand', 3.4, -3.6, 9.6, 2.4)                                        # the floor of a ruin
-ha.tile('mosaic-worn', 4.5, -2.6, 8.5, 1.4)
-ha.strip('tyre-tracks-along', 1.5, -4.2, 1.5 + 56 / 32, 10)     # a lorry comes to meet the train
-ha.strip('hoof-prints-along', -2.2, 0.4, -2.2 + 20 / 32, 4.4)
-ha.stamp('desert-stones', 10.6, 4.8); ha.stamp('flowers-desert-orange', -3.1, -4.3)
-for n, x, z in (('sage-bush', -10.4, -4.5), ('agave', 10.6, 3.6), ('sage-bush', 3, 6.6), ('desert-bloom', -3.0, 0.8),
-                ('dry-bush-a', -6, 1), ('desert-grass', 6.4, 5.8), ('agave', 9.6, -10.6), ('dry-bush-b', 10.8, -11.4), ('desert-grass', -8.2, -11.4)):
-    ha.stamp(n, x, z)
-HB = -11.2                                                      # the front of the halt building
-hb = Sheet(-4, -3.5, 4, 0)
-hb.tile('sandstone-blocks', -4, -3.5, 4, 0); hb.strip('sandstone-frieze', -4, -3.5, 4, -3.0)
-hb.strip('sand-drift-wall', -4, -24 / 32, -1.2, 0)
-hb.stamp('adobe-door-blue', 0, 0, 'bottom')
-for x in (-2.4, 2.4):
-    hb.stamp('adobe-window-glazed', x, -0.9, 'bottom')
-hsh = Sheet(-4, -3.5, 4, 0)
-for x in (-2.4, 2.4):
-    hsh.stamp('shutters-blue', x, -0.9 - 6 / 32, 'bottom')
-hawn = Sheet(-4, -3.6, 4, 0); hawn.strip('awning-blue', 1.4, -2.25 - 36 / 32, 3.4, -2.25)
-hroof = Sheet(-4.3, 0, 4.3, 2.25); hroof.tile('roof-barrel-tiles', -4.3, 0, 4.3, 2.25)
-rw = Sheet(3.5, -1.4, 9.5, 0); rw.strip('sandstone-frieze', 3.5, -1.4, 9.5, -0.9)              # what is left of the carved band
-hlying = Sheet(*FIELD); hlying.stamp('saddle-blanket', -3.6, -5.3)                               # left on the platform
-keep(['sandstone-blocks', 'sandstone-blocks-worn', 'boards-sunbleached', 'tank-iron-rusty', 'flagstones-sandy', 'flagstones-sandstone', 'column-fluted', 'lattice-screen'])
-scenes['halt'] = dict(camera=DESERT_CAM, sky='#E9D9B8', people=[[-2.5, -1.2, 3.0], [-0.4, -2.2, 3.2], [1.2, -1.0, 2.8], [0.2, 1.8, 0.2], [-1.6, 3.2, 0.6], [5.8, 0.2, -0.8], [7.2, -1.2, 2.2], [0.6, 5.6, 3.3]],
-    planes=[plane('halt-floor', ha, 'floor'), plane('halt-wall', hb, 'wall', 0, HB), plane('halt-shutters', hsh, 'wall', 0, HB, off=0.08), plane('halt-awning', hawn, 'wall', 0, HB, off=0.2),
-            plane('halt-roof', hroof, 'slope', 3.5, HB + 0.1, 1.0), plane('halt-ruin-band', rw, 'wall', 0, -3.32), plane('halt-on-platform', hlying, 'floor', 0.45, lift=0.03)],
-    blocks=[dict(x=0, y=0, z=HB - 2.06, w=8, h=3.5, d=4, side='sandstone-blocks', top='adobe-roof', shadow='box'),         # the halt building behind its front
-            dict(x=0, y=0, z=-5.3, w=10, h=0.45, d=1.8, side='sandstone-blocks', top='boards-sunbleached', shadow='box'),   # the platform
-            dict(x=6.8, y=0, z=HB - 1.4, w=2.6, h=1.6, d=2.6, side='sandstone-blocks', top='flagstones-sandstone', shadow='box'),   # the foot of the water tank
-            dict(x=6.8, y=1.6, z=HB - 1.4, w=3, h=2, d=3, side='tank-iron-rusty', top='tank-iron-rusty'),                 # and the tank, as a plain box for its iron
-            dict(x=6.5, y=0, z=-3.6, w=6, h=1.4, d=0.5, side='sandstone-blocks-worn', top='flagstones-sandy', shadow='box'),          # a wall of the ruin
-            dict(x=4.0, y=0, z=1.9, w=0.75, h=2.8, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box'),         # columns, as plain boxes for their stone
-            dict(x=9.0, y=0, z=1.9, w=0.75, h=2.8, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box'),
-            dict(x=9.0, y=0, z=-1.2, w=0.75, h=1.1, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box')],
-    cards=[dict(img='fence-reed', x=-8.4, y=0, z=HB + 0.6, w=6, h=40 / 32), dict(img='lattice-screen', x=3.5, y=0.45, z=-4.5, w=3, h=1)],
-    lumps=[dict(img='red-rock-top', x=-10.6, z=1.2, r=0.55), dict(img='red-rock-top', x=10.8, z=-2.4, r=0.5)])
+# ---- 10. a halt in the desert: a track half under the sand, a halt of sandstone, a water tank, a ruin.
+# It is no longer laid here by hand: it is the recipe textures/recipes/halt.json, read below.
+
+
+# ================================================================ places from recipes
+# A recipe is a short list that says what a place is made of (textures/recipes/README.md). Every .json in
+# <textures folder>/recipes becomes a scene, built with the same sheets and helpers as the places above.
+SIDES = ('top', 'bottom', 'left', 'right')
+
+
+def lap(sh, ground, x0, z0, x1, z1, sides=None):
+    """The neighbour `ground` laps over the sides of a rectangle with its ragged edges. All four sides, or the ones named."""
+    if sides is None:
+        return rim_of(sh, ground, x0, z0, x1, z1)
+    a, b, c, d = sh.px(x0), sh.pz(z0), sh.px(x1), sh.pz(z1)
+    for side in sides:
+        if side == 'top': sh.tile(f'{ground}-edge-bottom', a, b - 8, c, b + 20, True)
+        if side == 'bottom': sh.tile(f'{ground}-edge-top', a, d - 20, c, d + 8, True)
+        if side == 'left': sh.tile(f'{ground}-edge-right', a - 8, b, a + 20, d, True)
+        if side == 'right': sh.tile(f'{ground}-edge-left', c - 20, b, c + 8, d, True)
+
+
+def do_step(sh, st, field):
+    """One line of a recipe, laid on a sheet."""
+    rect = st.get('rect', field)
+    if 'fill' in st:
+        sh.tile(st['fill'], *rect)
+        if st.get('edges') == 'own':                    # a soft ground ends in its own ragged edges and round corners
+            own_edges(sh, st['fill'], *rect)
+        if 'lapped_by' in st:                           # or its neighbour laps over it
+            lap(sh, st['lapped_by'], *rect, sides=st.get('sides'))
+    elif 'lap' in st:                                   # a ground laps over a rectangle that was laid in several fills
+        lap(sh, st['lap'], *rect, sides=st.get('sides'))
+    elif 'strip' in st:
+        sh.strip(st['strip'], *rect)
+    elif 'stamp' in st:
+        for x, z in ([st['at']] if isinstance(st['at'][0], (int, float)) else st['at']):
+            sh.stamp(st['stamp'], x, z, st.get('anchor', 'middle'))
+    elif 'scatter' in st:
+        sh.scatter(st['scatter'], st['n'], *rect)
+    elif 'lawns' in st:
+        sh.lawns(st['lawns'])
+    elif 'hole' in st:
+        hole(sh, *st['hole'])
+    else:
+        raise SystemExit(f'a recipe step that says nothing to do: {st}')
+
+
+def from_recipe(r):
+    name, field = r['name'], r['field']
+    planes = []
+    for i, s in enumerate(r['sheets']):
+        kind = s.get('kind', 'floor')
+        rect = s.get('rect', field)
+        sh = Sheet(*rect, seed=s.get('seed', r.get('seed', 5) + i))
+        for st in s['steps']:
+            do_step(sh, st, rect)
+        if kind == 'floor':
+            planes.append(plane(f"{name}-{s['name']}", sh, 'floor', s.get('y', 0.0), lift=s.get('lift', 0.0), profile=s.get('profile')))
+        else:
+            planes.append(plane(f"{name}-{s['name']}", sh, kind, s.get('y', 0), s['z'], s.get('tilt', 0.0), s.get('off', 0.0)))
+    scene = dict(camera=r.get('camera', dict(kind='crowd')), sky=r.get('sky', '#BFD9E6'), people=r.get('people', 'sixty'), planes=planes)
+    used = []
+    for key in ('blocks', 'cards', 'lumps'):
+        if key in r:
+            scene[key] = [{k: v for k, v in o.items() if k != 'why'} for o in r[key]]
+            used += [o[k] for o in r[key] for k in ('side', 'top', 'img') if k in o]
+    keep(sorted(set(used)))                             # the pictures the page puts on boxes, cards and lumps
+    return scene
+
+
+if os.path.isdir(f'{root}/recipes'):
+    for f in sorted(os.listdir(f'{root}/recipes')):
+        if f.endswith('.json'):
+            r = json.load(open(f'{root}/recipes/{f}'))
+            scenes[r['name']] = from_recipe(r)
 
 for n in STANDING:
     piece(n).save(f'{out}/{n}.png')
