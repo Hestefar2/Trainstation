@@ -26,6 +26,11 @@ async function build(sc) {
     const m = new T.Mesh(new T.PlaneGeometry(pl.w, pl.h), new T.MeshBasicMaterial({ map: await tex(pl.img), alphaTest: 0.5 }));
     const [x, y, z] = pl.pos;
     if (pl.kind === 'floor') { m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); }
+    else if (pl.kind === 'wall' && pl.off) {        // hangs on the wall: its own sheet off the wall, and its shadow on the wall
+      m.position.set(x, y + pl.h / 2, z + pl.off); m.renderOrder = 2;
+      const sh = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ map: m.material.map, color: 0x2E1C14, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false }));
+      sh.position.set(x + 0.6 * pl.off, y + pl.h / 2 - 0.8 * pl.off, z + 0.035); sh.renderOrder = 1; scene.add(sh);
+    }
     else if (pl.kind === 'wall') m.position.set(x, y + pl.h / 2, z);
     else { m.rotation.x = -pl.tilt; m.position.set(x, y + pl.h / 2 * Math.cos(pl.tilt), z - pl.h / 2 * Math.sin(pl.tilt)); }
     scene.add(m);
@@ -51,7 +56,7 @@ async function build(sc) {
 // One game pixel is a whole block of real pixels: 3 x 3 on most phones. Nothing is stretched or smoothed.
 let gw = 393, gh = 852;
 const camera = new T.PerspectiveCamera(44, 0.46, 0.5, 120);
-let current = null, name = 'platform', showPeople = true;
+let current = null, name = 'houses', showPeople = true;
 let yaw = 0, pitch = 0, base = { target: new T.Vector3(), r: 10, pitch: 0.5 };
 function setView() {
   if (!current) return;
@@ -61,6 +66,7 @@ function setView() {
     camera.fov = 44;
     const d = 3.1 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
     base.target.set(0, -0.6, 0); base.r = Math.hypot(d * 0.55 + 0.6, d * 0.85); base.pitch = Math.atan2(d * 0.55 + 0.6, d * 0.85);
+    if (c.target) { base.target.set(...c.target); base.pitch = c.pitch; }      // the same distance, aimed at another spot
   } else {                                          // inside: lower and twice as close
     camera.fov = 30;
     base.target.set(0, c.look[0], c.look[1]); base.r = (gh / 2) / (c.px * Math.tan(camera.fov * Math.PI / 360)); base.pitch = c.pitch * Math.PI / 180;
@@ -112,6 +118,6 @@ function frame() {
   }
   requestAnimationFrame(frame);
 }
-await show('platform');
+await show('houses');
 requestAnimationFrame(frame);
 window.__test = { show, setYaw(v) { yaw = v; }, setPitch(v) { pitch = v; }, get ready() { return !!current && current === undefined ? false : !!current; }, get name() { return name; } };
