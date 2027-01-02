@@ -400,6 +400,7 @@ for z, x0, x1 in ((-11.5, -12, 4), (-14, -4, 12), (-17.5, -12, 0), (-21, 2, 12))
     foam.strip('wave-foam', x0, z, x1, z + 12 / 32)
 # the bottom slopes: no depth at the waterline, a metre deep 7 m out, level from there. The middle water follows it, closer to the surface
 BED_Y = [[SEA_Z + 1, -0.02], [SEA_Z, -0.02], [SEA_Z - 7, -1.0], [-30, -1.0]]
+bed_y = lambda z: round(float(np.interp(z, [p[0] for p in BED_Y][::-1], [p[1] for p in BED_Y][::-1])), 3)
 MID_Y = [[SEA_Z, -0.02], [MID + 1.5, -0.2], [MID - 3, -0.62], [-30, -0.62]]
 keep(['sea-light-net', 'sea-swell', 'sea-glints'])
 # sheets that repeat and drift: the picture, the rectangle, how deep under the surface, and how fast it drifts (metres a second)
@@ -412,7 +413,8 @@ scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -5.5], pitch=0.
     blocks=[dict(x=7.2, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-blue', top='board-walk', shadow='box'),            # two beach huts
             dict(x=9.8, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-red', top='board-walk', shadow='box')],
     cards=[dict(img='sand-fence', x=-8, y=0, z=5.7, w=6, h=40 / 32)],
-    lumps=[dict(img='sea-rock', x=-9, z=-11.2, r=0.9), dict(img='sea-rock', x=-7.6, z=-10.6, r=0.5), dict(img='sea-rock', x=10.8, z=-7.6, r=0.6)])
+    # the rocks in the water stand on the sloping sea bed, not on the surface
+    lumps=[dict(img='sea-rock', x=-9, z=-11.2, r=0.9, y=bed_y(-11.2)), dict(img='sea-rock', x=-7.6, z=-10.6, r=0.5, y=bed_y(-10.6)), dict(img='sea-rock', x=10.8, z=-7.6, r=0.6)])
 
 # ---------------------------------------------------------------- 8. the desert
 HZ = -14                                                        # the front of the mud house

@@ -86,8 +86,8 @@ async function build(sc) {
   for (const l of sc.lumps || []) {                  // a rock: a rough lump with the rock texture on it
     const t = await tex(l.img + '.png');
     const mesh = new T.Mesh(new T.DodecahedronGeometry(l.r, 0), new T.MeshLambertMaterial({ map: tiled(t, l.r * 1.2, l.r * 1.2), flatShading: true }));
-    mesh.scale.set(1.25, 0.75, 1); mesh.rotation.y = l.x * 1.7; mesh.position.set(l.x, l.r * 0.3, l.z); scene.add(mesh);
-    blob(l.x + 0.1, 0, l.z + 0.08, l.r * 1.35, l.r * 1.0);
+    mesh.scale.set(1.25, 0.75, 1); mesh.rotation.y = l.x * 1.7; mesh.position.set(l.x, (l.y || 0) + l.r * 0.3, l.z); scene.add(mesh);      // l.y: the height of the ground it stands on, such as the sea bed
+    blob(l.x + 0.1, (l.y || 0) + 0.02, l.z + 0.08, l.r * 1.35, l.r * 1.0);
   }
   for (const st of sc.stumps || []) {                // a stump: bark round it and its rings on top
     const bark = await tex('bark.png'), end = await tex('log-end.png');
