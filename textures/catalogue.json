@@ -2837,7 +2837,7 @@
   "pond-bed": {
    "kit": "park",
    "setting": "park",
-   "role": "ground, natural",
+   "role": "water",
    "pixels_per_metre": 32,
    "w": 128,
    "h": 128,
@@ -2847,7 +2847,7 @@
   "pond-mid": {
    "kit": "park",
    "setting": "park",
-   "role": "ground, natural",
+   "role": "water",
    "pixels_per_metre": 32,
    "w": 128,
    "h": 128,
@@ -2937,7 +2937,7 @@
   "pond-mid-pool-a": {
    "kit": "park",
    "setting": "park",
-   "role": "ground, natural",
+   "role": "water",
    "pixels_per_metre": 32,
    "w": 34,
    "h": 22,
@@ -2947,7 +2947,7 @@
   "pond-mid-pool-b": {
    "kit": "park",
    "setting": "park",
-   "role": "ground, natural",
+   "role": "water",
    "pixels_per_metre": 32,
    "w": 52,
    "h": 30,
@@ -2957,7 +2957,7 @@
   "pond-glints": {
    "kit": "park",
    "setting": "park",
-   "role": "ground, natural",
+   "role": "water",
    "pixels_per_metre": 32,
    "w": 128,
    "h": 128,
