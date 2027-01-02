@@ -91,10 +91,23 @@ lights(inside.scene);
   const bt = new T.CanvasTexture(c); bt.colorSpace = T.SRGBColorSpace; bt.magFilter = bt.minFilter = T.NearestFilter; bt.generateMipmaps = false;
   const board = new T.Mesh(new T.PlaneGeometry(2, 0.75), new T.MeshBasicMaterial({ map: bt })); board.position.set(0, 2.85, BACK + 0.02); s.add(board);
   person(s, { head: 'head_hair', face: 'face_moustache', top: 'top_suit', legs: 'legs_slacks' }, 0, -1.35, 0);
-  person(s, SETS[0], 0, 0.9, Math.PI); person(s, SETS[1], -0.6, 0.35, Math.PI - 0.2); person(s, { head: 'head_quiff', face: 'face_stubble', top: 'top_braces', legs: 'legs_checked' }, 0.62, 0.45, Math.PI + 0.2);
+  person(s, SETS[1], -0.6, 0.35, Math.PI - 0.2); person(s, { head: 'head_quiff', face: 'face_stubble', top: 'top_braces', legs: 'legs_checked' }, 0.62, 0.45, Math.PI + 0.2);
   inside.camera.position.set(0, 2.3, 2.8); inside.camera.lookAt(0, 2.02, -1.2);
 }
 
+// The avatar's copy in the room: the same figure, seen over the shoulder. He runs in from behind the camera as the
+// door opens, and turns round and runs out the moment the player asks to leave.
+const ME = { x: 0, z: 0.9, away: 3.9 };
+const me = person(inside.scene, SETS[0], ME.x, ME.away, Math.PI);
+let meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI });
+// He is always inside this group. Usually it lies still in the world. While he comes out of a door it is fastened
+// to the door, so he rides with it on its way back to the wall.
+const carrier = new T.Group(); outside.scene.add(carrier); carrier.add(player.group);
+function shift(r, dx, dz) {                                 // the same run, at another place
+  r.x += dx; r.z += dz; if (r.target) { r.target.x += dx; r.target.z += dz; }
+  for (const f of [r.feet.L, r.feet.R]) { f.x += dx; f.z += dz; f.from.x += dx; f.from.z += dz; }
+  r.place();
+}
 const moves = doors.map((door) => new DoorTransition({ renderer, door, outside, inside }));
 let active = moves[0], heading = null, slow = false;
 
@@ -134,7 +147,10 @@ canvas.addEventListener('pointerdown', (e) => {
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
       // the door sets off at the tap, he dashes for the doorway, and a gust of wind is left where he stood
       gust.play(runner.x, runner.z, p.x - runner.x, p.z - 0.4 - runner.z, outside.camera);
-      heading = i; runner.dashTo(p.x, p.z - 0.4); active = moves[i]; active.enter(); return;
+      heading = i; runner.dashTo(p.x, p.z - 0.4); active = moves[i]; active.enter();
+      active.setOver(player.group);                        // he is drawn over the flying door, not under it
+      meRunner = new Runner(me, { x: ME.x, z: ME.away, facing: Math.PI }); meRunner.dashTo(ME.x, ME.z);   // and his copy runs into the room
+      return;
     }
   }
   ray.setFromCamera(ndc, outside.camera);
@@ -143,15 +159,18 @@ canvas.addEventListener('pointerdown', (e) => {
 let emerging = false, coming = false;
 function comeOut() {
   heading = null; emerging = true;
+  meRunner.dashTo(ME.x, ME.away);                          // his copy in the room turns round and leaves at once
   active.leave();
 }
-// On the way out he is never seen appearing. While the door is still flying back he is put behind the doorway,
-// inside the house where nothing shows him, already running. When the door has landed open he is green-screened
-// into it: drawn only inside the opening, over the picture of the room, until he has come through the doorway.
+// On the way out he is never seen appearing. When the door is halfway back he is put behind the border of the door,
+// fastened to it so he rides with it, already running. He is green-screened into it: drawn only inside the opening,
+// over the picture of the room. So he is first seen coming out from behind the frame, and he runs out of it.
 function emerge() {
-  const p = active.door.group.position;
-  runner = new Runner(player, { x: p.x, z: p.z - 0.7, facing: 0 });
-  runner.speed = 4; player.group.visible = false; runner.goTo(p.x, p.z + 1.6);
+  const door = active.door;
+  door.body.add(carrier); carrier.position.copy(door.home).negate();
+  runner = new Runner(player, { x: 1.15, z: -1.0, facing: -0.4 });
+  runner.speed = 4; runner.goTo(0, 1.6);
+  player.group.visible = true; active.setThrough(player.group);
   emerging = false; coming = true;
 }
 document.getElementById('slow').addEventListener('click', (e) => { slow = !slow; e.target.classList.toggle('on', slow); });
@@ -161,17 +180,23 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000) * (slow ? 0.15 : 1); last = now;
   runner.update(dt);
+  if (active.state !== 'outside') meRunner.update(dt);
   if (heading !== null) {
     // he goes out of sight as he runs in through the doorway, or when the room has covered everything
     const p = doors[heading].group.position;
-    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') player.group.visible = false;
+    if (Math.hypot(runner.x - p.x, runner.z - p.z) < 0.5 || active.state === 'inside') { player.group.visible = false; active.setOver(null); }
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
-  if (emerging && active.state === 'leaving' && active.progress < 0.35) emerge();
+  if (emerging && active.state === 'leaving' && active.progress < 0.5) emerge();
   if (coming) {
-    const z = runner.z - active.door.group.position.z;
-    if (active.landed && !active.through && z < 0.3) { active.setThrough(player.group); player.group.visible = true; }
-    if (z >= 0.3 || active.state === 'outside') { active.setThrough(null); player.group.visible = true; coming = false; }
+    const door = active.door;
+    if (active.landed && carrier.parent === door.body) { door.group.add(carrier); carrier.position.set(0, 0, 0); }   // the door is on its wall: so is he
+    if (active.landed && runner.z >= 0.3 && active.through.object) active.setThrough(null);                          // he is through the doorway
+    if (active.state === 'outside') {                                                                               // and back in the world
+      active.setThrough(null);
+      outside.scene.add(carrier); carrier.position.set(0, 0, 0); shift(runner, door.group.position.x, door.group.position.z);
+      coming = false;
+    }
   }
   gust.update(dt, outside.camera);
   active.update(dt);
@@ -179,4 +204,4 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__demo = { gust, get runner() { return runner; }, player, moves, doors, outside, inside, renderer, get active() { return active; }, set active(m) { active = m; } };
+window.__demo = { me, get meRunner() { return meRunner; }, gust, get runner() { return runner; }, player, moves, doors, outside, inside, renderer, get active() { return active; }, set active(m) { active = m; } };
