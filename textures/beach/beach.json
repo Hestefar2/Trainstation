@@ -313,14 +313,6 @@
    "repeat": "no",
    "use": "seaweed washed up on the sand"
   },
-  "driftwood": {
-   "w": 44,
-   "h": 14,
-   "metres_wide": 1.375,
-   "metres_tall": 0.4375,
-   "repeat": "no",
-   "use": "a piece of driftwood, bleached by the sun"
-  },
   "beach-pebbles": {
    "w": 26,
    "h": 22,

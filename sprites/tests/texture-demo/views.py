@@ -463,7 +463,7 @@ be.stamp('beach-sand-patch', -6, 7.1); be.stamp('beach-sand-patch', 3.4, 6.8)
 be.strip('footprints-sand', -7.6, -6.8, -7.6 + 20 / 32, -0.8)                             # from the towels to the water
 for n, x in (('seaweed', -9.6), ('shells', -5.2), ('starfish', -1.4), ('seaweed', 2.6), ('shells', 6.4), ('beach-pebbles', 9.8), ('beach-pebbles', -2.8)):
     be.stamp(n, x, SEA_Z + 1.9 + 0.25 * np.sin(x))                                       # the line where the sea leaves things
-be.stamp('driftwood', 4.6, -6.0); be.stamp('tide-pool', 9.2, -5.4)
+be.stamp('tide-pool', 9.2, -5.4)
 for x, z in ((-11, 5.4), (-9.2, 5.6), (-4.4, 5.5), (0.8, 5.6), (5.2, 5.5), (8.4, 5.6), (11.2, 5.4), (-10.4, 8.6), (-2, 8.7), (6.4, 8.6), (10.6, 8.8), (5.6, -1.6), (11.4, -1.4)):
     be.stamp(['dune-grass-a', 'dune-grass-b'][int(abs(x * 3)) % 2], x, z)                # dune grass along the board walk and by the huts
 lying = Sheet(*FIELD)                                           # towels and mats lie on the sand, 3 cm up, with a shadow
