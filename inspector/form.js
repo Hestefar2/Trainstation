@@ -4,7 +4,7 @@
 // the colours and the proportions. Every 3D particular of him reads them from here, so a colour or a proportion
 // cannot drift between two particulars. A particular never changes this file. Only a new draft of the Form does.
 export const FORM = {
-  draft: 6,
+  draft: 7,
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,

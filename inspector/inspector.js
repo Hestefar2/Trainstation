@@ -196,8 +196,8 @@ function buildPunch(m) {
 // K1: at his left hip, under the hand that rests there, out past the side of his body.
 // K6: the axle runs sideways, so the round side faces out from his hip and the tickets come off the front.
 // K7: an eight-sided drum, flat painted tickets, and a holder of a few thin steel strips.
-const ROLL = { c: [0.44, 0.6, 0.07], r: 0.125, half: 0.055 };
-const ROLL_A = unit([0.97, 0, -0.22]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, out from his hip, and the line that points forward across its face
+const ROLL = { c: [0.39, 0.665, 0.07], r: 0.125, half: 0.055 };   // K1: close under his belt
+const ROLL_A = unit([0.9, 0, -0.44]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, out from his hip, and the line that points forward across its face
 const rollAt = (r, deg, side) => add(add(add(ROLL.c, mul(ROLL_H, r * Math.cos(deg * Math.PI / 180))), [0, r * Math.sin(deg * Math.PI / 180), 0]), mul(ROLL_A, side));
 export const STRIP_ROOT = rollAt(ROLL.r, 0, 0);                                  // K5: where the loose end leaves the roll
 function buildRoll(m) {
@@ -213,7 +213,7 @@ function buildRoll(m) {
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   });
   // K2: the holder, bent from steel wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
-  const top = [0.33, 0.8, 0.0], out = ROLL.half + 0.014;
+  const top = [0.31, 0.81, 0.0], out = ROLL.half + 0.014;
   for (const side of [out, -out]) {
     const t = add(top, mul(ROLL_A, side)), e = add(add(ROLL.c, mul(ROLL_A, side)), [0, -0.012, 0]);
     m.limb([{ c: t, a: 0.011, b: 0.011 }, { c: e, a: 0.011, b: 0.011 }], side > 0 ? R.steel : R.steelDark, { ref: ROLL_A });   // wire: a thin diamond, so it never turns edge-on
@@ -224,7 +224,7 @@ function buildRoll(m) {
 }
 // K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
 function buildStrip(m) {
-  const ends = [STRIP_ROOT, add(STRIP_ROOT, add([0, -0.27, 0], mul(ROLL_H, 0.03))), add(add(STRIP_ROOT, add([0, -0.46, 0], mul(ROLL_H, 0.2))), mul(ROLL_A, 0.07))];   // forward and outward, away from him
+  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.09))), mul(ROLL_A, 0.03)), add(add(STRIP_ROOT, add([0, -0.42, 0], mul(ROLL_H, 0.27))), mul(ROLL_A, 0.1))];   // K5: both point away from him   // forward and outward, away from him
   const [x, y, w, h] = R.ticket;
   for (let i = 0; i < 2; i++) {
     const p = [[add(ends[i], mul(ROLL_A, ROLL.half)), [x, y]], [add(ends[i + 1], mul(ROLL_A, ROLL.half)), [x + w, y]], [add(ends[i + 1], mul(ROLL_A, -ROLL.half)), [x + w, y + h]], [add(ends[i], mul(ROLL_A, -ROLL.half)), [x, y + h]]];   // the word reads down the strip, not mirrored
