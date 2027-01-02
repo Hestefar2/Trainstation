@@ -7,19 +7,20 @@
  "frames": 8,
  "frameMs": 50,
  "directions": 16,
+ "kinds": 2,
  "pixelsPerMetre": 32,
  "metres": [
   1.5,
   1.5
  ],
- "layout": "frames run left to right, one row per direction",
- "direction": "row k is a run at k x 22.5 degrees on the screen: 0 is to the right, 4 is up, 8 is to the left, 12 is down",
+ "layout": "frames run left to right, one row per direction; the 16 rows of the first kind, then the 16 of the second",
+ "direction": "in each kind, row k is a run at k x 22.5 degrees on the screen: 0 is to the right, 4 is up, 8 is to the left, 12 is down",
  "anchor": "the middle of the frame is 0.6 m above the spot he left, and the sprite always faces the camera",
  "colours": [
-  "#FFFFFF",
-  "#CDE4EE",
-  "#A9CBDC",
-  "#8DB3C8"
+  "#FFFBEA",
+  "#F2EDDA",
+  "#E4DEC6",
+  "#CFC8B0"
  ],
  "plays": "once"
 }
