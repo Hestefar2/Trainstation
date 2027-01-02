@@ -6,7 +6,7 @@ shows him is a particular of it.
 - The Form is a text document with numbered rules (R1, B2, H3 ...). It is not in this folder.
 - `form.js`: the numbers of the Form, which are the colours and the proportions. Every 3D particular reads them
   from here. A particular never changes this file. Only a new draft of the Form does.
-- `inspector.js`: the 3D model for the platform, made from draft 7. 426
+- `inspector.js`: the 3D model for the platform, made from draft 8. 426
   triangles and one 128 x 128 texture. He stands in the pose the Form gives him. He has no skeleton yet. His head,
   his two brows and his arms are separate pieces, and `setMood('pleased' | 'neutral' | 'stern')` turns the brows
   (rule H5). The tie and the ticket punch are modelled from their own rules (C9, and T1 to T8). The glasses are a sheet with holes held in front of his face, with a shadow on the face, as `textures/README.md` says for things that stick out from a surface. The blade of the tie and the punch are their own pieces, so they can be animated. The top of the file says how the planes are used. `makeInspector()` gives him, `measure()` gives

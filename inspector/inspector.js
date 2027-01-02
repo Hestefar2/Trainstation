@@ -224,10 +224,12 @@ function buildRoll(m) {
 }
 // K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
 function buildStrip(m) {
-  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.09))), mul(ROLL_A, 0.03)), add(add(STRIP_ROOT, add([0, -0.42, 0], mul(ROLL_H, 0.27))), mul(ROLL_A, 0.1))];   // K5: both point away from him   // forward and outward, away from him
+  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.09))), mul(ROLL_A, 0.03)), add(add(STRIP_ROOT, add([0, -0.42, 0], mul(ROLL_H, 0.27))), mul(ROLL_A, 0.1))];   // K5: both point away from him
+  // K6: the strip turns a quarter turn as it hangs, so the faces of the loose tickets come to point out from his hip
+  const across = [0, 58, 80].map((deg) => add(mul(ROLL_A, Math.cos(deg * Math.PI / 180) * ROLL.half), mul(ROLL_H, -Math.sin(deg * Math.PI / 180) * ROLL.half)));
   const [x, y, w, h] = R.ticket;
   for (let i = 0; i < 2; i++) {
-    const p = [[add(ends[i], mul(ROLL_A, ROLL.half)), [x, y]], [add(ends[i + 1], mul(ROLL_A, ROLL.half)), [x + w, y]], [add(ends[i + 1], mul(ROLL_A, -ROLL.half)), [x + w, y + h]], [add(ends[i], mul(ROLL_A, -ROLL.half)), [x, y + h]]];   // the word reads down the strip, not mirrored
+    const p = [[add(ends[i], across[i]), [x, y]], [add(ends[i + 1], across[i + 1]), [x + w, y]], [sub(ends[i + 1], across[i + 1]), [x + w, y + h]], [sub(ends[i], across[i]), [x, y + h]]];
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   }
 }
