@@ -2,11 +2,11 @@
 // A tree is skirts (rings of a few planes with a painted ragged hem), a trunk and a foot.
 // Metres, y up, the foot at 0. makeTree(kind, textures) gives { group, triangles, height, solid }.
 // thin(true) makes it a net of pixels while someone is behind it; hides(tree, point, camera) says when.
-// solid: { x, z, r } is the round patch nobody can stand on, in the tree's own metres. It is the edge of the bed of earth.
+// solid: { x, z, r } is the round patch nobody can stand on, in the tree's own metres. It is exactly the shadow.
 // textures: { name: THREE.Texture } for every name in TEXTURES, set up by loadTreeTextures.
 import * as T from 'three';
 
-export const TEXTURES = ['fir-skirt', 'linden-skirt', 'birch-skirt', 'bark', 'bark-birch', 'bark-linden', 'leaves', 'earth'];
+export const TEXTURES = ['fir-skirt', 'linden-skirt', 'birch-skirt', 'bark', 'bark-birch', 'bark-linden', 'leaves'];
 export const KINDS = ['fir', 'young-fir', 'linden', 'bent-linden', 'birch', 'swept-birch'];
 
 export function prepare(t) {            // hard pixels, repeated both ways
@@ -168,9 +168,9 @@ function birch() {
   for (const [t, turn] of [[A, 0.2], [B, 0.7]]) loft(wood, t.map(([x, y, z, r]) => ({ c: [x, y, z], r, v: y / 2, s: y < 0.1 ? 0.7 : 1 })), { n: 5, turn });
   // each skirt: centre x z, top y, hem y, hem radius, corners, turn, tip, repeats, light, how far the peak leans, light at the top (less where another skirt covers it)
   const S = [
-    [0.06, 0.00, 3.05, 1.35, 1.26, 7, 0.2, [-0.13, -0.05], 3, 1.12, 0, 0.3],
-    [1.10, 0.26, 2.55, 1.15, 0.60, 6, 0.3, [-0.2, 0.03], 2, 1.2, 0.16, 1],
-    [-0.16, 0.00, 4.10, 2.12, 1.02, 7, 0.5, [0.2, 0.05], 2, 1.3, -0.42, 1],
+    [0.06, 0.00, 3.05, 0.88, 1.26, 7, 0.2, [-0.13, -0.05], 3, 1.12, 0, 0.3],
+    [1.10, 0.26, 2.55, 0.85, 0.60, 6, 0.3, [-0.2, 0.03], 2, 1.2, 0.16, 1],
+    [-0.16, 0.00, 4.10, 1.85, 1.02, 7, 0.5, [0.2, 0.05], 2, 1.3, -0.42, 1],
   ];
   strands(leaf, dark, S);
   return { wood: [wood, 'bark-birch'], leaf: [leaf, 'birch-skirt'], dark: [dark, 'leaves'], height: 4.08 * k };
@@ -181,36 +181,29 @@ function sweptBirch() {
   const k = 0.69, wood = new Batch(k), leaf = new Batch(k), dark = new Batch(k);
   loft(wood, [[0.62, 2.7, 0, 0.13], [0.1, 1.55, 0, 0.23], [-0.24, 0.6, 0, 0.27], [-0.3, 0, 0, 0.42]].map(([x, y, z, r]) => ({ c: [x, y, z], r, v: y / 2, s: y < 0.1 ? 0.7 : 1 })), { n: 5, turn: 0.4 });
   strands(leaf, dark, [
-    [0.46, 0.04, 2.80, 1.25, 1.10, 7, 0.5, [-0.24, 0.03], 3, 1.15, 0.1, 0.3],
-    [0.16, 0.00, 3.66, 1.92, 1.06, 7, 0.1, [-0.3, 0.05], 2, 1.3, -0.5, 1],
+    [0.46, 0.04, 2.80, 0.85, 1.10, 7, 0.5, [-0.24, 0.03], 3, 1.15, 0.1, 0.3],
+    [0.16, 0.00, 3.66, 1.60, 1.06, 7, 0.1, [-0.3, 0.05], 2, 1.3, -0.5, 1],
   ]);
   return { wood: [wood, 'bark-birch'], leaf: [leaf, 'birch-skirt'], dark: [dark, 'leaves'], height: 3.66 * k };
 }
 
-// ---------------------------------------------------------------- the bed of earth: the border of where you can stand (G1 to G5)
-const BED = 0.17, DOME = 0.16;           // how high its edge is, and how much higher it is in the middle
-function bed(earth, wood, r, trunk, share) {
-  // a low mound, higher at the trunk, so that it looks like earth over roots and not like a platform
-  const n = 12, WOB = [0, 0.05, 0.02, 0.07, 0.01, 0.04, 0.08, 0.02, 0.06, 0, 0.05, 0.03], RISE = [0, 0.03, -0.02, 0.02, 0.04, -0.01, 0.01, -0.03, 0.03, 0, 0.02, -0.02];
-  const ring = (rad, y, s, uneven) => Array.from({ length: n + 1 }, (_, i) => { const a = (i / n) * Math.PI * 2, d = rad * (1 - WOB[i % n] * uneven); return { p: V(Math.sin(a) * d, y + (y ? RISE[i % n] * uneven : 0), Math.cos(a) * d), u: Math.sin(a) * d / 4, v: -Math.cos(a) * d / 4, s }; });
-  const inner = ring(r * 0.5, BED + DOME * 0.5, 0.5, 0), edge = ring(r * 0.93, BED, 1.0, 1), foot = ring(r, 0, 0.45, 0.5).map((q) => ({ ...q, u: q.u * 1.2, v: q.v * 1.2 })), mid = { p: V(0, BED + DOME, 0), u: 0, v: 0, s: 0.4 };
-  const lip = edge.map((q) => ({ ...q, s: 0.62 }));
-  for (let i = 0; i < n; i++) { earth.tri(mid, inner[i], inner[i + 1]); earth.quad(inner[i], edge[i], edge[i + 1], inner[i + 1]); earth.quad(lip[i], foot[i], foot[i + 1], lip[i + 1]); }
-  // the roots run from the trunk almost to the edge, each its own length and way
+// ---------------------------------------------------------------- the roots, over the ground nobody can stand on (G4)
+function roots(wood, r, trunk, share) {
+  // the roots run from the trunk towards the edge of the shadow, each its own length and way
   const k = wood.k, [tx, tz, tr] = trunk, light = share < 0.8 ? 0.75 : 1, at = (x, y, z, u, v, s) => ({ p: V(x / k, y / k, z / k), u, v, s });
   for (const [a, full] of [[0.35, 0.86], [1.5, 0.78], [2.75, 0.84], [3.95, 0.8], [5.2, 0.88]]) {
-    const reach = full * share, up = (x, z) => BED + DOME * Math.max(0, 1 - Math.hypot(x, z) / (r * 0.93));
+    const reach = full * share;
     const dx = Math.sin(a), dz = Math.cos(a), ex = dx * r * reach, ez = dz * r * reach, w = tr * 0.62;
-    const top = at(tx + dx * tr * 0.7, up(tx, tz) + 0.26, tz + dz * tr * 0.7, 0.5, 0.3, 1), end = at(ex, up(ex, ez) - 0.01, ez, 0.5, 0, light);
-    const kx = tx + (ex - tx) * 0.55, kz = tz + (ez - tz) * 0.55, knee = at(kx + dz * 0.05, up(kx, kz) + 0.1, kz - dx * 0.05, 0.5, 0.1, light);
-    const lx = tx + dx * tr, lz = tz + dz * tr, l = at(lx - dz * w, up(lx, lz) - 0.03, lz + dx * w, 0.1, 0, 0.5), q = at(lx + dz * w, up(lx, lz) - 0.03, lz - dx * w, 0.9, 0, 0.5);
+    const top = at(tx + dx * tr * 0.7, 0.26, tz + dz * tr * 0.7, 0.5, 0.3, 1), end = at(ex, 0.01, ez, 0.5, 0, light);
+    const kx = tx + (ex - tx) * 0.55, kz = tz + (ez - tz) * 0.55, knee = at(kx + dz * 0.05, 0.1, kz - dx * 0.05, 0.5, 0.1, light);
+    const lx = tx + dx * tr, lz = tz + dz * tr, l = at(lx - dz * w, 0, lz + dx * w, 0.1, 0, 0.5), q = at(lx + dz * w, 0, lz - dx * w, 0.9, 0, 0.5);
     wood.tri(top, l, knee); wood.tri(top, knee, q); wood.tri(knee, l, end); wood.tri(knee, end, q);
   }
 }
 
 const BUILD = { fir, 'young-fir': youngFir, linden, 'bent-linden': bentLinden, birch, 'swept-birch': sweptBirch };
 const TRUNK = { fir: [0, 0.2], 'young-fir': [0, 0.2], linden: [0, 0.23], 'bent-linden': [0, 0.25], birch: [-0.1, 0.26, 0.62], 'swept-birch': [-0.3, 0.26, 0.66] };   // where the foot stands (before the size), how thick, and how far its roots reach
-// thin(true) leaves out three of every four pixels of the tree, not of its bed, so whoever is behind it is seen (G6).
+// thin(true) leaves out three of every four pixels of the tree, not of its shadow, so whoever is behind it is seen (G6).
 // Whole game pixels that are there or not there: nothing is half see-through.
 function net(material, thin) {
   material.onBeforeCompile = (sh) => {
@@ -229,17 +222,20 @@ export function hides(tree, at, camera) {
 }
 export function makeTree(kind, tex) {
   const t = BUILD[kind](), group = new T.Group(), k = t.wood[0].k, parts = ['wood', 'dark', 'leaf'];
-  // the crown is set in the middle of its bed, and the bed is as wide as the crown (G3)
+  // the crown is set in the middle, and the blocked circle is as wide as the crown (G3)
   let x0 = 9, x1 = -9, z0 = 9, z1 = -9, r = 0; const lp = t.leaf[0].p;
   for (let i = 0; i < lp.length; i += 3) { x0 = Math.min(x0, lp[i]); x1 = Math.max(x1, lp[i]); z0 = Math.min(z0, lp[i + 2]); z1 = Math.max(z1, lp[i + 2]); }
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  for (const key of parts) { const p = t[key][0].p; for (let i = 0; i < p.length; i += 3) { p[i] -= cx; p[i + 1] += BED - 0.02; p[i + 2] -= cz; } }
+  for (const key of parts) { const p = t[key][0].p; for (let i = 0; i < p.length; i += 3) { p[i] -= cx; p[i + 2] -= cz; } }
   for (let i = 0; i < lp.length; i += 3) r = Math.max(r, Math.hypot(lp[i], lp[i + 2]));
-  const earth = new Batch(); bed(earth, t.wood[0], r, [TRUNK[kind][0] * k - cx, -cz, TRUNK[kind][1]], TRUNK[kind][2] || 1);
-  t.earth = [earth, 'earth']; let triangles = 0; const thin = { value: 0 };
-  for (const [key, extra] of [['earth', {}], ['wood', {}], ['dark', { side: T.DoubleSide }], ['leaf', { alphaTest: 0.5, side: T.DoubleSide }]]) {
+  roots(t.wood[0], r, [TRUNK[kind][0] * k - cx, -cz, TRUNK[kind][1]], TRUNK[kind][2] || 1);
+  let triangles = 0; const thin = { value: 0 };
+  for (const [key, extra] of [['wood', {}], ['dark', { side: T.DoubleSide }], ['leaf', { alphaTest: 0.5, side: T.DoubleSide }]]) {
     const [b, name] = t[key]; triangles += b.p.length / 9; const m = b.mesh(tex[name], extra); m.name = key; group.add(m);
-    if (key !== 'earth') net(m.material, thin);
+    net(m.material, thin);
   }
-  return { group, triangles, height: t.height + BED, width: 2 * r, solid: { x: 0, z: 0, r }, thin: (on) => { thin.value = on ? 1 : 0; } };
+  // the shadow is the border: exactly the circle that is blocked (G1, G2)
+  const sh = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ color: 0x2E1C14, transparent: true, opacity: 0.3, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.name = 'shadow'; group.add(sh);
+  return { group, triangles, height: t.height, width: 2 * r, solid: { x: 0, z: 0, r }, thin: (on) => { thin.value = on ? 1 : 0; } };
 }

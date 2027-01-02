@@ -187,7 +187,7 @@ function frame(now = 0) {
   const t = trees[show], name = { fir: 'The fir', 'young-fir': 'The young fir', linden: 'The linden', 'bent-linden': 'The bent linden', birch: 'The birch', 'swept-birch': 'The swept birch', place: 'Walk', all: 'Two of each' }[show];
   g.fillStyle = '#FFF6DC'; g.fillRect(0, 0, W, 44 + FONTS.medium.height - 16); g.fillStyle = INK; g.fillRect(0, 44 + FONTS.medium.height - 16, W, 2);
   text(name, 10, 7, INK, 'medium');
-  text(t ? `${(t.height / 1.65).toFixed(1)} travellers tall, ${t.triangles} triangles. Drag to turn.` : show === 'all' ? 'Nobody can stand on the earth. Drag to turn.' : 'Tap the ground: he goes round the earth beds.', 10, 11 + FONTS.medium.cap + 6, '#6B4A2F', 'small');
+  text(t ? `${(t.height / 1.65).toFixed(1)} travellers tall, ${t.triangles} triangles. Drag to turn.` : show === 'all' ? 'Nobody can stand in the shadow. Drag to turn.' : 'Tap the ground: he goes round the shadows.', 10, 11 + FONTS.medium.cap + 6, '#6B4A2F', 'small');
   g.fillStyle = INK; g.fillRect(0, viewH, W, H - viewH); bar();
   requestAnimationFrame(frame);
 }
@@ -197,7 +197,7 @@ function check() {
   const out = {}; show = 'place'; aim();
   for (const n of KINDS) {
     const t = makeTree(n, tex), s = new T.Scene(), w = makeTraveller({ ...SETS[2] }); light(s); s.background = new T.Color(0x000000); let past = -9;
-    for (const m of t.group.children) { const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) past = Math.max(past, Math.hypot(a.getX(i), a.getZ(i)) - t.solid.r); }
+    for (const m of t.group.children) { if (m.name === 'shadow') continue; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) past = Math.max(past, Math.hypot(a.getX(i), a.getZ(i)) - t.solid.r); }
     s.add(t.group, w.group); const gl = renderer.getContext(), px = new Uint8Array(W * viewH * 4); let least = 1;
     const seen = () => { renderer.render(s, camera); gl.readPixels(0, 0, W, viewH, gl.RGBA, gl.UNSIGNED_BYTE, px); let c = 0; for (let i = 0; i < px.length; i += 4) if (px[i] > 200 && px[i + 1] < 60 && px[i + 2] > 200) c++; return c; };
     w.group.traverse((o) => { if (o.isMesh) o.material = new T.MeshBasicMaterial({ color: 0xff00ff }); });
@@ -209,6 +209,6 @@ function check() {
 function tryWalk(x, z) {
   setGoal(x, z); if (!goal) return 'NO WAY'; const to = { ...goal }; let low = 9, secs = 0, now = before;
   while (goal && secs < 20) { now += 33; secs += 0.033; walk(now); for (const c of SOLID) low = Math.min(low, Math.hypot(runner.x - c.x, runner.z - c.z) - c.r); }
-  return `${goal ? 'NOT THERE' : 'there'} after ${secs.toFixed(1)} s, never closer to a bed than ${low.toFixed(2)} m, ${Math.hypot(runner.x - to.x, runner.z - to.z).toFixed(2)} m off`;
+  return `${goal ? 'NOT THERE' : 'there'} after ${secs.toFixed(1)} s, never closer to a shadow than ${low.toFixed(2)} m, ${Math.hypot(runner.x - to.x, runner.z - to.z).toFixed(2)} m off`;
 }
 window.__view = { check, tryWalk, press, place, runner, SOLID, walkTo, camera, keepOut, go: setGoal, busy: () => !!goal, yaw: (v) => { yaw = v; }, trees };
