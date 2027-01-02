@@ -543,15 +543,18 @@ de.tile('clay-tiles', -3, HZ, 3, HZ + 2.5)                      # the terrace of
 de.tile('stony-ground', -9, HZ, -3, HZ + 2.5); de.tile('cobbles-river', 3, HZ, 9, HZ + 2.5)      # bare stony ground at the old house, river cobbles at the white one
 de.tile('flagstones-sandstone', -1, HZ + 2.5, 1, -9)            # flags from the road to the door
 de.tile('desert-road', -12, -9, 12, -5.5)
+de.tile('hardpan-edge-bottom', de.px(-9), de.pz(-9) - 8, de.px(9), de.pz(-9) + 20, True)     # the hard earth laps over the road
+de.tile('hardpan-edge-top', de.px(-9), de.pz(HZ + 2.5) - 20, de.px(-1), de.pz(HZ + 2.5) + 8, True); de.tile('hardpan-edge-top', de.px(1), de.pz(HZ + 2.5) - 20, de.px(9), de.pz(HZ + 2.5) + 8, True)   # and over the foot of the terrace
+sides_of(de, 'hardpan', -1, HZ + 2.5, 1, -9)                    # and over both sides of the flags
 de.strip('road-line-yellow-across', -12, -7.25 - 2.5 / 32, 12, -7.25 + 2.5 / 32)
 for x0, x1 in ((-12, -9), (9, 12)):
     de.tile('desert-sand-edge-bottom', de.px(x0), de.pz(-9) - 8, de.px(x1), de.pz(-9) + 20, True)
-for x0, x1 in ((-12, -1), (1, 12)):
+for x0, x1 in ((-12, 12),):
     de.tile('desert-sand-edge-top', de.px(x0), de.pz(-5.5) - 20, de.px(x1), de.pz(-5.5) + 8, True)
 de.stamp('desert-sand-patch', -5, -7.9); de.stamp('desert-sand-patch', 6.5, -6.4)
 de.tile('trodden-path', -1, -5.5, 1, 10); sides_of(de, 'desert-sand', -1, -5.5, 1, 10)            # the path people take down from the road
 de.strip('tyre-tracks-along', -3.6, -5.2, -3.6 + 56 / 32, 10)   # a lorry left the road here
-de.tile('cracked-earth', -11, -1.5, -4.5, 4.5); rim_of(de, 'desert-sand', -11, -1.5, -4.5, 4.5)  # a dried-out pool
+de.tile('cracked-earth', -11, -1.5, -4.5, 4.5); own_edges(de, 'cracked-earth', -11, -1.5, -4.5, 4.5)  # a dried-out pool
 de.strip('snake-track-along', -7, 7.8, -7 + 16 / 32, 10)        # a snake crossed the dune
 de.strip('hoof-prints-along', 6.2, -5.0, 6.2 + 20 / 32, -1.0)   # from the road to the camp
 de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -2.6, -3.4); de.stamp('desert-stones', 10.8, 5.8)

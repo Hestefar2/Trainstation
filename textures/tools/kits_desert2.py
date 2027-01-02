@@ -718,6 +718,34 @@ def batch2(K, strata, sand_ground, sand_over):
         L.stroke(sx - 0.5, by - 0.5, mx - 0.5, my, 1.0, CACT[3]); L.dot(tx, ty, 0.8, LOG[0])
     K.save('agave', L, 8, 'an agave: a fan of thick pointed leaves; it stands', 'no')
 
+    # ================================================================ edges for the grounds that ended in a straight line
+    def hard_over(L, m):                                               # the baked earth laps over a road, a tiled floor, a row of flags
+        m = np.asarray(m) > 0.5
+        thick(L, m, patches(L, [ADOBE[2], blend(ADOBE[2], ADOBE[3], 0.6), blend(ADOBE[2], ADOBE[1], 0.5)], 18, 1, [0.6, 0.86]), ADOBE[3], ADOBE[1], 2)
+        specks(L, int(L.w * L.h / 30), [ADOBE[0], ADOBE[3], SAND[1]], 0.4, 0.8, 0.6, where=m)
+
+    edges(K, 'hardpan', hard_over, 1980, 'the hard baked earth', 'a road, a tiled floor or flagstones beside it')
+    corners(K, 'hardpan', hard_over, 1990, 'the hard baked earth', 'a road, a tiled floor or flagstones beside it')
+
+    def cracked_over(L, m):                                            # the cracked mud ends in whole plates, never in a cut one
+        m = np.asarray(m) > 0.5
+        px, py = (0 if L.wrap[0] else 16), (0 if L.wrap[1] else 16)    # plates are cut on a bigger sheet, so none is cut by the side of the piece
+        T = Layer(L.w + 2 * px, L.h + 2 * py, 7, wrap=L.wrap)
+        M = np.pad(m, ((py * S, py * S), (px * S, px * S)), mode='edge')
+        n = max(5, int(T.w * T.h / 356))
+        D, ident = voronoi(T, n, 2.2, 903 + L.w * 3 + L.h)
+        whole = np.zeros(M.shape, bool)
+        for i in range(1, n + 1):
+            sel = ident == i
+            if sel.any() and M[sel].mean() > 0.3:
+                whole |= sel
+        shade(T, D, ident, n + 1, [ROCK[2], ROCK[3], ROCK[3], ADOBE[2], ROCK[2]], ROCK[0], rim=2.4, light=0.09, dark=0.16, tone=0.04, wob=1.6, blotch=0.6, shadow=0.88)
+        cut = (slice(py * S, py * S + L.H), slice(px * S, px * S + L.W))
+        L.paint(whole[cut], T.rgb[cut])
+
+    edges(K, 'cracked-earth', cracked_over, 2000, 'the cracked mud: whole plates', 'the sand or the earth beside it')
+    corners(K, 'cracked-earth', cracked_over, 2010, 'the cracked mud: whole plates', 'the sand or the earth beside it')
+
     for n in K.made:
         if n not in before:
             K.made[n]['batch'] = 2

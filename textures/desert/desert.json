@@ -904,8 +904,8 @@
    "metres_tall": 1.4375,
    "repeat": "no",
    "use": "BACKGROUND ONLY: strings of red peppers and yellow gourds hung up to dry; hangs in front of the wall",
-   "batch": 2,
-   "background_only": true
+   "background_only": true,
+   "batch": 2
   },
   "lattice-screen": {
    "w": 32,
@@ -1085,6 +1085,150 @@
    "metres_tall": 0.8125,
    "repeat": "no",
    "use": "an agave: a fan of thick pointed leaves; it stands",
+   "batch": 2
+  },
+  "hardpan-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "hardpan-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it",
+   "batch": 2
+  },
+  "cracked-earth-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the cracked mud: whole plates, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the cracked mud: whole plates, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the cracked mud: whole plates, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the cracked mud: whole plates, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it",
+   "batch": 2
+  },
+  "cracked-earth-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it",
    "batch": 2
   }
  }
