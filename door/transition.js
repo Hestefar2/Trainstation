@@ -10,13 +10,16 @@
 //   the room itself drifts a little closer and comes to rest just as the frame leaves the screen.
 //
 // Leaving is the same film backwards, so the door slows down into its place on the wall. Half a second each way.
+// Only the leaves differ: on the way out they stay open. The door lands on its wall wide open, with the room
+// still showing through it, so whoever comes out is seen walking out of the room. Then the leaves swing shut
+// behind him, and only then is the move over (another half second, in which he can already be sent about).
 //
 // The door can be anywhere: on any wall, at any place on the screen, near or far. Where it starts from is worked
 // out from the door and the camera on every frame of the move, so the camera may move while it plays.
 //
 // While it flies, the door is drawn in front of everything else outside: a roof or a figure that stands between the
-// door and the camera does not hide it. (So hide the figure who goes in at the moment the move starts, and show the
-// one who comes out when it is over.)
+// door and the camera does not hide it. (So hide the figure who goes in before the door covers him.) Once it has
+// landed on the way out it is an ordinary thing in the world again, and a figure in front of it is drawn in front.
 //
 // How the room gets into the opening: every frame of the move, the room is drawn first into a picture of its own,
 // the size of the screen. The sheet that fills the door's opening then shows that picture pixel for pixel, wherever
@@ -26,7 +29,10 @@
 //   const t = new DoorTransition({ renderer, door, outside: { scene, camera }, inside: { scene, camera } });
 //   t.setSize(width, height)      the size of the game picture in pixels. Call it again when that changes
 //   t.prepare()                   once both scenes are built: gets everything ready, so the first move does not stutter
-//   t.enter()  t.leave()          start the move. Each gives a promise that is kept when the move is over
+//   t.enter()  t.leave(landed)    start the move. Each gives a promise that is kept when the move is over.
+//                                 `landed`, if given, is called when the door is back on its wall, still open:
+//                                 that is the moment to show the figure who comes out, in the doorway
+//   t.landed                      true from that moment until the leaves have shut
 //   t.update(seconds)             every frame
 //   t.render()                    every frame, instead of renderer.render: draws outside, the move, or the room
 //   t.state                       'outside', 'entering', 'inside' or 'leaving'
@@ -55,6 +61,7 @@ const MOST = 0.26;                // and the most it ever turns (radians)
 const OPEN = [0.04, 0.7];         // the leaves swing open
 const ROOM = [0.08, 1];           // the room drifts closer
 const WIDE_OPEN = 1.75;           // the leaves, in radians: about 100 degrees
+const STAY_OPEN = 0.18, SHUT = 0.3;   // on the way out: seconds the landed door stays open, and seconds the leaves take to shut
 const PAST = 1.14;                // at the end the opening is this much larger than the screen
 const UP = new T.Vector3(0, 1, 0), AHEAD = new T.Vector3(0, 0, 1);
 const FLYING = 31;                // the layer the door is on while it flies, so it can be drawn after everything else
@@ -63,7 +70,8 @@ export class DoorTransition {
   constructor({ renderer, door, outside, inside, duration = 0.5, push = 0.45 }) {
     this.renderer = renderer; this.door = door; this.outside = outside; this.inside = inside;
     this.duration = duration; this.push = push; this.state = 'outside'; this.progress = 0;
-    this.done = null;
+    this.done = null; this.whenLanded = null;
+    this.landed = false; this.since = 0;              // on the way out: is the door back on its wall, and for how long
     // The picture of the room. Its colours are kept the way the screen keeps them, so that what is seen through
     // the door is, pixel for pixel, what is seen when the room is drawn directly.
     this.picture = new T.WebGLRenderTarget(4, 4, { minFilter: T.NearestFilter, magFilter: T.NearestFilter, generateMipmaps: false });
@@ -101,7 +109,7 @@ export class DoorTransition {
   }
 
   enter() { return this.start('entering'); }
-  leave() { return this.start('leaving'); }
+  leave(landed = null) { const p = this.start('leaving'); if (this.state === 'leaving' && !this.landed) this.whenLanded = landed; return p; }
   start(state) {
     if (this.state === 'entering' || this.state === 'leaving') return Promise.resolve(false);
     if ((state === 'entering') !== (this.state === 'outside')) return Promise.resolve(false);
@@ -122,13 +130,29 @@ export class DoorTransition {
     if (this.state !== 'entering' && this.state !== 'leaving') return;
     const step = dt / this.duration;
     this.progress = clamp(this.progress + (this.state === 'entering' ? step : -step));
-    if (this.state === 'entering' && this.progress >= 1) this.finish('inside');
-    else if (this.state === 'leaving' && this.progress <= 0) this.finish('outside');
+    if (this.landed) {
+      // back on its wall: the leaves stay open for a moment, then swing shut
+      this.since += dt;
+      this.door.setOpen(WIDE_OPEN * (1 - swing(between(this.since, STAY_OPEN, STAY_OPEN + SHUT))));
+      if (this.since >= STAY_OPEN + SHUT) this.finish('outside');
+    } else if (this.state === 'entering' && this.progress >= 1) this.finish('inside');
+    else if (this.state === 'leaving' && this.progress <= 0) this.land();
     else this.pose(this.progress);
+  }
+  // On the way out the door is back on its wall, wide open. From here on it is drawn as part of the world.
+  land() {
+    const { door } = this, out = this.outside.camera;
+    this.pose(0);
+    door.body.position.copy(door.home); door.body.quaternion.identity(); door.setOpen(WIDE_OPEN);
+    for (let i = 0; i < this.parts.length; i++) this.parts[i].layers.mask = this.partLayers[i];
+    if (out.near !== this.near) { out.near = this.near; out.updateProjectionMatrix(); }
+    this.landed = true; this.since = 0;
+    const call = this.whenLanded; this.whenLanded = null;
+    if (call) call();
   }
   finish(state) {
     const { door } = this, out = this.outside.camera;
-    this.state = state; this.progress = state === 'inside' ? 1 : 0;
+    this.state = state; this.progress = state === 'inside' ? 1 : 0; this.landed = false;
     door.body.position.copy(door.home); door.body.quaternion.identity(); door.setOpen(0);
     door.portal.material = this.idleSheet;
     for (let i = 0; i < this.parts.length; i++) this.parts[i].layers.mask = this.partLayers[i];
@@ -183,7 +207,7 @@ export class DoorTransition {
     q.copy(rest.turn).slerp(this.facing, slide);
     q.multiply(this.spin.setFromAxisAngle(UP, yaw)).multiply(this.spin.setFromAxisAngle(AHEAD, -yaw * (ROLL / YAW)));
     door.body.quaternion.copy(rest.groupTurn).invert().multiply(q);
-    door.setOpen(WIDE_OPEN * swing(between(u, OPEN[0], OPEN[1])));
+    door.setOpen(WIDE_OPEN * (this.state === 'leaving' ? 1 : swing(between(u, OPEN[0], OPEN[1]))));   // on the way out they stay open
     // the room: it starts a little further away, and is home when the move ends
     const back = this.push * (1 - settle(between(u, ROOM[0], ROOM[1])));
     this.inside.camera.position.copy(this.roomHome).addScaledVector(this.roomAhead, -back);
@@ -198,6 +222,7 @@ export class DoorTransition {
     renderer.setRenderTarget(this.picture);
     renderer.render(this.inside.scene, this.inside.camera);
     renderer.setRenderTarget(target);
+    if (this.landed) { renderer.render(scene, camera); return; }   // back on its wall: the door is part of the world
     camera.layers.mask = this.camLayers & ~(1 << FLYING);      // the world outside, without the door
     renderer.render(scene, camera);
     const sky = scene.background;                              // and the door, in front of all of it:

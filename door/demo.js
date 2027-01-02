@@ -124,11 +124,11 @@ for (const m of moves) m.prepare();                        // so that the first 
 const ray = new T.Raycaster(), ndc = new T.Vector2(), hit = new T.Vector3(), floor = new T.Plane(new T.Vector3(0, 1, 0), 0), v = new T.Vector3();
 canvas.addEventListener('pointerdown', (e) => {
   if (active.state === 'inside') { comeOut(); return; }
-  if (active.state !== 'outside') return;
+  if (active.state !== 'outside' && !active.landed) return;   // (he can be sent about as soon as he is out of the door)
   const r = canvas.getBoundingClientRect();
   ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   // a door? Its opening, a little generous, as it lies on the screen
-  for (let i = doors.length - 1; i >= 0; i--) {                // the nearest door first
+  for (let i = doors.length - 1; i >= 0 && active.state === 'outside'; i--) {   // the nearest door first
     const d = doors[i], p = d.group.position;
     const a = v.set(p.x - 1.0, 0, p.z).project(outside.camera).clone(), b = v.set(p.x + 1.0, 2.6, p.z).project(outside.camera);
     if (ndc.x > a.x && ndc.x < b.x && ndc.y > a.y && ndc.y < b.y) {
@@ -143,10 +143,11 @@ canvas.addEventListener('pointerdown', (e) => {
 function comeOut() {
   const p = active.door.group.position;
   heading = null;
-  // he is back outside when the door has shut: just in front of it, and on his way
-  active.leave().then(() => {
-    runner = new Runner(player, { x: p.x, z: p.z + 0.5, facing: 0 });
-    runner.speed = 4; player.group.visible = true; runner.goTo(p.x, p.z + 1.5);
+  // The door flies back to its wall and lands open. That is when he comes out: he is seen in the doorway with the
+  // room behind him, and the leaves shut when he is clear of them.
+  active.leave(() => {
+    runner = new Runner(player, { x: p.x, z: p.z + 0.2, facing: 0 });
+    runner.speed = 4; player.group.visible = true; runner.goTo(p.x, p.z + 1.6);
   });
 }
 document.getElementById('slow').addEventListener('click', (e) => { slow = !slow; e.target.classList.toggle('on', slow); });
