@@ -53,7 +53,9 @@ class Set:
         self.small = Face(file('Medium'), px(12))
         self.medium = Face(file('Medium'), px(16))
         self.text = Face(file('Medium'), px(24))
-        self.large = Face(bold_with_straight_dollar(file('Bold')), px(22))
+        bold = bold_with_straight_dollar(file('Bold'))
+        self.large = Face(bold, px(22))
+        self.tab = Face(bold, px(17))              # the letters on the corner tabs
         self.pieces = {}   # name -> Pic
         self.meta = {}     # name -> extra facts for the game
 
@@ -639,6 +641,91 @@ def ticket_icon(S):
 
 
 # ---------------------------------------------------------------- everything
+# ---------------------------------------------------------------- corner tabs, ovals and the item slot (as on the DS)
+def ellipse(w, h, cx, cy, a, b):
+    yy, xx = np.mgrid[0:h, 0:w]
+    return ((xx - cx) / a) ** 2 + ((yy - cy) / b) ** 2 <= 1
+
+
+def wood_plate(S, p, shape, crop):
+    """A varnished wooden plate with a golden line inside its dark edge, and a little grain."""
+    W, B = PAL['wood'], PAL['brass']
+    p.paint(crop(shape), OUT)
+    gold = erode(shape)
+    p.paint(crop(gold), B['m']); p.paint(crop(top(gold) | left(gold)), B['l'])
+    wood = erode(gold)
+    p.paint(crop(wood), W['d']); p.paint(crop(top(wood)), W['m'])
+    x0, y0, x1, y1 = bounds(crop(wood))
+    r = np.random.RandomState(x1 * 7 + y1)
+    grain = blank(p.w, p.h)
+    for i in range((x1 - x0) * (y1 - y0) // 90):
+        x, y, n = r.randint(x0 + 2, x1 - 6), r.randint(y0 + 2, y1), r.randint(3, 7)
+        grain[y, x:min(x + n, x1 - 1)] = True
+    p.paint(grain & crop(erode(wood)), W['dd'])
+    return wood
+
+
+def oval(S, p, cx, cy, a, b, pal, pressed):
+    """The shining oval the word sits on: darker at its edge, lightest in the upper middle."""
+    m = ellipse(p.w, p.h, cx, cy, a, b)
+    p.paint(m, pal['out'])
+    m = erode(m)
+    p.paint(m, pal['dd'] if pressed else pal['d'])
+    m = erode(m, S.u(2))
+    p.paint(m, pal['d'] if pressed else pal['m'])
+    if not pressed:
+        p.paint(ellipse(p.w, p.h, cx, cy - 1, a * 0.66, b * 0.52) & m, pal['l'])
+
+
+def tab(S, name, text, color, pressed=False):
+    """A wooden tab that comes up from the bottom edge of the screen, with a word on an oval."""
+    pal = PAL[color]
+    w, h = S.tab.width(text, 1) + S.u(36), S.u(36)
+    p = Pic(w, h)
+    sink = S.u(2) if pressed else 0
+    tall = rounded(w, h + 12, [5, 3, 2, 1, 1], 0, sink, w, h + 10)
+    crop = lambda m: m[:h]
+    wood_plate(S, p, tall, crop)
+    cx, cy = (w - 1) / 2, sink + (h + 1) // 2
+    oval(S, p, cx, cy, (w - S.u(12)) / 2, (h - S.u(14)) / 2, pal, pressed)
+    label(p, S.tab, text, w // 2 + 1, cy, CREAM, pal['out'])
+    S.add(name + ('-pressed' if pressed else ''), p)
+
+
+def oval_button(S, name, text, color, w, pressed=False):
+    """The same wood and oval as a button that stands on its own, for a question on the screen."""
+    pal = PAL[color]
+    h = S.u(40)
+    p = Pic(w, h)
+    sink = 2 if pressed else 0
+    face = rounded(w, h, [5, 3, 2, 1, 1], 0, sink, w, h - 3)
+    sil = face | shift(face, 0, 1) | shift(face, 0, 2) | shift(face, 0, 3 - sink)
+    p.paint(sil, OUT); p.paint(erode(sil) & ~face, PAL['wood']['dd'])
+    wood_plate(S, p, face, lambda m: m)
+    x0, y0, x1, y1 = bounds(face)
+    cy = (y0 + y1) // 2
+    oval(S, p, (w - 1) / 2, cy, (w - S.u(14)) / 2, (y1 - y0 - S.u(12)) / 2, pal, pressed)
+    label(p, S.tab, text, w // 2 + 1, cy, CREAM, pal['out'])
+    S.add(name + ('-pressed' if pressed else ''), p)
+
+
+def slot(S, selected=False):
+    """The square at the top of the screen that shows the thing in hand. An icon is laid in it."""
+    d = S.u(40)
+    p = Pic(d, d)
+    B = PAL['brass']
+    m = rounded(d, d, [3, 1, 1])
+    p.paint(m, OUT)
+    m = erode(m)
+    p.paint(m, B['l'] if selected else B['m']); p.paint(top(m) | left(m), CREAM if selected else B['l']); p.paint(bottom(m) | right(m), B['d'])
+    m = erode(m, 2)
+    p.paint(m, OUT)
+    m = erode(m)
+    p.paint(m, FLAP); p.paint(top(m) | left(m), FLAP_D); p.paint(bottom(m) | right(m), FLAP_L)
+    x0, y0, x1, y1 = bounds(erode(m))
+    S.add('slot-selected' if selected else 'slot', p, inside=dict(x=x0, y=y0, w=x1 - x0, h=y1 - y0))
+
+
 def make(S):
     dialog_box(S)
     name_tag(S)
@@ -657,6 +744,13 @@ def make(S):
             button(S, f'plate-{color}-third', None, color, S.third, pressed)
         round_button(S, 'round-close', 'red', 'x', pressed)
         round_button(S, 'round-back', 'navy', '<', pressed)
+        tab(S, 'tab-menu', 'Menu', 'green', pressed)
+        tab(S, 'tab-tickets', 'Tickets', 'orange', pressed)
+        tab(S, 'tab-map', 'Map', 'navy', pressed)
+        oval_button(S, 'oval-yes', 'Yes', 'green', S.u(120), pressed)
+        oval_button(S, 'oval-no', 'No', 'red', S.u(120), pressed)
+    slot(S, False)
+    slot(S, True)
     timer(S)
     money(S)
     for name, text in (('sign-lobby', 'Lobby'), ('sign-ticket-office', 'Ticket office'), ('sign-lost-and-found', 'Lost & Found'),

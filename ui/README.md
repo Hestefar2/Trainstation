@@ -18,7 +18,7 @@ bottom sit at the bottom edge, and the world shows in between.
 
 ## What is in a set
 
-- `pieces/`: every piece as its own picture (77 of them). `sheet.png` shows them all with their names.
+- `pieces/`: every piece as its own picture (89 of them). `sheet.png` shows them all with their names.
 - `ui.png` and `ui.json`: the same pieces on one sheet for the game, and where each one is on it.
 - `fonts.js`: the game font in four sizes. `fonts.png` shows every letter.
 
@@ -36,6 +36,9 @@ The pieces:
 - Lobby buttons: `button-kiosk`, `button-tickets`, `button-line-up`. Every button also has a `-pressed` picture.
 - Other buttons: `button-yes`, `button-no`, `button-ok`, `button-buy`, `button-back`, `button-ready`,
   `round-close`, `round-back`, and blank plates in four colours for new buttons.
+- In the style of the DS Zelda games: the corner tabs `tab-menu`, `tab-tickets`, `tab-map` (wood with a golden line and a
+  word on a shining oval; they come up from the bottom edge of the screen), `oval-yes`, `oval-no`, and the square
+  `slot` and `slot-selected` for the thing in hand (an icon is laid in it; `inside` in `ui.json` says where).
 - Top of the screen: `timer` with the leaves `flap-0` to `flap-9` and `flap-colon`, `money` with `icon-coin`,
   and the station signs `sign-lobby`, `sign-kiosk`, `sign-platform`, `sign-ticket-office`, `sign-lost-and-found`.
 - Menus: `panel`, the ribbons `banner-kiosk`, `banner-clues`, `banner-ticket-office`, `banner-lost-and-found`,
