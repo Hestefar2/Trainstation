@@ -1,4 +1,4 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 12 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 13 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
 // This is the model only, standing in the pose the Form gives him. He has no skeleton yet. The pieces that move
@@ -545,7 +545,7 @@ function assets() {
 }
 
 // H1: his head is tilted to one side and tipped back, chin up, so his face is turned up to a viewer above him
-const HEAD_TILT = 0.13, HEAD_DIP = -0.28;
+const HEAD_TILT = FORM.stance.headTilt, HEAD_DIP = -FORM.stance.headBack;
 
 // N4: where his skull turns on his neck, written from the neck
 export const SKULL = [0, 0.2, -0.04];
@@ -646,5 +646,8 @@ export function measure() {
     tall: top / FORM.traveller,
     wide: (Math.max(...['upperArmL', 'forearmL', 'handL'].map((n) => span(n).max.x)) - Math.min(...['upperArmR', 'forearmR', 'handR'].map((n) => span(n).min.x))) / top,
     shares: { cap: (top - brow.y) / top, head: (brow.y - collar) / top, trunk: (collar - hem) / top, legs: hem / top },
+    // B2: how far forward of his ankles each part of his trunk sits, in metres
+    line: Object.fromEntries(['collar', 'shoulders', 'chest', 'waist', 'hips'].map((name, i) => [name, (stand([0, TRUNK[i].SL[1], TRUNK[i].SL[2]])[2] - ANKLE[2]) * k])),
+    head: { back: -him.neck.rotation.x, tilt: him.neck.rotation.z },
   };
 }

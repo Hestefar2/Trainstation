@@ -15,6 +15,8 @@ const rows = [
   ['B1 height, as a share of a traveller', m.tall, F.tall], ['B1 from elbow to elbow, share of his height', m.wide, F.wide],
   ['cap, share of his height', m.shares.cap, F.shares.cap], ['head, share of his height', m.shares.head, F.shares.head],
   ['trunk, share of his height', m.shares.trunk, F.shares.trunk], ['legs, share of his height', m.shares.legs, F.shares.legs],
+  ...Object.keys(F.stance.line).map((part) => [`B2 stance, ${part} forward of his ankles, metres`, m.line[part], F.stance.line[part]]),
+  ['H1 head tipped back, radians', m.head.back, F.stance.headBack], ['H1 head tilted, radians', m.head.tilt, F.stance.headTilt],
 ];
 let bad = 0;
 for (const [what, is, form] of rows) {

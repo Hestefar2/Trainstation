@@ -4,9 +4,9 @@ The host of the game. He is made the other way round from the travellers: there 
 shows him is a particular of it.
 
 - The Form is a text document with numbered rules (R1, B2, H3 ...). It is not in this folder.
-- `form.js`: the numbers of the Form, which are the colours and the proportions. Every 3D particular reads them
+- `form.js`: the numbers of the Form, which are the colours, the proportions and the stance. Every 3D particular reads them
   from here. A particular never changes this file. Only a new draft of the Form does.
-- `inspector.js`: the 3D model for the platform, made from draft 12. 430 triangles and one 128 x 128 texture.
+- `inspector.js`: the 3D model for the platform, made from draft 13. 430 triangles and one 128 x 128 texture.
   He stands in the stance of the Form (B2, H1): chest out, head tipped back, chin up. `makeInspector()` gives him,
   `measure()` gives his numbers in the terms of the Form. The top of the file says how the planes are used.
   The glasses are a sheet with holes held in front of his face, with a shadow on the face, as `textures/README.md`

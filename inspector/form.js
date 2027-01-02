@@ -4,7 +4,7 @@
 // the colours and the proportions. Every 3D particular of him reads them from here, so a colour or a proportion
 // cannot drift between two particulars. A particular never changes this file. Only a new draft of the Form does.
 export const FORM = {
-  draft: 12,
+  draft: 13,
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,
@@ -26,8 +26,11 @@ export const FORM = {
     steel: '#aab0b8', horn: '#4a2a17',     // ticket punch
     card: '#EACD8E', cardShade: '#D0A95F', ink: '#3A2418', ticketRed: '#A92E26',   // the ticket to the east, from its own Form
   },
-  // N1: he has two animations and no others
-  animations: ['idle', 'walk'],
+  // B2, H1: his stance, which Jonas fixed. `line` is how far forward of his ankles each part of him sits, in metres
+  // (behind is negative). His head is tipped back and tilted to one side, in radians (16 and 7 degrees).
+  stance: { line: { hips: -0.03, waist: -0.01, chest: 0.03, shoulders: -0.01, collar: -0.04 }, headBack: 0.28, headTilt: 0.13 },
+  // N1: the idle is made. The animations he needs as the host are added here when their list is set.
+  animations: ['idle'],
   // H5: his brows show his mood. How far each one turns, in radians.
   moods: { pleased: 0.15, neutral: 0, stern: -0.42 },
 };
