@@ -9,7 +9,7 @@ from PIL import Image
 
 root, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert']
+KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert', 'lost-found']
 _pieces = {}
 # plants that are painted from the side: they stand up on the ground, they are not laid flat on it
 STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b',
@@ -251,6 +251,79 @@ front = Sheet(-4, -1, 4, 0, 64); front.tile('counter-front', -4, -1, 4, 0)
 ctop = Sheet(-4, -1.5, 4, -1.0, 64); ctop.strip('counter-top', -4, -1.5, 4, -1.0)
 scenes['inside'] = dict(camera=dict(kind='inside', pitch=24, px=120, look=[1.15, -0.2]), people=[[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]], sky='#2B2420', planes=[
     plane('inside-floor', room, 'floor'), plane('inside-wall', back, 'wall', 0, -2.6), plane('inside-wall-shelves', shelves, 'wall', 0, -2.6, off=0.1), plane('inside-counter', front, 'wall', 0, -1.0), plane('inside-counter-top', ctop, 'floor', 1.0)])
+
+# ---------------------------------------------------------------- 4b. inside: the Lost & Found, where every round starts
+def boards(sh, x0, z0, x1, z1):
+    """The plain back boards of a rack, from its top to the floor: the backs of the bays are laid over them."""
+    t = piece('rack-inside').crop((0, 44, 64, 64))
+    a, b, c, d = sh.px(x0), sh.pz(z0), sh.px(x1), sh.pz(z1)
+    for ty in range(b, d, t.height):
+        for tx in range(a, c, 64):
+            sh.img.paste(t.crop((0, 0, min(64, c - tx), min(t.height, d - ty))), (tx, ty))
+
+
+def part(sh, name, c0, c1, x, foot):
+    """Columns c0 to c1 of a piece, with its left side at x and its foot at the height `foot` of a wall sheet."""
+    t = piece(name); t = t.crop((c0, 0, c1, t.height))
+    sh.img.paste(t, (sh.px(x), sh.pz(-foot) - t.height), t)
+
+
+LW = (-4.2, -4.5, 4.4, 0)                                       # the back wall, 4.5 m tall: every sheet on it has this size
+Q = 1 / 64
+lfl = Sheet(-4.2, -3.0, 4.4, 3.2, 64, seed=14)
+lfl.tile('floor-boards-across', -4.2, -3.0, 4.4, 3.2)
+lfl.strip('trolley-marks-along', -0.45, -2.75, -0.45 + 40 * Q, 3.2)      # the trolley goes to the racks
+lfl.strip('floor-scuffs-along', 1.0, -1.0, 1.0 + 48 * Q, 3.2)         # and the people go to the counter
+lrug = Sheet(-4.2, -3.0, 4.4, 3.2, 64); lrug.stamp('rug-threadbare', 2.55, -0.45)
+lw = Sheet(*LW, 64)
+lw.tile('brick-painted-cream', -4.2, -4.5, 4.4, -1.25); lw.strip('wall-dado-green', -4.2, -1.25, 4.4, 0); lw.strip('skirting', -4.2, -12 * Q, 4.4, 0)
+lw.stamp('window-high-barred', -3.2, -2.75, 'bottom'); lw.stamp('paint-flaked', -2.0 + 6 * Q, -2.625, 'bottom')       # daylight at the left, and the damp has lifted the paint beside it
+SH = 20 * Q                                                     # a shelf of the wooden rack is 20 pixels tall
+S1, S2, S3 = 0.1, 0.1 + SH + 1.0, 0.1 + 2 * SH + 1.75           # the feet of its three shelves: a bay of a metre, then one of 75 cm, then the top one
+BA, BB = -0.625, 0.5                                            # the left sides of its two bays, each a metre wide
+boards(lw, BA - 8 * Q, -3.5, BB + 1 + 8 * Q, 0)
+for bx in (BA, BB):
+    lw.strip('rack-inside', bx, -(S2), bx + 1, -(S1 + SH)); lw.strip('rack-inside', bx, -(S3), bx + 1, -(S2 + SH)); lw.strip('rack-inside', bx, -3.5, bx + 1, -(S3 + SH))
+CX0, CY0 = 2.0, 1.25                                            # the cupboard for things of value: a metre wide and tall
+boards(lw, CX0 - 8 * Q, -(CY0 + 1) - 12 * Q, CX0 + 1 + 8 * Q, -CY0 + 24 * Q); lw.strip('rack-inside', CX0, -(CY0 + 1), CX0 + 1, -CY0)
+lw.stamp('sign-face-lost-found', 2.5, -2.7, 'bottom'); lw.stamp('tags-board', 3.75, -1.45, 'bottom'); lw.stamp('notice-printed', 3.75, -2.25, 'bottom')
+lr = Sheet(*LW, 64)                                             # the racks, and the lost things standing on their shelves: one sheet, so that a thing stays on its shelf from every side
+for y in (S1, S2, S3):
+    lr.strip('rack-shelf-labelled', BA - 8 * Q, -(y + SH), BB + 1 + 8 * Q, -y)
+ON = SH - 3 * Q                                                 # a thing stands three pixels in from the edge of its shelf
+part(lr, 'lost-umbrellas', 0, 64, BA, S1 + ON); part(lr, 'lost-sports', 0, 64, BB, S1 + ON)                 # the long things in the tall bays
+part(lr, 'lost-hats', 0, 46, BA + 9 * Q, S3 + ON); part(lr, 'lost-hats', 46, 110, BB, S3 + ON)              # hats at the top; the two bays between are empty: that is where the bags go
+for x in (BA - 8 * Q, BB - 8 * Q, BB + 1):
+    lr.strip('rack-post', x, -3.5, x + 8 * Q, 0)
+lr.stamp('bay-plate-a', BA + 0.5, -(S3 + 8 * Q) + 18 * Q, 'bottom'); lr.stamp('bay-plate-b', BB + 0.5, -(S3 + 8 * Q) + 18 * Q, 'bottom')
+IX0, IX1 = -2.4, -0.9                                           # the iron rack
+IS = (0.30, 1.02, 1.74, 2.30)                                   # the feet of its shelves
+IT = 12 * Q
+IN = IT - 2 * Q
+for y in IS:
+    lr.strip('rack-iron-shelf', IX0, -(y + IT), IX1, -y)
+part(lr, 'lost-parcels', 0, 54, IX0 + 8 * Q, IS[0] + IN); part(lr, 'lost-parcels', 90, 108, IX0 + 68 * Q, IS[0] + IN)
+part(lr, 'lost-toys', 0, 78, IX0 + 10 * Q, IS[1] + IN); part(lr, 'lost-small-things', 0, 80, IX0 + 9 * Q, IS[2] + IN); part(lr, 'lost-shoes', 0, 84, IX0 + 7 * Q, IS[3] + IN)
+for x in (IX0, IX1 - 6 * Q):
+    lr.strip('rack-iron-post', x, -2.95, x + 6 * Q, 0)
+lr.stamp('bay-plate-c', (IX0 + IX1) / 2, -(IS[3] + 8 * Q) + 18 * Q, 'bottom')
+lr.strip('shelf-board', CX0 - 8 * Q, -CY0, CX0 + 1 + 8 * Q, -CY0 + 24 * Q); lr.strip('shelf-board', CX0 - 8 * Q, -(CY0 + 1) - 24 * Q, CX0 + 1 + 8 * Q, -(CY0 + 1))     # the sill and the head of the cupboard
+for x in (CX0 - 8 * Q, CX0 + 1):
+    lr.strip('rack-post', x, -(CY0 + 1), x + 8 * Q, -CY0)
+lt = Sheet(*LW, 64)                                             # what is nearer the wall: the coats on their rail under the window, and the camera and the watch locked in the cupboard
+part(lt, 'lost-coats', 0, 98, -4.1, 2.45 - 90 * Q); part(lt, 'lost-small-things', 82, 128, CX0 + 9 * Q, CY0 - 4 * Q)
+lc = Sheet(*LW, 64)                                             # its wire, and the shutter that is half pulled down
+lc.tile('cage-mesh', CX0, -(CY0 + 0.5), CX0 + 1, -CY0); lc.strip('shutter-slats', CX0, -(CY0 + 1), CX0 + 1, -(CY0 + 0.5))
+lcard = Sheet(*LW, 64); lcard.stamp('card-hanging', CX0 + 0.5, -(CY0 + 0.42), 'bottom')
+CZ, CXA = -1.0, 0.9                                             # the counter: its front, and where it begins
+lcf = Sheet(CXA, -1, 4.4, 0, 64); lcf.tile('matchboard-green', CXA, -1, 4.4, 0)
+lct = Sheet(CXA, CZ - 0.5, 4.4, CZ, 64); lct.strip('counter-top', CXA, CZ - 0.5, 4.4, CZ)
+lct.stamp('counter-flap', CXA + 28 * Q, CZ - 0.5 + 13 * Q); lct.stamp('ledger-open', 2.15, CZ - 0.5 + 16 * Q)       # the flap lets the attendant through; the ledger lies where he stands
+lg = Sheet(2.6, -56 * Q, 3.6, 0, 64); lg.strip('grille-brass', 2.6, -56 * Q, 3.6, 0)                                 # where the three dollars are paid
+scenes['lostfound'] = dict(camera=dict(kind='inside', pitch=24, px=120, look=[1.25, -0.6]), people=[[-0.75, 1.3, 3.14], [0.1, 1.9, 3.3], [0.85, 1.25, 2.95]], sky='#2B2420', planes=[
+    plane('lf-floor', lfl, 'floor'), plane('lf-rug', lrug, 'floor', lift=0.02), plane('lf-wall', lw, 'wall', 0, -3.0), plane('lf-things', lt, 'wall', 0, -3.0, off=0.12),
+    plane('lf-racks', lr, 'wall', 0, -3.0, off=0.3), plane('lf-cage', lc, 'wall', 0, -3.0, off=0.2), plane('lf-card', lcard, 'wall', 0, -3.0, off=0.27),
+    plane('lf-counter', lcf, 'wall', 0, CZ), plane('lf-counter-top', lct, 'floor', 1.0), plane('lf-grille', lg, 'wall', 1.0, CZ - 0.25)])
 
 # ---------------------------------------------------------------- 5. a train at the platform, and boxes built from the box set
 RAIL_TOP, SIDE = -0.78, -5.25                                  # the height of the rails, and how far away the near side of the train is

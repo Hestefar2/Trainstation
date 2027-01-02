@@ -1,0 +1,277 @@
+{
+ "texture_pixels_per_metre": 64,
+ "textures": {
+  "brick-painted-cream": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "brickwork painted cream: the upper part of the walls of the store room"
+  },
+  "wall-dado-green": {
+   "w": 64,
+   "h": 80,
+   "metres_wide": 1.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "the lower part of the walls, painted green, 1.25 m tall, with a dark line along its top and scuffs near the floor"
+  },
+  "matchboard-green": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "narrow upright boards painted green: the front of the counter, a partition, the door of a cupboard"
+  },
+  "paint-flaked": {
+   "w": 44,
+   "h": 40,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a patch where the paint has flaked off and the red brick shows: to lay on the painted brick, its left side a whole number of 16 pixels from the wall's, its top of 8"
+  },
+  "window-high-barred": {
+   "w": 84,
+   "h": 46,
+   "metres_wide": 1.3125,
+   "metres_tall": 0.71875,
+   "repeat": "no",
+   "use": "a high window with iron bars and dusty glass: daylight for the store room"
+  },
+  "floor-boards-across": {
+   "w": 128,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "the old floor of the Lost & Found: boards that run from side to side, with knots and nails"
+  },
+  "floor-scuffs-along": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 0.75,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "pale scuffs and heel marks, to lay over the boards where people walk: from the door to the counter"
+  },
+  "trolley-marks-along": {
+   "w": 40,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "the two dark lines the wheels of the luggage trolley have left: from the door to the racks"
+  },
+  "rug-threadbare": {
+   "w": 92,
+   "h": 58,
+   "metres_wide": 1.4375,
+   "metres_tall": 0.90625,
+   "repeat": "no",
+   "use": "a rug worn through in the middle, its fringe half gone: it lies in front of the counter, a little above the floor"
+  },
+  "rack-post": {
+   "w": 8,
+   "h": 64,
+   "metres_wide": 0.125,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "the upright post of a wooden rack; the shelves go between two posts"
+  },
+  "rack-shelf-labelled": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 2.0,
+   "metres_tall": 0.3125,
+   "repeat": "sideways",
+   "use": "a shelf of the rack seen from the front and a little from above, with brass label holders on its edge"
+  },
+  "rack-inside": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the back of one bay of the rack: dark boards, darkest under the shelf above, so that what stands in the bay shows clearly; a metre tall, cut at its foot for a lower bay"
+  },
+  "rack-iron-post": {
+   "w": 6,
+   "h": 64,
+   "metres_wide": 0.09375,
+   "metres_tall": 1.0,
+   "repeat": "up and down",
+   "use": "the upright of an iron rack: angle iron with slots"
+  },
+  "rack-iron-shelf": {
+   "w": 128,
+   "h": 12,
+   "metres_wide": 2.0,
+   "metres_tall": 0.1875,
+   "repeat": "sideways",
+   "use": "the thin steel shelf of the iron rack, seen from the front and a little from above"
+  },
+  "cage-mesh": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 0.5,
+   "metres_tall": 0.5,
+   "repeat": "both ways",
+   "use": "the wire of the locked cage for things of value: one sees through it; it hangs a little in front of what is behind"
+  },
+  "bay-plate-a": {
+   "w": 18,
+   "h": 18,
+   "metres_wide": 0.28125,
+   "metres_tall": 0.28125,
+   "repeat": "no",
+   "use": "the enamel plate of bay A, on the post or the shelf of a rack"
+  },
+  "bay-plate-b": {
+   "w": 18,
+   "h": 18,
+   "metres_wide": 0.28125,
+   "metres_tall": 0.28125,
+   "repeat": "no",
+   "use": "the enamel plate of bay B, on the post or the shelf of a rack"
+  },
+  "bay-plate-c": {
+   "w": 18,
+   "h": 18,
+   "metres_wide": 0.28125,
+   "metres_tall": 0.28125,
+   "repeat": "no",
+   "use": "the enamel plate of bay C, on the post or the shelf of a rack"
+  },
+  "lost-umbrellas": {
+   "w": 64,
+   "h": 62,
+   "metres_wide": 1.0,
+   "metres_tall": 0.96875,
+   "repeat": "sideways",
+   "use": "rolled umbrellas and walking sticks standing in a bay: lost things that are not bags; they stand a little in front of the back of the bay"
+  },
+  "lost-hats": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 2.0,
+   "metres_tall": 0.4375,
+   "repeat": "sideways",
+   "use": "a row of lost hats on a shelf: bowlers, trilbies, a straw boater, a cap, a lady's hat"
+  },
+  "lost-parcels": {
+   "w": 128,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5625,
+   "repeat": "sideways",
+   "use": "parcels in brown paper tied with string, a long roll and a tin, some with a tag: lost things that are not bags"
+  },
+  "lost-shoes": {
+   "w": 128,
+   "h": 22,
+   "metres_wide": 2.0,
+   "metres_tall": 0.34375,
+   "repeat": "sideways",
+   "use": "single shoes and boots in a row: nobody loses a pair"
+  },
+  "lost-toys": {
+   "w": 128,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5625,
+   "repeat": "sideways",
+   "use": "lost toys on a shelf: a teddy bear, a tin engine, a ball, a toy boat and a rag doll"
+  },
+  "lost-small-things": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 2.0,
+   "metres_tall": 0.3125,
+   "repeat": "sideways",
+   "use": "small lost things in a row: gloves, books, spectacles, a flask, a camera, a watch"
+  },
+  "lost-sports": {
+   "w": 64,
+   "h": 62,
+   "metres_wide": 1.0,
+   "metres_tall": 0.96875,
+   "repeat": "sideways",
+   "use": "lost sports things leaning in a bay: a tennis racket, a cricket bat, a fishing rod, a hockey stick and a butterfly net"
+  },
+  "lost-coats": {
+   "w": 128,
+   "h": 90,
+   "metres_wide": 2.0,
+   "metres_tall": 1.40625,
+   "repeat": "sideways",
+   "use": "lost coats and a scarf hanging from a rail: it hangs off the wall, with its shadow on the wall behind"
+  },
+  "counter-flap": {
+   "w": 56,
+   "h": 26,
+   "metres_wide": 0.875,
+   "metres_tall": 0.40625,
+   "repeat": "no",
+   "use": "the flap in the counter that lifts to let the attendant through: it lies on the counter top"
+  },
+  "shutter-slats": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "the green shutter of laths that closes the hatch: the Lost & Found closes after the start of the round"
+  },
+  "grille-brass": {
+   "w": 64,
+   "h": 56,
+   "metres_wide": 1.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "a brass grille for over the hatch: bars with a row of rings at the top; one sees through it"
+  },
+  "ledger-open": {
+   "w": 50,
+   "h": 32,
+   "metres_wide": 0.78125,
+   "metres_tall": 0.5,
+   "repeat": "no",
+   "use": "the ledger where every lost thing is written down, open on the counter with a pen on it"
+  },
+  "sign-face-lost-found": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 2.0,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "the face of the enamel sign of the Lost & Found, maroon with a cream line; the name is written on it with the game's letters"
+  },
+  "card-hanging": {
+   "w": 46,
+   "h": 38,
+   "metres_wide": 0.71875,
+   "metres_tall": 0.59375,
+   "repeat": "no",
+   "use": "a card on a string, for the hatch: the game writes CLOSED on it; it hangs off the shutter, with a shadow"
+  },
+  "notice-printed": {
+   "w": 36,
+   "h": 48,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "a printed notice with the station's stamp, pinned to the wall: the rules for claiming"
+  },
+  "tags-board": {
+   "w": 66,
+   "h": 42,
+   "metres_wide": 1.03125,
+   "metres_tall": 0.65625,
+   "repeat": "no",
+   "use": "the board of numbered tags: one half of a tag goes on the lost thing, the other hangs here; three hooks are empty, two tags are red"
+  }
+ }
+}
