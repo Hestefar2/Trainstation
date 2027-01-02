@@ -255,7 +255,871 @@
    "metres_wide": 4.0,
    "metres_tall": 4.0,
    "repeat": "both ways",
-   "use": "the still green water of an oasis"
+   "use": "still green water as one flat picture: a trough, a small pool (the oasis itself is layers, see the second batch)"
+  },
+  "hardpan": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "hard baked earth with fine cracks: a village square, a yard",
+   "batch": 2
+  },
+  "salt-flat": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a salt flat: a white crust in plates, with raised ridges between them",
+   "batch": 2
+  },
+  "dry-wash": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a dry river bed: bands of rounded pebbles with sand between",
+   "batch": 2
+  },
+  "scrub-ground": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sand with dry stubble and small stones: the open country away from the dunes",
+   "batch": 2
+  },
+  "red-sand": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "red sand: the ground under the red cliffs",
+   "batch": 2
+  },
+  "red-sand-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the red sand, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the red sand, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the red sand, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the red sand, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "red-sand-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it",
+   "batch": 2
+  },
+  "trodden-path": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a trodden earth path, darker than the sand: the way between the houses, to the water",
+   "batch": 2
+  },
+  "flagstones-sandstone": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a path of big sandstone flags: the way to a door, a ruin, the platform of a halt",
+   "batch": 2
+  },
+  "flagstones-sandy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the same flags with sand blown over them",
+   "batch": 2
+  },
+  "cobbles-river": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "round river cobbles set in earth: a yard, the floor round a well",
+   "batch": 2
+  },
+  "mosaic-worn": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the worn mosaic floor of a ruin, with pieces missing",
+   "batch": 2
+  },
+  "adobe-roof": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the flat mud roof of a house, seen from above",
+   "batch": 2
+  },
+  "field-furrows": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a watered field: furrows running left to right, with sprouts",
+   "batch": 2
+  },
+  "mud-damp": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "dark damp mud with puddles: the shore of the oasis",
+   "batch": 2
+  },
+  "mud-damp-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the damp mud, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the damp mud, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the damp mud, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the damp mud, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-corner-tl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top left corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-corner-tr": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged top right corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-corner-bl": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "mud-damp-corner-br": {
+   "w": 28,
+   "h": 28,
+   "metres_wide": 0.875,
+   "metres_tall": 0.875,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it",
+   "batch": 2
+  },
+  "dune-crest-across": {
+   "w": 128,
+   "h": 30,
+   "metres_wide": 4.0,
+   "metres_tall": 0.9375,
+   "repeat": "sideways",
+   "use": "the crest of a dune, laid on the sand: a lit strip, a sharp edge, the shaded side fading out",
+   "batch": 2
+  },
+  "dune-crest-along": {
+   "w": 30,
+   "h": 128,
+   "metres_wide": 0.9375,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the crest of a dune, laid on the sand: a lit strip, a sharp edge, the shaded side fading out",
+   "batch": 2
+  },
+  "oasis-bed": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "oasis layer 1, the lowest: the bottom seen through green water",
+   "batch": 2
+  },
+  "oasis-mid": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "oasis layer 2: the deeper green water, over the bed from a metre or two out",
+   "batch": 2
+  },
+  "oasis-mid-edge-top": {
+   "w": 128,
+   "h": 32,
+   "metres_wide": 4.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the bed, so the bed shows through its gaps",
+   "batch": 2
+  },
+  "oasis-mid-edge-bottom": {
+   "w": 128,
+   "h": 32,
+   "metres_wide": 4.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the bed, so the bed shows through its gaps",
+   "batch": 2
+  },
+  "oasis-mid-edge-left": {
+   "w": 32,
+   "h": 128,
+   "metres_wide": 1.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the bed, so the bed shows through its gaps",
+   "batch": 2
+  },
+  "oasis-mid-edge-right": {
+   "w": 32,
+   "h": 128,
+   "metres_wide": 1.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the bed, so the bed shows through its gaps",
+   "batch": 2
+  },
+  "oasis-mid-corner-tl": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the ragged top left corner of that sheet of water, where two of its edges meet",
+   "batch": 2
+  },
+  "oasis-mid-corner-tr": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the ragged top right corner of that sheet of water, where two of its edges meet",
+   "batch": 2
+  },
+  "oasis-mid-corner-bl": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of that sheet of water, where two of its edges meet",
+   "batch": 2
+  },
+  "oasis-mid-corner-br": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of that sheet of water, where two of its edges meet",
+   "batch": 2
+  },
+  "oasis-mid-pool-a": {
+   "w": 34,
+   "h": 22,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge",
+   "batch": 2
+  },
+  "oasis-mid-pool-b": {
+   "w": 52,
+   "h": 30,
+   "metres_wide": 1.625,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge",
+   "batch": 2
+  },
+  "oasis-glints": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "oasis layer 3, the top: glints on the surface; it may drift",
+   "batch": 2
+  },
+  "water-channel-across": {
+   "w": 64,
+   "h": 18,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5625,
+   "repeat": "sideways",
+   "use": "a narrow stone-lined water channel",
+   "batch": 2
+  },
+  "water-channel-along": {
+   "w": 18,
+   "h": 64,
+   "metres_wide": 0.5625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a narrow stone-lined water channel, running up and down",
+   "batch": 2
+  },
+  "edging-sandstone-across": {
+   "w": 64,
+   "h": 10,
+   "metres_wide": 2.0,
+   "metres_tall": 0.3125,
+   "repeat": "sideways",
+   "use": "a row of sandstone kerb stones: round a bed, a well, the water; it lies raised, with a shadow",
+   "batch": 2
+  },
+  "edging-sandstone-along": {
+   "w": 10,
+   "h": 64,
+   "metres_wide": 0.3125,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "the same row running up and down",
+   "batch": 2
+  },
+  "sandstone-blocks": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a wall of cut sandstone blocks: a halt, a well house, a temple",
+   "batch": 2
+  },
+  "sandstone-blocks-worn": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the same wall after a thousand years of wind: a ruin",
+   "batch": 2
+  },
+  "sandstone-frieze": {
+   "w": 64,
+   "h": 16,
+   "metres_wide": 2.0,
+   "metres_tall": 0.5,
+   "repeat": "sideways",
+   "use": "a carved band along a sandstone wall, half a metre tall",
+   "batch": 2
+  },
+  "column-fluted": {
+   "w": 32,
+   "h": 64,
+   "metres_wide": 1.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the shaft of a sandstone column with flutes: goes all the way round, for when there is a model of one",
+   "batch": 2
+  },
+  "red-rock-b": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the face of a red cliff, a second kind, with upright joints and fallen blocks",
+   "batch": 2
+  },
+  "rock-rubble-across": {
+   "w": 128,
+   "h": 30,
+   "metres_wide": 4.0,
+   "metres_tall": 0.9375,
+   "repeat": "sideways",
+   "use": "rubble fallen at the foot of a cliff that is beyond it: thick at the top, thinning out towards the front; it lies raised, with a shadow",
+   "batch": 2
+  },
+  "adobe-wall-white": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a whitewashed mud wall, with the mud showing where the wash has flaked",
+   "batch": 2
+  },
+  "adobe-wall-worn": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a mud wall where the plaster has fallen off in patches and the bricks show",
+   "batch": 2
+  },
+  "sand-drift-wall": {
+   "w": 128,
+   "h": 24,
+   "metres_wide": 4.0,
+   "metres_tall": 0.75,
+   "repeat": "sideways",
+   "use": "sand blown against the foot of a wall; laid over the lowest 70 cm of the wall",
+   "batch": 2
+  },
+  "wall-band-painted": {
+   "w": 64,
+   "h": 12,
+   "metres_wide": 2.0,
+   "metres_tall": 0.375,
+   "repeat": "sideways",
+   "use": "a painted band, blue with ochre lines, a little worn; laid along a wall",
+   "batch": 2
+  },
+  "roof-barrel-tiles": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "both ways",
+   "use": "a roof of half-round clay tiles, in rows running down the roof",
+   "batch": 2
+  },
+  "palm-thatch": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a roof thatched with dry palm leaves: a shade roof, a market stall",
+   "batch": 2
+  },
+  "palm-thatch-hem": {
+   "w": 64,
+   "h": 22,
+   "metres_wide": 2.0,
+   "metres_tall": 0.6875,
+   "repeat": "sideways",
+   "use": "the ragged hem of a palm thatch; hangs in front of the wall",
+   "batch": 2
+  },
+  "tent-cloth-striped": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "striped tent cloth, clay red and white: for when there is a model of a tent or a stall",
+   "batch": 2
+  },
+  "tent-cloth-plain": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "plain canvas with sewn seams: a tent, a sail over a yard",
+   "batch": 2
+  },
+  "tank-iron-rusty": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "riveted iron plates with rust: the water tank of a desert halt",
+   "batch": 2
+  },
+  "boards-sunbleached": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "boards bleached by the sun, running left to right: the platform of a halt, a porch, a shed",
+   "batch": 2
+  },
+  "adobe-door-blue": {
+   "w": 44,
+   "h": 78,
+   "metres_wide": 1.375,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "a door painted sea blue, under a wooden beam",
+   "batch": 2
+  },
+  "doorway-curtain": {
+   "w": 40,
+   "h": 76,
+   "metres_wide": 1.25,
+   "metres_tall": 2.375,
+   "repeat": "no",
+   "use": "an open doorway with a striped curtain",
+   "batch": 2
+  },
+  "adobe-window-shutters": {
+   "w": 56,
+   "h": 46,
+   "metres_wide": 1.75,
+   "metres_tall": 1.4375,
+   "repeat": "no",
+   "use": "a window with sea blue shutters",
+   "batch": 2
+  },
+  "adobe-window-lattice": {
+   "w": 36,
+   "h": 50,
+   "metres_wide": 1.125,
+   "metres_tall": 1.5625,
+   "repeat": "no",
+   "use": "an arched window with a wooden lattice",
+   "batch": 2
+  },
+  "wall-niche": {
+   "w": 24,
+   "h": 30,
+   "metres_wide": 0.75,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "a small arched niche in a mud wall, with a burning oil lamp",
+   "batch": 2
+  },
+  "awning-ochre": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "sideways",
+   "use": "a striped awning, ochre and white, over a window or a stall; hangs in front of the wall",
+   "batch": 2
+  },
+  "awning-blue": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "sideways",
+   "use": "a striped awning, blue and white; hangs in front of the wall",
+   "batch": 2
+  },
+  "chilli-strings": {
+   "w": 28,
+   "h": 46,
+   "metres_wide": 0.875,
+   "metres_tall": 1.4375,
+   "repeat": "no",
+   "use": "strings of red peppers and yellow gourds hung up to dry; hangs in front of the wall",
+   "batch": 2
+  },
+  "lattice-screen": {
+   "w": 32,
+   "h": 32,
+   "metres_wide": 1.0,
+   "metres_tall": 1.0,
+   "repeat": "both ways",
+   "use": "a wooden lattice: a screen in front of a window or between two posts; stands off the wall",
+   "batch": 2
+  },
+  "woven-rug-blue": {
+   "w": 36,
+   "h": 66,
+   "metres_wide": 1.125,
+   "metres_tall": 2.0625,
+   "repeat": "no",
+   "use": "a woven rug, blue with diamonds; it lies on the ground or hangs on a wall",
+   "batch": 2
+  },
+  "woven-rug-green": {
+   "w": 34,
+   "h": 60,
+   "metres_wide": 1.0625,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a woven rug in green and ochre stripes; it lies on the ground or hangs on a wall",
+   "batch": 2
+  },
+  "reed-mat": {
+   "w": 40,
+   "h": 64,
+   "metres_wide": 1.25,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "a mat plaited of palm leaves; it lies on the ground",
+   "batch": 2
+  },
+  "saddle-blanket": {
+   "w": 30,
+   "h": 34,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.0625,
+   "repeat": "no",
+   "use": "a small striped blanket; it lies on the ground or over something",
+   "batch": 2
+  },
+  "stepping-stones-desert": {
+   "w": 40,
+   "h": 72,
+   "metres_wide": 1.25,
+   "metres_tall": 2.25,
+   "repeat": "no",
+   "use": "three stepping stones of sandstone; they lie raised, with a shadow",
+   "batch": 2
+  },
+  "campfire-ring": {
+   "w": 40,
+   "h": 40,
+   "metres_wide": 1.25,
+   "metres_tall": 1.25,
+   "repeat": "no",
+   "use": "a burnt-out camp fire: ash and charred wood in a ring of stones",
+   "batch": 2
+  },
+  "skull": {
+   "w": 28,
+   "h": 24,
+   "metres_wide": 0.875,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "the skull of a cow, bleached by the sun",
+   "batch": 2
+  },
+  "hoof-prints-along": {
+   "w": 20,
+   "h": 64,
+   "metres_wide": 0.625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a trail of hoof prints in the sand, running up and down",
+   "batch": 2
+  },
+  "snake-track-along": {
+   "w": 16,
+   "h": 128,
+   "metres_wide": 0.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the track of a snake in the sand: a row of slanted marks, running up and down",
+   "batch": 2
+  },
+  "tyre-tracks-along": {
+   "w": 56,
+   "h": 128,
+   "metres_wide": 1.75,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the tracks of a lorry in the sand, running up and down",
+   "batch": 2
+  },
+  "track-across-sandy": {
+   "w": 128,
+   "h": 96,
+   "metres_wide": 4.0,
+   "metres_tall": 3.0,
+   "repeat": "sideways",
+   "use": "a railway track through the desert, half under the sand, running left to right; same size as track-across",
+   "batch": 2
+  },
+  "track-along-sandy": {
+   "w": 96,
+   "h": 128,
+   "metres_wide": 3.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the same track running up and down",
+   "batch": 2
+  },
+  "flowers-desert-red": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "red desert flowers, after rain",
+   "batch": 2
+  },
+  "flowers-desert-orange": {
+   "w": 24,
+   "h": 24,
+   "metres_wide": 0.75,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "orange desert flowers",
+   "batch": 2
+  },
+  "sage-bush": {
+   "w": 30,
+   "h": 22,
+   "metres_wide": 0.9375,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a grey-green sage bush; it stands",
+   "batch": 2
+  },
+  "reeds-a": {
+   "w": 20,
+   "h": 38,
+   "metres_wide": 0.625,
+   "metres_tall": 1.1875,
+   "repeat": "no",
+   "use": "reeds with brown heads, at the water; they stand",
+   "batch": 2
+  },
+  "reeds-b": {
+   "w": 26,
+   "h": 32,
+   "metres_wide": 0.8125,
+   "metres_tall": 1.0,
+   "repeat": "no",
+   "use": "a wider clump of reeds; they stand",
+   "batch": 2
+  },
+  "tumbleweed": {
+   "w": 24,
+   "h": 22,
+   "metres_wide": 0.75,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a tumbleweed: a ball of dry twigs; it stands",
+   "batch": 2
+  },
+  "desert-bloom": {
+   "w": 22,
+   "h": 18,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a low desert plant with red blooms; it stands",
+   "batch": 2
+  },
+  "fence-posts-rope": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "sideways",
+   "use": "a fence of posts and two ropes, seen from the front; it stands",
+   "batch": 2
+  },
+  "fence-reed": {
+   "w": 64,
+   "h": 40,
+   "metres_wide": 2.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "a fence of reeds bound with cord, seen from the front; it stands",
+   "batch": 2
+  },
+  "agave": {
+   "w": 34,
+   "h": 26,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "an agave: a fan of thick pointed leaves; it stands",
+   "batch": 2
   }
  }
 }

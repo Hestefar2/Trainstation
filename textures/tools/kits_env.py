@@ -50,6 +50,17 @@ def edges(K, name, painter, seed, what, over, size=28):
         K.save(f'{name}-edge-{side}', L, 10, f'the ragged {side} edge of {what}, laid over {over}', 'sideways' if flat else 'up and down')
 
 
+def corners(K, name, painter, seed, what, over, size=28):
+    """The four ragged corners that go with those edges, for a patch that ends on all sides: each is a quarter round."""
+    for i, which in enumerate(('tl', 'tr', 'bl', 'br')):
+        L = Layer(size, size, seed + i, wrap=(False, False))
+        u = size - np.hypot(L.X - (L.w if which[1] == 'l' else 0), L.Y - (L.h if which[0] == 't' else 0))      # how far in from the round outer side
+        dens = ramp(u, 3, 15 if size <= 28 else size * 0.6) * (1 - 0.8 * ramp(u, size - 6, size))
+        painter(L, (dens * 1.05 + (L.noise(4, 5 + i) - 0.5) * 0.8 + (L.noise(9, 6 + i) - 0.5) * 0.5) > 0.5)
+        long = {'tl': 'top left', 'tr': 'top right', 'bl': 'bottom left', 'br': 'bottom right'}[which]
+        K.save(f'{name}-corner-{which}', L, 10, f'the ragged {long} corner of {what}, where two of its edges meet, laid over {over}', 'no')
+
+
 def planks(rmp, seed, w=64, h=64, bw=16, across=False, blotch=0.8, knots=0, wrap=(True, True)):
     """Boards with no ends, side by side: each its own tone, grain, and here and there a knot."""
     a, b, c, d = rmp
@@ -1000,7 +1011,9 @@ def kit_desert(root):
     for i in range(30):
         x, y = L.rng.uniform(0, 128), L.rng.uniform(0, 128)
         L.stroke(x, y, x + L.rng.uniform(3, 8), y, 1.0, SEA[3], 0.9)
-    K.save('oasis-water', L, 8, 'the still green water of an oasis')
+    K.save('oasis-water', L, 8, 'still green water as one flat picture: a trough, a small pool (the oasis itself is layers, see the second batch)')
+    from kits_desert2 import batch2                                    # the second batch: 70 more pieces
+    batch2(K, strata, sand_ground, sand_over)
     K.close()
 
 

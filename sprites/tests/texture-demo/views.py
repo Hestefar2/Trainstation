@@ -12,7 +12,8 @@ os.makedirs(out, exist_ok=True)
 KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert']
 _pieces = {}
 # plants that are painted from the side: they stand up on the ground, they are not laid flat on it
-STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b']
+STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b',
+            'sage-bush', 'reeds-a', 'reeds-b', 'tumbleweed', 'desert-bloom', 'agave']
 
 
 def piece(name):
@@ -430,43 +431,179 @@ scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -5.5], pitch=0.
     # the rocks in the water stand on the sloping sea bed, not on the surface
     lumps=[dict(img='sea-rock', x=-9, z=-11.2, r=0.9, y=bed_y(-11.2)), dict(img='sea-rock', x=-7.6, z=-10.6, r=0.5, y=bed_y(-10.6)), dict(img='sea-rock', x=10.8, z=-7.6, r=0.6)])
 
-# ---------------------------------------------------------------- 8. the desert
-HZ = -14                                                        # the front of the mud house
+# ---------------------------------------------------------------- 8, 9, 10. the desert: a village, an oasis, a halt
+def own_edges(sh, name, x0, z0, x1, z1, size=28, lap=8):
+    """A rectangle of `name` lies in another ground: its own ragged edges are laid round it, over the other ground."""
+    a, b, c, d = sh.px(x0), sh.pz(z0), sh.px(x1), sh.pz(z1)
+    o = size - lap
+    sh.tile(f'{name}-edge-top', a + lap, b - o, c - lap, b + lap, True); sh.tile(f'{name}-edge-bottom', a + lap, d - lap, c - lap, d + o, True)
+    sh.tile(f'{name}-edge-left', a - o, b + lap, a + lap, d - lap, True); sh.tile(f'{name}-edge-right', c - lap, b + lap, c + o, d - lap, True)
+    for which, x, y in (('tl', a - o, b - o), ('tr', c - lap, b - o), ('bl', a - o, d - lap), ('br', c - lap, d - lap)):      # and its four round corners
+        im = piece(f'{name}-corner-{which}'); sh.img.paste(im, (x, y), im)
+
+
+def sides_of(sh, ground, x0, z0, x1, z1):
+    """A path that runs up and down through `ground`: the ground's ragged edges are laid over its two long sides."""
+    a, c = sh.px(x0), sh.px(x1)
+    sh.tile(f'{ground}-edge-right', a - 8, sh.pz(z0), a + 20, sh.pz(z1), True); sh.tile(f'{ground}-edge-left', c - 20, sh.pz(z0), c + 8, sh.pz(z1), True)
+
+
+def ends_of(sh, ground, x0, z0, x1, z1):
+    """A band that runs left to right through `ground`: the ground's ragged edges are laid over its two long sides."""
+    b, d = sh.pz(z0), sh.pz(z1)
+    sh.tile(f'{ground}-edge-bottom', sh.px(x0), b - 8, sh.px(x1), b + 20, True); sh.tile(f'{ground}-edge-top', sh.px(x0), d - 20, sh.px(x1), d + 8, True)
+
+
+def hole(sh, x0, z0, x1, z1):
+    sh.img.paste((0, 0, 0, 0), (sh.px(x0), sh.pz(z0), sh.px(x1), sh.pz(z1)))
+
+
+DESERT_CAM = dict(kind='crowd', target=[0, 0.6, -5], pitch=0.5)
+# ---- 8. the village. The ground is several surfaces, each where it makes sense:
+HZ = -14                                                        # the front of the houses
 de = Sheet(*FIELD, seed=33)
-de.tile('desert-sand', *FIELD)
-de.tile('dune-ripples', -12, -30, 12, -18)                      # the dunes far off
-de.tile('stony-ground', 5.5, -18, 12, -10); rim_of(de, 'desert-sand', 5.5, -18, 12.5, -10)      # the foot of the cliff
+de.tile('desert-sand', *FIELD)                                  # loose sand where nobody walks
+de.tile('scrub-ground', 3.4, -5.5, 12, 10)                      # open country to the right: stubble and stones
+de.tile('dune-ripples', -12, 5.4, -3.8, 10)                     # a dune at the left
+de.strip('dune-crest-across', -12, 6.6, -4, 6.6 + 30 / 32)
+de.tile('hardpan', -9, HZ + 2.5, 9, -9); sides_of(de, 'desert-sand', -9, HZ + 2.5, 9, -9)        # the square in front of the houses, baked hard
+de.tile('clay-tiles', -3, HZ, 3, HZ + 2.5)                      # the terrace of the middle house
+de.tile('stony-ground', -9, HZ, -3, HZ + 2.5); de.tile('cobbles-river', 3, HZ, 9, HZ + 2.5)      # bare stony ground at the old house, river cobbles at the white one
+de.tile('flagstones-sandstone', -1, HZ + 2.5, 1, -9)            # flags from the road to the door
 de.tile('desert-road', -12, -9, 12, -5.5)
 de.strip('road-line-yellow-across', -12, -7.25 - 2.5 / 32, 12, -7.25 + 2.5 / 32)
-de.tile('desert-sand-edge-bottom', de.px(-12), de.pz(-9) - 8, de.px(12), de.pz(-9) + 20, True); de.tile('desert-sand-edge-top', de.px(-12), de.pz(-5.5) - 20, de.px(12), de.pz(-5.5) + 8, True)
+for x0, x1 in ((-12, -9), (9, 12)):
+    de.tile('desert-sand-edge-bottom', de.px(x0), de.pz(-9) - 8, de.px(x1), de.pz(-9) + 20, True)
+for x0, x1 in ((-12, -1), (1, 12)):
+    de.tile('desert-sand-edge-top', de.px(x0), de.pz(-5.5) - 20, de.px(x1), de.pz(-5.5) + 8, True)
 de.stamp('desert-sand-patch', -5, -7.9); de.stamp('desert-sand-patch', 6.5, -6.4)
+de.tile('trodden-path', -1, -5.5, 1, 10); sides_of(de, 'desert-sand', -1, -5.5, 1, 10)            # the path people take down from the road
+de.strip('tyre-tracks-along', -3.6, -5.2, -3.6 + 56 / 32, 10)   # a lorry left the road here
 de.tile('cracked-earth', -11, -1.5, -4.5, 4.5); rim_of(de, 'desert-sand', -11, -1.5, -4.5, 4.5)  # a dried-out pool
-de.tile('oasis-water', 5, -2, 10, 2.5); rim_of(de, 'desert-sand', 5, -2, 10, 2.5)               # and one that still has water
-de.tile('clay-tiles', -4, HZ, 4, HZ + 2.5); rim_of(de, 'desert-sand', -4.5, HZ - 1, 4.5, HZ + 2.5)   # the terrace in front of the house
-de.strip('wagon-ruts-along', -1, -5.2, 1, 10)                   # a cart came up to the road
-de.strip('footprints-desert', 2.4, -4.6, 2.4 + 20 / 32, -0.6)
-de.stamp('bones', -9.4, 5.6); de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -3.2, -3.4); de.stamp('desert-stones', 10.8, 5.8)
-for n, x, z in (('dry-bush-a', 4.4, -2.2), ('desert-grass', 5.2, 3.0), ('dry-bush-b', 10.6, 2.9), ('desert-grass', 10.7, -1.6), ('desert-grass', 7.6, 3.1), ('dry-bush-a', -11.2, 5.4),
-                ('desert-grass', -4, 4.8), ('dry-bush-b', -3.4, -10.2), ('desert-grass', 2.2, -10), ('dry-bush-a', 11, -4.6), ('desert-grass', -10.8, -4.4), ('desert-grass', 3.6, 7.6)):
-    de.stamp(n, x, z)                                            # round the water, and along the road
-hs = Sheet(-5, -3.5, 5, 0)                                      # the front of the mud house
-hs.tile('adobe-wall', -5, -3.5, 5, 0)
-hs.tile('adobe-bricks', 3.4, -1.1, 5, 0)                        # the plaster has fallen off a corner
-hs.tile('painted-tiles', -5, -0.5, 3.4, 0)                      # a band of painted tiles along the foot
+de.strip('snake-track-along', -7, 7.8, -7 + 16 / 32, 10)        # a snake crossed the dune
+de.strip('hoof-prints-along', 6.2, -5.0, 6.2 + 20 / 32, -1.0)   # from the road to the camp
+de.stamp('skull', -9.6, 8.4); de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -2.6, -3.4); de.stamp('desert-stones', 10.8, 5.8)
+de.stamp('flowers-desert-red', -4.0, 0.6); de.stamp('flowers-desert-orange', -3.9, 3.2); de.stamp('flowers-desert-red', -10.6, -2)     # where the pool was
+for n, x, z in (('sage-bush', 4.2, -3.6), ('agave', 3.6, 1.6), ('tumbleweed', 8.8, 3.2), ('agave', 10.6, -3.2), ('desert-bloom', -4.2, 1.8), ('dry-bush-a', 11, 5),
+                ('desert-grass', 5.2, 5.6), ('desert-grass', 9.6, 7.4), ('sage-bush', 6.6, 8.2), ('dry-bush-b', -10.8, -4.2), ('agave', -9.6, HZ + 3.4), ('desert-grass', 10.2, HZ + 3.2)):
+    de.stamp(n, x, z)
+hs = Sheet(-9, -3.5, 9, 0)                                      # three house fronts, each its own kind of wall
+hs.tile('adobe-wall-worn', -9, -3.5, -3, 0); hs.tile('adobe-wall', -3, -3.5, 3, 0); hs.tile('adobe-wall-white', 3, -3.5, 9, 0)
+hs.tile('adobe-bricks', -9, -3.5, -7.7, -2.3)                   # where the plaster has fallen off the old house
+hs.tile('painted-tiles', -3, -0.5, 3, 0)                        # the middle house: a band of painted tiles along the foot
 hs.stamp('adobe-door', 0, 0, 'bottom')
-for x in (-3, 2.6):
+for x in (-2.1, 2.1):
     hs.stamp('adobe-window', x, -1.3, 'bottom')
-beams = Sheet(-5, -3.5, 5, 0); beams.strip('beam-ends', -5, -3.2, 5, -3.2 + 14 / 32)
-hang = Sheet(-5, -3.5, 5, 0); hang.stamp('woven-rug', -1.5, -0.55, 'bottom')           # a rug hangs beside the door
-on_tiles = Sheet(*FIELD); on_tiles.stamp('woven-blanket', 1.9, HZ + 1.3)                # and a blanket lies on the terrace
-keep(['red-rock', 'red-rock-top', 'adobe-wall', 'clay-tiles'])
-scenes['desert'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -5], pitch=0.5), people='sixty', sky='#E9D9B8', planes=[
-    plane('desert-floor', de, 'floor'), plane('desert-lying', on_tiles, 'floor', lift=0.03), plane('desert-house', hs, 'wall', 0, HZ),
-    plane('desert-house-beams', beams, 'wall', 0, HZ, off=0.12), plane('desert-house-rug', hang, 'wall', 0, HZ, off=0.08)],
-    blocks=[dict(x=0, y=0, z=HZ - 2.06, w=10, h=3.5, d=4, side='adobe-wall', top='clay-tiles', shadow='box'),               # the house itself, behind its front
-            dict(x=9.6, y=0, z=-19, w=7, h=5, d=4, side='red-rock', top='red-rock-top', shadow='box'),                    # a red cliff
-            dict(x=3.8, y=0, z=-20, w=3, h=3, d=3, side='red-rock', top='red-rock-top', shadow='box')],
-    lumps=[dict(img='red-rock-top', x=6.2, z=-15.6, r=0.8), dict(img='red-rock-top', x=10.4, z=-12.4, r=0.55), dict(img='red-rock-top', x=-10.2, z=-2.2, r=0.5)])
+hs.stamp('wall-niche', -8.3, -1.4, 'bottom'); hs.stamp('doorway-curtain', -6.6, 0, 'bottom'); hs.stamp('adobe-window-lattice', -3.8, -1.1, 'bottom')     # the old house
+hs.strip('sand-drift-wall', -9, -24 / 32, -7.4, 0)
+hs.strip('wall-band-painted', 3, -1.25, 9, -1.25 + 12 / 32)     # the white house: a painted band, a blue door, shutters
+hs.stamp('adobe-door-blue', 5, 0, 'bottom'); hs.stamp('adobe-window-shutters', 7.5, -0.95, 'bottom')
+beams = Sheet(-9, -3.5, 9, 0); beams.strip('beam-ends', -9, -3.2, 3, -3.2 + 14 / 32)
+hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom')        # a rug on the old wall, peppers by the blue door
+awn = Sheet(-9, -3.6, 9, 0); awn.strip('awning-ochre', 6.5, -2.25 - 36 / 32, 8.5, -2.25)       # over the window with the shutters
+on_ground = Sheet(*FIELD)                                       # cloths and a fire ring lie on the ground
+for n, x, z in (('woven-blanket', 1.9, HZ + 1.3), ('reed-mat', 5.0, HZ + 1.2), ('campfire-ring', 7.6, 0.4), ('saddle-blanket', 9.3, -0.4), ('woven-rug-green', 5.7, 0.8)):
+    on_ground.stamp(n, x, z)
+keep(['red-rock', 'red-rock-b', 'red-rock-top', 'adobe-wall', 'adobe-roof', 'fence-posts-rope'])
+scenes['desert'] = dict(camera=DESERT_CAM, people='sixty', sky='#E9D9B8', planes=[
+    plane('desert-floor', de, 'floor'), plane('desert-lying', on_ground, 'floor', lift=0.03), plane('desert-house', hs, 'wall', 0, HZ),
+    plane('desert-house-beams', beams, 'wall', 0, HZ, off=0.12), plane('desert-house-hung', hang, 'wall', 0, HZ, off=0.08), plane('desert-house-awning', awn, 'wall', 0, HZ, off=0.2)],
+    blocks=[dict(x=0, y=0, z=HZ - 2.06, w=18, h=3.5, d=4, side='adobe-wall', top='adobe-roof', shadow='box'),              # the houses themselves, behind their fronts
+            dict(x=5, y=0, z=-19.5, w=12, h=6, d=4, side='red-rock', top='red-rock-top', shadow='box'),                   # two cliffs behind, of two kinds
+            dict(x=-7.5, y=0, z=-20, w=9, h=5, d=4, side='red-rock-b', top='red-rock-top', shadow='box')],
+    cards=[dict(img='fence-posts-rope', x=8.6, y=0, z=-2.0, w=6, h=36 / 32)],                                               # where the animals are tied up
+    lumps=[dict(img='red-rock-top', x=10.6, z=2.2, r=0.6), dict(img='red-rock-top', x=-10.4, z=-3.2, r=0.5)])
+
+# ---- 9. the oasis: water in layers, mud and grass round it, a channel to a field
+PX0, PZ0, PX1, PZ1 = -3, -10.5, 5, -3.5                        # the pond
+oa = Sheet(*FIELD, seed=34)
+oa.tile('desert-sand', *FIELD)
+oa.tile('red-sand', 6.6, -16, 12, -10.4); own_edges(oa, 'red-sand', 6.6, -16, 12.5, -10.4)       # red sand under the red cliff
+oa.tile('scrub-ground', -12, 0.4, -4.6, 10)
+oa.lawns([(PX0 - 2.6, PZ0 - 2.6, PX1 + 2.6, PZ1 + 2.6)])        # grass grows round the water
+oa.tile('trodden-path', -12, -7.9, PX0 - 1.2, -6.1)             # the path from the village to the water
+ends_of(oa, 'desert-sand', -12, -7.9, PX0 - 2.6, -6.1); ends_of(oa, 'grass', PX0 - 2.6, -7.9, PX0 - 1.2, -6.1)
+oa.tile('mud-damp', PX0 - 1.2, PZ0 - 1.2, PX1 + 1.2, PZ1 + 1.2); rim_of(oa, 'grass', PX0 - 1.2, PZ0 - 1.2, PX1 + 1.2, PZ1 + 1.2)    # mud at the shore
+hole(oa, PX0, PZ0, PX1, PZ1); rim_of(oa, 'mud-damp', PX0, PZ0, PX1, PZ1)                         # the water shows through here
+oa.tile('field-furrows', -4, 1, 4, 6)                           # a field, watered from the pond
+oa.strip('water-channel-along', 0.2, PZ1 + 0.5, 0.2 + 18 / 32, 1 - 18 / 32); oa.strip('water-channel-across', -4, 1 - 18 / 32, 4, 1)
+oa.strip('hoof-prints-along', 6.9, -1.6, 6.9 + 20 / 32, 2.4)    # animals come to drink
+oa.scatter(FL, 12, PX0 - 2.4, PZ0 - 2.4, PX1 + 2.4, PZ0 - 1.5); oa.scatter(FL, 10, PX0 - 2.4, PZ1 + 1.5, PX1 + 2.4, PZ1 + 2.4)
+for n, x, z in (('reeds-a', PX0 - 0.5, -9), ('reeds-b', PX0 - 0.4, -4.9), ('reeds-b', PX1 + 0.5, -8.4), ('reeds-a', PX1 + 0.4, -4.6), ('reeds-a', -1, PZ0 - 0.4), ('reeds-b', 2.6, PZ0 - 0.5),
+                ('reeds-a', 3.9, PZ1 + 0.5), ('reeds-b', -2, PZ1 + 0.6), ('desert-bloom', -5, -3.4), ('desert-bloom', 6.8, -9.6), ('agave', -8.4, 1.8), ('sage-bush', -6.4, 4.6),
+                ('tumbleweed', -10.2, 6.6), ('agave', 10.4, 4.2), ('sage-bush', 8.2, 7.4), ('dry-bush-a', -10.6, -2.6), ('desert-grass', 6.2, 5.4), ('agave', -10.8, -13)):
+    oa.stamp(n, x, z)
+obed = Sheet(PX0 - 1, PZ0 - 1, PX1 + 1, PZ1 + 1); obed.tile('oasis-bed', PX0 - 1, PZ0 - 1, PX1 + 1, PZ1 + 1)
+OB_Y = [[PZ1 + 1, -0.02], [PZ1, -0.02], [PZ1 - 1.5, -0.6], [PZ0 + 1.5, -0.6], [PZ0, -0.02], [PZ0 - 1, -0.02]]       # shallow at both shores, 60 cm deep in the middle
+omid = Sheet(PX0, PZ0, PX1, PZ1, seed=43)
+IN = (PX0 + 2.9, PZ0 + 1.9, PX1 - 1.7, PZ1 - 1.9)                # the deeper water starts further out at the left, where the shallows are wide
+omid.tile('oasis-mid', *IN); own_edges(omid, 'oasis-mid', *IN, size=32)
+omid.stamp('oasis-mid-pool-a', PX0 + 0.9, -8.1); omid.stamp('oasis-mid-pool-b', PX0 + 1.0, -5.8)      # two loose pools in those shallows
+oraised = Sheet(*FIELD)
+edging(oraised, 'edging-sandstone-across', 'edging-sandstone-along', 10, -4, 1 - 18 / 32, 4, 6)
+oraised.strip('rock-rubble-across', 6.6, -11.95, 12, -11.95 + 30 / 32)        # fallen from the cliff
+olying = Sheet(*FIELD)
+for n, x, z in (('stepping-stones-desert', 2.6, PZ1 + 1.15), ('campfire-ring', -8.2, -8.9), ('reed-mat', -10.5, -9.2), ('woven-rug-blue', -6.2, -9.5), ('saddle-blanket', 9.6, 2.6), ('woven-rug-green', 7.4, 2.5)):
+    olying.stamp(n, x, z)
+hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-curtain', 7.9, 0, 'bottom'); hut.stamp('adobe-window-lattice', 9.4, -0.6, 'bottom')
+hem = Sheet(6.7, -22 / 32, 10.5, 0); hem.strip('palm-thatch-hem', 6.7, -22 / 32, 10.5, 0)
+keep(['oasis-glints', 'adobe-wall-white', 'palm-thatch', 'tent-cloth-striped', 'tent-cloth-plain', 'fence-reed'])
+scenes['oasis'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -3.6], pitch=0.5), sky='#E9D9B8', people=[[-1.6, -2.3, 3.0], [1.4, -2.1, 3.3], [5.6, 0.6, 2.4], [-5.2, 2.4, 0.5], [-6, -7, 1.6], [2.4, 7.4, 3.1], [-1.6, 7.8, 0.2]],
+    waters=[dict(img='oasis-glints', x0=PX0, z0=PZ0, x1=PX1, z1=PZ1, y=-0.03, drift=[0.06, 0.0])],
+    planes=[plane('oasis-bed', obed, 'floor', profile=OB_Y), plane('oasis-mid', omid, 'floor', -0.3), plane('oasis-floor', oa, 'floor'),
+            plane('oasis-raised', oraised, 'floor', lift=0.06), plane('oasis-lying', olying, 'floor', lift=0.03),
+            plane('oasis-hut', hut, 'wall', 0, 1.53), plane('oasis-hut-hem', hem, 'wall', 2.3 - 22 / 32 + 0.06, 1.5, off=0.15)],
+    blocks=[dict(x=8.6, y=0, z=0, w=3.4, h=2.3, d=3, side='adobe-wall-white', top='palm-thatch', shadow='box'),            # a hut with a palm thatch
+            dict(x=-8.6, y=0, z=-11.6, w=3.4, h=2.2, d=3, side='tent-cloth-striped', top='tent-cloth-plain', shadow='box'),   # a tent, as a plain box for its cloth
+            dict(x=9.6, y=0, z=-14, w=6, h=4.5, d=4, side='red-rock-b', top='red-rock-top', shadow='box')],
+    cards=[dict(img='fence-reed', x=1, y=0, z=PZ0 - 3.1, w=10, h=40 / 32), dict(img='fence-posts-rope', x=-8.6, y=0, z=-5.2, w=4, h=36 / 32)],
+    lumps=[dict(img='red-rock-top', x=11, z=-9.4, r=0.6), dict(img='red-rock-top', x=-11, z=3.4, r=0.5)])
+
+# ---- 10. a halt in the desert: a track half under the sand, a halt of sandstone, a water tank, a ruin
+ha = Sheet(*FIELD, seed=35)
+ha.tile('desert-sand', *FIELD)
+ha.tile('salt-flat', -12, -30, 12, -16.5)                       # a salt flat to the horizon
+ha.tile('desert-sand-edge-top', ha.px(-12), ha.pz(-16.5) - 20, ha.px(12), ha.pz(-16.5) + 8, True)
+ha.strip('track-across-sandy', -12, -9.5, 12, -6.5)
+ha.tile('dry-wash', -12, -3.8, -2.6, 0.2); ends_of(ha, 'desert-sand', -12, -3.8, -2.6, 0.2)      # a dry river bed comes in from the left
+ha.tile('desert-sand-edge-left', ha.px(-2.6) - 20, ha.pz(-3.8), ha.px(-2.6) + 8, ha.pz(0.2), True)
+ha.tile('dune-ripples', -12, 2.4, -3.2, 10)                     # dunes at the left
+ha.strip('dune-crest-across', -12, 3.4, -4.6, 3.4 + 30 / 32); ha.strip('dune-crest-across', -12, 7.2, -4.6, 7.2 + 30 / 32)
+ha.strip('dune-crest-along', -4.6, 2.6, -4.6 + 30 / 32, 10)      # the dunes end in a crest that runs down the screen
+ha.tile('flagstones-sandstone', -1, -4.4, 1, 3); ha.tile('flagstones-sandy', -1, 3, 1, 10); sides_of(ha, 'desert-sand', -1, 3, 1, 10)    # the way to the platform
+ha.tile('flagstones-sandy', 3.4, -3.6, 9.6, 2.4); rim_of(ha, 'desert-sand', 3.4, -3.6, 9.6, 2.4)                                        # the floor of a ruin
+ha.tile('mosaic-worn', 4.5, -2.6, 8.5, 1.4)
+ha.strip('tyre-tracks-along', 1.5, -4.2, 1.5 + 56 / 32, 10)     # a lorry comes to meet the train
+ha.strip('hoof-prints-along', -2.2, 0.4, -2.2 + 20 / 32, 4.4)
+ha.stamp('skull', -7.2, -1.8); ha.stamp('desert-stones', 10.6, 4.8); ha.stamp('bones', 10.2, -5.2); ha.stamp('flowers-desert-orange', -3.1, -4.3)
+for n, x, z in (('tumbleweed', 8.6, -5.4), ('tumbleweed', -9.4, -5.2), ('sage-bush', -10.4, -4.5), ('agave', 10.6, 3.6), ('sage-bush', 3, 6.6), ('desert-bloom', -3.0, 0.8),
+                ('dry-bush-a', -6, 1), ('desert-grass', 6.4, 5.8), ('agave', 9.6, -10.6), ('dry-bush-b', 10.8, -11.4), ('desert-grass', -8.2, -11.4)):
+    ha.stamp(n, x, z)
+HB = -11.2                                                      # the front of the halt building
+hb = Sheet(-4, -3.5, 4, 0)
+hb.tile('sandstone-blocks', -4, -3.5, 4, 0); hb.strip('sandstone-frieze', -4, -3.5, 4, -3.0)
+hb.strip('sand-drift-wall', -4, -24 / 32, -1.2, 0)
+hb.stamp('adobe-door-blue', 0, 0, 'bottom')
+for x in (-2.4, 2.4):
+    hb.stamp('adobe-window-shutters', x, -0.9, 'bottom')
+hawn = Sheet(-4, -3.6, 4, 0); hawn.strip('awning-blue', 1.4, -2.25 - 36 / 32, 3.4, -2.25)
+hroof = Sheet(-4.3, 0, 4.3, 2.25); hroof.tile('roof-barrel-tiles', -4.3, 0, 4.3, 2.25)
+rw = Sheet(3.5, -1.4, 9.5, 0); rw.strip('sandstone-frieze', 3.5, -1.4, 9.5, -0.9)              # what is left of the carved band
+hlying = Sheet(*FIELD); hlying.stamp('saddle-blanket', -3.6, -5.3)                               # left on the platform
+keep(['sandstone-blocks', 'sandstone-blocks-worn', 'boards-sunbleached', 'tank-iron-rusty', 'flagstones-sandy', 'flagstones-sandstone', 'column-fluted', 'lattice-screen'])
+scenes['halt'] = dict(camera=DESERT_CAM, sky='#E9D9B8', people=[[-2.5, -1.2, 3.0], [-0.4, -2.2, 3.2], [1.2, -1.0, 2.8], [0.2, 1.8, 0.2], [-1.6, 3.2, 0.6], [5.8, 0.2, -0.8], [7.2, -1.2, 2.2], [0.6, 5.6, 3.3]],
+    planes=[plane('halt-floor', ha, 'floor'), plane('halt-wall', hb, 'wall', 0, HB), plane('halt-awning', hawn, 'wall', 0, HB, off=0.2),
+            plane('halt-roof', hroof, 'slope', 3.5, HB + 0.1, 1.0), plane('halt-ruin-band', rw, 'wall', 0, -3.32), plane('halt-on-platform', hlying, 'floor', 0.45, lift=0.03)],
+    blocks=[dict(x=0, y=0, z=HB - 2.06, w=8, h=3.5, d=4, side='sandstone-blocks', top='adobe-roof', shadow='box'),         # the halt building behind its front
+            dict(x=0, y=0, z=-5.3, w=10, h=0.45, d=1.8, side='sandstone-blocks', top='boards-sunbleached', shadow='box'),   # the platform
+            dict(x=6.8, y=0, z=HB - 1.4, w=2.6, h=1.6, d=2.6, side='sandstone-blocks', top='flagstones-sandstone', shadow='box'),   # the foot of the water tank
+            dict(x=6.8, y=1.6, z=HB - 1.4, w=3, h=2, d=3, side='tank-iron-rusty', top='tank-iron-rusty'),                 # and the tank, as a plain box for its iron
+            dict(x=6.5, y=0, z=-3.6, w=6, h=1.4, d=0.5, side='sandstone-blocks-worn', top='flagstones-sandy', shadow='box'),          # a wall of the ruin
+            dict(x=4.0, y=0, z=1.9, w=0.75, h=2.8, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box'),         # columns, as plain boxes for their stone
+            dict(x=9.0, y=0, z=1.9, w=0.75, h=2.8, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box'),
+            dict(x=9.0, y=0, z=-1.2, w=0.75, h=1.1, d=0.75, side='column-fluted', top='flagstones-sandstone', shadow='box')],
+    cards=[dict(img='fence-reed', x=-8.4, y=0, z=HB + 0.6, w=6, h=40 / 32), dict(img='lattice-screen', x=3.5, y=0.45, z=-4.5, w=3, h=1)],
+    lumps=[dict(img='red-rock-top', x=-10.6, z=1.2, r=0.55), dict(img='red-rock-top', x=10.8, z=-2.4, r=0.5)])
 
 for n in STANDING:
     piece(n).save(f'{out}/{n}.png')

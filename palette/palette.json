@@ -640,6 +640,26 @@
       "#CCB266",
       "#E2D08A"
      ]
+    },
+    {
+     "name": "Oasis water",
+     "use": "the still green water of an oasis, the deeper layer",
+     "colors": [
+      "#3E7E70",
+      "#56988A",
+      "#78B29E",
+      "#A6D0BC"
+     ]
+    },
+    {
+     "name": "Oasis bed",
+     "use": "the bottom of the oasis seen through its water",
+     "colors": [
+      "#8FA98A",
+      "#A6BC9A",
+      "#BCCDAA",
+      "#D2DEBE"
+     ]
     }
    ]
   }
