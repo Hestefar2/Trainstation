@@ -122,6 +122,20 @@ const MIXED = { ...RUN }, TUNED = { ...RUN };
 // Just above WALK_LIMIT the run is a jog, with shorter and calmer steps. From RUN_FROM it is the full run, and
 // above that only the steps get quicker.
 export const WALK_LIMIT = 2, RUN_FROM = 4, SLOWEST = 0.3, FASTEST = 6;
+// THE DASH (runner.dashTo): a sudden run to somewhere, DASH times as quick as his full run (10 metres a second).
+// It is his run with the clock turned up, so his legs scramble, and on top of it he drops a little, leans into
+// it from the hips, sweeps his arms back, and the cloth at his back streams out behind him.
+export const DASH = 2.5;
+const DASH_IN = 0.07, DASH_OUT = 0.18;       // seconds to get into it and out of it
+const DASH_BURST = 0.25;                     // for this long after he is sent off he is in the pose whatever his speed: it is sudden
+const DASH_DROP = 1.1;                       // how hard he drops as he sets off (metres a second)
+const DASH_LOW = 0.02;                       // how much lower he stays (lower than this, a knee comes through the front of a full skirt)
+// How much further forward he leans (radians): mostly as a whole, from the hips. (If the back and the chest bend much
+// more than this, the back of a top cuts into the waist of what he wears under it.)
+const DASH_HIPS = 0.16, DASH_SPINE = 0.06, DASH_CHEST = 0.06;
+const DASH_ARM = 0.8, DASH_ARM_OUT = 0.28, DASH_ELBOW = 0.3;    // the arms: this far back, this far out from the body, the elbow bent this much
+const DASH_FLUTTER = 0.1;                    // and they shake this much with every footfall
+const DASH_STREAM = 0.3;                     // how far the cloth at his back streams out behind him
 const lerp = (a, b, t) => a + (b - a) * t;
 // The numbers of a gait for another speed than its own, written into `out`. Slower is shorter steps and fewer
 // of them, a foot that is on the ground for more of the time, and less of everything else: less lean, less
@@ -337,11 +351,19 @@ function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
 
 // One arm: it swings with the opposite leg, the elbow bent, the hand coming in towards the middle in front.
 // `forward` is 1 when this arm is furthest forward and -1 when it is furthest back.
-function poseArm(G, s, upper, fore, hand, arms, forward) {
-  upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * arms * G.armIn);
+function poseArm(G, s, upper, fore, hand, arms, forward, dash) {
   if (fore.rotation.order !== 'YXZ') fore.rotation.order = 'YXZ';
+  if (dash > 0) {
+    // the dash: from the swing of the run to flung out behind him
+    const back = DASH_ARM + DASH_FLUTTER * forward;
+    upper.rotation.set(lerp(-arms * (G.armSwing * forward - G.armBack), back, dash), 0, lerp(-s * arms * G.armIn, s * DASH_ARM_OUT, dash));
+    fore.rotation.set(lerp(-arms * (G.elbow + G.elbowPump * forward), -DASH_ELBOW, dash), -s * arms * 0.12 * (1 - dash), 0);
+    hand.rotation.set(-arms * 0.2 * (1 - dash), 0, 0);
+    return;
+  }
+  upper.rotation.set(-arms * (G.armSwing * forward - G.armBack), 0, -s * arms * G.armIn);
   fore.rotation.set(-arms * (G.elbow + G.elbowPump * forward), -s * arms * 0.12, 0);
-  hand.rotation.x = -arms * 0.2;
+  hand.rotation.set(-arms * 0.2, 0, 0);
 }
 
 // Pose the traveller.
@@ -355,13 +377,14 @@ function poseArm(G, s, upper, fore, hand, arms, forward) {
 //   feet: { L, R }, where each foot is, when the Runner below is placing them. Each is { x, z, yaw, lift, pitch, down }
 //         in the traveller's own space. Left out, the feet are those of the steady run. (The pose writes back into
 //         them: `used`, the tilt the foot ended up with, and a lower `lift` where the thigh could not come up that far.)
-export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip = 0, bank = 0, feet = null, pace = 1, speed = null, sink = run } = {}) {
+//   dash: how much of the dash pose he is in (0 to 1), on top of the run.
+export function poseTraveller(t, { step = 0, run = 0, arms = run, lean = 0, dip = 0, bank = 0, feet = null, pace = 1, speed = null, sink = run, dash = 0 } = {}) {
   const base = gaitAt(pace, MIXED);
-  pose(t, speed === null ? base : gaitForSpeed(base, speed, TUNED), pace, step, run, sink, arms, lean, dip, bank, feet);
+  pose(t, speed === null ? base : gaitForSpeed(base, speed, TUNED), pace, step, run, sink, arms, lean, dip, bank, feet, dash);
 }
 // The same, without the bag of options: the Runner calls this every frame, and makes nothing new to do it.
 // (G: the numbers of the pace he moves at.)
-function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
+function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet, dash = 0) {
   const B = t.bones, gait = t.gait || PLAIN;
   const uL = frac(step), uR = frac(step + 0.5);
   const low = G.ground * G.lowAt;                                // where in a footfall he is lowest
@@ -372,7 +395,8 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
   const side = Math.cos(TAU * (uL - G.ground / 2));              // +1: standing on the left leg
   const hips = B.hips;
   const tilt = lean * 0.3;                                       // leaning as a whole: the hips go out over the feet, the feet stay
-  const hipsPitch = run * G.leanBody * 0.35 + lean * 0.25 + tilt;
+  let hipsPitch = run * G.leanBody * 0.35 + lean * 0.25 + tilt;
+  if (dash > 0) hipsPitch += dash * DASH_HIPS;
   const hipsYaw = -run * G.hipTurn * gait.stride * turn;
   const held = gait.taut && pace < 1 ? 1 - 0.6 * (1 - pace) : 1;   // in the walk a narrow skirt holds the hips still, or a knee would push out through its side
   const sway = run * G.hipTilt * side * held;
@@ -383,6 +407,7 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
   // The lowest point of each bob stays where it is, so the legs still reach the floor.
   const most = (BOB_MOST * gait.stride) / G.cadence;
   if (most < G.bounce) hipY = HIP - sink * (G.crouch + G.bounce - most + most * bob) - dip;
+  if (dash > 0) hipY -= dash * DASH_LOW;
 
   const width = HIP_X * (1 - G.narrow * run);
   const fL = feet ? feet.L : footAt(G, pace, uL, run, gait, width, STEADY_L);
@@ -395,8 +420,9 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
 
   // the trunk: leans into the run, the shoulders turn against the hips, and it nods a little on each footfall
   const twist = run * (G.hipTurn * gait.stride + G.shoulderTurn * arms) * turn;
-  const spinePitch = run * G.leanBody * 0.4 + lean * 0.45 + run * G.nod * bob;
-  const chestPitch = run * G.leanBody * 0.25 + lean * 0.3;
+  let spinePitch = run * G.leanBody * 0.4 + lean * 0.45 + run * G.nod * bob;
+  let chestPitch = run * G.leanBody * 0.25 + lean * 0.3;
+  if (dash > 0) { spinePitch += dash * DASH_SPINE; chestPitch += dash * DASH_CHEST; }
   B.spine.rotation.set(spinePitch, twist * 0.5, -sway * 0.7);
   B.chest.rotation.set(chestPitch, twist * 0.5, -sway * 0.5);
   // the head stays nearly level and keeps facing where he is going, so the face can be read
@@ -413,16 +439,50 @@ function pose(t, G, pace, step, run, sink, arms, lean, dip, bank, feet) {
   // so its front goes with the leg that is furthest forward and its back with the leg that is furthest back.
   V.set(0, -1, 0).applyQuaternion(FROM_HIPS); const hang = Math.atan2(V.z, -V.y);
   const withL = gait.taut ? thighR : hang, withR = gait.taut ? thighL : hang;   // what the cloth on each side also goes with
-  B.clothFL.rotation.x = -Math.max(hang, thighL, withL);
-  B.clothBL.rotation.x = -Math.min(hang, thighL, withL);
-  B.clothFR.rotation.x = -Math.max(hang, thighR, withR);
-  B.clothBR.rotation.x = -Math.min(hang, thighR, withR);
+  // (Every bone is set whole, also the turns that stay 0: something else may have moved it, see moves.js.)
+  B.clothFL.rotation.set(-Math.max(hang, thighL, withL), 0, 0);
+  B.clothFR.rotation.set(-Math.max(hang, thighR, withR), 0, 0);
+  if (dash > 0) {                                                // in the dash the cloth at his back streams out behind him
+    B.clothBL.rotation.set(-Math.min(hang, thighL, withL) + dash * DASH_STREAM, 0, 0);
+    B.clothBR.rotation.set(-Math.min(hang, thighR, withR) + dash * DASH_STREAM, 0, 0);
+  } else {
+    B.clothBL.rotation.set(-Math.min(hang, thighL, withL), 0, 0);
+    B.clothBR.rotation.set(-Math.min(hang, thighR, withR), 0, 0);
+  }
 
   // the arms
   const beat = Math.cos(TAU * (uL + 0.03));                      // +1: the right arm is forward
-  poseArm(G, 1, B.armL, B.foreL, B.handL, arms, beat * -1);
-  poseArm(G, -1, B.armR, B.foreR, B.handR, arms, beat * 1);
+  poseArm(G, 1, B.armL, B.foreL, B.handL, arms, beat * -1, dash);
+  poseArm(G, -1, B.armR, B.foreR, B.handR, arms, beat * 1, dash);
 }
+
+// For moves.js: the legs under hips that are already turned. The hips are put at (x, y, z), or lower when a
+// foot on the ground cannot be reached from there, and each knee is bent by what it takes to reach its foot.
+// fL and fR are feet as above ({ x, z, yaw, lift, pitch, down }, in the traveller's own space). Gives back how
+// far forward each thigh points, seen from the hips (the answer is only good until the next call).
+// near: the nearest a hip joint may come to the ankle of a foot on the ground (0: as near as the pose asks).
+const THIGHS = { L: 0, R: 0 };
+export function standOn(t, fL, fR, x, y, z, near = 0) {
+  const B = t.bones, hips = B.hips, gait = t.gait || PLAIN;
+  y = reachFoot(fL, 1, hips, x, y, z, LEG, 1);
+  y = reachFoot(fR, -1, hips, x, y, z, LEG, 1);
+  if (near > 0) y = Math.max(y, clearOf(fL, 1, hips, x, y, z, near), clearOf(fR, -1, hips, x, y, z, near));
+  hips.position.set(x, y, z);
+  FROM_HIPS.copy(hips.quaternion).invert();
+  THIGHS.L = poseLeg(fL, 1, hips, B.legL, B.shinL, B.footL, gait, gait.thigh);
+  THIGHS.R = poseLeg(fR, -1, hips, B.legR, B.shinR, B.footR, gait, gait.thigh);
+  return THIGHS;
+}
+// How high the hips have to be for a hip joint to be no nearer than `near` to the ankle of its foot on the ground:
+// clothes that do not let the knee bend all the way keep the hips up.
+function clearOf(f, s, hips, x, y, z, near) {
+  if (!f.down) return y;
+  J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion); J.x += x; J.y += y; J.z += z;
+  ankleOf(f, f.used, A);
+  const flat = Math.hypot(A.x - J.x, A.z - J.z);
+  return flat >= near ? y : y + A.y + Math.sqrt(near * near - flat * flat) - J.y;
+}
+export const STANDING = { hip: HIP, hipX: HIP_X, leg: LEG, near: NEAR, plain: PLAIN };
 
 // ---------------------------------------------------------------- one traveller moving about on flat ground
 //   const r = new Runner(traveller);   r.goTo(x, z);   every frame: r.update(secondsSinceLastFrame);
@@ -457,6 +517,8 @@ export class Runner {
     this.step = 0; this.run = 0; this.arms = 0; this.sink = 0;
     this.lean = 0; this.leanSpeed = 0; this.dip = 0; this.dipSpeed = 0; this.bank = 0;
     this.lead = 1;
+    this.dashing = false;                             // is he dashing (see dashTo)? Only to be read.
+    this.dashed = 0; this.burst = 0;                  // how far into the dash he is (0 to 1), and how fresh it is
     this.still = true;                                // standing exactly as built
     // a foot: where it is on the floor and which way it points, whether it is in the air (and how far through its
     // step, k), how long it has been down (since) and how long until it may be lifted again (wait), in cycles
@@ -468,16 +530,28 @@ export class Runner {
   }
 
   // Run to this point on the ground. Can be called at any moment, also in the middle of a run.
-  goTo(x, z) { this.target = { x, z }; }
+  goTo(x, z) { this.target = { x, z }; this.dashing = false; }
+  // Dash to this point: a sudden run, DASH times as quick as his full run whatever speed he was given, leaning
+  // into it with his arms swept back. There is no wind-up: he is off at once (if he faces the other way he
+  // first spins round, in under a tenth of a second). It lasts until he is there, or until he is sent
+  // somewhere else (goTo) or stopped. Made for short stretches: a door that was tapped.
+  dashTo(x, z) {
+    this.target = { x, z }; this.dashing = true; this.burst = 1;
+    const drop = DASH_DROP * (1 - smooth(this.run));   // he drops as he sets off from standing. Already running, he is down there
+    if (this.dipSpeed < drop) this.dipSpeed = drop;
+  }
   // Stop where he is (he takes the room he needs to slow down).
-  stop() { this.target = null; }
+  stop() { this.target = null; this.dashing = false; }
   get moving() { return this.target !== null || Math.hypot(this.vx, this.vz) > 0.001; }
+  // The speed he goes by. A dash is always his full run with the clock turned up, whatever speed he was given,
+  // so it is the same dash every time: DASH * RUN_FROM metres a second.
+  pacing() { return this.dashing || this.dashed > 0 ? RUN_FROM : this.speed; }
   // the pace he should be at: the walk (0) or the run (1)
-  paceWanted() { return this.speed === null ? (this.walking ? 0 : 1) : this.speed <= WALK_LIMIT ? 0 : 1; }
+  paceWanted() { const given = this.pacing(); return given === null ? (this.walking ? 0 : 1) : given <= WALK_LIMIT ? 0 : 1; }
   // take the numbers of the pace and the speed he is at: G, and how much of a part's lower knees and heels applies
   tune() {
     const base = gaitAt(this.pace, this.mixed);
-    if (this.speed === null) this.top = base.speed;
+    if (this.pacing() === null) this.top = base.speed;
     this.G = gaitForSpeed(base, this.top, this.tuned);
     this.kneeUp = liftShare(this.gait.knee, this.pace); this.kickUp = liftShare(this.gait.kick, this.pace);
   }
@@ -492,11 +566,18 @@ export class Runner {
   update(dt) {
     dt = clamp(dt, 0, 0.25);
     if (!(dt > 0)) return;
+    if (this.dashing || this.dashed > 0) {
+      // the dash: he gets into it and out of it by the clock on the wall, and his own clock runs faster
+      this.dashed = this.dashing ? Math.min(1, this.dashed + dt / DASH_IN) : Math.max(0, this.dashed - dt / DASH_OUT);
+      this.burst = Math.max(0, this.burst - dt / DASH_BURST);
+      dt *= 1 + (DASH - 1) * this.dashed;
+    }
     const pieces = Math.ceil(dt / 0.034), piece = dt / pieces;
     if (this.still && this.target === null) {
-      if (this.pace !== this.paceWanted() || this.spedFor !== this.speed) {
-        this.pace = this.paceWanted(); this.spedFor = this.speed;
-        if (this.speed !== null) this.top = clamp(this.speed, SLOWEST, FASTEST);
+      const given = this.pacing();
+      if (this.pace !== this.paceWanted() || this.spedFor !== given) {
+        this.pace = this.paceWanted(); this.spedFor = given;
+        if (given !== null) this.top = clamp(given, SLOWEST, FASTEST);
         this.tune();
       }
       // (shorter steps are quicker steps, so the clocks go by the part's stride too)
@@ -510,17 +591,17 @@ export class Runner {
   advance(dt) {
     const L = this.feet.L, R = this.feet.R;
     // changing between the walk and the run takes about a third of a second
-    const pace = this.paceWanted();
-    let retune = this.spedFor !== this.speed;
-    this.spedFor = this.speed;
+    const pace = this.paceWanted(), given = this.pacing();
+    let retune = this.spedFor !== given;
+    this.spedFor = given;
     if (this.pace !== pace) {
       if (this.still) this.pace = pace;               // he was standing: there is nothing to change over from
       else { this.pace += (pace - this.pace) * (1 - Math.exp(-dt * 9)); if (Math.abs(pace - this.pace) < 0.02) this.pace = pace; }
       retune = true;
     }
     // a new speed comes in over about a quarter of a second too
-    if (this.speed !== null) {
-      const to = clamp(this.speed, SLOWEST, FASTEST);
+    if (given !== null) {
+      const to = clamp(given, SLOWEST, FASTEST);
       if (this.top !== to) {
         if (this.still) this.top = to;
         else { this.top += (to - this.top) * (1 - Math.exp(-dt * 8)); if (Math.abs(to - this.top) < 0.01) this.top = to; }
@@ -533,7 +614,7 @@ export class Runner {
     let dirX = 0, dirZ = 0, want = 0, wantFacing = this.facing;
     if (this.target) {
       const dx = this.target.x - this.x, dz = this.target.z - this.z, dist = Math.hypot(dx, dz);
-      if (dist < 0.02 && before < 0.35) { this.x = this.target.x; this.z = this.target.z; this.vx = this.vz = 0; this.target = null; }
+      if (dist < 0.02 && before < 0.35) { this.x = this.target.x; this.z = this.target.z; this.vx = this.vz = 0; this.target = null; this.dashing = false; }
       else if (dist > 1e-6) {
         dirX = dx / dist; dirZ = dz / dist;
         if (dist > 0.05) wantFacing = Math.atan2(dx, dz);
@@ -587,7 +668,7 @@ export class Runner {
 
     // has everything come to rest? Then he stands exactly as built.
     const calm = Math.abs(this.lean) + Math.abs(this.leanSpeed) * 0.05 + Math.abs(this.dip) + Math.abs(this.bank) + this.arms < 0.002;
-    this.still = !this.moving && this.run === 0 && this.atHome(L) && this.atHome(R) && calm;
+    this.still = !this.moving && this.run === 0 && this.atHome(L) && this.atHome(R) && calm && this.dashed === 0;
     if (this.still) {
       this.lean = this.leanSpeed = this.dip = this.dipSpeed = this.bank = this.arms = 0;
       this.bringHome(L); this.bringHome(R);
@@ -696,7 +777,9 @@ export class Runner {
       feet = this.seen;
       this.see(L, feet.L, c, n); this.see(R, feet.R, c, n);
     }
-    pose(this.t, this.G, this.pace, this.step, this.run, this.sink, this.arms, this.lean, Math.max(0, this.dip), this.bank, feet);
+    // (the dash pose goes with his speed, so he comes up out of it as he slows down to arrive. But just after he is sent off it is all there at once.)
+    const dash = this.dashed > 0 ? this.dashed * Math.max(smooth(this.run), this.burst) : 0;
+    pose(this.t, this.G, this.pace, this.step, this.run, this.sink, this.arms, this.lean, Math.max(0, this.dip), this.bank, feet, dash);
     L.used = feet ? feet.L.used : 0; R.used = feet ? feet.R.used : 0;
   }
   // A foot as seen from him (c and n: the cosine and sine of the way he faces). It is kept on its own side on

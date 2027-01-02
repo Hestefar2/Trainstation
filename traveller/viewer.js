@@ -5,7 +5,7 @@
 // stretched, smoothed or filtered. Hard edges.
 import * as T from './vendor/three.module.js';
 import { makeTraveller, SETS, SETS_2, PARTS, SLOTS, FACES, randomOutfit, travellerMayWear } from './traveller.js';
-import { Runner, WALK_SPEED, WALK_LIMIT, RUN_FROM } from './run.js';
+import { Runner, WALK_SPEED, WALK_LIMIT, RUN_FROM, DASH } from './run.js';
 import { FONT_DATA } from './fonts.js';
 
 let W = 360, H = 780, k = 3, viewH = 400;
@@ -50,7 +50,7 @@ let shown = [], crowd = false;
 // Faster. Up to WALK_LIMIT he walks, above it he runs.
 const RUN_SETS = [...SETS, ...SETS_2];
 const SPEEDS = [0.3, 0.5, 0.75, WALK_SPEED, 1.5, WALK_LIMIT, 2.5, 3, 3.5, RUN_FROM, 5, 6];   // metres a second
-let running = false, runner = null, runIndex = 0, slow = false, runFar = false, speedAt = SPEEDS.indexOf(RUN_FROM);
+let running = false, runner = null, runIndex = 0, slow = false, runFar = false, dashOn = false, speedAt = SPEEDS.indexOf(RUN_FROM);
 const faster = (by) => { speedAt = Math.max(0, Math.min(SPEEDS.length - 1, speedAt + by)); if (runner) runner.speed = SPEEDS[speedAt]; };
 const marker = new T.Mesh(new T.RingGeometry(0.11, 0.17, 12), new T.MeshBasicMaterial({ color: 0xb8432f }));   // where he is going
 marker.rotation.x = -Math.PI / 2; marker.position.y = 0.008; marker.visible = false;
@@ -299,7 +299,7 @@ function sendTo(px, py) {
   if (P3.y >= -1e-6) return;                               // not on the floor
   const far = -camera.position.y / P3.y;
   const p = keepInView(camera.position.x + P3.x * far, camera.position.z + P3.z * far);
-  runner.goTo(p.x, p.z);
+  if (dashOn) runner.dashTo(p.x, p.z); else runner.goTo(p.x, p.z);
   marker.position.set(p.x, 0.008, p.z);
 }
 
@@ -314,7 +314,7 @@ screen.addEventListener('pointermove', (e) => {
   if (!drag) return;
   const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d);
   if (drag.y >= viewH) return;
-  if (running) { const [x, y] = toScreen(e); if (y < viewH) sendTo(x, y); }   // and follows a finger that is dragged about
+  if (running) { const [x, y] = toScreen(e); if (y < viewH && !dashOn) sendTo(x, y); }   // and follows a finger that is dragged about (a dash is one touch)
   else yaw += d * 0.012;
 });
 screen.addEventListener('pointerup', () => {
@@ -339,13 +339,13 @@ function frame(now) {
 
   outlined('The traveller and his parts', 7, 8, '#ffffff', INK, 'medium');
   const tris = shown.map((t) => t.triangles);
-  text(running ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.` : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
+  text(running ? (dashOn ? `Traveller ${runIndex + 1} of ${RUN_SETS.length}. A touch sends him off in a dash: ${(SPEEDS[speedAt] * DASH).toFixed(1)} metres a second.` : `Traveller ${runIndex + 1} of ${RUN_SETS.length}. He ${SPEEDS[speedAt] <= WALK_LIMIT ? 'walks' : 'runs'} at ${SPEEDS[speedAt].toFixed(1)} metres a second.`) : crowd ? 'Sixty travellers. Drag sideways to turn them.' : `${Math.min(...tris)} to ${Math.max(...tris)} triangles each. Drag sideways to turn them.`, 7, 12 + FONTS.medium.height, INK, 'small');
   text(onPhone ? `${W} x ${H}, each pixel is ${k} x ${k} real pixels` : 'As on a phone: 360 wide, each pixel 3 x 3 real pixels', 7, 12 + FONTS.medium.height + LINE, INK, 'small');
 
   g.fillStyle = INK; g.fillRect(0, viewH, W, 2);
   let y = viewH + 6;
   if (running) {
-    buttonRow(y, BTN, [['Next traveller', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow motion', slow, () => { slow = !slow; }], ['Far', runFar, () => { runFar = !runFar; resize(); }]]);
+    buttonRow(y, BTN, [['Next', false, () => { runIndex = (runIndex + 1) % RUN_SETS.length; show(); }], ['Slow motion', slow, () => { slow = !slow; }], ['Far', runFar, () => { runFar = !runFar; resize(); }], ['Dash', dashOn, () => { dashOn = !dashOn; }]]);
     y += BTN + 4;
     buttonRow(y, BTN, [['Slower', false, () => { faster(-1); }], ['Faster', false, () => { faster(1); }], ['Stop', false, () => { runner.stop(); }], ['Back', false, () => { running = false; show(); resize(); }]]);
   } else if (crowd) {
@@ -370,4 +370,4 @@ show();
 resize();
 requestAnimationFrame(frame);
 window.__buttons = () => buttons.map((b) => ({ label: b.label, x: b.x, y: b.y, w: b.w, h: b.h }));
-window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : RUN_FROM); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
+window.__viewer = { setRun: (on, index = runIndex) => { running = on; crowd = false; runIndex = index; show(); resize(); }, run: () => runner, setSpeed: (v) => { speedAt = SPEEDS.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(SPEEDS[best] - v) ? i : best), 0); faster(0); }, setWalk: (on) => { speedAt = SPEEDS.indexOf(on ? WALK_SPEED : RUN_FROM); faster(0); }, drawnAt, setCrowd: (on) => { crowd = on; running = false; show(); resize(); }, setOutfits: (list) => { outfits = list; which = 'mix'; show(); }, setYaw: (v) => { yaw = v; }, setFar: (v) => { far = v; resize(); }, setDash: (on) => { dashOn = on; }, press: (label) => { const all = buttons; for (const b of all) if (b.label === label) b.action(); } };
