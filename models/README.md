@@ -11,6 +11,8 @@ Hand-built 3D models of things in the world.
 - `lobby/check.mjs`: measures that nothing goes past the shadow, walks the two places, and takes pictures.
 - `viewer/walk.js`: walking round solid things.
 
+`lobby/town.js` has the cozy rural town (`lobby/TOWN-FORM.md`): flowers, milk churns and signs for the platform, and cottages, a windmill, a church and hay that are only seen behind the track (`far`). `viewer/set-town.js` is the wide platform with fields rising behind it. Build it with `build.mjs town out.html`.
+
 The trees:
  `trees/` has six, two of each: a fir and a young fir, a linden and a bent linden, a birch and a swept birch.
 
