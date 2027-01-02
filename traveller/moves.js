@@ -378,7 +378,8 @@ const PIECES = [
 ];
 const CLOTH_BONES = ['clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const OWN_MIDDLE = { legL: true, legR: true, shinL: true, shinR: true };   // measured around its own middle, not around the middle of his body
-const POINTS = ['cuff', 'palm', 'tip', 'elbow', 'upper', 'above', 'fore'];
+const POINTS = ['cuff', 'palm', 'tip', 'elbow', 'upper', 'above', 'fore', 'foreUp', 'foreLow'];
+const FORE_POINTS = [['foreUp', 0.25], ['fore', FORE_AT], ['foreLow', 0.75]];   // the points along his forearm, and how far down it each is
 const SHELLS = new WeakMap();
 function shellOf(t) {
   const g = t.mesh && t.mesh.geometry;
@@ -495,7 +496,8 @@ function shellOf(t) {
   }
   upper[0] = Math.max(upper[0], elbow[0]); upper[2] = Math.max(upper[2], elbow[2]);
   above[0] = Math.max(above[0], elbow[0]); above[2] = Math.max(above[2], elbow[2]);
-  const box = { elbow, cuff, upper, above, fore: [(elbow[0] + cuff[0]) / 2, ALONG, (elbow[2] + cuff[2]) / 2], palm: PALM_BOX, tip: TIP_BOX };
+  const between = (k) => [elbow[0] + (cuff[0] - elbow[0]) * k, ALONG, elbow[2] + (cuff[2] - elbow[2]) * k];
+  const box = { elbow, cuff, upper, above, fore: between(FORE_AT), foreUp: between(0.25), foreLow: between(0.75), palm: PALM_BOX, tip: TIP_BOX };
   shell.box = box;
   // As he stands, his arms hang close beside him, and a move must not undo that: against each piece, nothing
   // about an arm is taken to be bigger than the room it has there as he stands, however the arm is turned about
@@ -504,7 +506,7 @@ function shellOf(t) {
   const rest = {
     cuff: [WRIST[0], WRIST[1]], palm: [WRIST[0] + fx * PALM_AT, WRIST[1] + fy * PALM_AT], tip: [WRIST[0] + fx * TIP_AT, WRIST[1] + fy * TIP_AT],
     elbow: [ELBOW[0], ELBOW[1]], upper: [SHOULDER[0] + UPPER[0] * UPPER_AT, SHOULDER[1] + UPPER[1] * UPPER_AT], above: [SHOULDER[0] + UPPER[0] * ABOVE_AT, SHOULDER[1] + UPPER[1] * ABOVE_AT],
-    fore: [ELBOW[0] + FORE[0] * FORE_AT, ELBOW[1] + FORE[1] * FORE_AT],
+    fore: [ELBOW[0] + FORE[0] * FORE_AT, ELBOW[1] + FORE[1] * FORE_AT], foreUp: [ELBOW[0] + FORE[0] * 0.25, ELBOW[1] + FORE[1] * 0.25], foreLow: [ELBOW[0] + FORE[0] * 0.75, ELBOW[1] + FORE[1] * 0.75],
   };
   const still = new Quaternion(), X = new Vector3(), frame = { at: new Vector3(), q: still };
   STRAIGHT = STIFF = 0;
@@ -1042,8 +1044,10 @@ function keepElbowOut(shell, shoulder) {
     if (outOf(shell, AT, 'upper', UPPER_NOW)) { AT_ELBOW.addScaledVector(AT.sub(WAS), 1 / UPPER_AT); now = true; }
     WAS.copy(AT_ELBOW).sub(shoulder).multiplyScalar(ABOVE_AT).add(shoulder); AT.copy(WAS);
     if (outOf(shell, AT, 'above', UPPER_NOW)) { AT_ELBOW.addScaledVector(AT.sub(WAS), 1 / ABOVE_AT); now = true; }
-    WAS.copy(AT_WRIST).sub(AT_ELBOW).multiplyScalar(FORE_AT).add(AT_ELBOW); AT.copy(WAS);
-    if (outOf(shell, AT, 'fore', FORE_NOW)) { AT.sub(WAS); AT_ELBOW.add(AT); AT_WRIST.add(AT); now = true; }
+    for (let i = 0; i < FORE_POINTS.length; i++) {               // his forearm, at three places along it: it moves as a whole
+      WAS.copy(AT_WRIST).sub(AT_ELBOW).multiplyScalar(FORE_POINTS[i][1]).add(AT_ELBOW); AT.copy(WAS);
+      if (outOf(shell, AT, FORE_POINTS[i][0], FORE_NOW)) { AT.sub(WAS); AT_ELBOW.add(AT); AT_WRIST.add(AT); now = true; }
+    }
     if (!now) break;
     moved = true;
   }
