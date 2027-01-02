@@ -1,0 +1,6698 @@
+{
+ "roles": [
+  "blend",
+  "water",
+  "standing plant",
+  "fence",
+  "background only",
+  "model surface",
+  "track and road",
+  "mark on the ground",
+  "lies on the ground",
+  "roof",
+  "hangs off a wall",
+  "window or door",
+  "on a wall, flat",
+  "wall",
+  "floor, built",
+  "ground, natural"
+ ],
+ "kits": [
+  "ground",
+  "track",
+  "street",
+  "buildings",
+  "inside",
+  "park",
+  "train",
+  "station",
+  "snow",
+  "beach",
+  "desert",
+  "trees",
+  "lobby",
+  "lost-found"
+ ],
+ "pieces": {
+  "setts-fan": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the main floor of the square: setts laid in scales"
+  },
+  "setts-fan-mossy": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the same stones with moss and grass in the joints; fits against setts-fan on every side"
+  },
+  "setts-rows": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "small stones in rows, in mixed colours"
+  },
+  "slabs": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "big pale stones for wide walks"
+  },
+  "path-lane": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a path 2 metres wide of big pale stones"
+  },
+  "border-across": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 9,
+   "repeat": "sideways",
+   "use": "a row of yellow stones to edge a path that runs left to right"
+  },
+  "border-along": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 9,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a row of yellow stones to edge a path that runs up and down"
+  },
+  "border-corner": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 9,
+   "h": 9,
+   "repeat": "no",
+   "use": "one yellow stone where two borders meet"
+  },
+  "grass": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "lawn"
+  },
+  "grass-edge-top": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of a lawn, laid over the stones"
+  },
+  "grass-edge-bottom": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of a lawn, laid over the stones"
+  },
+  "grass-edge-left": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of a lawn, laid over the stones"
+  },
+  "grass-edge-right": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of a lawn, laid over the stones"
+  },
+  "grass-corner-top-left": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the top-left corner of a lawn"
+  },
+  "grass-corner-top-right": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the top-right corner of a lawn"
+  },
+  "grass-corner-bottom-left": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the bottom-left corner of a lawn"
+  },
+  "grass-corner-bottom-right": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the bottom-right corner of a lawn"
+  },
+  "grass-patch-small": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 20,
+   "repeat": "no",
+   "use": "grass growing up between the stones"
+  },
+  "grass-patch-large": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 36,
+   "repeat": "no",
+   "use": "grass growing up between the stones"
+  },
+  "tuft-a": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 18,
+   "repeat": "no",
+   "use": "a tuft of long grass"
+  },
+  "tuft-b": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 16,
+   "h": 14,
+   "repeat": "no",
+   "use": "a small tuft of long grass"
+  },
+  "tuft-c": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 20,
+   "repeat": "no",
+   "use": "a wide tuft of long grass"
+  },
+  "flowers-white": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "daisies"
+  },
+  "flowers-yellow": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "dandelions"
+  },
+  "flowers-blue": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "small blue flowers"
+  },
+  "leaves-a": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "leaves-b": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "leaves-c": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 14,
+   "h": 14,
+   "repeat": "no",
+   "use": "fallen leaves"
+  },
+  "pebbles": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 20,
+   "repeat": "no",
+   "use": "small loose stones"
+  },
+  "loose-setts": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 28,
+   "repeat": "no",
+   "use": "setts on their own, where the paving breaks up into the grass"
+  },
+  "loose-slabs": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 40,
+   "repeat": "no",
+   "use": "pale stones on their own"
+  },
+  "puddle": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 30,
+   "repeat": "no",
+   "use": "a puddle"
+  },
+  "manhole": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 22,
+   "repeat": "no",
+   "use": "an iron cover"
+  },
+  "drain": {
+   "kit": "ground",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 14,
+   "repeat": "no",
+   "use": "a drain"
+  },
+  "ballast": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the gravel bed beside and between tracks"
+  },
+  "track-across": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "a track whose rails run left to right, 3 metres deep"
+  },
+  "track-along": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a track whose rails run up and down, 3 metres wide"
+  },
+  "track-across-boards": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "the same track with planks laid in it, to walk across"
+  },
+  "platform-slabs": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the floor of the platform: big concrete slabs"
+  },
+  "platform-edge-top": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the edge of the platform when the track is beyond it: edge stones, then the white line"
+  },
+  "platform-edge-bottom": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the edge of the platform when the track is in front of it"
+  },
+  "platform-wall": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the side of the platform, seen from the track"
+  },
+  "gravel-edge-top": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the ragged far edge of a gravel bed, laid over the ground beside it"
+  },
+  "gravel-edge-bottom": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the ragged near edge of a gravel bed"
+  },
+  "gravel-spill": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 24,
+   "repeat": "no",
+   "use": "a few stones that have rolled off the gravel bed"
+  },
+  "weeds-a": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 18,
+   "h": 15,
+   "repeat": "no",
+   "use": "a weed between the sleepers"
+  },
+  "weeds-b": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 17,
+   "repeat": "no",
+   "use": "a wider weed"
+  },
+  "track-along-boards": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the up and down track with planks laid in it, to walk across"
+  },
+  "track-across-overgrown": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "a siding that is no longer used: rusty rails and grass in the gravel"
+  },
+  "track-along-overgrown": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a siding that is no longer used, running up and down"
+  },
+  "ballast-oily": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "gravel darkened by oil and soot, where the engines stand"
+  },
+  "cinder-path": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a path of cinders beside the track, for the railwaymen"
+  },
+  "gravel-edge-left": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of a gravel bed"
+  },
+  "gravel-edge-right": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of a gravel bed"
+  },
+  "platform-edge-left": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the edge of the platform when the track is to the left of it"
+  },
+  "platform-edge-right": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the edge of the platform when the track is to the right of it"
+  },
+  "platform-slabs-mossy": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the same slabs with moss and grass in them; fits against platform-slabs on every side"
+  },
+  "platform-wall-brick": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the side of a brick platform, seen from the track"
+  },
+  "drain-channel-across": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 8,
+   "repeat": "sideways",
+   "use": "an iron grating across the platform, for rain water"
+  },
+  "platform-steps": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "three concrete steps going up, away from the player"
+  },
+  "platform-number-1": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 26,
+   "repeat": "no",
+   "use": "the number 1 painted on the platform"
+  },
+  "platform-number-2": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 26,
+   "repeat": "no",
+   "use": "the number 2 painted on the platform"
+  },
+  "platform-number-3": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 26,
+   "repeat": "no",
+   "use": "the number 3 painted on the platform"
+  },
+  "coal-spill": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 26,
+   "repeat": "no",
+   "use": "spilt coal"
+  },
+  "oil-stain": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 22,
+   "repeat": "no",
+   "use": "a stain of oil on the ground"
+  },
+  "sleeper-wood": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 16,
+   "repeat": "both ways",
+   "use": "the tarred wood of a sleeper, for sleepers that are built and not painted on the ground"
+  },
+  "rail-steel": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 6,
+   "repeat": "sideways",
+   "use": "the steel of a rail: shining on top, dull on its side"
+  },
+  "buffer-stripes": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 16,
+   "repeat": "sideways",
+   "use": "red and white warning paint, for the beam of a buffer stop or a barrier"
+  },
+  "platform-asphalt": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "an asphalt platform, for a small halt"
+  },
+  "platform-ramp": {
+   "kit": "track",
+   "setting": "railway",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "ribbed concrete, for the ramp at the end of a platform"
+  },
+  "road": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the road: asphalt with mended places and cracks"
+  },
+  "paving-herringbone": {
+   "kit": "street",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a pavement of bricks laid in a herringbone"
+  },
+  "kerb-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 10,
+   "repeat": "sideways",
+   "use": "kerb stones along a road that runs left to right"
+  },
+  "kerb-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 10,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "kerb stones along a road that runs up and down"
+  },
+  "kerb-corner": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 10,
+   "h": 10,
+   "repeat": "no",
+   "use": "one kerb stone for a corner"
+  },
+  "gutter-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 16,
+   "repeat": "sideways",
+   "use": "two rows of setts between the kerb and the road"
+  },
+  "gutter-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 16,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "two rows of setts between the kerb and the road"
+  },
+  "road-line-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 5,
+   "repeat": "sideways",
+   "use": "the white line down the middle of a road that runs left to right"
+  },
+  "road-line-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 5,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the white line down the middle of a road that runs up and down"
+  },
+  "zebra-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "a crossing over a road that runs left to right"
+  },
+  "zebra-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a crossing over a road that runs up and down"
+  },
+  "road-crack-a": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 44,
+   "repeat": "no",
+   "use": "a crack in the road"
+  },
+  "road-crack-b": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 22,
+   "repeat": "no",
+   "use": "a crack in the road"
+  },
+  "hopscotch": {
+   "kit": "street",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 62,
+   "repeat": "no",
+   "use": "a hopscotch drawn in chalk on the pavement"
+  },
+  "road-cobbles": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "an old road of dark setts"
+  },
+  "tram-track-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 56,
+   "repeat": "sideways",
+   "use": "tram rails, to lay on a road"
+  },
+  "tram-track-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "tram rails, to lay on a road"
+  },
+  "paving-basket": {
+   "kit": "street",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a pavement of bricks laid in pairs"
+  },
+  "paving-squares": {
+   "kit": "street",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a pavement of square concrete slabs, one metre each"
+  },
+  "paving-herringbone-mossy": {
+   "kit": "street",
+   "setting": "town",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the herringbone with moss and grass in it; fits against paving-herringbone on every side"
+  },
+  "cycle-track": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the smooth, lighter asphalt of a cycle track"
+  },
+  "road-patch": {
+   "kit": "street",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 32,
+   "repeat": "no",
+   "use": "a place where the road was mended"
+  },
+  "road-arrow": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 54,
+   "repeat": "no",
+   "use": "a white arrow painted on the road"
+  },
+  "stop-line-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 8,
+   "repeat": "sideways",
+   "use": "a thick white line across the road"
+  },
+  "stop-line-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 8,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "a thick white line along the road"
+  },
+  "manhole-square": {
+   "kit": "street",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "a square iron cover"
+  },
+  "coal-hole": {
+   "kit": "street",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 14,
+   "h": 14,
+   "repeat": "no",
+   "use": "the small round cover of a coal cellar, in the pavement"
+  },
+  "tree-grate": {
+   "kit": "street",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 48,
+   "repeat": "no",
+   "use": "the iron grate round a tree in the pavement"
+  },
+  "puddle-road": {
+   "kit": "street",
+   "setting": "town",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 62,
+   "h": 38,
+   "repeat": "no",
+   "use": "a big puddle"
+  },
+  "tyre-marks": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 24,
+   "repeat": "no",
+   "use": "the marks of tyres on the road"
+  },
+  "chalk-sun": {
+   "kit": "street",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 28,
+   "repeat": "no",
+   "use": "a sun drawn in chalk on the pavement"
+  },
+  "sand-edge-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 10,
+   "repeat": "sideways",
+   "use": "sand and dust gathered along a kerb"
+  },
+  "sand-edge-along": {
+   "kit": "street",
+   "setting": "town",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 10,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "sand and dust gathered along a kerb"
+  },
+  "crossing-studs-across": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 6,
+   "repeat": "sideways",
+   "use": "a row of metal studs that marks a crossing"
+  },
+  "gutter-corner": {
+   "kit": "street",
+   "setting": "town",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 16,
+   "h": 16,
+   "repeat": "no",
+   "use": "four setts where two gutters meet"
+  },
+  "brick-red": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the walls of the station"
+  },
+  "brick-yellow": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "walls of houses and the cafe"
+  },
+  "plaster-cream": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a painted house wall"
+  },
+  "plaster-rose": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a painted house wall"
+  },
+  "plaster-green": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a painted house wall"
+  },
+  "plaster-blue": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a painted house wall"
+  },
+  "stone-base": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "the stone foot of a wall, one metre tall"
+  },
+  "roof-tiles": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "both ways",
+   "use": "a tiled roof"
+  },
+  "boards-green": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "painted boards: the kiosk, sheds, shutters"
+  },
+  "boards-brown": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "bare boards: fences, sheds"
+  },
+  "cornice": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 14,
+   "repeat": "sideways",
+   "use": "the moulding where the wall meets the ceiling"
+  },
+  "window": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 80,
+   "h": 92,
+   "repeat": "no",
+   "use": "a window seen from inside, with daylight and curtains"
+  },
+  "window-shutters": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 60,
+   "h": 54,
+   "repeat": "no",
+   "use": "a window with shutters"
+  },
+  "door-green": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "a painted door with its stone surround and step"
+  },
+  "door-brown": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "a wooden door"
+  },
+  "awning-red": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a striped awning over a shop or the kiosk"
+  },
+  "ivy": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 64,
+   "repeat": "no",
+   "use": "ivy growing down a wall"
+  },
+  "window-arched": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "a tall arched window, for the station"
+  },
+  "window-round": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 26,
+   "repeat": "no",
+   "use": "a small round window, for a gable"
+  },
+  "shop-window": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 100,
+   "h": 66,
+   "repeat": "no",
+   "use": "a shop window with things on show"
+  },
+  "cellar-window": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 18,
+   "repeat": "no",
+   "use": "a low, barred cellar window at the foot of a wall"
+  },
+  "door-double": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 76,
+   "h": 92,
+   "repeat": "no",
+   "use": "the big double door of the station, with a light over it"
+  },
+  "door-shop": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 80,
+   "repeat": "no",
+   "use": "a shop door with a pane of glass"
+  },
+  "roof-slate": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "both ways",
+   "use": "a roof of grey slates"
+  },
+  "roof-ridge": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 11,
+   "repeat": "sideways",
+   "use": "the row of round tiles along the top of a roof"
+  },
+  "drainpipe": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 9,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a rain pipe down a wall"
+  },
+  "eaves-gutter": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 8,
+   "repeat": "sideways",
+   "use": "the gutter along the foot of a roof"
+  },
+  "awning-green": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a green striped awning"
+  },
+  "quoins": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 14,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the corner stones of a house, laid down the left edge of a wall"
+  },
+  "timber-frame": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a plastered wall with a frame of dark beams, 2 metres to the square"
+  },
+  "boards-white": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "white painted boards: a signal box, a summer house"
+  },
+  "sign-board": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 20,
+   "repeat": "no",
+   "use": "the board over a shop, with a golden line; its name is written on it with the game's letters"
+  },
+  "plaster-fallen": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 36,
+   "repeat": "no",
+   "use": "a place where the plaster has fallen off a wall"
+  },
+  "balcony-rail": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "an iron rail for a balcony or an outside stair"
+  },
+  "shutters-closed": {
+   "kit": "buildings",
+   "setting": "town",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 52,
+   "repeat": "no",
+   "use": "shutters closed over a window"
+  },
+  "floor-tiles": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the floor of the ticket office: tiles half a metre wide"
+  },
+  "floor-boards": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a floor of boards that run away from the player"
+  },
+  "carpet": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a carpet or a runner"
+  },
+  "carpet-edge-across": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 6,
+   "repeat": "sideways",
+   "use": "the woven edge of a carpet"
+  },
+  "carpet-edge-along": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 6,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the woven edge of a carpet"
+  },
+  "wallpaper": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the upper part of the walls; one metre wide"
+  },
+  "wall-panelling": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "the lower part of the walls, a metre and a half tall"
+  },
+  "counter-front": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the front of a counter, one metre tall"
+  },
+  "counter-top": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the top of a counter; the player side is at the bottom"
+  },
+  "shelf-board": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 24,
+   "repeat": "sideways",
+   "use": "a shelf seen from the front and a little from above"
+  },
+  "wall-boards": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "dark boards on a wall, behind the shelves"
+  },
+  "skirting": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "the board along the foot of a wall"
+  },
+  "door-mat": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 56,
+   "h": 32,
+   "repeat": "no",
+   "use": "a mat inside the door"
+  },
+  "floor-tiles-cornerwise": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "floor tiles laid cornerwise, for a hall"
+  },
+  "floor-parquet": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a parquet floor, for the better rooms"
+  },
+  "floor-flagstones": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a floor of big stone flags, for a store room or a cellar"
+  },
+  "rug": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 112,
+   "h": 72,
+   "repeat": "no",
+   "use": "a rug with a fringe"
+  },
+  "wallpaper-blue": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a blue wallpaper with small diamonds"
+  },
+  "wall-tiles": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "white glazed tiles, for the lower part of a wall"
+  },
+  "wall-tiles-border": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 10,
+   "repeat": "sideways",
+   "use": "a row of green tiles, to end the white tiles with"
+  },
+  "dado-rail": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 8,
+   "repeat": "sideways",
+   "use": "a wooden rail along a wall at the height of the hand"
+  },
+  "ticket-window": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 104,
+   "h": 124,
+   "repeat": "no",
+   "use": "the window the tickets are sold through, with brass bars and a brass plate for its name"
+  },
+  "pigeonholes": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "pigeonholes with letters, parcels and keys, for behind a counter"
+  },
+  "drawers": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a chest of small drawers with brass handles and labels"
+  },
+  "bookshelf": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 50,
+   "repeat": "sideways",
+   "use": "a row of books on its shelf"
+  },
+  "door": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 70,
+   "h": 136,
+   "repeat": "no",
+   "use": "a white panelled door in its wooden frame"
+  },
+  "curtain": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 32,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "a heavy red curtain on a brass rod"
+  },
+  "picture": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 50,
+   "h": 40,
+   "repeat": "no",
+   "use": "a painting of a mountain in a gilt frame"
+  },
+  "timetable": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 60,
+   "h": 78,
+   "repeat": "no",
+   "use": "the timetable in its frame"
+  },
+  "notice-board": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 80,
+   "h": 54,
+   "repeat": "no",
+   "use": "a board with notices pinned to it"
+  },
+  "mirror": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 36,
+   "h": 50,
+   "repeat": "no",
+   "use": "a mirror in a gilt frame"
+  },
+  "stairs": {
+   "kit": "inside",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a wooden stair going up, away from the player; each step a quarter of a metre"
+  },
+  "leaves": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the top of a hedge or the crown of a tree"
+  },
+  "hedge-front": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "the side of a hedge, seen from the front"
+  },
+  "earth": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "bare soil: flower beds, under trees"
+  },
+  "gravel-path": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a park path of fine pale gravel"
+  },
+  "flower-bed": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a bed full of flowers"
+  },
+  "water": {
+   "kit": "park",
+   "setting": "park",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the water of a pond or a fountain"
+  },
+  "fence-picket": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 44,
+   "repeat": "sideways",
+   "use": "a white picket fence, seen from the front"
+  },
+  "lily-pads": {
+   "kit": "park",
+   "setting": "park",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 24,
+   "repeat": "no",
+   "use": "lily pads for the pond"
+  },
+  "grass-long": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "long grass, for the corners nobody mows"
+  },
+  "clover": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 32,
+   "repeat": "no",
+   "use": "a patch of clover in flower"
+  },
+  "bark": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the trunk of a tree, one metre wide"
+  },
+  "flower-bed-tulips": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a bed of tulips planted in rows"
+  },
+  "stepping-stones": {
+   "kit": "park",
+   "setting": "park",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 100,
+   "repeat": "no",
+   "use": "four stepping stones, to lay across a lawn"
+  },
+  "brick-edging-across": {
+   "kit": "park",
+   "setting": "park",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 7,
+   "repeat": "sideways",
+   "use": "bricks set on end along a flower bed"
+  },
+  "brick-edging-along": {
+   "kit": "park",
+   "setting": "park",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 7,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "bricks set on end along a flower bed"
+  },
+  "gravel-path-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "the ragged top edge of a gravel path, laid over the grass beside it"
+  },
+  "gravel-path-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of a gravel path, laid over the grass beside it"
+  },
+  "gravel-path-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 18,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of a gravel path, laid over the grass beside it"
+  },
+  "gravel-path-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 18,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of a gravel path, laid over the grass beside it"
+  },
+  "pond-rim-across": {
+   "kit": "park",
+   "setting": "park",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "rough stones round a pond"
+  },
+  "pond-rim-along": {
+   "kit": "park",
+   "setting": "park",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 12,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "rough stones round a pond"
+  },
+  "fence-iron": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 46,
+   "repeat": "sideways",
+   "use": "a green iron park fence, seen from the front"
+  },
+  "cabbage-rows": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a kitchen garden with cabbages in rows"
+  },
+  "sand": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sand, for a sandpit or a beach"
+  },
+  "daisies": {
+   "kit": "park",
+   "setting": "park",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "daisies, to lay over a lawn"
+  },
+  "trellis": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "a white trellis, for plants to climb; see-through"
+  },
+  "leaves-dark": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "darker leaves: firs, yews, the shady side of a tree"
+  },
+  "leaves-blossom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "leaves in blossom: a fruit tree, a rose bush"
+  },
+  "leaves-autumn": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "autumn leaves, for a tree in October"
+  },
+  "rock": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the surface of a rock"
+  },
+  "rock-mossy": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the surface of a rock with moss on it"
+  },
+  "log-end": {
+   "kit": "park",
+   "setting": "park",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the sawn end of a log or the top of a stump, with its rings"
+  },
+  "moss": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "moss: a shady corner, the north side of a roof or a rock"
+  },
+  "dirt-path": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a trodden earth path"
+  },
+  "stone-wall": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a wall of rough stones laid without mortar, two metres tall"
+  },
+  "stone-wall-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "the stones along the top of that wall"
+  },
+  "earth-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the bare earth, laid over grass or a path beside it"
+  },
+  "earth-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the bare earth, laid over grass or a path beside it"
+  },
+  "earth-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the bare earth, laid over grass or a path beside it"
+  },
+  "earth-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the bare earth, laid over grass or a path beside it"
+  },
+  "earth-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the bare earth, where two of its edges meet, laid over grass or a path beside it"
+  },
+  "earth-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the bare earth, where two of its edges meet, laid over grass or a path beside it"
+  },
+  "earth-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the bare earth, where two of its edges meet, laid over grass or a path beside it"
+  },
+  "earth-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the bare earth, where two of its edges meet, laid over grass or a path beside it"
+  },
+  "dirt-path-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the dirt path, laid over the grass beside it"
+  },
+  "dirt-path-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the dirt path, laid over the grass beside it"
+  },
+  "dirt-path-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the dirt path, laid over the grass beside it"
+  },
+  "dirt-path-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the dirt path, laid over the grass beside it"
+  },
+  "dirt-path-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the dirt path, where two of its edges meet, laid over the grass beside it"
+  },
+  "dirt-path-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the dirt path, where two of its edges meet, laid over the grass beside it"
+  },
+  "dirt-path-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the dirt path, where two of its edges meet, laid over the grass beside it"
+  },
+  "dirt-path-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the dirt path, where two of its edges meet, laid over the grass beside it"
+  },
+  "moss-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the moss, laid over earth, stone or grass beside it"
+  },
+  "moss-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the moss, laid over earth, stone or grass beside it"
+  },
+  "moss-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the moss, laid over earth, stone or grass beside it"
+  },
+  "moss-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the moss, laid over earth, stone or grass beside it"
+  },
+  "moss-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the moss, where two of its edges meet, laid over earth, stone or grass beside it"
+  },
+  "moss-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the moss, where two of its edges meet, laid over earth, stone or grass beside it"
+  },
+  "moss-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the moss, where two of its edges meet, laid over earth, stone or grass beside it"
+  },
+  "moss-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the moss, where two of its edges meet, laid over earth, stone or grass beside it"
+  },
+  "clover-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the clover, laid over the grass or the earth beside it"
+  },
+  "clover-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the clover, laid over the grass or the earth beside it"
+  },
+  "clover-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the clover, laid over the grass or the earth beside it"
+  },
+  "clover-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the clover, laid over the grass or the earth beside it"
+  },
+  "clover-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the clover, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "clover-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the clover, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "clover-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the clover, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "clover-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the clover, where two of its edges meet, laid over the grass or the earth beside it"
+  },
+  "carriage-side-green": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 84,
+   "repeat": "sideways",
+   "use": "the side of a green carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-maroon": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 84,
+   "repeat": "sideways",
+   "use": "the side of a maroon carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-teak": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 84,
+   "repeat": "sideways",
+   "use": "the side of a teak carriage, a little over two and a half metres tall; windows and doors are laid on it"
+  },
+  "carriage-side-cream-top": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "cream paint for the upper half of a carriage in two colours, laid over the side"
+  },
+  "carriage-window": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 38,
+   "h": 32,
+   "repeat": "no",
+   "use": "a carriage window with curtains"
+  },
+  "carriage-window-wide": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 58,
+   "h": 32,
+   "repeat": "no",
+   "use": "a wide carriage window, for the dining car"
+  },
+  "carriage-window-blind": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 38,
+   "h": 32,
+   "repeat": "no",
+   "use": "a carriage window with its blind half down"
+  },
+  "carriage-window-small": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 32,
+   "repeat": "no",
+   "use": "the small frosted window at the end of a carriage"
+  },
+  "carriage-door-green": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 86,
+   "repeat": "no",
+   "use": "the door of a green carriage, with its brass handle and rail"
+  },
+  "carriage-door-maroon": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 86,
+   "repeat": "no",
+   "use": "the door of a maroon carriage, with its brass handle and rail"
+  },
+  "carriage-door-teak": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 86,
+   "repeat": "no",
+   "use": "the door of a teak carriage, with its brass handle and rail"
+  },
+  "carriage-roof": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 44,
+   "repeat": "sideways",
+   "use": "the rounded roof of a carriage, seen from the platform side"
+  },
+  "carriage-end": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 50,
+   "h": 86,
+   "repeat": "no",
+   "use": "the end wall of a green carriage, with the bellows and the door through to the next one"
+  },
+  "underframe": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "the riveted iron frame under the floor of a carriage or a wagon"
+  },
+  "wheel": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "the face of a plain wheel, for a carriage or a wagon"
+  },
+  "step-board": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 6,
+   "repeat": "sideways",
+   "use": "the long wooden step along a carriage"
+  },
+  "class-number-1": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 12,
+   "h": 16,
+   "repeat": "no",
+   "use": "a golden 1, for the door of a carriage of that class"
+  },
+  "class-number-2": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 12,
+   "h": 16,
+   "repeat": "no",
+   "use": "a golden 2, for the door of a carriage of that class"
+  },
+  "class-number-3": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 12,
+   "h": 16,
+   "repeat": "no",
+   "use": "a golden 3, for the door of a carriage of that class"
+  },
+  "destination-board": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 60,
+   "h": 12,
+   "repeat": "no",
+   "use": "the white board on the side of a carriage that says where it goes; the name is written with the game's letters"
+  },
+  "engine-boiler-green": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 56,
+   "repeat": "sideways",
+   "use": "the boiler of a green engine, with a brass band every two metres"
+  },
+  "engine-cab-green": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 60,
+   "h": 78,
+   "repeat": "no",
+   "use": "the side wall of the cab of a green engine, with its brass number plate"
+  },
+  "tender-side-green": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the side of the tender of a green engine"
+  },
+  "engine-boiler-black": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 56,
+   "repeat": "sideways",
+   "use": "the boiler of a black engine, with a brass band every two metres"
+  },
+  "engine-cab-black": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 60,
+   "h": 78,
+   "repeat": "no",
+   "use": "the side wall of the cab of a black engine, with its brass number plate"
+  },
+  "tender-side-black": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the side of the tender of a black engine"
+  },
+  "engine-wheel": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 48,
+   "repeat": "no",
+   "use": "the face of a big driving wheel with red spokes, a metre and a half across"
+  },
+  "engine-wheel-small": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 26,
+   "repeat": "no",
+   "use": "the face of a small engine wheel with red spokes"
+  },
+  "engine-front": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "no",
+   "use": "the round front face of the boiler, with its door"
+  },
+  "buffer-beam": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 84,
+   "h": 16,
+   "repeat": "no",
+   "use": "the face of the red beam across the front of the engine"
+  },
+  "coal": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the coal in the tender, or in a coal wagon"
+  },
+  "wagon-boards": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the boarded side of a goods wagon, with its iron straps"
+  },
+  "wagon-door": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 50,
+   "repeat": "no",
+   "use": "the sliding door of a goods wagon"
+  },
+  "tank-wagon": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 44,
+   "repeat": "sideways",
+   "use": "the round tank of an oil wagon"
+  },
+  "flat-wagon-deck": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the planked deck of a flat wagon, seen from above"
+  },
+  "tarpaulin": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "a green tarpaulin roped over the load of a wagon"
+  },
+  "iron-black": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "black iron plate with rivets: the chimney, the frame, the buffers"
+  },
+  "brass": {
+   "kit": "train",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "up and down",
+   "use": "polished brass that goes round a thing: the dome, the whistle, the rim of the chimney, handles"
+  },
+  "bench-slats": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "the slats of a bench, for its seat and its back"
+  },
+  "sign-face-station": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 112,
+   "h": 28,
+   "repeat": "no",
+   "use": "the face of the board with the name of the station; the name is written on it with the game's letters"
+  },
+  "sign-face-platform-1": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 26,
+   "repeat": "no",
+   "use": "the face of the sign of platform 1"
+  },
+  "sign-face-platform-2": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 26,
+   "repeat": "no",
+   "use": "the face of the sign of platform 2"
+  },
+  "sign-face-platform-3": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 26,
+   "repeat": "no",
+   "use": "the face of the sign of platform 3"
+  },
+  "sign-face-arrow-left": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 16,
+   "repeat": "no",
+   "use": "the face of a sign with an arrow, to show the way"
+  },
+  "sign-face-arrow-right": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 16,
+   "repeat": "no",
+   "use": "the face of a sign with an arrow, to show the way"
+  },
+  "clock-face": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 36,
+   "repeat": "no",
+   "use": "the face of the station clock, without its hands"
+  },
+  "timetable-sheet": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 50,
+   "repeat": "no",
+   "use": "the printed sheet of the timetable, for a board or a wall"
+  },
+  "poster-seaside": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 50,
+   "repeat": "no",
+   "use": "a travel poster: the seaside"
+  },
+  "poster-mountains": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 50,
+   "repeat": "no",
+   "use": "a travel poster: the mountains"
+  },
+  "poster-train": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 50,
+   "repeat": "no",
+   "use": "a poster of the railway"
+  },
+  "platform-fence": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the white fence at the back of the platform"
+  },
+  "canopy-glass": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the glass roof over the platform, with its green iron bars"
+  },
+  "canopy-valance": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the toothed wooden edge that hangs from the canopy"
+  },
+  "bunting": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "a string of little flags, for a feast day"
+  },
+  "newspaper-rack": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 50,
+   "repeat": "no",
+   "use": "BACKGROUND ONLY: the front of the rack of papers and magazines on the kiosk"
+  },
+  "crate-side-brace": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a side of the box, with a slanting brace; one metre square"
+  },
+  "crate-side-cross": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a side of the box, with crossed braces; one metre square"
+  },
+  "crate-side-planks": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a plain side of the box; one metre square"
+  },
+  "crate-side-label": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a side of the box with its label and the arrows that say which way is up; one metre square"
+  },
+  "crate-top": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the lid of the box; one metre square"
+  },
+  "crate-bottom": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the underside of the box; one metre square"
+  },
+  "crate-open": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the box with its lid off, seen from above: straw; one metre square"
+  },
+  "parcel-side": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a side of a parcel in brown paper and string; one metre square, or smaller on a smaller box"
+  },
+  "parcel-top": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the top of that parcel, with the knot, the address and the stamp"
+  },
+  "fruit-box-side": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 16,
+   "repeat": "no",
+   "use": "a side of a slatted fruit box; one can see between the slats"
+  },
+  "fruit-box-top": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a fruit box seen from above, full of apples"
+  },
+  "leather-brown": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "brown leather: suitcases, straps, satchels"
+  },
+  "leather-green": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "green leather: a green suitcase, a seat"
+  },
+  "leather-maroon": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "maroon leather: a maroon suitcase, the seats of a carriage"
+  },
+  "leather-strap": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 7,
+   "repeat": "sideways",
+   "use": "a stitched strap with holes, to go round a suitcase or a trunk"
+  },
+  "sacking": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "coarse sacking: mail bags, potato sacks"
+  },
+  "iron-green": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "green painted iron with rivets: lamp posts, columns, the legs of benches, the kiosk"
+  },
+  "enamel-red": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "up and down",
+   "use": "shining red paint that goes round a thing: the post box, fire buckets"
+  },
+  "tin": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "up and down",
+   "use": "tinned steel that goes round a thing: milk churns, pails"
+  },
+  "barrel-staves": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the staves and the iron hoops of a barrel, to go round it; one metre tall"
+  },
+  "barrel-top": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the round head of a barrel"
+  },
+  "wicker": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "wickerwork: hampers, baskets, a pram"
+  },
+  "wire-mesh": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "green wire netting: waste bins, a hen run; one can see through it"
+  },
+  "luggage-labels": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 28,
+   "repeat": "no",
+   "use": "four labels of hotels and railways, to stick on suitcases and trunks"
+  },
+  "chalkboard": {
+   "kit": "station",
+   "setting": "railway",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 34,
+   "repeat": "no",
+   "use": "a blackboard with the smears of the sponge; prices and late trains are written on it with the game's letters"
+  },
+  "snow": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "fresh snow, calm: the plain ground of the snow place"
+  },
+  "snow-deep": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "deep untouched snow with wind drifts: the fields away from the paths"
+  },
+  "snow-packed": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "trodden snow: a path, a yard, a ski run"
+  },
+  "ice": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the ice of a frozen lake or a skating rink"
+  },
+  "snow-thawing": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "snow that is melting away: earth and old grass show through"
+  },
+  "snow-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-patch-small": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 22,
+   "repeat": "no",
+   "use": "a patch of snow left lying"
+  },
+  "snow-patch-large": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 44,
+   "repeat": "no",
+   "use": "a patch of snow left lying"
+  },
+  "snow-heap": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 34,
+   "repeat": "no",
+   "use": "a heap of shovelled snow, seen from above"
+  },
+  "footprints-snow": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a trail of footprints in the snow"
+  },
+  "ski-tracks-along": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the tracks of a pair of skis, running up and down"
+  },
+  "sledge-tracks-across": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "the tracks of a sledge, running left to right"
+  },
+  "rock-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the surface of a rock with snow on its ledges"
+  },
+  "fir-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "fir branches with snow on them: a hedge, or a tree when there is a model for it"
+  },
+  "dry-grass-a": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 18,
+   "repeat": "no",
+   "use": "dry grass standing up out of the snow"
+  },
+  "dry-grass-b": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 20,
+   "repeat": "no",
+   "use": "a wider tuft of dry grass"
+  },
+  "path-slabs-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a swept path of stone slabs with snow in the joints: the way to a door"
+  },
+  "setts-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "small setts with snow between them and in patches: a yard, a square"
+  },
+  "grass-frosty": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a lawn with frost on it and a little snow: where the sun reaches, or under a roof"
+  },
+  "earth-frozen": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a frozen earth track with frost and iced puddles: where carts and sledges go"
+  },
+  "snow-bank-across": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "the bank of shovelled snow beside a cleared path; it lies raised, with a shadow"
+  },
+  "snow-bank-along": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the bank of shovelled snow beside a cleared path; it lies raised, with a shadow"
+  },
+  "pond-rim-snowy-across": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "rim stones with snow caps round a frozen pond; they lie raised, with a shadow"
+  },
+  "pond-rim-snowy-along": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 12,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "rim stones with snow caps round a frozen pond; they lie raised, with a shadow"
+  },
+  "stepping-stones-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 72,
+   "repeat": "no",
+   "use": "three stepping stones with snow on them; they lie raised, with a shadow"
+  },
+  "log-wall": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the wall of the lodge: round logs half a metre thick, laid on each other"
+  },
+  "log-wall-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the same wall with snow blown into the grooves"
+  },
+  "log-ends-along": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 16,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the sawn ends of the logs at a corner of the lodge, one over the other"
+  },
+  "lodge-boards": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "upright boards: the gable of the lodge, a shed, a door"
+  },
+  "lodge-floor": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the board floor of a porch or of the lodge, boards running left to right"
+  },
+  "roof-shingles": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a roof of wooden shingles"
+  },
+  "roof-shingles-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the same roof with snow lying on it"
+  },
+  "roof-snow": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a roof under deep snow"
+  },
+  "icicles": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 26,
+   "repeat": "sideways",
+   "use": "snow hanging over the edge of a roof, with icicles; hangs in front of the wall"
+  },
+  "stone-foot-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the stone foot of the lodge, one metre tall, with snow drifted against it"
+  },
+  "fieldstone": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "round field stones in mortar: the chimney of the lodge"
+  },
+  "lodge-window": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 56,
+   "repeat": "no",
+   "use": "a window of the lodge with lamp light inside, shutters, and snow on the sill"
+  },
+  "lodge-door": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "the plank door of the lodge, with iron hinges and snow on the step"
+  },
+  "firewood-stack": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "one face of a stack of firewood, with snow on top"
+  },
+  "fence-rails-snowy": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "a fence of posts and rails with snow on it, seen from the front; it stands"
+  },
+  "snow-deep-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the deep snow, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the deep snow, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the deep snow, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the deep snow, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it"
+  },
+  "snow-deep-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the deep snow, where two of its edges meet, laid over trodden snow or a path beside it"
+  },
+  "snow-packed-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the packed snow, laid over the loose snow beside it"
+  },
+  "snow-packed-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the packed snow, laid over the loose snow beside it"
+  },
+  "snow-packed-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the packed snow, laid over the loose snow beside it"
+  },
+  "snow-packed-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the packed snow, laid over the loose snow beside it"
+  },
+  "snow-packed-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the packed snow, where two of its edges meet, laid over the loose snow beside it"
+  },
+  "snow-packed-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the packed snow, where two of its edges meet, laid over the loose snow beside it"
+  },
+  "snow-packed-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the packed snow, where two of its edges meet, laid over the loose snow beside it"
+  },
+  "snow-packed-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the packed snow, where two of its edges meet, laid over the loose snow beside it"
+  },
+  "grass-frosty-edge-top": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the frosty grass, laid over the earth or a path beside it"
+  },
+  "grass-frosty-edge-bottom": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the frosty grass, laid over the earth or a path beside it"
+  },
+  "grass-frosty-edge-left": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the frosty grass, laid over the earth or a path beside it"
+  },
+  "grass-frosty-edge-right": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the frosty grass, laid over the earth or a path beside it"
+  },
+  "grass-frosty-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it"
+  },
+  "grass-frosty-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it"
+  },
+  "grass-frosty-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it"
+  },
+  "grass-frosty-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the frosty grass, where two of its edges meet, laid over the earth or a path beside it"
+  },
+  "snow-corner-tl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it"
+  },
+  "snow-corner-tr": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it"
+  },
+  "snow-corner-bl": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it"
+  },
+  "snow-corner-br": {
+   "kit": "snow",
+   "setting": "snow",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the snow, where two of its edges meet, laid over a road, a floor or the ice beside it"
+  },
+  "beach-sand": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "dry sand: the ground of the beach"
+  },
+  "beach-sand-trodden": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sand full of footprints: where people play and walk"
+  },
+  "beach-sand-wet": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "dark wet sand, along the water"
+  },
+  "sea-bed": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 1, the lowest: the sandy bottom seen through the water"
+  },
+  "sea-mid": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 2: the middle water, over the bed from a few metres out"
+  },
+  "sea-mid-edge-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-left": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-right": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-pool-a": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 26,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-mid-pool-b": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-deep": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 3: the deep water, over the middle water further out"
+  },
+  "sea-deep-edge-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-left": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-right": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-pool-a": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 26,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-deep-pool-b": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-light-net": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 4: the net of sunlight, a little under the surface, over the shallow and the middle water; it may drift"
+  },
+  "sea-swell": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 4 over deep water: long swells, a little under the surface; it may drift"
+  },
+  "sea-glints": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sea layer 5, the top: glints of sun on the surface; it may drift"
+  },
+  "surf-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 44,
+   "repeat": "sideways",
+   "use": "the edge of the sea when the sea is beyond it: foam, then wet sand; laid over where sea and sand meet"
+  },
+  "surf-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 44,
+   "repeat": "sideways",
+   "use": "the edge of the sea when the sea is in front"
+  },
+  "wave-foam": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "the foam of a small wave, to lay on the sea"
+  },
+  "beach-sand-edge-top": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-edge-bottom": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-edge-left": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-edge-right": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-patch": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 30,
+   "repeat": "no",
+   "use": "sand blown onto a floor or a road"
+  },
+  "towel-red-stripes": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 60,
+   "repeat": "no",
+   "use": "a beach towel with red stripes; it lies on the sand"
+  },
+  "towel-blue": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 60,
+   "repeat": "no",
+   "use": "a blue beach towel with striped ends; it lies on the sand"
+  },
+  "towel-yellow-dots": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 60,
+   "repeat": "no",
+   "use": "a yellow beach towel with white dots; it lies on the sand"
+  },
+  "towel-green-check": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 60,
+   "repeat": "no",
+   "use": "a green checked beach towel; it lies on the sand"
+  },
+  "towel-sunset": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 60,
+   "repeat": "no",
+   "use": "a beach towel striped like a sunset; it lies on the sand"
+  },
+  "straw-mat": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 62,
+   "repeat": "no",
+   "use": "a straw mat rolled out on the sand"
+  },
+  "picnic-blanket": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "no",
+   "use": "a red checked blanket, two metres square; it lies on the sand"
+  },
+  "shells": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 20,
+   "repeat": "no",
+   "use": "sea shells on the sand"
+  },
+  "starfish": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 18,
+   "h": 18,
+   "repeat": "no",
+   "use": "a starfish"
+  },
+  "seaweed": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 22,
+   "repeat": "no",
+   "use": "seaweed washed up on the sand"
+  },
+  "beach-pebbles": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 22,
+   "repeat": "no",
+   "use": "pebbles rounded by the sea"
+  },
+  "footprints-sand": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a trail of bare footprints in the sand"
+  },
+  "tide-pool": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 46,
+   "h": 30,
+   "repeat": "no",
+   "use": "a pool of sea water left in the sand"
+  },
+  "board-walk": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a walk of grey weathered boards over the sand, boards running left to right"
+  },
+  "hut-boards-blue": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the painted boards of a beach hut, blue and white"
+  },
+  "hut-boards-red": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the painted boards of a beach hut, red and white"
+  },
+  "court-line-across": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 5,
+   "repeat": "sideways",
+   "use": "the blue tape that marks a court in the sand"
+  },
+  "court-line-along": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 5,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the blue tape that marks a court in the sand, running up and down"
+  },
+  "sand-fence": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "a low fence of slats and wire that holds the sand, seen from the front; it stands"
+  },
+  "sea-rock": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the surface of a dark wet rock by the sea, with barnacles and weed"
+  },
+  "dune-grass-a": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 24,
+   "repeat": "no",
+   "use": "dune grass bending in the wind; it stands"
+  },
+  "dune-grass-b": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 20,
+   "repeat": "no",
+   "use": "a wider clump of dune grass; it stands"
+  },
+  "beach-sand-corner-tl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-corner-tr": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-corner-bl": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it"
+  },
+  "beach-sand-corner-br": {
+   "kit": "beach",
+   "setting": "beach",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over grass, a road or a board walk beside it"
+  },
+  "desert-sand": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the sand of the desert: the ground of the place"
+  },
+  "dune-ripples": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sand the wind has combed into ripples: the side of a dune"
+  },
+  "cracked-earth": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "dried mud cracked into plates: a dry lake"
+  },
+  "stony-ground": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "hard ground strewn with stones"
+  },
+  "red-rock": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the face of a red cliff, in layers"
+  },
+  "red-rock-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the flat top of a red rock"
+  },
+  "desert-sand-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-patch": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 30,
+   "repeat": "no",
+   "use": "sand blown onto a road or a floor"
+  },
+  "desert-road": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a sun-bleached road with sand blown over it"
+  },
+  "road-line-yellow-across": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 5,
+   "repeat": "sideways",
+   "use": "the yellow line down the middle of the desert road"
+  },
+  "road-line-yellow-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 5,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the yellow line down the middle of the desert road"
+  },
+  "wagon-ruts-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ruts of cart wheels in the sand, running up and down"
+  },
+  "footprints-desert": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a trail of boot prints in the sand"
+  },
+  "desert-stones": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 22,
+   "repeat": "no",
+   "use": "loose stones"
+  },
+  "desert-grass": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 18,
+   "repeat": "no",
+   "use": "a tuft of dry desert grass; it stands"
+  },
+  "dry-bush-a": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 22,
+   "repeat": "no",
+   "use": "a dry bush of bare twigs; it stands"
+  },
+  "dry-bush-b": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 20,
+   "repeat": "no",
+   "use": "a wider dry bush; it stands"
+  },
+  "cactus-skin": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the skin of a cactus, with ribs and spines: for when there is a model of one"
+  },
+  "adobe-wall": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a wall plastered with mud: the houses of the desert village"
+  },
+  "adobe-bricks": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "mud bricks where the plaster has fallen off, or a garden wall"
+  },
+  "beam-ends": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 14,
+   "repeat": "sideways",
+   "use": "the round ends of the roof beams, a metre apart; they stand out from the wall"
+  },
+  "adobe-window": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 48,
+   "repeat": "no",
+   "use": "a small deep window with wooden bars"
+  },
+  "adobe-door": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "a plank door under a round arch"
+  },
+  "clay-tiles": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a floor of square clay tiles: a yard, a terrace"
+  },
+  "painted-tiles": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "painted tiles in blue, yellow and clay: a fountain, a step, a band along a wall"
+  },
+  "woven-rug": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 66,
+   "repeat": "no",
+   "use": "a woven rug with a zigzag pattern; it lies on the ground or hangs on a wall"
+  },
+  "woven-blanket": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 58,
+   "repeat": "no",
+   "use": "a striped woven blanket; it lies on the ground"
+  },
+  "oasis-water": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "still green water as one flat picture: a trough, a small pool (the oasis itself is layers, see the second batch)"
+  },
+  "hardpan": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "hard baked earth with fine cracks: a village square, a yard"
+  },
+  "salt-flat": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a salt flat: a white crust in plates, with raised ridges between them"
+  },
+  "dry-wash": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a dry river bed: bands of rounded pebbles with sand between"
+  },
+  "scrub-ground": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "sand with dry stubble and small stones: the open country away from the dunes"
+  },
+  "red-sand": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "red sand: the ground under the red cliffs"
+  },
+  "red-sand-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the red sand, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the red sand, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the red sand, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the red sand, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it"
+  },
+  "red-sand-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the red sand, where two of its edges meet, laid over the pale sand or the rock beside it"
+  },
+  "trodden-path": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a trodden earth path, darker than the sand: the way between the houses, to the water"
+  },
+  "flagstones-sandstone": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a path of big sandstone flags: the way to a door, a ruin, the platform of a halt"
+  },
+  "flagstones-sandy": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the same flags with sand blown over them"
+  },
+  "cobbles-river": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "round river cobbles set in earth: a yard, the floor round a well"
+  },
+  "mosaic-worn": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the worn mosaic floor of a ruin, with pieces missing"
+  },
+  "adobe-roof": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the flat mud roof of a house, seen from above"
+  },
+  "field-furrows": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a watered field: furrows running left to right, with sprouts"
+  },
+  "mud-damp": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "dark damp mud with puddles: the shore of the oasis"
+  },
+  "mud-damp-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the damp mud, laid over the sand or the grass beside it"
+  },
+  "mud-damp-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the damp mud, laid over the sand or the grass beside it"
+  },
+  "mud-damp-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the damp mud, laid over the sand or the grass beside it"
+  },
+  "mud-damp-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the damp mud, laid over the sand or the grass beside it"
+  },
+  "mud-damp-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it"
+  },
+  "mud-damp-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it"
+  },
+  "mud-damp-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it"
+  },
+  "mud-damp-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the damp mud, where two of its edges meet, laid over the sand or the grass beside it"
+  },
+  "dune-crest-across": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 30,
+   "repeat": "sideways",
+   "use": "the crest of a dune, laid on the sand: a lit strip, a sharp edge, the shaded side fading out"
+  },
+  "dune-crest-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the crest of a dune, laid on the sand: a lit strip, a sharp edge, the shaded side fading out"
+  },
+  "oasis-bed": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "oasis layer 1, the lowest: the bottom seen through green water"
+  },
+  "oasis-mid": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "oasis layer 2: the deeper green water, over the bed from a metre or two out"
+  },
+  "oasis-mid-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "oasis-mid-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "oasis-mid-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "oasis-mid-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "oasis-mid-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged top left corner of that sheet of water, where two of its edges meet"
+  },
+  "oasis-mid-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged top right corner of that sheet of water, where two of its edges meet"
+  },
+  "oasis-mid-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of that sheet of water, where two of its edges meet"
+  },
+  "oasis-mid-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of that sheet of water, where two of its edges meet"
+  },
+  "oasis-mid-pool-a": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 22,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "oasis-mid-pool-b": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 52,
+   "h": 30,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "oasis-glints": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "oasis layer 3, the top: glints on the surface; it may drift"
+  },
+  "water-channel-across": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 18,
+   "repeat": "sideways",
+   "use": "a narrow stone-lined water channel"
+  },
+  "water-channel-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 18,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a narrow stone-lined water channel, running up and down"
+  },
+  "edging-sandstone-across": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 10,
+   "repeat": "sideways",
+   "use": "a row of sandstone kerb stones: round a bed, a well, the water; it lies raised, with a shadow"
+  },
+  "edging-sandstone-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "floor, built",
+   "pixels_per_metre": 32,
+   "w": 10,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the same row running up and down"
+  },
+  "sandstone-blocks": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a wall of cut sandstone blocks: a halt, a well house, a temple"
+  },
+  "sandstone-blocks-worn": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the same wall after a thousand years of wind: a ruin"
+  },
+  "sandstone-frieze": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 16,
+   "repeat": "sideways",
+   "use": "a carved band along a sandstone wall, half a metre tall"
+  },
+  "column-fluted": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the shaft of a sandstone column with flutes: goes all the way round, for when there is a model of one"
+  },
+  "red-rock-b": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "the face of a red cliff, a second kind, with upright joints and fallen blocks"
+  },
+  "rock-rubble-across": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 30,
+   "repeat": "sideways",
+   "use": "rubble fallen at the foot of a cliff that is beyond it: thick at the top, thinning out towards the front; it lies raised, with a shadow"
+  },
+  "adobe-wall-white": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a whitewashed mud wall, with the mud showing where the wash has flaked"
+  },
+  "adobe-wall-worn": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "a mud wall where the plaster has fallen off in patches and the bricks show"
+  },
+  "sand-drift-wall": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 24,
+   "repeat": "sideways",
+   "use": "sand blown against the foot of a wall; laid over the lowest 70 cm of the wall"
+  },
+  "wall-band-painted": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "a painted band, blue with ochre lines, a little worn; laid along a wall"
+  },
+  "roof-barrel-tiles": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "both ways",
+   "use": "a roof of half-round clay tiles, in rows running down the roof"
+  },
+  "palm-thatch": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "a roof thatched with dry palm leaves: a shade roof, a market stall"
+  },
+  "palm-thatch-hem": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "roof",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 22,
+   "repeat": "sideways",
+   "use": "the ragged hem of a palm thatch; hangs in front of the wall"
+  },
+  "tent-cloth-striped": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "striped tent cloth, clay red and white: for when there is a model of a tent or a stall"
+  },
+  "tent-cloth-plain": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "plain canvas with sewn seams: a tent, a sail over a yard"
+  },
+  "tank-iron-rusty": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "riveted iron plates with rust: the water tank of a desert halt"
+  },
+  "boards-sunbleached": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "boards bleached by the sun, running left to right: the platform of a halt, a porch, a shed"
+  },
+  "adobe-door-blue": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 44,
+   "h": 78,
+   "repeat": "no",
+   "use": "a door painted sea blue, under a wooden beam"
+  },
+  "doorway-open": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 76,
+   "repeat": "no",
+   "use": "an open doorway: the thick wall round it, the dark room, daylight on its floor, the step. Flat, part of the wall"
+  },
+  "curtain-striped": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 64,
+   "repeat": "no",
+   "use": "a striped curtain in two halves on a pole, parted towards the foot: it hangs 0.12 m in front of `doorway-open`, so the dark room shows between the halves and its shadow falls in the opening"
+  },
+  "adobe-window-glazed": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 46,
+   "repeat": "no",
+   "use": "a glazed window in a wooden frame with a stone sill. Flat, part of the wall; `shutters-blue` hang beside it"
+  },
+  "shutters-blue": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 38,
+   "repeat": "no",
+   "use": "a pair of sea blue shutters folded back, with nothing between them: they hang 0.08 m off the wall, one on each side of `adobe-window-glazed`, with their shadow on the wall"
+  },
+  "adobe-window-arched": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 50,
+   "repeat": "no",
+   "use": "an arched opening in a thick wall, dark inside, with a stone sill. Flat, part of the wall; `lattice-arched` stands in it"
+  },
+  "lattice-arched": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 34,
+   "repeat": "no",
+   "use": "a wooden lattice for `adobe-window-arched`, open between its laths: it stands 0.06 m in front of the dark opening, so the room moves behind it when the view turns"
+  },
+  "wall-niche": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "window or door",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 30,
+   "repeat": "no",
+   "use": "a small arched niche in a mud wall, with a burning oil lamp"
+  },
+  "awning-ochre": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a striped awning, ochre and white, over a window or a stall; hangs in front of the wall"
+  },
+  "awning-blue": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a striped awning, blue and white; hangs in front of the wall"
+  },
+  "chilli-strings": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "background only",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 46,
+   "repeat": "no",
+   "use": "BACKGROUND ONLY: strings of red peppers and yellow gourds hung up to dry; hangs in front of the wall"
+  },
+  "lattice-screen": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "a wooden lattice: a screen in front of a window or between two posts; stands off the wall"
+  },
+  "woven-rug-blue": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 36,
+   "h": 66,
+   "repeat": "no",
+   "use": "a woven rug, blue with diamonds; it lies on the ground or hangs on a wall"
+  },
+  "woven-rug-green": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 60,
+   "repeat": "no",
+   "use": "a woven rug in green and ochre stripes; it lies on the ground or hangs on a wall"
+  },
+  "reed-mat": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 64,
+   "repeat": "no",
+   "use": "a mat plaited of palm leaves; it lies on the ground"
+  },
+  "saddle-blanket": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 34,
+   "repeat": "no",
+   "use": "a small striped blanket; it lies on the ground or over something"
+  },
+  "stepping-stones-desert": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 40,
+   "h": 72,
+   "repeat": "no",
+   "use": "three stepping stones of sandstone; they lie raised, with a shadow"
+  },
+  "hoof-prints-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "a trail of hoof prints in the sand, running up and down"
+  },
+  "snake-track-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "mark on the ground",
+   "pixels_per_metre": 32,
+   "w": 16,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the track of a snake in the sand: a row of slanted marks, running up and down"
+  },
+  "tyre-tracks-along": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 56,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the tracks of a lorry in the sand, running up and down"
+  },
+  "track-across-sandy": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 96,
+   "repeat": "sideways",
+   "use": "a railway track through the desert, half under the sand, running left to right; same size as track-across"
+  },
+  "track-along-sandy": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "track and road",
+   "pixels_per_metre": 32,
+   "w": 96,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the same track running up and down"
+  },
+  "flowers-desert-red": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "red desert flowers, after rain"
+  },
+  "flowers-desert-orange": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "lies on the ground",
+   "pixels_per_metre": 32,
+   "w": 24,
+   "h": 24,
+   "repeat": "no",
+   "use": "orange desert flowers"
+  },
+  "sage-bush": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 30,
+   "h": 22,
+   "repeat": "no",
+   "use": "a grey-green sage bush; it stands"
+  },
+  "reeds-a": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 20,
+   "h": 38,
+   "repeat": "no",
+   "use": "reeds with brown heads, at the water; they stand"
+  },
+  "reeds-b": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 26,
+   "h": 32,
+   "repeat": "no",
+   "use": "a wider clump of reeds; they stand"
+  },
+  "desert-bloom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 22,
+   "h": 18,
+   "repeat": "no",
+   "use": "a low desert plant with red blooms; it stands"
+  },
+  "fence-posts-rope": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "a fence of posts and two ropes, seen from the front; it stands"
+  },
+  "fence-reed": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "fence",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 40,
+   "repeat": "sideways",
+   "use": "a fence of reeds bound with cord, seen from the front; it stands"
+  },
+  "agave": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "standing plant",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 26,
+   "repeat": "no",
+   "use": "an agave: a fan of thick pointed leaves; it stands"
+  },
+  "hardpan-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the hard baked earth, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "hardpan-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the hard baked earth, where two of its edges meet, laid over a road, a tiled floor or flagstones beside it"
+  },
+  "cracked-earth-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the cracked mud: whole plates, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the cracked mud: whole plates, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the cracked mud: whole plates, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the cracked mud: whole plates, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it"
+  },
+  "cracked-earth-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the cracked mud: whole plates, where two of its edges meet, laid over the sand or the earth beside it"
+  },
+  "stony-ground-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the stony ground, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the stony ground, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the stony ground, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the stony ground, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "stony-ground-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the stony ground, where two of its edges meet, laid over the sand or the hard earth beside it"
+  },
+  "scrub-ground-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the scrub, laid over the sand beside it"
+  },
+  "scrub-ground-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the scrub, laid over the sand beside it"
+  },
+  "scrub-ground-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the scrub, laid over the sand beside it"
+  },
+  "scrub-ground-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the scrub, laid over the sand beside it"
+  },
+  "scrub-ground-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the scrub, where two of its edges meet, laid over the sand beside it"
+  },
+  "scrub-ground-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the scrub, where two of its edges meet, laid over the sand beside it"
+  },
+  "scrub-ground-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the scrub, where two of its edges meet, laid over the sand beside it"
+  },
+  "scrub-ground-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the scrub, where two of its edges meet, laid over the sand beside it"
+  },
+  "salt-flat-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the salt flat, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the salt flat, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the salt flat, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the salt flat, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it"
+  },
+  "salt-flat-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the salt flat, where two of its edges meet, laid over the sand or the cracked earth beside it"
+  },
+  "dry-wash-edge-top": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the dry wash, laid over the sand beside it"
+  },
+  "dry-wash-edge-bottom": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the dry wash, laid over the sand beside it"
+  },
+  "dry-wash-edge-left": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the dry wash, laid over the sand beside it"
+  },
+  "dry-wash-edge-right": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the dry wash, laid over the sand beside it"
+  },
+  "dry-wash-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the dry wash, where two of its edges meet, laid over the sand beside it"
+  },
+  "dry-wash-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the dry wash, where two of its edges meet, laid over the sand beside it"
+  },
+  "dry-wash-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the dry wash, where two of its edges meet, laid over the sand beside it"
+  },
+  "dry-wash-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the dry wash, where two of its edges meet, laid over the sand beside it"
+  },
+  "desert-sand-corner-tl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top left corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-corner-tr": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged top right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-corner-bl": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-corner-br": {
+   "kit": "desert",
+   "setting": "desert",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 28,
+   "h": 28,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of the sand, where two of its edges meet, laid over a road, a floor or the rock beside it"
+  },
+  "fir-skirt": {
+   "kit": "trees",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the hem of a fir crown: needle sprays hanging down, pointed tips. The top 20 rows are solid"
+  },
+  "linden-skirt": {
+   "kit": "trees",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the hem of a linden crown: round clumps of leaves, a scalloped hem. The top 17 rows are solid"
+  },
+  "birch-skirt": {
+   "kit": "trees",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 48,
+   "repeat": "sideways",
+   "use": "the hem of a birch crown: small light leaves in thin hanging strands, with gaps. The lowest 24 rows are the hem"
+  },
+  "bark-birch": {
+   "kit": "trees",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the bark of a birch: cream white with short dark marks across"
+  },
+  "bark-linden": {
+   "kit": "trees",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the bark of a linden: grey-brown with upright furrows"
+  },
+  "stone-carved": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "model surface",
+   "pixels_per_metre": 32,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "smooth pale carved stone for a fountain or a statue: no joints, a few worn spots and one hairline crack"
+  },
+  "water-fall": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "falling water seen from the front, about a quarter of it open: it runs downwards, top and bottom meet"
+  },
+  "water-splash": {
+   "kit": "lobby",
+   "setting": "models",
+   "role": "water",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "a ring of foam seen from above, where falling water lands: open in the middle, to lay on the water"
+  },
+  "brick-painted-cream": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "brickwork painted cream: the upper part of the walls of the store room"
+  },
+  "wall-dado-green": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 80,
+   "repeat": "sideways",
+   "use": "the lower part of the walls, painted green, 1.25 m tall, with a dark line along its top and scuffs near the floor"
+  },
+  "matchboard-green": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "wall",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "narrow upright boards painted green: the front of the counter, a partition, the door of a cupboard"
+  },
+  "paint-flaked": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 44,
+   "h": 40,
+   "repeat": "no",
+   "use": "a patch where the paint has flaked off and the red brick shows: to lay on the painted brick, its left side a whole number of 16 pixels from the wall's, its top of 8"
+  },
+  "window-high-barred": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 84,
+   "h": 46,
+   "repeat": "no",
+   "use": "a high window with iron bars and dusty glass: daylight for the store room"
+  },
+  "floor-boards-across": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the old floor of the Lost & Found: boards that run from side to side, with knots and nails"
+  },
+  "floor-scuffs-along": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "mark on the ground",
+   "pixels_per_metre": 64,
+   "w": 48,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "pale scuffs and heel marks, to lay over the boards where people walk: from the door to the counter"
+  },
+  "trolley-marks-along": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "mark on the ground",
+   "pixels_per_metre": 64,
+   "w": 40,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the two dark lines the wheels of the luggage trolley have left: from the door to the racks"
+  },
+  "rug-threadbare": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "lies on the ground",
+   "pixels_per_metre": 64,
+   "w": 92,
+   "h": 58,
+   "repeat": "no",
+   "use": "a rug worn through in the middle, its fringe half gone: it lies in front of the counter, a little above the floor"
+  },
+  "rack-post": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 8,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the upright post of a wooden rack; the shelves go between two posts"
+  },
+  "rack-shelf-labelled": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "a shelf of the rack seen from the front and a little from above, with brass label holders on its edge"
+  },
+  "rack-inside": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "sideways",
+   "use": "the back of one bay of the rack: dark boards, darkest under the shelf above, so that what stands in the bay shows clearly; a metre tall, cut at its foot for a lower bay"
+  },
+  "rack-iron-post": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 6,
+   "h": 64,
+   "repeat": "up and down",
+   "use": "the upright of an iron rack: angle iron with slots"
+  },
+  "rack-iron-shelf": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 12,
+   "repeat": "sideways",
+   "use": "the thin steel shelf of the iron rack, seen from the front and a little from above"
+  },
+  "cage-mesh": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 32,
+   "h": 32,
+   "repeat": "both ways",
+   "use": "the wire of the locked cage for things of value: one sees through it; it hangs a little in front of what is behind"
+  },
+  "bay-plate-a": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 18,
+   "h": 18,
+   "repeat": "no",
+   "use": "the enamel plate of bay A, on the post or the shelf of a rack"
+  },
+  "bay-plate-b": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 18,
+   "h": 18,
+   "repeat": "no",
+   "use": "the enamel plate of bay B, on the post or the shelf of a rack"
+  },
+  "bay-plate-c": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "model surface",
+   "pixels_per_metre": 64,
+   "w": 18,
+   "h": 18,
+   "repeat": "no",
+   "use": "the enamel plate of bay C, on the post or the shelf of a rack"
+  },
+  "lost-umbrellas": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 62,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: rolled umbrellas and walking sticks standing in a bay: lost things that are not bags; they stand a little in front of the back of the bay"
+  },
+  "lost-hats": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 28,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: a row of lost hats on a shelf: bowlers, trilbies, a straw boater, a cap, a lady's hat"
+  },
+  "lost-parcels": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: parcels in brown paper tied with string, a long roll and a tin, some with a tag: lost things that are not bags"
+  },
+  "lost-shoes": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 22,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: single shoes and boots in a row: nobody loses a pair"
+  },
+  "lost-toys": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 36,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: lost toys on a shelf: a teddy bear, a tin engine, a ball, a toy boat and a rag doll"
+  },
+  "lost-small-things": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 20,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: small lost things in a row: gloves, books, spectacles, a flask, a camera, a watch"
+  },
+  "lost-sports": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 62,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: lost sports things leaning in a bay: a tennis racket, a cricket bat, a fishing rod, a hockey stick and a butterfly net"
+  },
+  "lost-coats": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "background only",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 90,
+   "repeat": "sideways",
+   "use": "BACKGROUND ONLY: lost coats and a scarf hanging from a rail: it hangs off the wall, with its shadow on the wall behind"
+  },
+  "counter-flap": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "floor, built",
+   "pixels_per_metre": 64,
+   "w": 56,
+   "h": 26,
+   "repeat": "no",
+   "use": "the flap in the counter that lifts to let the attendant through: it lies on the counter top"
+  },
+  "shutter-slats": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 64,
+   "repeat": "both ways",
+   "use": "the green shutter of laths that closes the hatch: the Lost & Found closes after the start of the round"
+  },
+  "grille-brass": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "window or door",
+   "pixels_per_metre": 64,
+   "w": 64,
+   "h": 56,
+   "repeat": "sideways",
+   "use": "a brass grille for over the hatch: bars with a row of rings at the top; one sees through it"
+  },
+  "sign-face-lost-found": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 128,
+   "h": 28,
+   "repeat": "no",
+   "use": "the face of the enamel sign of the Lost & Found, maroon with a cream line; the name is written on it with the game's letters"
+  },
+  "card-hanging": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "hangs off a wall",
+   "pixels_per_metre": 64,
+   "w": 46,
+   "h": 38,
+   "repeat": "no",
+   "use": "a card on a string, for the hatch: the game writes CLOSED on it; it hangs off the shutter, with a shadow"
+  },
+  "notice-printed": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 36,
+   "h": 48,
+   "repeat": "no",
+   "use": "a printed notice with the station's stamp, pinned to the wall: the rules for claiming"
+  },
+  "tags-board": {
+   "kit": "lost-found",
+   "setting": "room",
+   "role": "on a wall, flat",
+   "pixels_per_metre": 64,
+   "w": 66,
+   "h": 42,
+   "repeat": "no",
+   "use": "the board of numbered tags: one half of a tag goes on the lost thing, the other hangs here; three hooks are empty, two tags are red"
+  }
+ }
+}
