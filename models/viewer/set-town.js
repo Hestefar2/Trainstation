@@ -1,17 +1,14 @@
-// What is on the page of the cozy rural town: the new things in twos, and one wide platform with the village behind it.
+// What is on the page of the cozy rural town: the new things in twos, and one wide platform with the village behind it, in flat open land.
 export { TOWN_KINDS as KINDS } from '../lobby/town.js';
 export const EDGE = -3.95, WIDE = 11;                    // the platform's edge, and how far the world is finished to each side of the middle
 export function makeSet({ T, tex, sheet, stuck, makePlace }) {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  // the land behind the village: flat to FOOT, then it rises
-  const FOOT = -9.5, rise = (x, z) => { const d = Math.max(0, FOOT - z); return d * 0.34 + Math.min(1, d) * 0.12 * Math.sin(x * 0.9 + 1) + 0.16 * Math.min(1, d) * Math.sin(x * 0.37); };
-  function field(s, name, x0, x1, z0, z1) {               // a piece of that land, laid over its shape
-    const nx = Math.ceil((x1 - x0) / 0.5), nz = Math.ceil((z1 - z0) / 0.5), g = new T.PlaneGeometry(1, 1, nx, nz), p = g.attributes.position, u = g.attributes.uv, i = tex[name].image;
-    for (let n = 0; n < p.count; n++) { const x = x0 + (p.getX(n) + 0.5) * (x1 - x0), z = z1 - (p.getY(n) + 0.5) * (z1 - z0), y = rise(x, z); p.setXYZ(n, x, y, z); u.setXY(n, x * 32 / i.width, -(z - y * 0.5) * 32 / i.height); }
-    s.add(new T.Mesh(g, new T.MeshBasicMaterial({ map: tex[name] })));
-  }
-  const strip = (s, name, x, w, y, z) => { const h = tex[name].image.height / 32; return sheet(s, name, w, h, [x, y + h / 2, z]); };
-  const wave = (s, name, x0, x1, z) => { for (let x = x0; x < x1 - 0.01; x += 1) { const w = Math.min(1, x1 - x), m = strip(s, name, x + w / 2, w, (rise(x, z) + rise(x + w, z)) / 2 - 0.05, z), a = m.geometry.attributes.uv; for (let n = 0; n < a.count; n++) a.setX(n, a.getX(n) + x * 32 / tex[name].image.width / (w * 32 / tex[name].image.width)); m.rotation.z = Math.atan2(rise(x + w, z) - rise(x, z), w); } };
+  // The land behind the track is flat. It looks deep because everything gets smaller towards the horizon: each strip of
+  // fields is thinner than the one before it, with finer textures, until a painted plain and the sky stand behind it.
+  // The camera never looks farther north than it does here. Above the painted sky goes its top colour, for taller phones.
+  const END = EDGE - 6.35;                                // where the plain and the sky stand
+  const field = (s, name, x0, x1, z0, z1, fine) => { const m = sheet(s, name, x1 - x0, z1 - z0, [(x0 + x1) / 2, 0.002, (z0 + z1) / 2], { flat: true }); m.material.map.repeat.multiplyScalar(fine); };
+  const strip = (s, name, x, w, y, z, fine = 1) => { const h = tex[name].image.height / 32 / fine, m = sheet(s, name, w, h, [x, y + h / 2, z]); m.material.map.repeat.set(w * 32 * fine / tex[name].image.width, 1); return m; };
   function dress(s) {
     const L = WIDE * 2 + 2;
     // the platform and the track
@@ -19,17 +16,17 @@ export function makeSet({ T, tex, sheet, stuck, makePlace }) {
     sheet(s, 'ballast', L, 3.4, [0, -0.35, EDGE - 1.7], { flat: true }); sheet(s, 'track-across', L, 3, [0, -0.345, EDGE - 1.75], { flat: true });
     // the verge: a grass bank up from the track, a fence on it
     const bank = sheet(s, 'meadow', L, 0.55, [0, -0.17, EDGE - 3.3], { flat: true }); bank.rotation.x = -Math.PI / 2 + 0.68; strip(s, 'verge-tall', 0, L, -0.36, EDGE - 3.06);
-    sheet(s, 'meadow', L, -FOOT + EDGE - 3.5 + 0.02, [0, 0, (FOOT + EDGE - 3.5) / 2], { flat: true });
     strip(s, 'fence-post-rail', 0, L, 0, EDGE - 3.62);
-    for (let i = 0; i < 34; i++) { const n = ['poppies', 'cornflowers', 'cow-parsley', 'poppies'][Math.floor(rnd() * 4)], x = (rnd() - 0.5) * L; stuck(s, n, x, -0.02, EDGE - 3.5 - rnd() * 0.5); }
-    // lanes from the village up over the hill
-    for (const x of [0.15, 6.9, -6.4]) sheet(s, 'lane-along', 1.5, -FOOT + EDGE - 3.6, [x, 0.006, (FOOT + EDGE - 3.7) / 2], { flat: true });
-    // the fields, with hedges between them
-    const F = [['hay-field', -12, -9.6], ['wheat-field', -9.6, -6.2], ['hay-field', -6.2, -3.3], ['ploughed-field', -3.3, 0], ['hay-field', 0, 2.9], ['wheat-field', 2.9, 6.5], ['ploughed-field', 6.5, 10.4], ['meadow', 10.4, 12]], G = [['meadow', -12, -6.5], ['ploughed-field', -6.5, -2.4], ['wheat-field', -2.4, 2.2], ['ploughed-field', 2.2, 6.2], ['hay-field', 6.2, 12]];
-    for (const [n, a, b] of F) field(s, n, a, b, -11.4, FOOT); for (const [n, a, b] of G) field(s, n, a, b, -15, -11.4); field(s, 'meadow', -12, 12, -24, -15);
-    wave(s, 'hedgerow-front', -12, 12, -11.4); wave(s, 'hedgerow-front', -12, 12, -15);
-    for (const [n, a, b] of [['hedgerow-front', -12, -9.6], ['wheat-edge', -9.6, -6.2], ['fence-post-rail', -6.2, -3.3], ['hedgerow-front', -3.3, 0], ['fence-post-rail', 0, 2.9], ['wheat-edge', 2.9, 6.5], ['hedgerow-front', 6.5, 12]]) wave(s, n, a, b, FOOT + 0.05);
-    for (const [x, z, w, d] of [[5.9, -8.05, 1.5, 0.7], [-3.4, -8.1, 1.4, 0.6], [9.6, -8.3, 2, 0.9]]) sheet(s, 'cabbage-rows', w, d, [x, 0.008, z], { flat: true });
+    for (let i = 0; i < 30; i++) { const n = ['poppies', 'cornflowers', 'cow-parsley', 'poppies'][Math.floor(rnd() * 4)], x = (rnd() - 0.5) * L; stuck(s, n, x, -0.02, EDGE - 3.5 - rnd() * 0.4); }
+    // four strips of land: [from, to, how fine, what grows there from west to east]
+    const A = EDGE - 3.5, LAND = [[A, A - 1.25, 1, [['meadow', -12, 12]]], [A - 1.25, A - 1.95, 1.4, [['wheat-field', -12, -7.4], ['hay-field', -7.4, -2.9], ['wheat-field', -2.9, 2.2], ['meadow', 2.2, 5.2], ['wheat-field', 5.2, 9.1], ['hay-field', 9.1, 12]]],
+      [A - 1.95, A - 2.45, 1.8, [['hay-field', -12, -8.6], ['ploughed-field', -8.6, -4.6], ['meadow', -4.6, -0.8], ['hay-field', -0.8, 4.0], ['ploughed-field', 4.0, 7.2], ['meadow', 7.2, 12]]], [A - 2.45, END, 2, [['wheat-field', -12, -6.0], ['meadow', -6.0, -2.0], ['wheat-field', -2.0, 1.4], ['meadow', 1.4, 6.4], ['wheat-field', 6.4, 12]]]];
+    for (const [z1, z0, fine, row] of LAND) for (const [n, a, b] of row) field(s, n, a, b, z0, z1, fine);
+    sheet(s, 'lane-along', 1.5, 1.3, [0.25, 0.008, A - 0.62], { flat: true });
+    strip(s, 'wheat-edge', -0.35, 5.1, 0, A - 1.25, 1.6); strip(s, 'hedgerow-front', -5.15, 4.5, 0, A - 1.25, 2.4); strip(s, 'fence-post-rail', 3.7, 3, 0, A - 1.25, 1.5); strip(s, 'wheat-edge', -9.7, 4.6, 0, A - 1.25, 1.6); strip(s, 'wheat-edge', 7.15, 3.9, 0, A - 1.25, 1.6); strip(s, 'hedgerow-front', 10.55, 2.9, 0, A - 1.25, 2.4);
+    for (const [x, w] of [[-9.4, 5.2], [-3.6, 2.6], [9.2, 5.6]]) strip(s, 'hedgerow-front', x, w, -0.02, A - 1.95, 5); for (const [x, w] of [[-7, 4], [1.9, 5], [7.6, 3]]) strip(s, 'hedgerow-front', x, w, -0.02, A - 2.45, 7);
+    strip(s, 'far-plain', 0, 24, 0, END, 2); strip(s, 'far-rise', 0, 24, 0.46, END - 0.05, 2); strip(s, 'sky-open', 0, 24, 0.3, END - 0.1, 2).position.y = 0.3 + 96 / 128;
+    sheet(s, 'cabbage-rows', 1.4, 0.6, [-3.55, 0.01, A - 0.6], { flat: true }); sheet(s, 'cabbage-rows', 1.5, 0.6, [6.0, 0.01, A - 0.65], { flat: true });
     // the train, which comes and goes
     const train = new T.Group(); s.add(train); const put = (name, w, h, at, o) => { const m = sheet(s, name, w, h, at, o); train.add(m); return m; }, hang = (name, x, y, z) => train.add(stuck(s, name, x, y, z));
     put('iron-black', 0.4, 2.5, [0, 0.95, -4.75]);                    // the bellows between two carriages
@@ -43,15 +40,16 @@ export function makeSet({ T, tex, sheet, stuck, makePlace }) {
     return { train: t, tick: (dt) => { t.at = Math.max(0, Math.min(1, t.at + (t.there ? dt : -dt) / 2.6)); const k = 1 - (1 - t.at) ** 3; train.position.x = (1 - k) * 40; train.visible = t.at > 0; } };
   }
   const H = 0.72;
-  const places = { platform: makePlace('#A9CBDC', dress, [
+  const places = { platform: makePlace('#A4C4D6', dress, [
     // on the platform. In the middle: what the plan of the lobby has, and the new things
     ['name-board', -1.75, -2.55], ['lantern', 2.75, -2.7], ['flower-barrel', 1.9, -2.75], ['drum-clock', 2.3, 0.4], ['milk-stand', -2.35, 0.3], ['park-bench', 0.1, 2.6], ['flower-crate', -2.35, 3.9], ['pile', 2.1, 4.6], ['signpost', -0.5, 5.7],
     // west and east of it, where the camera pans past
     ['milk-cart', -5.0, -2.3], ['young-fir', -8.3, -1.2], ['flower-crate', -6.6, -2.7], ['house-clock', -6.2, 1.6], ['linden', -8.0, 3.6], ['lantern', -4.4, 4.2], ['flower-barrel', -5.6, 5.4], ['trolley', 5.2, -2.3], ['flower-barrel', 6.9, -2.75], ['birch', 8.2, 0.2], ['milk-stand', 5.6, 2.0], ['lantern', 4.4, 4.9], ['bent-linden', 7.6, 5.0],
     // the village, never walked to
-    ['thatch-cottage', -2.05, -8.55, 0.12, H], ['windmill', 1.35, -8.95, 0.06, 0.62], ['young-fir', 2.95, -9.1, 0, 0.55], ['swept-birch', -3.55, -9.1, 0.4, 0.5], ['haystack', -0.35, -8.95, 0, 0.5],
-    ['timber-cottage', -4.55, -8.6, -0.08, H], ['church', -8.1, -8.5, 0.08, 0.62], ['hay-cart', -5.35, -8.0, 0.1, 0.6], ['birch', -10.0, -8.7, 1, 0.55], ['linden', -6.3, -9.0, 0, 0.5],
-    ['timber-cottage', 4.55, -8.6, 0.1, H], ['thatch-cottage', 8.5, -8.65, -0.1, H], ['bent-linden', 6.4, -9.0, 0.5, 0.52], ['hay-cart', 2.75, -8.1, -0.15, 0.55], ['haystack', 10.0, -8.6, 0, 0.5], ['fir', 10.7, -9.1, 0, 0.5]],
+// few houses, and open land between them. The farther away, the smaller
+    ['thatch-cottage', -2.2, -8.3, 0.12, 0.62], ['haystack', -0.75, -8.25, 0, 0.42], ['windmill', 2.35, -9.15, 0.06, 0.36],
+    ['timber-cottage', -5.3, -8.3, -0.08, 0.6], ['church', -8.4, -9.1, 0.08, 0.36], ['hay-cart', -6.7, -8.05, 0.1, 0.5], ['birch', -9.6, -8.4, 1, 0.45],
+    ['timber-cottage', 7.9, -8.3, 0.1, 0.6], ['bent-linden', 4.6, -8.45, 0.5, 0.45], ['hay-cart', 9.5, -8.1, -0.15, 0.5], ['fir', 10.6, -8.5, 0, 0.42]],
   [0.3, 1.2], [[0, -1.2, 1.6, 0.5], [1, 1.2, -1.4, -0.6], [3, 1.0, 4.0, 2.4], [4, -6.0, 3.4, 0.4], [5, 6.3, 3.2, -0.4]], { x0: -9, x1: 9, z0: -3.35, z1: 7 }) };
   places.platform.pan = WIDE - 3.5;
   return { places, start: 'platform', title: { flowers: 'Flowers', milk: 'Milk churns', sign: 'Signs', cottage: 'Cottages', landmark: 'Windmill and church', hay: 'Hay', platform: 'Platform' },

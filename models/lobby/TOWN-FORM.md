@@ -1,4 +1,4 @@
-# The Forms of the town, draft 1
+# The Forms of the town, draft 2
 
 Jonas, 2 January 2027: "The feel of the lobby should be townish, but also rural. The view platform especially should feel like a rural buy cozy town." And: "If the horizon is shown, it is very curated, we need to be aware of this as well."
 
@@ -24,6 +24,8 @@ A1 to A7 of `FORM.md` and `../HITBOX.md` hold for everything that stands on the 
 
 ## The view to the north
 
-- N1. The sky and the edge of the world are never seen. The land rises behind the village in fields and hedges until it leaves the top of the screen.
-- N2. From the track to the top: a grass verge, a fence, gardens and houses, a hedge, then fields.
-- N3. It is finished over the whole width the camera can pan, three screens and a margin, not only behind the platform.
+- N1. Open and flat. Jonas, 2 January 2027: "I want the horizon to have more openess to it, and flatter." The horizon is low and nearly straight, with calm sky over it. (Draft 1 had fields that rose out of the screen.)
+- N2. From the track to the sky: a grass verge, a fence, a meadow with one house, fields, a painted plain, sky. Each strip of land is thinner than the one before it.
+- N3. At most one house and one small landmark on a screen. At least half of the horizon is free.
+- N4. The farther away a thing is, the smaller it is built: houses by the fence 0.6, landmarks 0.36.
+- N5. It is finished over the whole width the camera can pan, three screens and a margin, and a little higher than an iPhone 15 shows.
