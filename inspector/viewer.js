@@ -64,7 +64,9 @@ function setBlack(on) {
   scene.background = on ? new T.Color(0xf3e6c4) : PAPER_SKY;
 }
 
-let yaw = -0.5, black = false, beside = true, view = 'near';   // view: 'near', 'far' (as small as in a full station), 'head'
+let yaw = -0.5, black = false, beside = true, view = 'near', above = true;   // above: seen from above, as the game sees him
+const ABOVE = 25;   // degrees
+const rise = () => (above ? Math.tan((ABOVE * Math.PI) / 180) : 0.1);   // view: 'near', 'far' (as small as in a full station), 'head'
 function place() {
   traveller.group.visible = beside && view !== 'head';
   inspector.group.position.x = traveller.group.visible ? -0.45 : 0;
@@ -155,14 +157,14 @@ function resize() {
   const tan = Math.tan((15 * Math.PI) / 180), top = 1 - (4 * LINE + FONTS.medium.height + 16) / viewH;   // the share of the height under the text
   if (view === 'head') {                 // his head and shoulders
     const span = Math.max(1.45 / camera.aspect, 1.25 / top), dist = span / (2 * tan), look = 1.98 + span * (1 - top) / 2;
-    camera.position.set(0, look + dist * 0.08, dist); camera.lookAt(0, look, 0);
+    camera.position.set(0, look + dist * (above ? rise() : 0.08), dist); camera.lookAt(0, look, 0);
     return;
   }
   // near: they fill the view, below the text. far: as small as a traveller is in a full station.
   const across = traveller.group.visible ? 2.75 : 1.75;
   const span = Math.max(across / camera.aspect, (HEIGHT + 0.25) / top) * (view === 'far' ? 2.6 : 1);   // metres seen from top to bottom
   const dist = span / (2 * tan), look = HEIGHT / 2 + (view === 'far' ? 0 : span * (1 - top) / 2 - 0.1);   // the middle of him in the middle of the room under the text
-  camera.position.set(0, look + dist * 0.1, dist);
+  camera.position.set(0, look + dist * rise(), dist);
   camera.lookAt(0, look, 0);
 }
 window.addEventListener('resize', resize);
@@ -212,11 +214,11 @@ function frame() {
   buttonRow(y, BTN, ['pleased', 'neutral', 'stern'].map((m) => [m[0].toUpperCase() + m.slice(1), inspector.mood === m, () => inspector.setMood(m)]));
   y += BTN + 4;
   buttonRow(y, BTN, [['Black', black, () => { black = !black; setBlack(black); }], ['Traveller', beside && view !== 'head' ? true : view === 'head' ? null : false, () => { beside = !beside; resize(); }],
-    ['Far', view === 'far', () => { view = view === 'far' ? 'near' : 'far'; resize(); }], ['Head', view === 'head', () => { view = view === 'head' ? 'near' : 'head'; resize(); }]]);
+    ['Above', above, () => { above = !above; resize(); }], ['Far', view === 'far', () => { view = view === 'far' ? 'near' : 'far'; resize(); }], ['Head', view === 'head', () => { view = view === 'head' ? 'near' : 'head'; resize(); }]]);
   requestAnimationFrame(frame);
 }
 resize();
 requestAnimationFrame(frame);
 // for the checks
-window.__viewer = { inspector, traveller, setYaw: (v) => { yaw = v; }, setView: (v) => { view = v; resize(); }, setBlack: (on) => { black = on; setBlack(on); }, setBeside: (on) => { beside = on; resize(); }, setMood: (m) => inspector.setMood(m), size: () => ({ W, H, k, viewH }),
+window.__viewer = { inspector, traveller, setYaw: (v) => { yaw = v; }, setView: (v) => { view = v; resize(); }, setBlack: (on) => { black = on; setBlack(on); }, setBeside: (on) => { beside = on; resize(); }, setAbove: (on) => { above = on; resize(); }, setMood: (m) => inspector.setMood(m), size: () => ({ W, H, k, viewH }),
   drawnTall: () => drawnY(0) - drawnY(HEIGHT), press: (label) => { for (const b of buttons) if (b.label === label) b.action(); } };

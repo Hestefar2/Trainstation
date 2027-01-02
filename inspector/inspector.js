@@ -70,16 +70,18 @@ class Mesh {
   }
   // A limb: a skin along a bent line. Each station is a diamond across the line: a wide and b deep. The diamond
   // is what makes a limb read as a folded shape and not as a box. `tip` closes the end in a point.
-  limb(stations, rect, { vs, ref = [0, 0, 1], tip, cap = false } = {}) {
+  limb(stations, rect, { vs, ref = [0, 0, 1], tip, cap = false, span } = {}) {
     const loops = stations.map((s, i) => {
       const t = unit(sub(stations[Math.min(i + 1, stations.length - 1)].c, stations[Math.max(i - 1, 0)].c));
       const u = unit(cross(t, ref)), w = unit(cross(t, u));
       return [add(s.c, mul(u, s.a)), add(s.c, mul(w, s.b)), add(s.c, mul(u, -s.a)), add(s.c, mul(w, -s.b))];
     });
-    this.skin({ loops, rect, vs });
+    // `span`: only the stretch between two stations, so a limb can be cut at a joint and still meet itself there
+    const [i0, i1] = span || [0, loops.length - 1], toEnd = i1 === loops.length - 1;
+    this.skin({ loops: loops.slice(i0, i1 + 1), rect, vs: Array.isArray(vs) ? vs.slice(i0, i1 + 1) : vs });
     const last = loops[loops.length - 1], end = vs ? () => [rect[0] + rect[2] / 2, rect[1] + rect[3] - 1] : undefined;
-    if (tip) for (let i = 0; i < 4; i++) this.face([last[i], last[(i + 1) % 4], tip], rect, end);
-    else if (cap) this.face(last, rect, end);
+    if (toEnd && tip) for (let i = 0; i < 4; i++) this.face([last[i], last[(i + 1) % 4], tip], rect, end);
+    else if (toEnd && cap) this.face(last, rect, end);
     return loops;
   }
   geometry() {
@@ -93,11 +95,17 @@ class Mesh {
 }
 
 // ---------------------------------------------------------------- B2, B3: the trunk
-// B2: he stands upright. He was first written along a line that leaned forward: hips back, chest forward, head
-// furthest forward. Draft 10 of the Form stands him up. Every point above his hips is brought back, the more the
-// higher it is, so his chest and his head come over his feet. His chest is still the front of him.
-const STAND = { from: 0.82, back: 0.183 };
-export const stand = (p) => [p[0], p[1], p[2] - STAND.back * Math.max(0, p[1] - STAND.from)];
+// B2: he stands like a proud captain. He was first written along a line that leaned forward: hips back, chest
+// forward, head furthest forward. The Form now stands him the other way: chest out and lifted, shoulders back,
+// a hollow back, head back over his heels. So every point above his hips is moved back by an amount that goes
+// with its height. STAND lists [height, how far back]; between two heights it is a straight line.
+const STAND = [[0.82, 0], [0.98, 0.01], [1.3, 0.06], [1.5, 0.15], [1.64, 0.22], [2.0, 0.33]];
+const back = (y) => {
+  if (y <= STAND[0][0]) return 0;
+  for (let i = 1; i < STAND.length; i++) if (y <= STAND[i][0]) { const [y0, b0] = STAND[i - 1], [y1, b1] = STAND[i]; return b0 + (b1 - b0) * (y - y0) / (y1 - y0); }
+  return STAND[STAND.length - 1][1];
+};
+export const stand = (p) => [p[0], p[1], p[2] - back(p[1])];
 // P1: each outline round him is tipped: the front of it is lower than the back.
 // Eight corners round him: side, front and front-centre, and the same behind.
 //   y: the height at the sides.  z: how far forward the outline is.  tip: how much lower the front is than the back.
@@ -119,11 +127,14 @@ TRUNK[5].BL[1] = TRUNK[5].BR[1] = 0.73;
 const VEST_Y0 = 0.46, VEST_Y1 = 1.64;
 const vestV = (p) => (VEST_Y1 - p[1]) / (VEST_Y1 - VEST_Y0);
 
-function buildBody(m) {
+// N4: the trunk is cut at the waist, so everything above his belt can turn on it
+export const WAIST = [0, 0.98, 0];
+function buildChest(m) {
+  const up = TRUNK.slice(0, 4);
   // the front, from side seam to side seam, is one unrolled picture: the stripes follow his shape
-  m.skin({ loops: TRUNK.map((r) => [r.SL, r.FL, r.FC, r.FR, r.SR]), rect: R.vest, us: [0, 0.25, 0.5, 0.75, 1], vs: vestV, open: true });
+  m.skin({ loops: up.map((r) => [r.SL, r.FL, r.FC, r.FR, r.SR]), rect: R.vest, us: [0, 0.25, 0.5, 0.75, 1], vs: vestV, open: true });
   // C3: the back is plain
-  m.skin({ loops: TRUNK.map((r) => [r.SR, r.BR, r.BC, r.BL, r.SL]), rect: R.back, us: [0, 0.27, 0.5, 0.73, 1], vs: vestV, open: true });
+  m.skin({ loops: up.map((r) => [r.SR, r.BR, r.BC, r.BL, r.SL]), rect: R.back, us: [0, 0.27, 0.5, 0.73, 1], vs: vestV, open: true });
   const top = TRUNK[0];
   m.face([top.FC, top.FR, top.SR, top.BR, top.BC, top.BL, top.SL, top.FL], R.shirt);
   // C4: the wing collar: two points of shirt that stand up either side of his chin
@@ -131,23 +142,31 @@ function buildBody(m) {
     m.face([[0.035 * s, 1.61, 0.305], [0.145 * s, 1.63, 0.24], [0.18 * s, 1.83, 0.32]], R.shirt);
     m.face([[0.145 * s, 1.63, 0.24], [0.145 * s, 1.65, 0.12], [0.18 * s, 1.83, 0.32]], R.shirtShade);
   }
+}
+function buildHips(m) {
+  const low = TRUNK.slice(3);
+  m.skin({ loops: low.map((r) => [r.SL, r.FL, r.FC, r.FR, r.SR]), rect: R.vest, us: [0, 0.25, 0.5, 0.75, 1], vs: vestV, open: true });
+  m.skin({ loops: low.map((r) => [r.SR, r.BR, r.BC, r.BL, r.SL]), rect: R.back, us: [0, 0.27, 0.5, 0.73, 1], vs: vestV, open: true });
   // the seat of his trousers, up inside the vest
   const seat = [[[-0.14, 0.88, 0.09], [0.14, 0.88, 0.09], [0.14, 0.9, -0.12], [-0.14, 0.9, -0.12]], [[-0.18, 0.56, 0.09], [0.18, 0.56, 0.09], [0.18, 0.6, -0.13], [-0.18, 0.6, -0.13]]];
   m.skin({ loops: seat, rect: R.charcoal });
   m.face(seat[1], R.charcoal);
 }
-// B4: short legs that stand apart and widen down to the shoe, feet turned out. Each leg is its own piece and
-// turns about its hip (N4), so he can walk.
-export const HIP = [0.095, 0.62, -0.02];
-function buildLeg(m, s) {
-  {
-    const out = [Math.sin(0.42) * s, 0, Math.cos(0.42)];                    // the way this foot points
-    m.limb([{ c: [HIP[0] * s, HIP[1], HIP[2]], a: 0.085, b: 0.1 }, { c: [0.125 * s, 0.38, -0.01], a: 0.048, b: 0.058 }, { c: [0.16 * s, 0.1, 0.0], a: 0.085, b: 0.095 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
+// B4: short legs that stand apart and widen down to the shoe, feet turned out.
+// N4: each leg is three pieces, and turns at the hip, the knee and the ankle.
+export const HIP = [0.095, 0.62, -0.02], KNEE = [0.125, 0.38, -0.01], ANKLE = [0.16, 0.1, 0.0];
+function buildLeg(m, s, which) {
+  const out = [Math.sin(0.42) * s, 0, Math.cos(0.42)];                      // the way this foot points
+  const at = (p) => [p[0] * s, p[1], p[2]];
+  const line = [{ c: at(HIP), a: 0.085, b: 0.1 }, { c: at(KNEE), a: 0.048, b: 0.058 }, { c: at(ANKLE), a: 0.085, b: 0.095 }];
+  if (which === 'thigh') m.limb(line, R.leg, { vs: [0, 0.5, 1], ref: out, span: [0, 1] });
+  if (which === 'shin') m.limb(line, R.leg, { vs: [0, 0.5, 1], ref: out, span: [1, 2], cap: true });
+  if (which === 'foot') {
     // the shoe: long, with the toe coming up to a point
     const heel = [0.16 * s, 0.0, 0.0], side = unit(cross([0, 1, 0], out));
-    const at = (along, across, up) => add(add(add(heel, mul(out, along)), mul(side, across)), [0, up, 0]);
-    const toe = at(0.41, 0, 0.09);
-    const foot = [at(-0.09, -0.06, 0), at(-0.09, 0.06, 0), at(0.2, 0.072, 0), at(0.2, -0.072, 0)], topLine = [at(-0.1, 0, 0.13), at(0.16, 0, 0.12)];
+    const on = (along, across, up) => add(add(add(heel, mul(out, along)), mul(side, across)), [0, up, 0]);
+    const toe = on(0.41, 0, 0.09);
+    const foot = [on(-0.09, -0.06, 0), on(-0.09, 0.06, 0), on(0.2, 0.072, 0), on(0.2, -0.072, 0)], topLine = [on(-0.1, 0, 0.13), on(0.16, 0, 0.12)];
     m.face([foot[0], foot[1], topLine[0]], R.black);
     m.face([foot[1], foot[2], topLine[1], topLine[0]], R.black); m.face([foot[3], foot[0], topLine[0], topLine[1]], R.black);
     m.face([foot[2], toe, topLine[1]], R.black); m.face([foot[3], topLine[1], toe], R.black);
@@ -158,20 +177,19 @@ function buildLeg(m, s) {
 // ---------------------------------------------------------------- B5: the sleeves
 // A sleeve starts narrow at the shoulder and widens all the way down to the wrist, where it is caught in a tight
 // cuff. The hand is a mitten that ends in a point. Each arm has its own job.
-function arm(m, shoulder, elbow, wrist, fingers, ref) {
+// N4: each arm is three pieces, and turns at the shoulder, the elbow and the wrist.
+function buildArm(m, [shoulder, elbow, wrist, fingers, ref], which) {
   const to = unit(sub(fingers, wrist));
-  m.limb([{ c: shoulder, a: 0.052, b: 0.058 }, { c: elbow, a: 0.068, b: 0.072 }, { c: add(wrist, mul(to, -0.08)), a: 0.095, b: 0.1 }, { c: wrist, a: 0.044, b: 0.047 }], R.sleeve, { vs: [0, 0.45, 0.88, 1], ref });
-  m.limb([{ c: wrist, a: 0.038, b: 0.034 }, { c: add(wrist, mul(to, 0.09)), a: 0.066, b: 0.04 }], R.skin, { ref, tip: fingers });
+  const line = [{ c: shoulder, a: 0.052, b: 0.058 }, { c: elbow, a: 0.068, b: 0.072 }, { c: add(wrist, mul(to, -0.08)), a: 0.095, b: 0.1 }, { c: wrist, a: 0.044, b: 0.047 }];
+  if (which === 'upper') m.limb(line, R.sleeve, { vs: [0, 0.45, 0.88, 1], ref, span: [0, 1] });
+  if (which === 'fore') m.limb(line, R.sleeve, { vs: [0, 0.45, 0.88, 1], ref, span: [1, 3] });
+  if (which === 'hand') m.limb([{ c: wrist, a: 0.038, b: 0.034 }, { c: add(wrist, mul(to, 0.09)), a: 0.066, b: 0.04 }], R.skin, { ref, tip: fingers });
 }
 // A3: the hand that does the work holds the ticket punch up in front of him
 const WRIST_R = [-0.43, 1.1, 0.33], FINGERS_R = [-0.4, 1.2, 0.47];
-function buildArmR(m) {
-  arm(m, [-0.29, 1.47, 0.13], [-0.52, 1.08, 0.06], WRIST_R, FINGERS_R, [0, 1, 0]);
-}
-// the other hand rests on his hip, so the elbow stands out
-function buildArmL(m) {
-  arm(m, [0.29, 1.47, 0.13], [0.55, 1.1, -0.08], [0.28, 0.96, 0.04], [0.18, 0.87, 0.13], [0, 0, 1]);   // just over the holder of the ticket roll
-}
+export const ARM_R = [[-0.29, 1.47, 0.13], [-0.54, 1.08, 0.06], WRIST_R, FINGERS_R, [0, 1, 0]];
+// the other hand rests on his hip, just over the holder of the ticket roll, so the elbow stands out
+export const ARM_L = [[0.29, 1.47, 0.13], [0.57, 1.1, -0.08], [0.28, 0.96, 0.04], [0.18, 0.87, 0.13], [0, 0, 1]];
 
 // ---------------------------------------------------------------- the ticket punch (its own Form: rules T1 to T8)
 // A conductor's punch, after the reference pictures. It is cut from flat steel, so it is written flat, as
@@ -181,19 +199,24 @@ function buildArmL(m) {
 //   T4: a spring of bent wire between the handles, which loops round into a ring.
 //   T5: nickel steel and one rivet. The spring and the rivet are a darker steel.
 //   T7: he holds it by the handles, head up, flat side to the viewer.
-function buildPunch(m) {
+const PUNCH = (() => {
   const grip = add(WRIST_R, mul(unit(sub(FINGERS_R, WRIST_R)), 0.12));
   const F = unit([-0.2, 1, 0.1]), U = unit(cross([0.25, 0, 1], F)), S = cross(F, U), K = 1.15;   // T1: as long as his forearm
   const at = (lift) => ([f, u]) => add(add(add(grip, mul(F, (f + 0.25) * K)), mul(U, u * K)), mul(S, lift));
-  const plate = at(0), over = at(0.012);
+  return { plate: at(0), over: at(0.012), rivet: at(0)([-0.008, 0]), axis: S };
+})();
+function buildPunch(m, which) {
+  const { plate, over } = PUNCH;
   const strip = (line, rect, put) => {   // a band of steel that follows a line: [along, up, half width]
     const side = (i, k) => { const a = line[Math.max(i - 1, 0)], b = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [line[i][0] - k * line[i][2] * (b[1] - a[1]) / l, line[i][1] + k * line[i][2] * (b[0] - a[0]) / l]; };
     for (let i = 0; i + 1 < line.length; i++) m.face([side(i, 1), side(i + 1, 1), side(i + 1, -1), side(i, -1)].map(put), rect);
   };
+  const handle = (s) => strip([[-0.03, 0.022 * s, 0.02], [-0.11, 0.085 * s, 0.018], [-0.2, 0.115 * s, 0.016], [-0.285, 0.1 * s, 0.013], [-0.32, 0.06 * s, 0.009]], s > 0 ? R.steel : R.steelDark, plate);   // T3: the handles
+  if (which === 'handle') { handle(1); return; }   // N4: the upper handle is its own piece and turns about the rivet, so the punch can close
   m.face([[-0.05, 0.034], [0.03, 0.05], [0.03, -0.05], [-0.05, -0.034]].map(plate), R.steel);                   // where the two halves cross
   m.face([[0.03, 0.05], [0.31, 0.05], [0.345, 0.011], [0.03, 0.011]].map(plate), R.steel);                      // T2: the upper jaw
   m.face([[0.03, -0.011], [0.345, -0.011], [0.31, -0.05], [0.03, -0.05]].map(plate), R.steelDark);              //     the lower jaw, and the slot between them
-  for (const s of [1, -1]) strip([[-0.03, 0.022 * s, 0.02], [-0.11, 0.085 * s, 0.018], [-0.2, 0.115 * s, 0.016], [-0.285, 0.1 * s, 0.013], [-0.32, 0.06 * s, 0.009]], s > 0 ? R.steel : R.steelDark, plate);   // T3: the handles
+  handle(-1);
   const ring = [-0.165, 0], hex = (r) => [0, 1, 2, 3, 4, 5].map((i) => [ring[0] + r * Math.cos(i * Math.PI / 3), ring[1] + r * Math.sin(i * Math.PI / 3)]);
   const outer = hex(0.04), inner = hex(0.021);
   for (let i = 0; i < 6; i++) m.face([outer[i], outer[(i + 1) % 6], inner[(i + 1) % 6], inner[i]].map(over), R.steelDark);   // T4: the ring of the spring
@@ -209,7 +232,7 @@ const ROLL = { c: [0.415, 0.665, 0.05], r: 0.125, half: 0.055 };   // K1: close 
 const ROLL_A = unit([0.12, 0, -1]), ROLL_H = unit(cross(ROLL_A, [0, 1, 0]));   // its axle, along his hip, and the line that points out from his hip across its round side
 const rollAt = (r, deg, side) => add(add(add(ROLL.c, mul(ROLL_H, r * Math.cos(deg * Math.PI / 180))), [0, r * Math.sin(deg * Math.PI / 180), 0]), mul(ROLL_A, side));
 export const STRIP_ROOT = rollAt(ROLL.r, 0, 0);                                  // K5: where the loose end leaves the roll
-function buildRoll(m) {
+function buildRoll(m) {                                                          // N4: the drum is its own piece and turns on its axle
   const angles = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 45 + 22.5), mid = [R.rollSide[0] + 10, R.rollSide[1] + 10];
   const capPx = (deg) => [mid[0] + 9.5 * Math.cos(deg * Math.PI / 180), mid[1] - 9.5 * Math.sin(deg * Math.PI / 180)];
   for (const side of [ROLL.half, -ROLL.half]) {                                  // K3: the two round sides
@@ -221,7 +244,9 @@ function buildRoll(m) {
     const p = [[rollAt(ROLL.r, a, ROLL.half), [u0, v0]], [rollAt(ROLL.r, b, ROLL.half), [u1, v0]], [rollAt(ROLL.r, b, -ROLL.half), [u1, v1]], [rollAt(ROLL.r, a, -ROLL.half), [u0, v1]]];
     m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
   });
-  // K2: the holder, bent from steel wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
+}
+// K2: the holder, bent from steel wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
+function buildHolder(m) {
   const top = [0.31, 0.81, 0.04], out = ROLL.half + 0.014;
   for (const side of [out, -out]) {
     const t = add(top, mul(ROLL_A, side)), e = add(add(ROLL.c, mul(ROLL_A, side)), [0, -0.012, 0]);
@@ -231,15 +256,14 @@ function buildRoll(m) {
   m.face([add(a, [0, 0.025, 0]), add(b, [0, 0.025, 0]), b, a], R.steel);                     // the bar
   m.face([[0.2, 0.86, 0.02], [0.22, 0.78, 0.04], add(top, [0, -0.01, 0.01]), add(top, [0, 0.03, 0])], R.steelDark);   // the clip over his waist
 }
-// K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
-function buildStrip(m) {
-  const ends = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.06))), mul(ROLL_A, -0.02)), add(add(STRIP_ROOT, add([0, -0.43, 0], mul(ROLL_H, 0.21))), mul(ROLL_A, -0.06))];   // K5: both point away from him
-  const across = [0, 1, 2].map(() => mul(ROLL_A, ROLL.half));   // K6: no twist, they face the same way as the tickets on the roll
+// K5: the loose end. Two tickets: the first hangs down and leans outward, the last kicks outward.
+// K8, N4: each ticket is its own piece. The first turns where it leaves the roll, the last where it joins the first.
+export const STRIP_ENDS = [STRIP_ROOT, add(add(STRIP_ROOT, add([0, -0.26, 0], mul(ROLL_H, 0.06))), mul(ROLL_A, -0.02)), add(add(STRIP_ROOT, add([0, -0.43, 0], mul(ROLL_H, 0.21))), mul(ROLL_A, -0.06))];
+function buildStrip(m, i) {
+  const ends = STRIP_ENDS, across = mul(ROLL_A, ROLL.half);   // K6: no twist, they face the same way as the tickets on the roll
   const [x, y, w, h] = R.ticket;
-  for (let i = 0; i < 2; i++) {
-    const p = [[add(ends[i], across[i]), [x, y]], [add(ends[i + 1], across[i + 1]), [x + w, y]], [sub(ends[i + 1], across[i + 1]), [x + w, y + h]], [sub(ends[i], across[i]), [x, y + h]]];
-    m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
-  }
+  const p = [[add(ends[i], across), [x, y]], [add(ends[i + 1], across), [x + w, y]], [sub(ends[i + 1], across), [x + w, y + h]], [sub(ends[i], across), [x, y + h]]];
+  m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
 }
 
 // ---------------------------------------------------------------- C9: the tie
@@ -247,17 +271,17 @@ function buildStrip(m) {
 // folded along the middle. It hangs a short way down his chest and then kicks out forward and to one side,
 // ending in a point, as if a train had just gone by.
 // It will be animated (C9), so the knot and the blade are two pieces: the blade turns about TIE_ROOT, under the knot.
-export const TIE_ROOT = [0, 1.535, 0.335];
+export const TIE_ROOT = [0, 1.535, 0.335], TIE_BEND = [0.005, 1.4, 0.39];
 const TIE_A = [-0.022, 1.535, 0.335], TIE_B = [0.022, 1.535, 0.335];
 function buildTie(m) {
   const top = [0, 1.635, 0.315], kl = [-0.05, 1.585, 0.325], kr = [0.05, 1.585, 0.325], nose = [0, 1.585, 0.375];
   m.face([top, kl, nose], R.red); m.face([top, nose, kr], R.redDark); m.face([kl, TIE_A, TIE_B, kr, nose], R.redDark);   // the knot
 }
-function buildTieBlade(m) {
+function buildTieBlade(m, which) {                                           // N4: the blade is two pieces and bends at TIE_BEND
   const A = TIE_A, B = TIE_B;
-  const L1 = [-0.05, 1.4, 0.35], R1 = [0.055, 1.41, 0.35], fold1 = [0.005, 1.4, 0.39];
+  const L1 = [-0.05, 1.4, 0.35], R1 = [0.055, 1.41, 0.35], fold1 = TIE_BEND;
   const L2 = [0.09, 1.25, 0.47], R2 = [0.2, 1.31, 0.5], fold2 = [0.15, 1.265, 0.535], tip = [0.31, 1.16, 0.64];
-  m.face([A, L1, fold1], R.red); m.face([A, fold1, B], R.red); m.face([B, fold1, R1], R.redDark);
+  if (which === 'top') { m.face([A, L1, fold1], R.red); m.face([A, fold1, B], R.red); m.face([B, fold1, R1], R.redDark); return; }
   m.face([L1, L2, fold2, fold1], R.red); m.face([fold1, fold2, R2, R1], R.redDark);
   m.face([L2, tip, fold2], R.red); m.face([fold2, tip, R2], R.redDark);
 }
@@ -303,18 +327,18 @@ function buildHead(m) {
   m.face([[0.2, 0.58, -0.28], [0.14, 0.3, -0.32], [0.04, 0.28, -0.72]], R.steamShade);
 
   // H2: the cap. A little too big for him. A narrow red band, a crown that widens to a top tipped up at the
-  // front, and a long peak that comes to a point.
+  // front, and a peak that is turned up and comes to a point.
   const six = ([f, s, b]) => [[-f[0], f[1], f[2]], f, s, b, [-b[0], b[1], b[2]], [-s[0], s[1], s[2]]];   // front-left, front-right, right, back-right, back-left, left
   const band0 = six([[0.27, 0.6, 0.23], [0.36, 0.62, 0.0], [0.24, 0.65, -0.29]]), band1 = six([[0.275, 0.69, 0.235], [0.365, 0.71, 0.0], [0.245, 0.74, -0.295]]);
-  const crown = six([[0.31, 0.93, 0.36], [0.47, 0.87, 0.03], [0.29, 0.79, -0.37]]);
+  const crown = six([[0.31, 0.9, 0.32], [0.47, 0.87, 0.03], [0.29, 0.79, -0.37]]);
   m.skin({ loops: [band0, band1], rect: R.red });
-  m.face([band1[0], band1[1], crown[1], crown[0]], R.badge, (p) => [R.badge[0] + ((p[0] + 0.31) / 0.62) * R.badge[2], R.badge[1] + ((0.93 - p[1]) / 0.24) * R.badge[3]]);
+  m.face([band1[0], band1[1], crown[1], crown[0]], R.badge, (p) => [R.badge[0] + ((p[0] + 0.31) / 0.62) * R.badge[2], R.badge[1] + ((0.9 - p[1]) / 0.21) * R.badge[3]]);
   for (let i = 1; i < 6; i++) m.face([band1[i], band1[(i + 1) % 6], crown[(i + 1) % 6], crown[i]], i === 3 ? R.navyDark : R.navy);
   // the top is folded along the middle, so it catches the light in two halves
-  const ridgeF = [0, 0.95, 0.38], ridgeB = [0, 0.82, -0.39];
+  const ridgeF = [0, 0.92, 0.34], ridgeB = [0, 0.82, -0.39];
   m.face([crown[0], ridgeF, ridgeB, crown[4], crown[5]], R.navy); m.face([ridgeF, crown[1], crown[2], crown[3], ridgeB], R.navyDark);
-  const peak = [0, 0.575, 0.57];
-  m.face([[-0.27, 0.605, 0.23], [0, 0.615, 0.25], peak, [-0.2, 0.59, 0.45]], R.black); m.face([[0, 0.615, 0.25], [0.27, 0.605, 0.23], [0.2, 0.59, 0.45], peak], R.black);
+  const peak = [0, 0.67, 0.51];                                                    // H2: the peak is turned up, so it does not cover his eyes from above
+  m.face([[-0.27, 0.605, 0.23], [0, 0.615, 0.25], peak, [-0.2, 0.645, 0.41]], R.black); m.face([[0, 0.615, 0.25], [0.27, 0.605, 0.23], [0.2, 0.645, 0.41], peak], R.black);
 }
 
 // ---------------------------------------------------------------- H3: the glasses
@@ -335,6 +359,19 @@ function buildGlasses(m) {
 function buildGlassBars(m) {
   const z = GL.face + GL.off;
   for (const s of [1, -1]) m.face([[0.375 * s, 0.395, z], [0.375 * s, 0.355, z], [0.42 * s, 0.39, -0.02]], R.horn);
+}
+
+// N2: he blinks. The closed lids are two small sheets just in front of his eyes, behind the glasses. They are
+// hidden until setBlink(true) shows them.
+R.lid = [0, 114, 9, 6];
+function buildLids(m) {
+  const fm = R.face[0] + R.face[2] / 2, ey = R.face[1] + 16, z = GL.face + 0.014;
+  const at = (x, y) => [(x - R.face[0]) * MX - FACE_X, FACE_Y1 - (y - R.face[1]) * MY, z];
+  for (const s of [1, -1]) {
+    const ex = Math.round(fm + s * 10.5 - 0.5), x0 = ex - 4, x1 = ex + 5, y0 = ey, y1 = ey + 6;
+    const q = [[at(x0, y0), [R.lid[0], R.lid[1]]], [at(x1, y0), [R.lid[0] + 9, R.lid[1]]], [at(x1, y1), [R.lid[0] + 9, R.lid[1] + 6]], [at(x0, y1), [R.lid[0], R.lid[1] + 6]]];
+    m.tri(q[0], q[1], q[2]); m.tri(q[0], q[2], q[3]);
+  }
 }
 
 // ---------------------------------------------------------------- H5: the brows
@@ -430,6 +467,7 @@ function paint(g) {
     px(g, ex - s * 1 - 1, ey + 1, 3, 3, C.black);                                  // the pupil
     px(g, fm + s * 12 - (s < 0 ? 4 : 0), fy + 28, 4, 2, shade(C.rosy, 1.1));       // a warm cheek
   }
+  px(g, R.lid[0], R.lid[1], 9, 6, C.skin); px(g, R.lid[0], R.lid[1], 9, 4, LID); px(g, R.lid[0], R.lid[1] + 4, 9, 1, LINE);   // a closed lid: it comes down, and its edge lies at the bottom of the eye
   px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
 
 
@@ -484,43 +522,100 @@ function assets() {
   const gmap = new T.CanvasTexture(gc); gmap.colorSpace = T.SRGBColorSpace; gmap.magFilter = gmap.minFilter = T.NearestFilter; gmap.generateMipmaps = false;
   const cut = new T.MeshLambertMaterial({ map: gmap, flatShading: true, side: T.DoubleSide, alphaTest: 0.5 });   // pixels are there or not there
   const shadow = new T.MeshBasicMaterial({ map: gmap, color: 0x2E1C14, side: T.DoubleSide, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false });
-  const part = (build, up = true) => { const m = new Mesh(); build(m); if (up) for (let i = 0; i < m.pos.length; i += 3) m.pos[i + 2] = stand([0, m.pos[i + 1], m.pos[i + 2]])[2]; return m.geometry(); };   // B2
-  shared = { canvas, material, cut, shadow, glasses: part(buildGlasses, false), glassBars: part(buildGlassBars, false), tie: part(buildTie), tieBlade: part(buildTieBlade), roll: part(buildRoll), strip: part(buildStrip), punch: part(buildPunch), body: part(buildBody), head: part(buildHead, false), legL: part((m) => buildLeg(m, 1)), legR: part((m) => buildLeg(m, -1)), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1), false), browR: part((m) => buildBrow(m, -1), false) };
+  // B2: a soft piece is stood up point by point (up = true). A stiff piece is moved as a whole, by as much as the
+  // point it is held at (up = that point), so it does not bend. The head is written round its own neck (up = false).
+  const part = (build, up = true) => {
+    const m = new Mesh(); build(m);
+    if (up) for (let i = 0; i < m.pos.length; i += 3) m.pos[i + 2] -= up === true ? back(m.pos[i + 1]) : back(up[1]);
+    return m.geometry();
+  };
+  const geo = {
+    glasses: part(buildGlasses, false), glassBars: part(buildGlassBars, false), head: part(buildHead, false), lids: part(buildLids, false),
+    browL: part((m) => buildBrow(m, 1), false), browR: part((m) => buildBrow(m, -1), false),
+    chest: part(buildChest), hips: part(buildHips), tie: part(buildTie), tieBlade: part((m) => buildTieBlade(m, 'top')), tieEnd: part((m) => buildTieBlade(m, 'end')),
+    roll: part(buildRoll), holder: part(buildHolder), strip: part((m) => buildStrip(m, 0)), stripEnd: part((m) => buildStrip(m, 1)),
+    punch: part((m) => buildPunch(m, 'body'), WRIST_R), punchHandle: part((m) => buildPunch(m, 'handle'), WRIST_R),
+  };
+  for (const [side, s, arm] of [['L', 1, ARM_L], ['R', -1, ARM_R]]) {
+    geo['upperArm' + side] = part((m) => buildArm(m, arm, 'upper')); geo['forearm' + side] = part((m) => buildArm(m, arm, 'fore')); geo['hand' + side] = part((m) => buildArm(m, arm, 'hand'));
+    geo['thigh' + side] = part((m) => buildLeg(m, s, 'thigh')); geo['shin' + side] = part((m) => buildLeg(m, s, 'shin')); geo['foot' + side] = part((m) => buildLeg(m, s, 'foot'));
+  }
+  shared = { canvas, material, cut, shadow, ...geo };
   return shared;
 }
 
-// A4: his head is tilted to one side and dips forward, as when he looks at a ticket
-const HEAD_TILT = 0.13, HEAD_DIP = 0.1;
+// H1: his head is tilted to one side and tipped back, chin up, so his face is turned up to a viewer above him
+const HEAD_TILT = 0.13, HEAD_DIP = -0.28;
 
+// N4: where his skull turns on his neck, written from the neck
+export const SKULL = [0, 0.2, -0.04];
+
+// N4: he is built as a tree of joints. A joint is a Group at the point where something turns, and the piece that
+// turns hangs under it. Turn a joint and everything further out goes with it. All joints stand at rest (no turn)
+// in the stance of the Form, except the neck, which carries the tilt and the lift of his head (H1).
+//   figure
+//     hips (piece), holder (piece)                          his lower half, which stands still
+//     roll          > roll (piece)                          turns about joints.roll.userData.axis
+//     strip         > strip (piece), stripEnd > stripEnd    the two loose tickets
+//     hipL / hipR   > thigh, knee > shin, ankle > foot
+//     waist         > chest (piece), tie (the knot)         everything above his belt
+//       tie         > tieBlade (piece), tieEnd > tieEnd
+//       shoulderL/R > upperArm, elbow > forearm, wrist > hand
+//                     wristR also carries the punch, and punchHandle > punchHandle (turns about its userData.axis)
+//       neck        > skull > head, glasses, glassBars, lids, and browL / browR, each under its own joint
 export function makeInspector() {
   const a = assets();
   const group = new T.Group(), figure = new T.Group();
-  group.add(figure);
-  const parts = {};
-  const piece = (name, parent = figure) => { const o = new T.Mesh(a[name], a.material); parent.add(o); parts[name] = o; return o; };
-  piece('body'); piece('armL'); piece('armR'); piece('tie'); piece('punch'); piece('roll');
-  // K8: the loose end of the roll hangs from the point where it leaves the roll, so it can swing
-  const strip = new T.Group(); strip.position.set(...STRIP_ROOT); figure.add(strip);
-  piece('strip', strip).position.set(-STRIP_ROOT[0], -STRIP_ROOT[1], -STRIP_ROOT[2]);
-  const neck = new T.Group(); neck.position.set(...stand(NECK)); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
-  piece('head', neck); piece('glassBars', neck);
-  // H3: the glasses stand off his face, and their shadow lies on it, to the right and down
-  const glasses = new T.Mesh(a.glasses, a.cut), shade = new T.Mesh(a.glasses, a.shadow);
-  glasses.renderOrder = 2; shade.renderOrder = 1;
-  shade.position.set(0.6 * GL.off, -0.8 * GL.off, 0.006 - GL.off);
-  neck.add(shade, glasses); parts.glasses = glasses;
-  // C9: the blade of the tie hangs from a point under the knot, so it can be moved
-  const tieAt = stand(TIE_ROOT), tie = new T.Group(); tie.position.set(...tieAt); figure.add(tie);
-  piece('tieBlade', tie).position.set(-tieAt[0], -tieAt[1], -tieAt[2]);
-  // N4: each leg turns about its hip
-  const legs = [['legL', 1], ['legR', -1]].map(([name, side]) => {
-    const hip = new T.Group(); hip.position.set(HIP[0] * side, HIP[1], HIP[2]); figure.add(hip);
-    piece(name, hip).position.set(-HIP[0] * side, -HIP[1], -HIP[2]);
+  group.add(figure); figure.userData.at = [0, 0, 0];
+  const parts = {}, joints = {};
+  // a joint at the point `at`, under another joint. `at` is written in the same terms as the pieces under it.
+  const joint = (name, parent, at) => {
+    const from = parent.userData.at, g = new T.Group();
+    g.name = name; g.userData.at = at; g.position.set(at[0] - from[0], at[1] - from[1], at[2] - from[2]);
+    parent.add(g); joints[name] = g; return g;
+  };
+  const piece = (name, under = figure, material = a.material) => {
+    const o = new T.Mesh(a[name], material), at = under.userData.at;
+    o.name = name; o.position.set(-at[0], -at[1], -at[2]); under.add(o); parts[name] = o; return o;
+  };
+  const stiff = (p, held) => [p[0], p[1], p[2] + stand(held)[2] - held[2]];   // a point of a stiff piece, moved with the point the piece is held at
+  piece('hips'); piece('holder');
+  // K8: the roll turns on its axle, and the loose tickets hang from the point where they leave the roll
+  joint('roll', figure, ROLL.c).userData.axis = ROLL_A; piece('roll', joints.roll);
+  const strip = joint('strip', figure, STRIP_ENDS[0]); piece('strip', strip);
+  piece('stripEnd', joint('stripEnd', strip, STRIP_ENDS[1]));
+  const legs = [['L', 1], ['R', -1]].map(([side, s]) => {
+    const at = (p) => [p[0] * s, p[1], p[2]];
+    const hip = joint('hip' + side, figure, at(HIP)); piece('thigh' + side, hip);
+    const knee = joint('knee' + side, hip, at(KNEE)); piece('shin' + side, knee);
+    piece('foot' + side, joint('ankle' + side, knee, at(ANKLE)));
     return hip;
   });
+  const waist = joint('waist', figure, stand(WAIST)); piece('chest', waist); piece('tie', waist);
+  // C9: the blade of the tie hangs from a point under the knot, and bends once more lower down
+  const tie = joint('tie', waist, stand(TIE_ROOT)); piece('tieBlade', tie);
+  piece('tieEnd', joint('tieEnd', tie, stand(TIE_BEND)));
+  for (const [side, arm] of [['L', ARM_L], ['R', ARM_R]]) {
+    const shoulder = joint('shoulder' + side, waist, stand(arm[0])); piece('upperArm' + side, shoulder);
+    const elbow = joint('elbow' + side, shoulder, stand(arm[1])); piece('forearm' + side, elbow);
+    piece('hand' + side, joint('wrist' + side, elbow, stand(arm[2])));
+  }
+  // T7: the punch is in his working hand, and its upper handle turns about the rivet
+  piece('punch', joints.wristR);
+  joint('punchHandle', joints.wristR, stiff(PUNCH.rivet, WRIST_R)).userData.axis = PUNCH.axis; piece('punchHandle', joints.punchHandle);
+  // H1: the head. The neck carries its tilt and its lift. The skull is a second joint, written from the neck.
+  const neck = joint('neck', waist, stand(NECK)); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT);
+  const skull = new T.Group(); skull.name = 'skull'; skull.position.set(...SKULL); skull.userData.at = SKULL; neck.add(skull); joints.skull = skull;
+  piece('head', skull); piece('glassBars', skull);
+  piece('lids', skull).visible = false;
+  // H3: the glasses stand off his face, and their shadow lies on it, to the right and down
+  const glasses = piece('glasses', skull, a.cut), shade = new T.Mesh(a.glasses, a.shadow);
+  glasses.renderOrder = 2; shade.renderOrder = 1;
+  shade.position.set(0.6 * GL.off - SKULL[0], -0.8 * GL.off - SKULL[1], 0.006 - GL.off - SKULL[2]);
+  skull.add(shade);
   const brows = [['browL', 1], ['browR', -1]].map(([name, side]) => {
-    const pivot = new T.Group(); pivot.position.set(BROW_ROOT[0] * side, BROW_ROOT[1], BROW_ROOT[2]); neck.add(pivot);
-    piece(name, pivot).position.set(-BROW_ROOT[0] * side, -BROW_ROOT[1], -BROW_ROOT[2]);
+    const pivot = joint(name, skull, [BROW_ROOT[0] * side, BROW_ROOT[1], BROW_ROOT[2]]);
+    piece(name, pivot);
     return { pivot, side };
   });
   // B1: he is written a little off his true height, and brought to the height of the Form here
@@ -528,10 +623,12 @@ export function makeInspector() {
   const box = new T.Box3().setFromObject(figure, true);
   figure.scale.setScalar(HEIGHT / box.max.y);
   const self = {
-    group, figure, parts, neck, tie, strip, legs, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
+    group, figure, parts, joints, neck, tie, strip, legs, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
     triangles: Object.values(parts).reduce((n, o) => n + o.geometry.attributes.position.count / 3, 0),
     // H5: the brows lift when he is pleased, lie as they are when he is neutral, and come down when he is stern
     setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
+    // N2: he blinks
+    setBlink(on) { parts.lids.visible = !!on; },
   };
   return self;
 }
@@ -547,7 +644,7 @@ export function measure() {
   const collar = TRUNK[0].SL[1] * k, hem = TRUNK[5].SL[1] * k;
   return {
     tall: top / FORM.traveller,
-    wide: (span('armL').max.x - span('armR').min.x) / top,
+    wide: (Math.max(...['upperArmL', 'forearmL', 'handL'].map((n) => span(n).max.x)) - Math.min(...['upperArmR', 'forearmR', 'handR'].map((n) => span(n).min.x))) / top,
     shares: { cap: (top - brow.y) / top, head: (brow.y - collar) / top, trunk: (collar - hem) / top, legs: hem / top },
   };
 }
