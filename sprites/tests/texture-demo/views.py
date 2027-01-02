@@ -161,9 +161,12 @@ for x0, x1, tex, h in houses:
     for x in (mid - 1.3, mid + 1.2):
         wall.stamp('window-shutters' if 'plaster' in tex else 'window', x, -4.3, 'bottom')
 # what hangs on the walls is not laid on them: it gets its own sheets, a little in front
-awning = Sheet(-12, -7.5, 12, 0); awning.strip('awning-red', -2.8, -3.3, -0.8, -3.3 + 36 / 32)
+# the awning sits over the ground floor window of the cream house: centred on it, its foot just over the top of the window
+awning = Sheet(-12, -7.5, 12, 0); awning.strip('awning-red', -3.8, -2.75 - 36 / 32, -1.8, -2.75)
 ivy = Sheet(-12, -7.5, 12, 0)
-for x, z in ((-4.25, -5.6), (2.9, -5.2), (2.5, -3.6), (1.2, -2.0), (-10.8, -5.6)):
+# ivy hangs down from an edge, and there is one picture of it, so only a few, far apart: from the eaves where the cream and
+# the yellow house meet, from the cornice at the other end of the cream house, and from the eaves of the brick house
+for x, z in ((2.0, -6.5), (-4.6, -2.9), (-10.6, -6.5)):
     ivy.stamp('ivy', x, z)
 roof = Sheet(-12, 0, 12, 3); roof.tile('roof-tiles', -12, 0, 12, 3)
 scenes['street'] = dict(camera=dict(kind='crowd'), people='sixty', sky='#BFD9E6', planes=[
@@ -172,7 +175,7 @@ scenes['street'] = dict(camera=dict(kind='crowd'), people='sixty', sky='#BFD9E6'
     plane('street-wall-ivy', ivy, 'wall', 0, -12.5, off=0.15), plane('street-wall-awning', awning, 'wall', 0, -12.5, off=0.2), plane('street-roof', roof, 'slope', 7.5, -12.4, 1.0)])
 
 # the same street, seen from close to the house fronts, so that what hangs on the walls can be looked at
-scenes['houses'] = dict(camera=dict(kind='crowd', target=[-0.6, 2.4, -12.5], pitch=0.3), sky='#BFD9E6', planes=scenes['street']['planes'],
+scenes['houses'] = dict(camera=dict(kind='crowd', target=[-1.5, 2.4, -12.5], pitch=0.3), sky='#BFD9E6', planes=scenes['street']['planes'],
                         people=[[-3.4, -10.9, 0.4], [-1.2, -10.2, -0.5], [1.4, -11.2, 2.6], [3.2, -10.4, 0.1]])
 
 # ---------------------------------------------------------------- 3. a park
