@@ -693,7 +693,13 @@ function handBody(shell) {
 // way, nothing is in between. So a hand that a pose puts under a skirt, or on a leg inside it, stops on the skirt
 // where the arm would go in, and the arm bends by what it takes. Because it is always the same line, the hand does
 // not jump from one side of the cloth to another when what it reaches for moves about inside.
+// A line that only clips a garment (past a corner of it, no deeper than LINE_DEEP) stops the arm only by as much
+// as it is in: what is left of that goes out sideways, as for any other piece of him (bodyOut, clothOut). So an
+// arm that swings in past the corner of a coat is not pulled back all at once.
 const FROM = new Vector3(), TO = new Vector3();
+const LINE_DEEP = 0.03, DEPTH_AT = new Float64Array(FACES), DEPTH_BY = new Float64Array(FACES);
+// how far inside every one of the first n faces the line is, this far along it
+function lineInside(n, t) { let least = Infinity; for (let k = 0; k < n; k++) least = Math.min(least, DEPTH_AT[k] - t * DEPTH_BY[k]); return least; }
 function clothMeets(cloth, S, T, turn) {
   const F = FRAMES.hips, J = JOINT.hips;
   Q3.copy(F.q).conjugate();
@@ -704,15 +710,21 @@ function clothMeets(cloth, S, T, turn) {
   let meets = 1;
   for (const part of cloth.parts) {
     const P = part.planes, n = part.count;
-    let goesIn = 0, comesOut = meets;                          // the line is inside this garment from `goesIn` to `comesOut`
-    for (let k = 0; k < n && goesIn < comesOut; k++) {
+    let goesIn = 0, comesOut = 1;                              // the line is inside this garment from `goesIn` to `comesOut`
+    for (let k = 0; k < n; k++) {
       const o = k * 4, nx = P[o], ny = P[o + 1], nz = P[o + 2];
       const depth = P[o + 3] + roomOf(nx, ny, nz) - (nx * FROM.x + ny * FROM.y + nz * FROM.z), along = nx * dx + ny * dy + nz * dz;
+      DEPTH_AT[k] = depth; DEPTH_BY[k] = along;
       if (along > 1e-9) comesOut = Math.min(comesOut, depth / along);
       else if (along < -1e-9) goesIn = Math.max(goesIn, depth / along);
       else if (depth <= 0) comesOut = -1;                       // level with this face, and beyond it
+      if (goesIn >= comesOut) break;
     }
-    if (goesIn > 0 && goesIn < comesOut) meets = goesIn;       // (from 0: the shoulder itself is in it. Then this is no help.)
+    if (goesIn <= 0 || goesIn >= comesOut || goesIn >= meets) continue;   // (from 0: the shoulder itself is in it. Then this is no help.)
+    let a = goesIn, b = comesOut;                              // where along it is the line deepest inside?
+    for (let i = 0; i < 8 && lineInside(n, b) < LINE_DEEP; i++) { const lo = a + (b - a) / 3, hi = b - (b - a) / 3; if (lineInside(n, lo) < lineInside(n, hi)) a = lo; else b = hi; }
+    const deep = Math.min(1, Math.max(0, lineInside(n, (a + b) / 2), lineInside(n, b)) / LINE_DEEP);
+    meets = Math.min(meets, 1 - (1 - goesIn) * deep * deep * (3 - 2 * deep));
   }
   return meets;
 }
@@ -833,42 +845,74 @@ function poseArm(P, o, s, shoulder, upper, fore, hand, share, fromRun, shell) {
     D.multiplyScalar(far).lerp(V, Math.min(1, P[o + 7])); far = D.length();
     if (far > 1e-6) D.multiplyScalar(1 / far); else D.set(0, -1, 0);
   }
-  far = clamp(far, ARM_MIN, ARM_LEN);
+  FAR = clamp(far, ARM_MIN, ARM_LEN);
   POLE.set(s * P[o + 3], P[o + 4], P[o + 5]);
-  bendArm(s, far); turnHand(P, o, s);
-  if (shell) {
-    let poled = false;                                      // is the elbow pointing where it was pushed to, not where the pose says?
-    let again = false;
-    for (let pass = 0; pass < 3; pass++) {
-      again = false;
-      // first the wrist and the hand
-      AT_WRIST.copy(D).multiplyScalar(far).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(far);
-      if (keepWristOut(shell, shoulder)) {
-        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, poled);
-        bendArm(s, far); turnHand(P, o, s); again = true;
-      }
-      // then the elbow, and the middle of the upper arm and of the forearm
-      elbowNow(s, shoulder); lineNow(far);
-      if (keepElbowOut(shell, shoulder)) {
-        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, true);
-        bendArm(s, far);
-        // An elbow can only go round the line from the shoulder to the wrist. Where that does not take it far
-        // enough (the arm is nearly straight), the wrist goes with it: across that line, as a swing of the whole arm.
-        WAS.copy(AT_ELBOW); elbowNow(s, shoulder); lineNow(far);
-        AT.copy(WAS).sub(AT_ELBOW); AT.addScaledVector(LINE, -AT.dot(LINE));
-        AT_WRIST.addScaledVector(AT, far / UPPER_LEN); AT_ELBOW.copy(WAS);   // (the wrist is that much further from the shoulder)
-        far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, true);
-        bendArm(s, far); turnHand(P, o, s); poled = true; again = true;
-      }
-      if (!again) break;
-    }
-    if (again) {                                            // still not settled: the hand has the last word (a hand inside him shows most)
-      AT_WRIST.copy(D).multiplyScalar(far).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(far);
-      if (keepWristOut(shell, shoulder)) { far = aimAt(shoulder); pointElbow(P, o, s, shoulder, far, poled); bendArm(s, far); turnHand(P, o, s); }
-    }
-  }
+  bendArm(s, FAR); turnHand(P, o, s);
+  if (shell) keepArmOut(P, o, s, shoulder, shell);
   STRAIGHT = STIFF = 0;
   give(upper, UPPER_Q, share, fromRun); give(fore, FORE_Q, share, fromRun); give(hand, HAND_Q, share, fromRun);
+}
+// Move the arm out of him: as bendArm and turnHand have left it, with its wrist FAR from the shoulder along D.
+// (P: the pose it is from, for the way its elbow points and its hand is turned.) Says whether it had to move.
+let FAR = 0;
+function keepArmOut(P, o, s, shoulder, shell) {
+  let poled = false;                                        // is the elbow pointing where it was pushed to, not where the pose says?
+  let again = false, moved = false;
+  for (let pass = 0; pass < 3; pass++) {
+    again = false;
+    // first the wrist and the hand
+    AT_WRIST.copy(D).multiplyScalar(FAR).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(FAR);
+    if (keepWristOut(shell, shoulder)) {
+      FAR = aimAt(shoulder); pointElbow(P, o, s, shoulder, FAR, poled);
+      bendArm(s, FAR); turnHand(P, o, s); again = true;
+    }
+    // then the elbow, and the middle of the upper arm and of the forearm
+    elbowNow(s, shoulder); lineNow(FAR);
+    if (keepElbowOut(shell, shoulder)) {
+      FAR = aimAt(shoulder); pointElbow(P, o, s, shoulder, FAR, true);
+      bendArm(s, FAR);
+      // An elbow can only go round the line from the shoulder to the wrist. Where that does not take it far
+      // enough (the arm is nearly straight), the wrist goes with it: across that line, as a swing of the whole arm.
+      WAS.copy(AT_ELBOW); elbowNow(s, shoulder); lineNow(FAR);
+      AT.copy(WAS).sub(AT_ELBOW); AT.addScaledVector(LINE, -AT.dot(LINE));
+      AT_WRIST.addScaledVector(AT, FAR / UPPER_LEN); AT_ELBOW.copy(WAS);   // (the wrist is that much further from the shoulder)
+      FAR = aimAt(shoulder); pointElbow(P, o, s, shoulder, FAR, true);
+      bendArm(s, FAR); turnHand(P, o, s); poled = true; again = true;
+    }
+    if (!again) break;
+    moved = true;
+  }
+  if (again) {                                              // still not settled: the hand has the last word (a hand inside him shows most)
+    AT_WRIST.copy(D).multiplyScalar(FAR).applyQuaternion(CHEST_Q).add(shoulder); elbowNow(s, shoulder); lineNow(FAR);
+    if (keepWristOut(shell, shoulder)) { FAR = aimAt(shoulder); pointElbow(P, o, s, shoulder, FAR, poled); bendArm(s, FAR); turnHand(P, o, s); }
+  }
+  return moved;
+}
+// Two arms that are each out of him can be in him where they are mixed: an arm part of the way from hanging at
+// his side to a hand by his knee goes through the corner of a skirt in between. So a mix is looked at once more,
+// as the one arm it is: taken from the bones as it stands there (where its wrist is, the way its elbow points,
+// how its hand is turned on the forearm), moved straight out of what it is in (a mix is never far in, and the
+// rule for a hand that reaches through cloth would pull it back all at once) and put back by `share`.
+const SETTLED = new Float32Array(N);
+let HAND_KEPT = false, NO_LINE = false;
+function settleArm(o, s, shoulder, upper, fore, hand, share, shell) {
+  UPPER_Q.copy(upper.quaternion); FORE_Q.copy(fore.quaternion); HAND_Q.copy(hand.quaternion);
+  V.set(s * UPPER[0], UPPER[1], 0).applyQuaternion(UPPER_Q);                                    // the elbow from the shoulder, seen from the chest
+  D.set(s * FORE[0], FORE[1], 0).applyQuaternion(Q.copy(UPPER_Q).multiply(FORE_Q)).add(V);      // and the wrist
+  const reach = D.length();
+  if (reach < 1e-6) return;
+  D.multiplyScalar(1 / reach); FAR = clamp(reach, ARM_MIN, ARM_LEN);
+  // the way its elbow points: the line bendArm makes of it (F3), taken from the upper arm as it is turned
+  const cos = clamp((FAR * FAR - REACH_0) / REACH_1, -1, 1), sin = Math.sqrt(1 - cos * cos);
+  W.set(s * (UPPER[0] + FORE[0]), UPPER[1] + FORE[1] * cos, -FORE[1] * sin).normalize();
+  E1.set(1, 0, 0).addScaledVector(W, -W.x).normalize(); E3.crossVectors(E1, W);
+  POLE.copy(E3).applyQuaternion(UPPER_Q); POLE.addScaledVector(D, -POLE.dot(D)).normalize();
+  SETTLED[o + 3] = s * POLE.x; SETTLED[o + 4] = POLE.y; SETTLED[o + 5] = POLE.z;
+  HAND_KEPT = NO_LINE = true;
+  bendArm(s, FAR); turnHand(SETTLED, o, s);
+  const moved = keepArmOut(SETTLED, o, s, shoulder, shell);
+  HAND_KEPT = NO_LINE = false; STRAIGHT = STIFF = 0;
+  if (moved) { give(upper, UPPER_Q, share, true); give(fore, FORE_Q, share, true); give(hand, HAND_Q, share, true); }
 }
 // The line from the shoulder to the wrist, in his own space, and how straight the arm is (STRAIGHT. 0: well bent,
 // 1: straight) and how stiff along that line (STIFF: 1 when it is straight, and also when it is bent as far as an
@@ -918,9 +962,9 @@ const UPPER_NOW = new Quaternion(), FORE_NOW = new Quaternion(), HAND_NOW = new 
 // The hand: in line with the forearm, or turned so that the fingers and the palm face the way the pose says.
 // Also keeps, in his own space, how the hand is turned now (HAND_NOW) and the way its fingers point (FINGERS).
 function turnHand(P, o, s) {
-  HAND_Q.identity();
   Q.copy(UPPER_Q).multiply(FORE_Q);                         // the forearm, seen from the chest
-  if (P[o + 11] > 0) {
+  if (!HAND_KEPT) HAND_Q.identity();                        // (kept: the hand stays as it is turned on the forearm, see settleArm)
+  if (!HAND_KEPT && P[o + 11] > 0) {
     FORE_DIR.set(s * FORE[0], FORE[1], 0).normalize().applyQuaternion(Q);
     G.set(s * P[o + 12], P[o + 13], P[o + 14]).normalize();
     PALM.set(s * P[o + 15], P[o + 16], P[o + 17]); PALM.addScaledVector(G, -PALM.dot(G));
@@ -1028,7 +1072,7 @@ const AT_WRIST = new Vector3(), AT_ELBOW = new Vector3(), AT = new Vector3(), WA
 function keepWristOut(shell, shoulder) {
   let moved = false;
   const cloth = shell.cloth;
-  if (cloth) {                                                // cloth: only as far as the arm can reach without going through it
+  if (cloth && !NO_LINE) {                                    // cloth: only as far as the arm can reach without going through it
     handBody(shell);
     const meets = clothMeets(cloth, shoulder, AT_WRIST, HAND_NOW);
     if (meets < 1) {
@@ -1111,19 +1155,14 @@ function give(bone, q, share, fromRun) {
 // One arm of a move: first it dangles (by `dangle`), then the move's own pose for it goes on top (by `share`).
 // Says whether it has posed the arm at all.
 function placeArm(P, o, s, shoulder, upper, fore, hand, share, dangle, walking, shell) {
-  // (walking: there is a pose on the bones to go on from. The walk has just put one there.)
-  if (dangle > 0 && share < 1) {
-    // While the move has his body, an arm that it only partly has is one arm, part of the way from hanging to
-    // where the pose puts it. It is worked out once, so it is kept out of him as a whole: two arms worked out
-    // apart and then mixed can meet inside him.
-    for (let i = 0; i < ARM.length; i++) MIXED[o + i] = DANGLING[o + i] + (P[o + i] - DANGLING[o + i]) * share;
-    poseArm(MIXED, o, s, shoulder, upper, fore, hand, 1 - (1 - dangle) * (1 - share), walking, shell);
-    return true;
-  }
-  if (share > 1e-4) poseArm(P, o, s, shoulder, upper, fore, hand, share, walking, shell);
-  return share > 1e-4;
+  let based = walking;                                      // is there a pose on the bones to go on from? (The walk has just put one there.)
+  let last = 1, all = 0;                                    // how much of the arm the last of these took, and how much they took together
+  if (dangle > 0 && share < 1) { poseArm(DANGLING, o, s, shoulder, upper, fore, hand, dangle, based, shell); based = true; last = all = dangle; }
+  if (share > 1e-4) { poseArm(P, o, s, shoulder, upper, fore, hand, share, based, shell); last = share; all = 1 - (1 - all) * (1 - share); }
+  // (Over a walk the mix is only put right by as much as the move has the arm: the walk's own arm is left as it is.)
+  if (shell && last < 1 && all > 0) settleArm(o, s, shoulder, upper, fore, hand, walking ? all : 1, shell);
+  return all > 0;
 }
-const MIXED = new Float32Array(N);
 
 const BODY_BONES = ['hips', 'spine', 'chest', 'legL', 'shinL', 'footL', 'legR', 'shinR', 'footR', 'clothFL', 'clothBL', 'clothFR', 'clothBR'];
 const KEPT = BODY_BONES.map(() => new Quaternion()), KEPT_AT = new Vector3();
