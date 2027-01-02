@@ -59,10 +59,11 @@ Sizes are in metres. Outdoor pieces are 32 pixels to the metre, so a piece 30 pi
 | a sheet with `"file": "..."` | the picture's whole name, when it does not start with the place's name |
 | `{"fill": "...", "px": [a, b, c, d]}` | a rectangle in pixels of the sheet, for an edge that must sit to the pixel |
 | `{"edges_of": "cracked-earth", "rect": [...]}` | the ragged edges and round corners of a ground, round a rectangle of it |
+| `{"patch": "pond-mid", "rect": [...], "size": 32}` | a sheet of a ground or of water with a torn rim and no seam: its edge pieces give the shape, its own tile the colour (`tools/blend.py`). `size` is the width of its edge pieces, 28 if left out; `"planted": true` keeps plants whole |
 | `{"kerb_rim": [x0, z0, x1, z1]}` | kerb stones round a rectangle |
 
 Water is layers: the bed is a floor with a `profile`, the middle water a floor a little under the surface, and
-what drifts on top is listed under `waters` (`beach.json`, `oasis.json`).
+what drifts on top is listed under `waters` (`beach.json`, `oasis.json`, and the pond in `park.json`).
 
 ## What a recipe can not do
 

@@ -9,9 +9,17 @@
  "people": "sixty",
  "keep": ["leaves", "hedge-front", "stone-wall", "stone-wall-top", "bark", "rock", "rock-mossy", "log-end", "fence-picket", "fence-iron"],
  "sheets": [
+  {"name": "pond-bed", "rect": [-3.75, -13.25, 3.75, -8.0], "profile": [[-8.0, -0.02], [-8.8, -0.02], [-9.7, -0.45], [-11.6, -0.45], [-12.5, -0.02], [-13.25, -0.02]], "why": "the bottom of the pond: no depth at the rim stones, 45 cm deep in the middle", "steps": [
+   {"fill": "pond-bed"}
+  ]},
+  {"name": "pond-mid", "rect": [-3.0, -12.5, 3.0, -8.8], "y": -0.22, "why": "the deeper water, half way down, so the bed shifts under it when the camera moves", "steps": [
+   {"patch": "pond-mid", "rect": [-2.1, -11.75, 2.1, -9.65], "size": 32, "why": "deep only in the middle; its torn rim lets the bed show through"},
+   {"stamp": "pond-mid-pool-a", "at": [-2.6, -9.3], "why": "two loose pools in the shallows"},
+   {"stamp": "pond-mid-pool-b", "at": [2.45, -12.1]}
+  ]},
   {"name": "floor", "seed": 11, "steps": [
    {"fill": "gravel-path", "rect": [-12.0, -30.0, 12.0, 10.0]},
-   {"fill": "water", "rect": [-3.0, -12.5, 3.0, -8.8]},
+   {"hole": [-3.0, -12.5, 3.0, -8.8], "why": "the pond: the water shows through here, in layers under the ground"},
    {"lawns": [[-12.0, -30.0, -2.8, 3.5], [2.8, -30.0, 12.0, -14.0], [6.0, -14.0, 12.0, 3.2], [3.6, -13.5, 6.0, -5.4], [-12.0, 5.6, -3.6, 10.0], [3.6, 5.2, 12.0, 10.0], [-3.2, -30.0, 2.8, -14.0]]},
    {"fill": "dirt-path", "rect": [-12.0, -6.4, -2.8, -5.0], "why": "a trodden path off to the left"},
    {"fill": "grass-long", "rect": [-12.0, -15.6, -8.0, -9.0], "why": "corners nobody mows"},
@@ -70,6 +78,9 @@
   {"name": "trellis", "kind": "wall", "rect": [-7.5, -2.0, -4.5, 0.0], "z": -15.8125, "off": 0.12, "steps": [
    {"fill": "trellis", "rect": [-7.5, -2.0, -4.5, 0.0], "why": "on the stone wall, off it"}
   ]}
+ ],
+ "waters": [
+  {"img": "pond-glints", "x0": -3.0, "z0": -12.5, "x1": 3.0, "z1": -8.8, "y": -0.03, "drift": [0.04, 0.0]}
  ],
  "blocks": [
   {"x": -7.4, "y": 0, "z": -16, "w": 9.2, "h": 2, "d": 0.375, "side": "stone-wall", "top": "stone-wall-top", "shadow": "box"},

@@ -2834,6 +2834,136 @@
    "repeat": "no",
    "use": "the ragged bottom right corner of the cabbage patch, where two of its edges meet, laid over the earth or the grass beside it"
   },
+  "pond-bed": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "pond layer 1, the lowest: the bottom seen through clear water, with pebbles and a little weed"
+  },
+  "pond-mid": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "pond layer 2: the deeper water, over the bed from half a metre out"
+  },
+  "pond-mid-edge-top": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "pond-mid-edge-bottom": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 32,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "pond-mid-edge-left": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "pond-mid-edge-right": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 128,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the bed, so the bed shows through its gaps"
+  },
+  "pond-mid-corner-tl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged top left corner of that sheet of water, where two of its edges meet"
+  },
+  "pond-mid-corner-tr": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged top right corner of that sheet of water, where two of its edges meet"
+  },
+  "pond-mid-corner-bl": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged bottom left corner of that sheet of water, where two of its edges meet"
+  },
+  "pond-mid-corner-br": {
+   "kit": "park",
+   "setting": "park",
+   "role": "blend",
+   "pixels_per_metre": 32,
+   "w": 32,
+   "h": 32,
+   "repeat": "no",
+   "use": "the ragged bottom right corner of that sheet of water, where two of its edges meet"
+  },
+  "pond-mid-pool-a": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 34,
+   "h": 22,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "pond-mid-pool-b": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 52,
+   "h": 30,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "pond-glints": {
+   "kit": "park",
+   "setting": "park",
+   "role": "ground, natural",
+   "pixels_per_metre": 32,
+   "w": 128,
+   "h": 128,
+   "repeat": "both ways",
+   "use": "pond layer 3, the top: glints on the surface; it may drift"
+  },
   "carriage-side-green": {
    "kit": "train",
    "setting": "railway",

@@ -4,6 +4,8 @@
 # each picture goes. view.js shows a scene with travellers on it.
 # Usage: python3 views.py <textures folder> <output folder>
 import json, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'textures', 'tools'))
+from blend import lay_patch
 import numpy as np
 from PIL import Image
 
@@ -265,6 +267,8 @@ def do_step(sh, st, field):
             lap(sh, st['lapped_by'], *rect, sides=st.get('sides'))
     elif 'lap' in st:                                   # a ground laps over a rectangle that was laid in several fills
         lap(sh, st['lap'], *rect, sides=st.get('sides'))
+    elif 'patch' in st:                                 # a sheet of a ground or of water with a torn rim and no seam (textures/tools/blend.py)
+        lay_patch(sh.img, piece, st['patch'], sh.px(rect[0]), sh.pz(rect[1]), sh.px(rect[2]), sh.pz(rect[3]), planted=st.get('planted', False), out=st.get('size', 28) - 8)
     elif 'edges_of' in st:                              # the ragged edges and round corners of a ground, round a rectangle of it
         own_edges(sh, st['edges_of'], *rect, size=st.get('size', 28), lap=st.get('overlap', 8))
     elif 'strip' in st:
