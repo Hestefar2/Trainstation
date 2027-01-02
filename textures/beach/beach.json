@@ -1,0 +1,293 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "sand": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "dry sand: the ground of the beach"
+  },
+  "sand-trodden": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sand full of footprints: where people play and walk"
+  },
+  "sand-wet": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "dark wet sand, along the water"
+  },
+  "sea-shallow": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "shallow water near the beach"
+  },
+  "sea-deep": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "deeper water further out"
+  },
+  "surf-top": {
+   "w": 128,
+   "h": 44,
+   "metres_wide": 4.0,
+   "metres_tall": 1.375,
+   "repeat": "sideways",
+   "use": "the edge of the sea when the sea is beyond it: foam, then wet sand; laid over where sea and sand meet"
+  },
+  "surf-bottom": {
+   "w": 128,
+   "h": 44,
+   "metres_wide": 4.0,
+   "metres_tall": 1.375,
+   "repeat": "sideways",
+   "use": "the edge of the sea when the sea is in front"
+  },
+  "wave-foam": {
+   "w": 128,
+   "h": 12,
+   "metres_wide": 4.0,
+   "metres_tall": 0.375,
+   "repeat": "sideways",
+   "use": "the foam of a small wave, to lay on the sea"
+  },
+  "sand-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "sand-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "sand-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "sand-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the sand, laid over grass, a road or a board walk beside it"
+  },
+  "sand-patch": {
+   "w": 30,
+   "h": 30,
+   "metres_wide": 0.9375,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "sand blown onto a floor or a road"
+  },
+  "towel-red-stripes": {
+   "w": 30,
+   "h": 60,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a beach towel with red stripes; it lies on the sand"
+  },
+  "towel-blue": {
+   "w": 30,
+   "h": 60,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a blue beach towel with striped ends; it lies on the sand"
+  },
+  "towel-yellow-dots": {
+   "w": 30,
+   "h": 60,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a yellow beach towel with white dots; it lies on the sand"
+  },
+  "towel-green-check": {
+   "w": 30,
+   "h": 60,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a green checked beach towel; it lies on the sand"
+  },
+  "towel-sunset": {
+   "w": 30,
+   "h": 60,
+   "metres_wide": 0.9375,
+   "metres_tall": 1.875,
+   "repeat": "no",
+   "use": "a beach towel striped like a sunset; it lies on the sand"
+  },
+  "straw-mat": {
+   "w": 28,
+   "h": 62,
+   "metres_wide": 0.875,
+   "metres_tall": 1.9375,
+   "repeat": "no",
+   "use": "a straw mat rolled out on the sand"
+  },
+  "picnic-blanket": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "no",
+   "use": "a red checked blanket, two metres square; it lies on the sand"
+  },
+  "shells": {
+   "w": 26,
+   "h": 20,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "sea shells on the sand"
+  },
+  "starfish": {
+   "w": 18,
+   "h": 18,
+   "metres_wide": 0.5625,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a starfish"
+  },
+  "seaweed": {
+   "w": 34,
+   "h": 22,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "seaweed washed up on the sand"
+  },
+  "driftwood": {
+   "w": 44,
+   "h": 14,
+   "metres_wide": 1.375,
+   "metres_tall": 0.4375,
+   "repeat": "no",
+   "use": "a piece of driftwood, bleached by the sun"
+  },
+  "beach-pebbles": {
+   "w": 26,
+   "h": 22,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "pebbles rounded by the sea"
+  },
+  "footprints-sand": {
+   "w": 20,
+   "h": 64,
+   "metres_wide": 0.625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a trail of bare footprints in the sand"
+  },
+  "tide-pool": {
+   "w": 46,
+   "h": 30,
+   "metres_wide": 1.4375,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "a pool of sea water left in the sand"
+  },
+  "board-walk": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a walk of grey weathered boards over the sand, boards running left to right"
+  },
+  "hut-boards-blue": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the painted boards of a beach hut, blue and white"
+  },
+  "hut-boards-red": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the painted boards of a beach hut, red and white"
+  },
+  "court-line-across": {
+   "w": 128,
+   "h": 5,
+   "metres_wide": 4.0,
+   "metres_tall": 0.15625,
+   "repeat": "sideways",
+   "use": "the blue tape that marks a court in the sand"
+  },
+  "court-line-along": {
+   "w": 5,
+   "h": 128,
+   "metres_wide": 0.15625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the blue tape that marks a court in the sand, running up and down"
+  },
+  "sand-fence": {
+   "w": 64,
+   "h": 40,
+   "metres_wide": 2.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "a low fence of slats and wire that holds the sand, seen from the front; it stands"
+  },
+  "sea-rock": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the surface of a dark wet rock by the sea, with barnacles and weed"
+  },
+  "dune-grass-a": {
+   "w": 22,
+   "h": 24,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "dune grass bending in the wind; it stands"
+  },
+  "dune-grass-b": {
+   "w": 28,
+   "h": 20,
+   "metres_wide": 0.875,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a wider clump of dune grass; it stands"
+  }
+ }
+}

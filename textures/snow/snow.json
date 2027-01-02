@@ -1,0 +1,269 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "snow": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "fresh snow: the ground of the snow place"
+  },
+  "snow-packed": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "trodden snow: a path, a yard, a ski run"
+  },
+  "ice": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the ice of a frozen lake or a skating rink"
+  },
+  "snow-thawing": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "snow that is melting away: earth and old grass show through"
+  },
+  "snow-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the snow, laid over a road, a floor or the ice beside it"
+  },
+  "snow-patch-small": {
+   "w": 22,
+   "h": 22,
+   "metres_wide": 0.6875,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a patch of snow left lying"
+  },
+  "snow-patch-large": {
+   "w": 44,
+   "h": 44,
+   "metres_wide": 1.375,
+   "metres_tall": 1.375,
+   "repeat": "no",
+   "use": "a patch of snow left lying"
+  },
+  "snow-heap": {
+   "w": 56,
+   "h": 34,
+   "metres_wide": 1.75,
+   "metres_tall": 1.0625,
+   "repeat": "no",
+   "use": "a heap of shovelled snow, seen from above"
+  },
+  "footprints-snow": {
+   "w": 20,
+   "h": 64,
+   "metres_wide": 0.625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a trail of footprints in the snow"
+  },
+  "ski-tracks-along": {
+   "w": 24,
+   "h": 128,
+   "metres_wide": 0.75,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the tracks of a pair of skis, running up and down"
+  },
+  "sledge-tracks-across": {
+   "w": 128,
+   "h": 40,
+   "metres_wide": 4.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "the tracks of a sledge, running left to right"
+  },
+  "rock-snowy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the surface of a rock with snow on its ledges"
+  },
+  "fir-snowy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "fir branches with snow on them: a hedge, or a tree when there is a model for it"
+  },
+  "dry-grass-a": {
+   "w": 20,
+   "h": 18,
+   "metres_wide": 0.625,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "dry grass standing up out of the snow"
+  },
+  "dry-grass-b": {
+   "w": 26,
+   "h": 20,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a wider tuft of dry grass"
+  },
+  "log-wall": {
+   "w": 128,
+   "h": 64,
+   "metres_wide": 4.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the wall of the lodge: round logs half a metre thick, laid on each other"
+  },
+  "log-wall-snowy": {
+   "w": 128,
+   "h": 64,
+   "metres_wide": 4.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the same wall with snow blown into the grooves"
+  },
+  "log-ends-along": {
+   "w": 16,
+   "h": 64,
+   "metres_wide": 0.5,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "the sawn ends of the logs at a corner of the lodge, one over the other"
+  },
+  "lodge-boards": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "upright boards: the gable of the lodge, a shed, a door"
+  },
+  "lodge-floor": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the board floor of a porch or of the lodge, boards running left to right"
+  },
+  "roof-shingles": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a roof of wooden shingles"
+  },
+  "roof-shingles-snowy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the same roof with snow lying on it"
+  },
+  "roof-snow": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a roof under deep snow"
+  },
+  "icicles": {
+   "w": 64,
+   "h": 26,
+   "metres_wide": 2.0,
+   "metres_tall": 0.8125,
+   "repeat": "sideways",
+   "use": "snow hanging over the edge of a roof, with icicles; hangs in front of the wall"
+  },
+  "stone-foot-snowy": {
+   "w": 128,
+   "h": 32,
+   "metres_wide": 4.0,
+   "metres_tall": 1.0,
+   "repeat": "sideways",
+   "use": "the stone foot of the lodge, one metre tall, with snow drifted against it"
+  },
+  "fieldstone": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "round field stones in mortar: the chimney of the lodge"
+  },
+  "lodge-window": {
+   "w": 56,
+   "h": 56,
+   "metres_wide": 1.75,
+   "metres_tall": 1.75,
+   "repeat": "no",
+   "use": "a window of the lodge with lamp light inside, shutters, and snow on the sill"
+  },
+  "lodge-door": {
+   "w": 44,
+   "h": 78,
+   "metres_wide": 1.375,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "the plank door of the lodge, with iron hinges and snow on the step"
+  },
+  "firewood-stack": {
+   "w": 64,
+   "h": 48,
+   "metres_wide": 2.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "one face of a stack of firewood, with snow on top"
+  },
+  "fence-rails-snowy": {
+   "w": 64,
+   "h": 40,
+   "metres_wide": 2.0,
+   "metres_tall": 1.25,
+   "repeat": "sideways",
+   "use": "a fence of posts and rails with snow on it, seen from the front; it stands"
+  }
+ }
+}

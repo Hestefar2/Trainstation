@@ -1,0 +1,261 @@
+{
+ "texture_pixels_per_metre": 32,
+ "textures": {
+  "desert-sand": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the sand of the desert: the ground of the place"
+  },
+  "dune-ripples": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sand the wind has combed into ripples: the side of a dune"
+  },
+  "cracked-earth": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "dried mud cracked into plates: a dry lake"
+  },
+  "stony-ground": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "hard ground strewn with stones"
+  },
+  "red-rock": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the face of a red cliff, in layers"
+  },
+  "red-rock-top": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the flat top of a red rock"
+  },
+  "desert-sand-edge-top": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged top edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-bottom": {
+   "w": 128,
+   "h": 28,
+   "metres_wide": 4.0,
+   "metres_tall": 0.875,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-left": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-edge-right": {
+   "w": 28,
+   "h": 128,
+   "metres_wide": 0.875,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of the sand, laid over a road, a floor or the rock beside it"
+  },
+  "desert-sand-patch": {
+   "w": 34,
+   "h": 30,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.9375,
+   "repeat": "no",
+   "use": "sand blown onto a road or a floor"
+  },
+  "desert-road": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a sun-bleached road with sand blown over it"
+  },
+  "road-line-yellow-across": {
+   "w": 128,
+   "h": 5,
+   "metres_wide": 4.0,
+   "metres_tall": 0.15625,
+   "repeat": "sideways",
+   "use": "the yellow line down the middle of the desert road"
+  },
+  "road-line-yellow-along": {
+   "w": 5,
+   "h": 128,
+   "metres_wide": 0.15625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the yellow line down the middle of the desert road"
+  },
+  "wagon-ruts-along": {
+   "w": 64,
+   "h": 128,
+   "metres_wide": 2.0,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ruts of cart wheels in the sand, running up and down"
+  },
+  "footprints-desert": {
+   "w": 20,
+   "h": 64,
+   "metres_wide": 0.625,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "a trail of boot prints in the sand"
+  },
+  "bones": {
+   "w": 34,
+   "h": 24,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.75,
+   "repeat": "no",
+   "use": "bones bleached by the sun"
+  },
+  "desert-stones": {
+   "w": 26,
+   "h": 22,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "loose stones"
+  },
+  "desert-grass": {
+   "w": 20,
+   "h": 18,
+   "metres_wide": 0.625,
+   "metres_tall": 0.5625,
+   "repeat": "no",
+   "use": "a tuft of dry desert grass; it stands"
+  },
+  "dry-bush-a": {
+   "w": 26,
+   "h": 22,
+   "metres_wide": 0.8125,
+   "metres_tall": 0.6875,
+   "repeat": "no",
+   "use": "a dry bush of bare twigs; it stands"
+  },
+  "dry-bush-b": {
+   "w": 34,
+   "h": 20,
+   "metres_wide": 1.0625,
+   "metres_tall": 0.625,
+   "repeat": "no",
+   "use": "a wider dry bush; it stands"
+  },
+  "cactus-skin": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "the skin of a cactus, with ribs and spines: for when there is a model of one"
+  },
+  "adobe-wall": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a wall plastered with mud: the houses of the desert village"
+  },
+  "adobe-bricks": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "mud bricks where the plaster has fallen off, or a garden wall"
+  },
+  "beam-ends": {
+   "w": 64,
+   "h": 14,
+   "metres_wide": 2.0,
+   "metres_tall": 0.4375,
+   "repeat": "sideways",
+   "use": "the round ends of the roof beams, a metre apart; they stand out from the wall"
+  },
+  "adobe-window": {
+   "w": 36,
+   "h": 48,
+   "metres_wide": 1.125,
+   "metres_tall": 1.5,
+   "repeat": "no",
+   "use": "a small deep window with wooden bars"
+  },
+  "adobe-door": {
+   "w": 44,
+   "h": 78,
+   "metres_wide": 1.375,
+   "metres_tall": 2.4375,
+   "repeat": "no",
+   "use": "a plank door under a round arch"
+  },
+  "clay-tiles": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a floor of square clay tiles: a yard, a terrace"
+  },
+  "painted-tiles": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "painted tiles in blue, yellow and clay: a fountain, a step, a band along a wall"
+  },
+  "woven-rug": {
+   "w": 36,
+   "h": 66,
+   "metres_wide": 1.125,
+   "metres_tall": 2.0625,
+   "repeat": "no",
+   "use": "a woven rug with a zigzag pattern; it lies on the ground or hangs on a wall"
+  },
+  "woven-blanket": {
+   "w": 34,
+   "h": 58,
+   "metres_wide": 1.0625,
+   "metres_tall": 1.8125,
+   "repeat": "no",
+   "use": "a striped woven blanket; it lies on the ground"
+  },
+  "oasis-water": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "the still green water of an oasis"
+  }
+ }
+}
