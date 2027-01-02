@@ -569,12 +569,12 @@ hs.tile('painted-tiles', -3, -0.5, 3, 0)                        # the middle hou
 hs.stamp('adobe-door', 0, 0, 'bottom')
 for x in (-2.1, 2.1):
     hs.stamp('adobe-window', x, -1.3, 'bottom')
-hs.stamp('wall-niche', -8.3, -1.4, 'bottom'); hs.stamp('doorway-open', -6.6, 0, 'bottom'); hs.stamp('adobe-window-lattice', -3.8, -1.1, 'bottom')     # the old house
+hs.stamp('wall-niche', -8.3, -1.4, 'bottom'); hs.stamp('doorway-open', -6.6, 0, 'bottom'); hs.stamp('adobe-window-arched', -3.8, -1.1, 'bottom')     # the old house
 hs.strip('sand-drift-wall', -9, -24 / 32, -7.4, 0)
 hs.strip('wall-band-painted', 3, -1.25, 9, -1.25 + 12 / 32)     # the white house: a painted band, a blue door, shutters
-hs.stamp('adobe-door-blue', 5, 0, 'bottom'); hs.stamp('adobe-window-shutters', 7.5, -0.95, 'bottom')
+hs.stamp('adobe-door-blue', 5, 0, 'bottom'); hs.stamp('adobe-window-glazed', 7.5, -0.95, 'bottom')
 beams = Sheet(-9, -3.5, 9, 0); beams.strip('beam-ends', -9, -3.2, 3, -3.2 + 14 / 32)
-hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom'); hang.stamp('curtain-striped', -6.6, -10 / 32, 'bottom')        # a rug on the old wall, peppers by the blue door
+hang = Sheet(-9, -3.5, 9, 0); hang.stamp('woven-rug-blue', -5.0, -0.5, 'bottom'); hang.stamp('chilli-strings', 6.15, -0.95, 'bottom'); hang.stamp('curtain-striped', -6.6, -10 / 32, 'bottom'); hang.stamp('lattice-arched', -3.8, -1.1 - 10 / 32, 'bottom'); hang.stamp('shutters-blue', 7.5, -0.95 - 6 / 32, 'bottom')        # a rug on the old wall, peppers by the blue door
 awn = Sheet(-9, -3.6, 9, 0); awn.strip('awning-ochre', 6.5, -2.25 - 36 / 32, 8.5, -2.25)       # over the window with the shutters
 on_ground = Sheet(*FIELD)                                       # cloths and a fire ring lie on the ground
 for n, x, z in (('woven-blanket', 1.9, HZ + 1.3), ('reed-mat', 5.0, HZ + 1.2), ('saddle-blanket', 9.3, -0.4), ('woven-rug-green', 5.7, 0.8)):
@@ -620,7 +620,7 @@ oraised.strip('rock-rubble-across', 6.6, -11.95, 12, -11.95 + 30 / 32)        # 
 olying = Sheet(*FIELD)
 for n, x, z in (('stepping-stones-desert', 2.6, PZ1 + 1.15), ('reed-mat', -10.5, -9.2), ('woven-rug-blue', -6.2, -9.5), ('saddle-blanket', 9.6, 2.6), ('woven-rug-green', 7.4, 2.5)):
     olying.stamp(n, x, z)
-hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-open', 7.9, 0, 'bottom'); hcur = Sheet(6.9, -2.3, 10.3, 0); hcur.stamp('curtain-striped', 7.9, -10 / 32, 'bottom'); hut.stamp('adobe-window-lattice', 9.4, -0.6, 'bottom')
+hut = Sheet(6.9, -2.3, 10.3, 0); hut.stamp('doorway-open', 7.9, 0, 'bottom'); hcur = Sheet(6.9, -2.3, 10.3, 0); hcur.stamp('curtain-striped', 7.9, -10 / 32, 'bottom'); hut.stamp('adobe-window-arched', 9.4, -0.6, 'bottom'); hcur.stamp('lattice-arched', 9.4, -0.6 - 10 / 32, 'bottom')
 hem = Sheet(6.7, -22 / 32, 10.5, 0); hem.strip('palm-thatch-hem', 6.7, -22 / 32, 10.5, 0)
 keep(['oasis-glints', 'adobe-wall-white', 'palm-thatch', 'tent-cloth-striped', 'tent-cloth-plain', 'fence-reed'])
 scenes['oasis'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -3.6], pitch=0.5), sky='#E9D9B8', people=[[-1.6, -2.3, 3.0], [1.4, -2.1, 3.3], [5.6, 0.6, 2.4], [-5.2, 2.4, 0.5], [-6, -7, 1.6], [2.4, 7.4, 3.1], [-1.6, 7.8, 0.2]],
@@ -645,7 +645,7 @@ ha.tile('desert-sand-edge-left', ha.px(-2.6) - 20, ha.pz(-3.8), ha.px(-2.6) + 8,
 ha.tile('dune-ripples', -12, 2.4, -3.2, 10)                     # dunes at the left
 ha.strip('dune-crest-across', -12, 3.4, -4.6, 3.4 + 30 / 32); ha.strip('dune-crest-across', -12, 7.2, -4.6, 7.2 + 30 / 32)
 ha.strip('dune-crest-along', -4.6, 2.6, -4.6 + 30 / 32, 10)      # the dunes end in a crest that runs down the screen
-ha.tile('flagstones-sandstone', -1, -4.4, 1, 3); ha.tile('flagstones-sandy', -1, 3, 1, 10); sides_of(ha, 'desert-sand', -1, 3, 1, 10)    # the way to the platform
+ha.tile('flagstones-sandstone', -1, -4.4, 1, 3); ha.tile('flagstones-sandy', -1, 3, 1, 10); sides_of(ha, 'desert-sand', -1, -4.4, 1, 10)    # the way to the platform
 ha.tile('flagstones-sandy', 3.4, -3.6, 9.6, 2.4); rim_of(ha, 'desert-sand', 3.4, -3.6, 9.6, 2.4)                                        # the floor of a ruin
 ha.tile('mosaic-worn', 4.5, -2.6, 8.5, 1.4)
 ha.strip('tyre-tracks-along', 1.5, -4.2, 1.5 + 56 / 32, 10)     # a lorry comes to meet the train
@@ -660,14 +660,17 @@ hb.tile('sandstone-blocks', -4, -3.5, 4, 0); hb.strip('sandstone-frieze', -4, -3
 hb.strip('sand-drift-wall', -4, -24 / 32, -1.2, 0)
 hb.stamp('adobe-door-blue', 0, 0, 'bottom')
 for x in (-2.4, 2.4):
-    hb.stamp('adobe-window-shutters', x, -0.9, 'bottom')
+    hb.stamp('adobe-window-glazed', x, -0.9, 'bottom')
+hsh = Sheet(-4, -3.5, 4, 0)
+for x in (-2.4, 2.4):
+    hsh.stamp('shutters-blue', x, -0.9 - 6 / 32, 'bottom')
 hawn = Sheet(-4, -3.6, 4, 0); hawn.strip('awning-blue', 1.4, -2.25 - 36 / 32, 3.4, -2.25)
 hroof = Sheet(-4.3, 0, 4.3, 2.25); hroof.tile('roof-barrel-tiles', -4.3, 0, 4.3, 2.25)
 rw = Sheet(3.5, -1.4, 9.5, 0); rw.strip('sandstone-frieze', 3.5, -1.4, 9.5, -0.9)              # what is left of the carved band
 hlying = Sheet(*FIELD); hlying.stamp('saddle-blanket', -3.6, -5.3)                               # left on the platform
 keep(['sandstone-blocks', 'sandstone-blocks-worn', 'boards-sunbleached', 'tank-iron-rusty', 'flagstones-sandy', 'flagstones-sandstone', 'column-fluted', 'lattice-screen'])
 scenes['halt'] = dict(camera=DESERT_CAM, sky='#E9D9B8', people=[[-2.5, -1.2, 3.0], [-0.4, -2.2, 3.2], [1.2, -1.0, 2.8], [0.2, 1.8, 0.2], [-1.6, 3.2, 0.6], [5.8, 0.2, -0.8], [7.2, -1.2, 2.2], [0.6, 5.6, 3.3]],
-    planes=[plane('halt-floor', ha, 'floor'), plane('halt-wall', hb, 'wall', 0, HB), plane('halt-awning', hawn, 'wall', 0, HB, off=0.2),
+    planes=[plane('halt-floor', ha, 'floor'), plane('halt-wall', hb, 'wall', 0, HB), plane('halt-shutters', hsh, 'wall', 0, HB, off=0.08), plane('halt-awning', hawn, 'wall', 0, HB, off=0.2),
             plane('halt-roof', hroof, 'slope', 3.5, HB + 0.1, 1.0), plane('halt-ruin-band', rw, 'wall', 0, -3.32), plane('halt-on-platform', hlying, 'floor', 0.45, lift=0.03)],
     blocks=[dict(x=0, y=0, z=HB - 2.06, w=8, h=3.5, d=4, side='sandstone-blocks', top='adobe-roof', shadow='box'),         # the halt building behind its front
             dict(x=0, y=0, z=-5.3, w=10, h=0.45, d=1.8, side='sandstone-blocks', top='boards-sunbleached', shadow='box'),   # the platform

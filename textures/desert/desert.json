@@ -861,22 +861,40 @@
    "use": "a striped curtain in two halves on a pole, parted towards the foot: it hangs 0.12 m in front of `doorway-open`, so the dark room shows between the halves and its shadow falls in the opening",
    "batch": 2
   },
-  "adobe-window-shutters": {
-   "w": 56,
+  "adobe-window-glazed": {
+   "w": 34,
    "h": 46,
-   "metres_wide": 1.75,
+   "metres_wide": 1.0625,
    "metres_tall": 1.4375,
    "repeat": "no",
-   "use": "a window with sea blue shutters",
+   "use": "a glazed window in a wooden frame with a stone sill. Flat, part of the wall; `shutters-blue` hang beside it",
    "batch": 2
   },
-  "adobe-window-lattice": {
+  "shutters-blue": {
+   "w": 56,
+   "h": 38,
+   "metres_wide": 1.75,
+   "metres_tall": 1.1875,
+   "repeat": "no",
+   "use": "a pair of sea blue shutters folded back, with nothing between them: they hang 0.08 m off the wall, one on each side of `adobe-window-glazed`, with their shadow on the wall",
+   "batch": 2
+  },
+  "adobe-window-arched": {
    "w": 36,
    "h": 50,
    "metres_wide": 1.125,
    "metres_tall": 1.5625,
    "repeat": "no",
-   "use": "an arched window with a wooden lattice",
+   "use": "an arched opening in a thick wall, dark inside, with a stone sill. Flat, part of the wall; `lattice-arched` stands in it",
+   "batch": 2
+  },
+  "lattice-arched": {
+   "w": 24,
+   "h": 34,
+   "metres_wide": 0.75,
+   "metres_tall": 1.0625,
+   "repeat": "no",
+   "use": "a wooden lattice for `adobe-window-arched`, open between its laths: it stands 0.06 m in front of the dark opening, so the room moves behind it when the view turns",
    "batch": 2
   },
   "wall-niche": {

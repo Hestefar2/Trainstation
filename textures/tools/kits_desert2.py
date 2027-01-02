@@ -477,28 +477,44 @@ def batch2(K, strata, sand_ground, sand_over):
         L.dot(x, 3.3, 0.9, BRASS[2])                                   # rings
     K.save('curtain-striped', L, 16, 'a striped curtain in two halves on a pole, parted towards the foot: it hangs 0.12 m in front of `doorway-open`, so the dark room shows between the halves and its shadow falls in the opening', 'no')
 
-    L = Layer(56, 46, 1003, wrap=(False, False))                       # a window with painted shutters
-    x0 = 13
+    # a window with painted shutters, in two layers: the window is part of the wall, the shutters hang in front of it
+    L = Layer(34, 46, 1003, wrap=(False, False))
+    x0 = 2
     band(L, x0, 2, x0 + 30, 40, LOG[0], 1, 0.8); band(L, x0, 2, x0 + 29, 39, LOG[3], 1, 0.8)
     band(L, x0 + 3, 5, x0 + 27, 37, GLASS[0]); band(L, x0 + 4, 6, x0 + 27, 37, GLASS[1])
     L.stroke(x0 + 7, 30, x0 + 19, 9, 2.0, GLASS[2]); L.stroke(x0 + 12, 31, x0 + 22, 14, 0.9, GLASS[3])
     band(L, x0 + 14.2, 5, x0 + 15.8, 37, LOG[3]); band(L, x0 + 15.8, 5, x0 + 16.5, 37, LOG[0]); band(L, x0 + 3, 20.2, x0 + 27, 21.6, LOG[3])
-    for sx in (0.6, 43.9):
-        band(L, sx, 3, sx + 11.5, 39, SEA[0], 1, 0.6); band(L, sx + 0.8, 3.8, sx + 10.7, 38.2, SEA[1], 1, 0.5)
-        for y in np.arange(6, 36, 3):
-            band(L, sx + 2, y, sx + 9.5, y + 1, SEA[0]); band(L, sx + 2, y + 1, sx + 9.5, y + 1.7, SEA[2], 0.8)
     band(L, x0 - 2, 39, x0 + 32, 43.6, ROCK[2], 1, 0.8); band(L, x0 - 2, 39, x0 + 32, 40.3, ROCK[3]); band(L, x0 - 2, 42.4, x0 + 32, 43.8, ROCK[0], 1, 0.4)
-    K.save('adobe-window-shutters', L, 16, 'a window with sea blue shutters', 'no')
+    K.save('adobe-window-glazed', L, 16, 'a glazed window in a wooden frame with a stone sill. Flat, part of the wall; `shutters-blue` hang beside it', 'no')
 
-    L = Layer(36, 50, 1004, wrap=(False, False))                       # an arched window with a wooden lattice
+    L = Layer(56, 38, 1005, wrap=(False, False))                       # the pair of shutters, folded back against the wall
+    for sx in (0.6, 43.9):
+        band(L, sx, 1, sx + 11.5, 37, SEA[0], 1, 0.6); band(L, sx + 0.8, 1.8, sx + 10.7, 36.2, SEA[1], 1, 0.5)
+        for y in np.arange(4, 34, 3):
+            band(L, sx + 2, y, sx + 9.5, y + 1, SEA[0]); band(L, sx + 2, y + 1, sx + 9.5, y + 1.7, SEA[2], 0.8)
+        hx = sx + 11.0 if sx < 20 else sx - 0.6                        # iron hinges on the side of the window
+        for y in (6, 31):
+            band(L, hx, y, hx + 1.2, y + 2.4, LOG[0])
+    K.save('shutters-blue', L, 12, 'a pair of sea blue shutters folded back, with nothing between them: they hang 0.08 m off the wall, one on each side of `adobe-window-glazed`, with their shadow on the wall', 'no')
+
+    # an arched window with a lattice, in two layers: the opening is part of the wall, the lattice stands in it, in front of the dark
+    L = Layer(36, 50, 1004, wrap=(False, False))
     outer = (np.hypot(L.X - 18, L.Y - 17) < 15) | ((np.abs(L.X - 18) < 15) & (L.Y > 17) & (L.Y < 44))
     inner = (np.hypot(L.X - 18, L.Y - 17) < 11) | ((np.abs(L.X - 18) < 11) & (L.Y > 17) & (L.Y < 42))
     L.paint(outer, np.where((L.X + L.Y < 46)[..., None], rgb(ADOBE[3]), rgb(ADOBE[1])))
-    a, b = (L.X + L.Y) % 6, (L.X - L.Y) % 6
-    L.paint(inner, pick([b < 1.6, a < 1.6, a < 0.6], [DARK, LOG[1], LOG[2], LOG[3]], shp(L)))
-    L.paint(inner & ~np.roll(np.roll(inner, 4, 0), 4, 1), rgb(LOG[0]))
+    L.paint(inner, rgb(DARK))
+    L.paint(inner & ~np.roll(np.roll(inner, 10, 0), 10, 1), rgb(blend(DARK, ADOBE[0], 0.45)))      # the thickness of the wall, seen at the top and the left
+    L.paint(inner & (L.Y > 34) & (L.X - 7 < (L.Y - 34) * 1.5), rgb(blend(DARK, ADOBE[1], 0.3)))    # a little daylight on the inner sill
     band(L, 2, 43, 34, 47.6, ROCK[2], 1, 0.8); band(L, 2, 43, 34, 44.3, ROCK[3]); band(L, 2, 46.4, 34, 47.8, ROCK[0], 1, 0.4)
-    K.save('adobe-window-lattice', L, 14, 'an arched window with a wooden lattice', 'no')
+    K.save('adobe-window-arched', L, 12, 'an arched opening in a thick wall, dark inside, with a stone sill. Flat, part of the wall; `lattice-arched` stands in it', 'no')
+
+    L = Layer(24, 34, 1006, wrap=(False, False))                       # the lattice alone
+    inner = (np.hypot(L.X - 12, L.Y - 12) < 11) | ((np.abs(L.X - 12) < 11) & (L.Y > 12) & (L.Y < 33))
+    a, b = (L.X + L.Y) % 6, (L.X - L.Y) % 6
+    L.paint(inner & (b < 1.6), rgb(LOG[1])); L.paint(inner & (a < 1.6), rgb(LOG[2])); L.paint(inner & (a < 0.6), rgb(LOG[3]))
+    rimm = inner & ~((np.hypot(L.X - 12, L.Y - 12) < 9.6) | ((np.abs(L.X - 12) < 9.6) & (L.Y > 12) & (L.Y < 31.6)))
+    L.paint(rimm, rgb(LOG[1])); L.paint(rimm & (L.X + L.Y < 26), rgb(LOG[3]))
+    K.save('lattice-arched', L, 8, 'a wooden lattice for `adobe-window-arched`, open between its laths: it stands 0.06 m in front of the dark opening, so the room moves behind it when the view turns', 'no')
 
     L = Layer(24, 30, 1005, wrap=(False, False))                       # a niche with a lamp
     arch = (np.hypot(L.X - 12, L.Y - 11) < 9) | ((np.abs(L.X - 12) < 9) & (L.Y > 11) & (L.Y < 26))

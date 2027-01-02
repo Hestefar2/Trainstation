@@ -2604,6 +2604,19 @@
     "off": 0.0
    },
    {
+    "img": "halt-shutters.png",
+    "w": 8,
+    "h": 3.5,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     0,
+     -11.2
+    ],
+    "tilt": 0.0,
+    "off": 0.08
+   },
+   {
     "img": "halt-awning.png",
     "w": 8,
     "h": 3.6,
