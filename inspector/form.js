@@ -5,6 +5,8 @@
 // cannot drift between two particulars. A particular never changes this file. Only a new draft of the Form does.
 export const FORM = {
   draft: 14,
+  // His name and his role, fixed by Jonas
+  name: 'Inspector Klip', role: 'the ticket inspector',
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,
