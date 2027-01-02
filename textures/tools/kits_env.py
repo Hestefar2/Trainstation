@@ -194,10 +194,21 @@ def kit_snow(root):
         colr = np.where((n > 0.6)[..., None], rgb(SNOW[3]), np.where((n < 0.3)[..., None], mix(rgb(SNOW[2]), rgb(SNOW[1]), 0.5), rgb(SNOW[2])))
         return np.where(((L.noise(5 if small else 9, 2 + k) > 0.7) & (n < 0.55))[..., None], rgb(SNOW[1]), colr)      # soft hollows
 
+    def snow_field(L, k=0):                                            # calm: long soft drifts, no blotches
+        n = tnoise_wide(L, 38, 12, 1 + k)
+        return np.where((n > 0.6)[..., None], rgb(SNOW[3]), np.where((n < 0.26)[..., None], mix(rgb(SNOW[2]), rgb(SNOW[1]), 0.4), rgb(SNOW[2])))
+
     L = Layer(128, 128, 701)
-    fill(L, snow_ground(L))
-    specks(L, 260, [SNOW[3], SNOW[3], SNOW[1]], 0.4, 0.75, 0.9)
-    K.save('snow', L, 8, 'fresh snow: the ground of the snow place')
+    fill(L, snow_field(L))
+    ripples(L, 64, SNOW[3], mix(rgb(SNOW[2]), rgb(SNOW[1]), 0.5), 5, strength=0.5, cut=0.86)
+    specks(L, 160, [SNOW[3], SNOW[3], SNOW[1]], 0.4, 0.7, 0.8)
+    K.save('snow', L, 8, 'fresh snow, calm: the plain ground of the snow place')
+
+    L = Layer(128, 128, 750)                                           # deep snow nobody has walked in: the wind has combed it
+    fill(L, snow_field(L, 3))
+    ripples(L, 128 / 9, SNOW[3], SNOW[1], 8, strength=0.7, cut=0.5)
+    specks(L, 200, [SNOW[3], SNOW[1]], 0.4, 0.7, 0.8)
+    K.save('snow-deep', L, 8, 'deep untouched snow with wind drifts: the fields away from the paths')
 
     L = Layer(128, 128, 702)                                           # snow that many feet have pressed flat
     fill(L, patches(L, [SNOW[2], SNOW[1], mix(rgb(SNOW[1]), rgb(SNOW[0]), 0.5)], 10, 1, [0.5, 0.74]))
@@ -288,6 +299,81 @@ def kit_snow(root):
 
     K.save('dry-grass-a', tuft(DRY, 723, 20, 18, 9), 8, 'dry grass standing up out of the snow', 'no')
     K.save('dry-grass-b', tuft(DRY, 724, 26, 20, 12, 0.15), 8, 'a wider tuft of dry grass', 'no')
+
+    # ---- the surfaces of the ground under and between the snow. A snow place is not one white floor: a cleared path of
+    # stone, a lawn with frost on it, a frozen earth track, boards, ice, and the snow itself, each where it makes sense.
+    def snow_on_ledges(L, D, k=9, share=0.3, deep=3.6):
+        """Snow lying on the top left of every stone."""
+        gx, gy = np.roll(D, -1, 1) - np.roll(D, 1, 1), np.roll(D, -1, 0) - np.roll(D, 1, 0)
+        g = np.hypot(gx, gy) + 1e-6
+        thick(L, (D > -deep) & (D < 0.9) & ((-gy - gx) / g > 0.5) & (L.noise(6, k) > share), rgb(SNOW[2]), SNOW[3], SNOW[0], 2)
+
+    L = Layer(64, 64, 751)                                             # a path of stone slabs, swept: snow left in the joints and corners
+    st = Stones(L)
+    courses(L, st, False, [16, 16, 16, 16], 16, 30, 1.6, 1.6)
+    shade(L, st.D, st.ID, st.n, [BASE[2], BASE[3], BASE[2], BASE[1]], SNOW[1], rim=1.6, light=0.07, dark=0.12, tone=0.04, wob=0.6, blotch=0.6)
+    pits(L, st.D, 10, BASE[1], BASE[3])
+    snow_on_ledges(L, st.D, share=0.45, deep=2.4)
+    K.save('path-slabs-snowy', L, 12, 'a swept path of stone slabs with snow in the joints: the way to a door')
+
+    L = Layer(64, 64, 752)                                             # small setts for a yard
+    st = Stones(L)
+    rows(L, st, [8] * 8, 7, 11, 1.3, 1.8)
+    shade(L, st.D, st.ID, st.n, [BASE[1], BASE[2], BASE[2], BASE[3]], SNOW[1], rim=1.3, light=0.08, dark=0.14, tone=0.05, wob=0.5, blotch=0.5)
+    thick(L, (L.noise(9, 4) * 0.6 + L.noise(4, 5) * 0.4) > 0.68, rgb(SNOW[2]), SNOW[3], SNOW[0], 2)
+    K.save('setts-snowy', L, 12, 'small setts with snow between them and in patches: a yard, a square')
+
+    L = Layer(128, 128, 753)                                           # a lawn with frost on it
+    hexc = lambda c: '#%02X%02X%02X' % tuple(int(round(float(v) * 255)) for v in c)
+    FROST = [hexc(mix(rgb(c), rgb(SNOW[1]), t)) for c, t in ((GRASS[0], 0.2), (GRASS[1], 0.3), (GRASS[2], 0.4), (GRASS[3], 0.52))]
+    fill(L, patches(L, [FROST[1], FROST[2], FROST[0]], 9, 1, [0.5, 0.8]))
+    for i in range(520):                                               # blades with white tips
+        x, y = L.rng.uniform(0, 128), L.rng.uniform(0, 128)
+        dx = L.rng.uniform(-1.2, 1.2)
+        L.stroke(x, y, x + dx, y - L.rng.uniform(2.2, 3.8), 0.9, FROST[i % 2])
+        L.dot(x + dx, y - 3.4, 0.55, [SNOW[3], SNOW[2], FROST[3]][i % 3])
+    thick(L, (L.noise(11, 6) * 0.6 + L.noise(4, 7) * 0.4) > 0.66, rgb(SNOW[2]), SNOW[3], SNOW[0], 2)
+    K.save('grass-frosty', L, 12, 'a lawn with frost on it and a little snow: where the sun reaches, or under a roof')
+
+    L = Layer(128, 128, 754)                                           # a frozen earth track
+    FE = [hexc(mix(rgb(c), rgb(ICE[0]), 0.22)) for c in EARTH]
+    fill(L, patches(L, [FE[1], FE[2], FE[0]], 10, 1, [0.5, 0.8]))
+    st = Stones(L)
+    for i in range(70):                                                # frozen clods
+        s_ = L.rng.uniform(2.5, 5.5)
+        st.box(L.rng.uniform(0, 128), L.rng.uniform(0, 128), s_, s_ * 0.7, s_ * 0.3, L.rng.uniform(-1, 1))
+    shade(L, st.D, st.ID, st.n, [FE[1], FE[2], FE[3]], None, rim=1.1, light=0.1, dark=0.16, wob=0.5, blotch=0.3)
+    for i in range(9):                                                 # puddles frozen to ice
+        x, y, r_ = L.rng.uniform(0, 128), L.rng.uniform(0, 128), L.rng.uniform(2.4, 5)
+        L.dot(x, y, r_ + 0.8, FE[0]); L.dot(x, y, r_, ICE[1]); L.dot(x - 0.6, y - 0.6, r_ * 0.55, ICE[2]); L.stroke(x - r_ * 0.5, y - r_ * 0.3, x, y - r_ * 0.5, 0.7, ICE[3])
+    specks(L, 420, [SNOW[2], SNOW[1], FE[0]], 0.4, 0.8, 0.8)          # frost
+    K.save('earth-frozen', L, 12, 'a frozen earth track with frost and iced puddles: where carts and sledges go')
+
+    for name, across in (('snow-bank-across', True), ('snow-bank-along', False)):      # the ridge a shovel leaves beside a path
+        L = Layer(128 if across else 20, 20 if across else 128, 755 + across, wrap=(across, not across))
+        v = (L.Y if across else L.X) + (L.noise(9, 1) - 0.5) * 3
+        m = np.abs(v - 10) < 7.5 + (L.noise(5, 2) - 0.5) * 2.5
+        colr = np.where((v < 8.5)[..., None], rgb(SNOW[3]), np.where((v < 13.5)[..., None], rgb(SNOW[2]), rgb(SNOW[1])))
+        colr = np.where(((L.noise(4, 3) > 0.7) & (v > 6))[..., None], rgb(SNOW[1]), colr)          # lumps
+        colr = np.where((m & (v > 15.6))[..., None], rgb(SNOW[0]), colr)
+        L.paint(m, colr)
+        K.save(name, L, 6, 'the bank of shovelled snow beside a cleared path; it lies raised, with a shadow', 'sideways' if across else 'up and down')
+
+    for name, upright in (('pond-rim-snowy-across', False), ('pond-rim-snowy-along', True)):      # rim stones round the ice
+        L = Layer(12 if upright else 64, 64 if upright else 12, 757 + upright, wrap=(not upright, upright))
+        st = Stones(L)
+        courses(L, st, upright, [12], 9, 16, 1.0, 2.6)
+        shade(L, st.D, st.ID, st.n, [BASE[1], BASE[2], BASE[3]], None, rim=2.0, light=0.12, dark=0.2, tone=0.05, wob=0.8, blotch=0.5)
+        snow_on_ledges(L, st.D, share=0.35, deep=4.5)
+        K.save(name, L, 10, 'rim stones with snow caps round a frozen pond; they lie raised, with a shadow', 'up and down' if upright else 'sideways')
+
+    L = Layer(40, 72, 759, wrap=(False, False))                        # stepping stones through the snow
+    st = Stones(L)
+    for cx, cy, w_ in ((17, 12, 22), (24, 36, 24), (16, 60, 21)):
+        st.box(cx, cy, w_, w_ * 0.72, w_ * 0.3, L.rng.uniform(-0.3, 0.3))
+    shade(L, st.D, st.ID, st.n, [BASE[2], BASE[3], BASE[2]], None, rim=2.2, light=0.1, dark=0.2, tone=0.04, wob=1.0, blotch=0.5)
+    snow_on_ledges(L, st.D, share=0.25, deep=5.5)
+    K.save('stepping-stones-snowy', L, 10, 'three stepping stones with snow on them; they lie raised, with a shadow', 'no')
 
     # ---- the lodge
     def logs(seed, snowy=False):

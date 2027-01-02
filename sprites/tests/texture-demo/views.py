@@ -328,20 +328,34 @@ FIELD = (-12, -30, 12, 10)
 # ---------------------------------------------------------------- 6. snow, with the lodge
 LZ = -12                                                        # the front of the lodge
 sn = Sheet(*FIELD, seed=31)
-sn.tile('snow', *FIELD)
-sn.tile('snow-packed', -1.6, LZ, 1.6, 10)                       # the trodden path to the door
-sn.tile('snow-packed', -8, LZ, 6, LZ + 1.6)                     # and along the front of the lodge
-rim_of(sn, 'snow', -1.6, LZ + 1.6, 1.6, 12); sn.tile('snow-edge-top', sn.px(-8) - 12, sn.pz(LZ + 1.6) - 20, sn.px(-1.6), sn.pz(LZ + 1.6) + 8, True)
-sn.tile('snow-edge-top', sn.px(1.6), sn.pz(LZ + 1.6) - 20, sn.px(6) + 12, sn.pz(LZ + 1.6) + 8, True)
-sn.tile('ice', 4.5, -6.5, 10.5, -1.5); rim_of(sn, 'snow', 4.5, -6.5, 10.5, -1.5)       # a frozen pond
-sn.tile('snow-thawing', -11, -2, -5, 4); rim_of(sn, 'snow', -11, -2, -5, 4)            # a sunny corner where it thaws
-sn.strip('ski-tracks-along', -3.6, -9.5, -3.6 + 24 / 32, 10)                             # someone skied past the lodge
-sn.strip('sledge-tracks-across', 2.2, 5.2, 12, 5.2 + 40 / 32)
-sn.strip('footprints-snow', 2.6, -10.2, 2.6 + 20 / 32, -6.8)                             # from the lodge to the pond
-sn.stamp('snow-heap', -2.9, LZ + 2.3); sn.stamp('snow-heap', 2.9, LZ + 2.3)              # shovelled off the path
-sn.stamp('snow-patch-large', 6.2, -3.4); sn.stamp('snow-patch-small', 9, -5)             # snow blown onto the ice
-for x, z in ((-9.5, -1.2), (-6.4, 0.6), (-8.2, 2.8), (-10.2, 3.2), (-5.8, 3.4), (-7.4, -1.4), (4.1, -1.1), (10.9, -6.2), (11, -2)):
-    sn.stamp(['dry-grass-a', 'dry-grass-b'][int(abs(x * 7)) % 2], x, z)                  # old grass where it thaws and round the pond
+# The ground is not one white floor. Each surface is where it is for a reason:
+sn.tile('snow', *FIELD)                                          # plain snow where people have been about
+sn.tile('snow-deep', -12, -30, 12, LZ - 2)                       # deep drifts behind the lodge, where nobody goes
+sn.tile('snow-deep', -12, -10, -7.6, -1.6); sn.tile('snow-deep', -12, 1.2, -1.7, 10)      # and in the fields beside the paths
+TZ0, TZ1 = -1.2, 0.8
+sn.tile('earth-frozen', -12, TZ0, 12, TZ1)                       # the cart track past the lodge
+sn.tile('snow-edge-bottom', sn.px(-12), sn.pz(TZ0) - 8, sn.px(12), sn.pz(TZ0) + 20, True); sn.tile('snow-edge-top', sn.px(-12), sn.pz(TZ1) - 20, sn.px(12), sn.pz(TZ1) + 8, True)
+sn.tile('grass-frosty', -7.4, -8.8, -1.9, -2.6); rim_of(sn, 'snow', -7.4, -8.8, -1.9, -2.6)   # a lawn in the sun beside the path: frost, not snow
+sn.tile('snow-thawing', 2.4, 3, 7.4, 7); rim_of(sn, 'snow', 2.4, 3, 7.4, 7)                   # a sunny corner where it thaws
+sn.tile('setts-snowy', -8, LZ, 6, LZ + 1.8)                      # the yard in front of the lodge, swept
+sn.tile('snow-edge-top', sn.px(-8) - 12, sn.pz(LZ + 1.8) - 20, sn.px(6) + 12, sn.pz(LZ + 1.8) + 8, True)
+sn.tile('path-slabs-snowy', -1, LZ + 1.8, 1, 10)                 # the slab path from the cart track to the door, swept
+POND = (2.4, -7.6, 8.4, -3.2)
+sn.tile('snow-packed', 2, POND[3], 8.8, POND[3] + 1.1)           # trodden flat where people stand by the ice
+sn.tile('snow-edge-top', sn.px(2) - 12, sn.pz(POND[3] + 1.1) - 20, sn.px(8.8) + 12, sn.pz(POND[3] + 1.1) + 8, True)
+sn.tile('ice', *POND)                                            # a frozen pond
+sn.strip('ski-tracks-along', -4.6, 1.4, -4.6 + 24 / 32, 10)      # someone skied across the field
+sn.strip('sledge-tracks-across', 2.2, 8, 12, 8 + 40 / 32)
+sn.stamp('snow-patch-large', 4.4, -5.6); sn.stamp('snow-patch-small', 7, -4.4)           # snow blown onto the ice
+sn.stamp('snow-patch-small', -5.5, -0.3); sn.stamp('snow-patch-large', 5.8, -0.1)        # and left on the track
+for x, z in ((-6.6, -7.6), (-4.4, -6.2), (-2.6, -8), (-6.2, -3.6), (-3, -3.8), (-5.2, -4.8), (3.2, 4), (5.6, 5.8), (6.6, 3.8)):
+    sn.stamp(['dry-grass-a', 'dry-grass-b'][int(abs(x * 7)) % 2], x, z)                  # old grass on the lawn and where it thaws
+sraised = Sheet(*FIELD)                                          # stones and snow banks lie on the ground, raised, with a shadow
+edging(sraised, 'pond-rim-snowy-across', 'pond-rim-snowy-along', 12, *POND)
+sraised.stamp('stepping-stones-snowy', 4.6, -8.95)               # from the yard down to the pond
+for z0, z1 in ((LZ + 1.8, TZ0 - 0.3), (TZ1 + 0.3, 10)):          # the banks the shovel left along the path, open where the track crosses
+    sraised.strip('snow-bank-along', -1 - 20 / 32, z0, -1, z1); sraised.strip('snow-bank-along', 1, z0, 1 + 20 / 32, z1)
+sraised.stamp('snow-heap', -9.2, LZ + 2.3); sraised.stamp('snow-heap', 7.6, LZ + 2.4)      # heaps shovelled off the yard
 lod = Sheet(-8, -4, 6, 0)                                       # the front of the lodge: logs on a stone foot
 lod.tile('log-wall-snowy', -8, -4, 6, -1); lod.strip('stone-foot-snowy', -8, -1, 6, 0)
 lod.stamp('lodge-door', 0, 0, 'bottom')
@@ -353,12 +367,12 @@ ice = Sheet(-8.5, -4, 6.5, 0); ice.strip('icicles', -8.5, -4, 6.5, -4 + 26 / 32)
 lroof = Sheet(-8.5, 0, 6.5, 3); lroof.tile('roof-shingles-snowy', -8.5, 0, 6.5, 3)
 keep(['firewood-stack', 'roof-snow', 'fir-snowy', 'snow', 'fence-rails-snowy', 'rock-snowy'])
 scenes['snow'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -4.5], pitch=0.5), people='sixty', sky='#C9D8E6', planes=[
-    plane('snow-floor', sn, 'floor'), plane('snow-lodge', lod, 'wall', 0, LZ), plane('snow-lodge-ends', ends, 'wall', 0, LZ, off=0.1),
+    plane('snow-floor', sn, 'floor'), plane('snow-raised', sraised, 'floor', lift=0.08), plane('snow-lodge', lod, 'wall', 0, LZ), plane('snow-lodge-ends', ends, 'wall', 0, LZ, off=0.1),
     plane('snow-lodge-icicles', ice, 'wall', 0, LZ, off=0.2), plane('snow-lodge-roof', lroof, 'slope', 4, LZ + 0.25, 1.0)],
     blocks=[dict(x=-5.8, y=0, z=LZ + 0.45, w=2, h=1.5, d=0.6, side='firewood-stack', top='roof-snow', shadow='box'),      # firewood under the window
             dict(x=9.5, y=0, z=LZ - 1, w=5, h=2, d=2, side='fir-snowy', top='snow', shadow='box')],                        # a fir hedge beside the lodge
-    cards=[dict(img='fence-rails-snowy', x=-7, y=0, z=5.0, w=10, h=40 / 32), dict(img='fence-rails-snowy', x=7, y=0, z=7.4, w=10, h=40 / 32)],
-    lumps=[dict(img='rock-snowy', x=10.6, z=-0.9, r=0.7), dict(img='rock-snowy', x=4.2, z=-7.0, r=0.45), dict(img='rock-snowy', x=-9.6, z=-5, r=0.6)])
+    cards=[dict(img='fence-rails-snowy', x=-7, y=0, z=1.1, w=10, h=40 / 32), dict(img='fence-rails-snowy', x=7, y=0, z=1.1, w=10, h=40 / 32)],
+    lumps=[dict(img='rock-snowy', x=9.4, z=-5.2, r=0.7), dict(img='rock-snowy', x=8.9, z=-8.3, r=0.45), dict(img='rock-snowy', x=-9.6, z=-5, r=0.6)])
 
 # ---------------------------------------------------------------- 7. the beach
 SEA_Z = -8.5                                                    # where the sea meets the sand

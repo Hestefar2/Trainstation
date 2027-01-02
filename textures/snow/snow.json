@@ -7,7 +7,15 @@
    "metres_wide": 4.0,
    "metres_tall": 4.0,
    "repeat": "both ways",
-   "use": "fresh snow: the ground of the snow place"
+   "use": "fresh snow, calm: the plain ground of the snow place"
+  },
+  "snow-deep": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "deep untouched snow with wind drifts: the fields away from the paths"
   },
   "snow-packed": {
    "w": 128,
@@ -144,6 +152,78 @@
    "metres_tall": 0.625,
    "repeat": "no",
    "use": "a wider tuft of dry grass"
+  },
+  "path-slabs-snowy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "a swept path of stone slabs with snow in the joints: the way to a door"
+  },
+  "setts-snowy": {
+   "w": 64,
+   "h": 64,
+   "metres_wide": 2.0,
+   "metres_tall": 2.0,
+   "repeat": "both ways",
+   "use": "small setts with snow between them and in patches: a yard, a square"
+  },
+  "grass-frosty": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a lawn with frost on it and a little snow: where the sun reaches, or under a roof"
+  },
+  "earth-frozen": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "a frozen earth track with frost and iced puddles: where carts and sledges go"
+  },
+  "snow-bank-across": {
+   "w": 128,
+   "h": 20,
+   "metres_wide": 4.0,
+   "metres_tall": 0.625,
+   "repeat": "sideways",
+   "use": "the bank of shovelled snow beside a cleared path; it lies raised, with a shadow"
+  },
+  "snow-bank-along": {
+   "w": 20,
+   "h": 128,
+   "metres_wide": 0.625,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the bank of shovelled snow beside a cleared path; it lies raised, with a shadow"
+  },
+  "pond-rim-snowy-across": {
+   "w": 64,
+   "h": 12,
+   "metres_wide": 2.0,
+   "metres_tall": 0.375,
+   "repeat": "sideways",
+   "use": "rim stones with snow caps round a frozen pond; they lie raised, with a shadow"
+  },
+  "pond-rim-snowy-along": {
+   "w": 12,
+   "h": 64,
+   "metres_wide": 0.375,
+   "metres_tall": 2.0,
+   "repeat": "up and down",
+   "use": "rim stones with snow caps round a frozen pond; they lie raised, with a shadow"
+  },
+  "stepping-stones-snowy": {
+   "w": 40,
+   "h": 72,
+   "metres_wide": 1.25,
+   "metres_tall": 2.25,
+   "repeat": "no",
+   "use": "three stepping stones with snow on them; they lie raised, with a shadow"
   },
   "log-wall": {
    "w": 128,
