@@ -96,6 +96,9 @@ the room still showing through it, so the figure is seen walking out of the room
 him half a second later. From the moment it lands the door is an ordinary thing in the world again, and he is
 drawn in front of it. `move.landed` is true from the landing until the leaves have shut.
 
+So that he is never seen appearing, the test page puts him behind the doorway, inside the house, while the door
+is still flying back, already running. He then comes out through the picture of the room.
+
 ### How the room gets into the doorway
 
 While the door moves, the room is drawn into a picture the size of the screen, and the sheet that fills the

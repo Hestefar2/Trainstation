@@ -61,7 +61,7 @@ const MOST = 0.26;                // and the most it ever turns (radians)
 const OPEN = [0.04, 0.7];         // the leaves swing open
 const ROOM = [0.08, 1];           // the room drifts closer
 const WIDE_OPEN = 1.75;           // the leaves, in radians: about 100 degrees
-const STAY_OPEN = 0.18, SHUT = 0.3;   // on the way out: seconds the landed door stays open, and seconds the leaves take to shut
+const STAY_OPEN = 0.3, SHUT = 0.3;    // on the way out: seconds the landed door stays open, and seconds the leaves take to shut
 const PAST = 1.14;                // at the end the opening is this much larger than the screen
 const UP = new T.Vector3(0, 1, 0), AHEAD = new T.Vector3(0, 0, 1);
 const FLYING = 31;                // the layer the door is on while it flies, so it can be drawn after everything else
