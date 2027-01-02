@@ -22,7 +22,8 @@ A model is one copy of its Form and is judged against it. Measures are in travel
 ## Bench
 
 - B1. Park bench: green iron sides, and a back that rises in the middle like a hill.
-- B2. Not for the lobby. Jonas: "keep the model, but only use it if it fits som random minigame in the future, or another thing." Wheel bench: a thick plank seat held between two small engine wheels with red spokes.
+- B2. Twin bench: the same wood and green iron. Signature: the back is two round humps, one for each of two travellers, with an iron arm between them.
+- B3. Not for the lobby. Jonas: "keep the model, but only use it if it fits som random minigame in the future, or another thing." Wheel bench: a thick plank seat held between two small engine wheels with red spokes.
 
 ## Lamp post
 

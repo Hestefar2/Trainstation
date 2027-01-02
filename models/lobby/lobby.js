@@ -7,8 +7,9 @@ import * as T from 'three';
 import { V, Batch, net } from '../trees/trees.js';
 import { fit } from '../hitbox.js';
 
-export const KINDS = { fountain: ['engine-fountain', 'fish-fountain'], bench: ['park-bench', 'wheel-bench'], lamp: ['lantern', 'twin-lamp'],
-  clock: ['drum-clock', 'house-clock'], board: ['easel', 'timetable'], luggage: ['trolley', 'pile'] };
+export const KINDS = { fountain: ['engine-fountain', 'fish-fountain'], bench: ['park-bench', 'twin-bench'], lamp: ['lantern', 'twin-lamp'],
+  clock: ['drum-clock', 'house-clock'], board: ['easel', 'timetable'], luggage: ['trolley', 'pile'],
+  spare: ['wheel-bench'] };      // kept for a minigame or something else, not for the lobby
 export const TEXTURES = ['stone-carved', 'water-fall', 'water-splash', 'water', 'brass', 'iron-black', 'iron-green', 'bench-slats', 'engine-wheel-small', 'wheel', 'clock-face', 'boards-brown', 'roof-tiles',
   'chalkboard', 'timetable-sheet', 'flat-wagon-deck', 'leather-brown', 'leather-green', 'leather-maroon', 'leather-strap', 'luggage-labels', 'sacking', 'crate-side-brace', 'crate-top', 'poster-seaside'];
 
@@ -124,7 +125,7 @@ const BUILD = {
       k.box(g, [sx * 0.82, 0, 0.0], [0.13, 0.42, 0.66], { top: [0.8, 0.8] }); k.box(g, [sx * 0.82, 0.42, -0.2], [0.11, 0.5, 0.12], { top: [1, 0.7] });
       k.at([sx * 0.82, 0.64, 0.02], [0.08, 0, 0], () => k.box(g, [0, 0, 0], [0.13, 0.07, 0.5], { s: 1.15 })); k.box(g, [sx * 0.82, 0.42, 0.18], [0.09, 0.23, 0.09]);
     }
-    k.box('boards-brown', [0, 0, 0], [1.54, 0.38, 0.6], { s: 0.42, skip: 'top' });                    // dark under the seat: no room there
+    k.box('boards-brown', [0, 0, 0], [1.54, 0.38, 0.6], { s: 0.42 });                    // dark under the seat: no room there
     k.at([0, 0.42, 0.03], [0.05, 0, 0], () => k.box('bench-slats', [0, 0, 0], [1.56, 0.08, 0.6], { s: 1.05, sides: { front: 'boards-brown', back: 'boards-brown' } }));
     k.at([0, 0.44, -0.2], [-0.2, 0, 0], () => {      // the back: five boards that rise in the middle like a hill
       [[-0.62, 0.48, 0.54], [-0.31, 0.58, 0.64], [0, 0.64, 0.64], [0.31, 0.64, 0.58], [0.62, 0.54, 0.48]].forEach(([x, l, r]) => {
@@ -133,6 +134,27 @@ const BUILD = {
       });
     });
     return { round: false, height: 1.06 };
+  },
+  'twin-bench'(k) {                       // a seat for two: two round humps, and an iron arm between them
+    const g = 'iron-green', wood = { front: 'boards-brown', back: 'boards-brown' };
+    for (const sx of [-1, 0, 1]) {
+      const x = sx * 0.82, w = sx ? 0.13 : 0.1;
+      if (sx) { k.box(g, [x, 0, 0], [w, 0.42, 0.66], { top: [0.8, 0.8] }); k.box(g, [x, 0.42, -0.2], [0.11, 0.3, 0.12], { top: [1, 0.8] }); }
+      k.box(g, [x, 0.42, 0.14], [w * 0.7, 0.2, 0.09]); k.box(g, [x, 0.62, -0.02], [w, 0.07, 0.4], { s: 1.15 });
+      k.at([x, 0.63, 0.19], [0, 0, 0], () => { k.at([0, 0, 0], [0, 0, -Math.PI / 2], () => k.lathe(g, [[-w * 0.6, 0.09], [w * 0.6, 0.09]], { n: 8, s: 1.1 })); k.at([0, 0, 0], [0, 0, Math.PI / 2], () => k.disc(g, [0, w * 0.6, 0], 0.09, { n: 8, s: 1.1 })); });   // the arm ends in a curl
+    }
+    k.box('boards-brown', [0, 0, 0], [1.54, 0.38, 0.6], { s: 0.42 });
+    k.at([0, 0.42, 0.03], [0.05, 0, 0], () => k.box('bench-slats', [0, 0, 0], [1.56, 0.08, 0.6], { s: 1.05, sides: wood }));
+    k.at([0, 0.44, -0.2], [-0.2, 0, 0], () => {
+      const at = [-0.38, -0.22, 0, 0.22, 0.38], high = [0.36, 0.56, 0.64, 0.56, 0.36];
+      for (const c of [-0.39, 0.39]) for (let i = 0; i < 4; i++) {
+        const a = c + at[i], b = c + at[i + 1], l = high[i], r = high[i + 1];
+        const f = [V(a, 0, 0.035), V(b, 0, 0.035), V(b, r, 0.035), V(a, l, 0.035)], h = f.map((p) => V(p.x, p.y, -0.035));
+        k.face('bench-slats', ...f, { s: 1.08 }); k.face('bench-slats', h[1], h[0], h[3], h[2], { s: 0.9 }); k.face('boards-brown', f[3], f[2], h[2], h[3], { s: 1.3 });
+      }
+      k.box(g, [0, 0, 0], [0.09, 0.44, 0.1], { s: 1.05 }); k.lathe('brass', [[0.43, 0.06], [0.5, 0.07], [0.56, 0]], { n: 6 });
+    });
+    return { round: false, height: 1.07 };
   },
   'wheel-bench'(k) {
     for (const sx of [-1, 1]) k.wheel('engine-wheel-small', [sx * 0.8, 0.42, 0], 0.42, 0.13, { n: 12 });
