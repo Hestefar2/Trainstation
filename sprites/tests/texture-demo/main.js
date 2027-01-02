@@ -1,0 +1,117 @@
+// A demo of the textures: the five try-out scenes that textures/tools/views.py puts together from the kits
+// (views/scenes.json and the pictures beside it), shown the way the game draws them. Pick a scene and drag to turn.
+import * as T from 'three';
+import { makeTraveller, randomOutfit } from './traveller/traveller.js';
+
+const canvas = document.getElementById('c');
+const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+renderer.setPixelRatio(1);
+const VIEWS = new URL('./views/', import.meta.url).href;
+const scenes = await (await fetch(VIEWS + 'scenes.json')).json();
+const loader = new T.TextureLoader(), cache = new Map();
+function tex(file) {
+  if (!cache.has(file)) cache.set(file, loader.loadAsync(VIEWS + file).then((t) => {
+    t.colorSpace = T.SRGBColorSpace; t.magFilter = t.minFilter = T.NearestFilter; t.generateMipmaps = false; return t;
+  }));
+  return cache.get(file);
+}
+const shadowGeo = new T.CircleGeometry(0.24, 8), shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
+
+async function build(sc) {
+  let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const scene = new T.Scene(); scene.background = new T.Color(sc.sky);
+  scene.add(new T.HemisphereLight(0xffffff, 0xa88f70, 1.9));
+  const sun = new T.DirectionalLight(0xfff1d6, 2.2); sun.position.set(-4, 5, 5); scene.add(sun);
+  for (const pl of sc.planes) {
+    const m = new T.Mesh(new T.PlaneGeometry(pl.w, pl.h), new T.MeshBasicMaterial({ map: await tex(pl.img), alphaTest: 0.5 }));
+    const [x, y, z] = pl.pos;
+    if (pl.kind === 'floor') { m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); }
+    else if (pl.kind === 'wall') m.position.set(x, y + pl.h / 2, z);
+    else { m.rotation.x = -pl.tilt; m.position.set(x, y + pl.h / 2 * Math.cos(pl.tilt), z - pl.h / 2 * Math.sin(pl.tilt)); }
+    scene.add(m);
+  }
+  for (const bx of sc.boxes || []) {                 // boxes: one texture of the box set on each face
+    const mats = [];
+    for (const n of [bx.side[0], bx.side[1], bx.top, bx.top, bx.side[2], bx.side[3]]) mats.push(new T.MeshBasicMaterial({ map: await tex(n + '.png') }));
+    const m = new T.Mesh(new T.BoxGeometry(bx.s, bx.s, bx.s), mats);
+    m.position.set(bx.x, bx.y + bx.s / 2, bx.z); m.rotation.y = bx.yaw; scene.add(m);
+  }
+  const people = new T.Group(); scene.add(people);
+  const person = (x, z, yaw) => {
+    const t = makeTraveller(randomOutfit(true, rnd));
+    const s = new T.Mesh(shadowGeo, shadowMat); s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1); t.group.add(s);
+    t.group.position.set(x, 0, z); t.group.rotation.y = yaw; people.add(t.group);
+  };
+  if (sc.people === 'sixty') { for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) person((c - 1.5) * 1.3 + (rnd() - 0.5) * 0.7, (r - 2) * 1.6 + (rnd() - 0.5) * 0.8, (rnd() - 0.5) * 2.4); }
+  else for (const [x, z, yaw] of sc.people) person(x, z, yaw);
+  return { scene, people, cam: sc.camera };
+}
+
+// ---------------------------------------------------------------- exact pixels
+// One game pixel is a whole block of real pixels: 3 x 3 on most phones. Nothing is stretched or smoothed.
+let gw = 393, gh = 852;
+const camera = new T.PerspectiveCamera(44, 0.46, 0.5, 120);
+let current = null, name = 'platform', showPeople = true;
+let yaw = 0, pitch = 0, base = { target: new T.Vector3(), r: 10, pitch: 0.5 };
+function setView() {
+  if (!current) return;
+  const c = current.cam;
+  camera.aspect = gw / gh;
+  if (c.kind === 'crowd') {                         // outside: the view of the lobby, 6.2 metres across the screen
+    camera.fov = 44;
+    const d = 3.1 / (Math.tan((22 * Math.PI) / 180) * camera.aspect);
+    base.target.set(0, -0.6, 0); base.r = Math.hypot(d * 0.55 + 0.6, d * 0.85); base.pitch = Math.atan2(d * 0.55 + 0.6, d * 0.85);
+  } else {                                          // inside: lower and twice as close
+    camera.fov = 30;
+    base.target.set(0, c.look[0], c.look[1]); base.r = (gh / 2) / (c.px * Math.tan(camera.fov * Math.PI / 360)); base.pitch = c.pitch * Math.PI / 180;
+  }
+  camera.updateProjectionMatrix();
+}
+function layout() {
+  const dpr = window.devicePixelRatio || 1, pw = Math.round(innerWidth * dpr), ph = Math.round(innerHeight * dpr);
+  const desk = innerWidth / innerHeight > 0.7; document.body.classList.toggle('desk', desk);
+  let scale;
+  if (!desk) { scale = Math.max(1, Math.floor(pw / 360)); gw = Math.floor(pw / scale); gh = Math.floor(ph / scale); }
+  else { gw = 393; const room = ph - Math.round(16 * dpr); scale = Math.max(1, Math.floor(Math.min(pw / gw, room / 852))); gh = Math.min(852, Math.floor(room / scale)); }
+  renderer.setSize(gw, gh, false);
+  canvas.style.width = (gw * scale / dpr) + 'px'; canvas.style.height = (gh * scale / dpr) + 'px';
+  document.getElementById('help').textContent = `Pick a scene and drag to turn the view. Shown as an iPhone 15, ${gw} wide, each game pixel 3 x 3 on the phone.`;
+  setView();
+}
+addEventListener('resize', layout); layout();
+
+const built = {};
+async function show(n) {
+  name = n;
+  for (const b of document.querySelectorAll('[data-scene]')) b.classList.toggle('on', b.dataset.scene === n);
+  built[n] ??= build(scenes[n]);
+  const s = await built[n];
+  if (name !== n) return;
+  current = s; yaw = 0; pitch = 0; current.people.visible = showPeople; setView();
+}
+for (const b of document.querySelectorAll('[data-scene]')) b.addEventListener('click', () => show(b.dataset.scene));
+document.getElementById('people').addEventListener('click', (e) => { showPeople = !showPeople; e.target.classList.toggle('on', showPeople); if (current) current.people.visible = showPeople; });
+
+// ---------------------------------------------------------------- drag to turn. The scenes are built to be seen from the front, so the turn is limited
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; try { canvas.setPointerCapture(e.pointerId); } catch {} });
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  yaw = Math.max(-0.7, Math.min(0.7, yaw - (e.clientX - lastX) * 0.006));
+  pitch = Math.max(-0.3, Math.min(0.45, pitch + (e.clientY - lastY) * 0.004));
+  lastX = e.clientX; lastY = e.clientY;
+});
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { dragging = false; });
+
+function frame() {
+  if (current) {
+    const p = Math.max(0.08, base.pitch + pitch), t = base.target;
+    camera.position.set(t.x + base.r * Math.sin(yaw) * Math.cos(p), t.y + base.r * Math.sin(p), t.z + base.r * Math.cos(yaw) * Math.cos(p));
+    camera.lookAt(t);
+    renderer.render(current.scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+await show('platform');
+requestAnimationFrame(frame);
+window.__test = { show, setYaw(v) { yaw = v; }, setPitch(v) { pitch = v; }, get ready() { return !!current && current === undefined ? false : !!current; }, get name() { return name; } };
