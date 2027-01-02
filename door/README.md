@@ -97,7 +97,9 @@ him half a second later. From the moment it lands the door is an ordinary thing 
 drawn in front of it. `move.landed` is true from the landing until the leaves have shut.
 
 So that he is never seen appearing, the test page puts him behind the doorway, inside the house, while the door
-is still flying back, already running. He then comes out through the picture of the room.
+is still flying back, already running. When the door has landed, `move.setThrough(figure)` green-screens him
+into the door: he is drawn only inside the opening, over the picture of the room, until he has come through.
+Then `move.setThrough(null)` lets him go. The renderer must be made with `{ stencil: true }` for this.
 
 ### How the room gets into the doorway
 

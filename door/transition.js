@@ -33,6 +33,11 @@
 //                                 `landed`, if given, is called when the door is back on its wall, still open:
 //                                 that is the moment to show the figure who comes out, in the doorway
 //   t.landed                      true from that moment until the leaves have shut
+//   t.setThrough(object)          while the door is landed: this figure is "green-screened" into the door. He is
+//                                 drawn only inside the opening, on top of the picture of the room, wherever he
+//                                 really stands, so he is part of what is seen in the door. setThrough(null)
+//                                 lets him go when he has come through: then he is in the world again.
+//                                 (The renderer must be made with { stencil: true } for this.)
 //   t.update(seconds)             every frame
 //   t.render()                    every frame, instead of renderer.render: draws outside, the move, or the room
 //   t.state                       'outside', 'entering', 'inside' or 'leaving'
@@ -64,6 +69,7 @@ const WIDE_OPEN = 1.75;           // the leaves, in radians: about 100 degrees
 const STAY_OPEN = 0.3, SHUT = 0.3;    // on the way out: seconds the landed door stays open, and seconds the leaves take to shut
 const PAST = 1.14;                // at the end the opening is this much larger than the screen
 const UP = new T.Vector3(0, 1, 0), AHEAD = new T.Vector3(0, 0, 1);
+const THROUGH = 30;               // the layer of a figure who is seen only inside the opening
 const FLYING = 31;                // the layer the door is on while it flies, so it can be drawn after everything else
 
 export class DoorTransition {
@@ -71,6 +77,7 @@ export class DoorTransition {
     this.renderer = renderer; this.door = door; this.outside = outside; this.inside = inside;
     this.duration = duration; this.push = push; this.state = 'outside'; this.progress = 0;
     this.done = null; this.whenLanded = null;
+    this.through = null; this.throughParts = []; this.throughLayers = []; this.throughMats = [];
     this.landed = false; this.since = 0;              // on the way out: is the door back on its wall, and for how long
     // The picture of the room. Its colours are kept the way the screen keeps them, so that what is seen through
     // the door is, pixel for pixel, what is seen when the room is drawn directly.
@@ -79,6 +86,8 @@ export class DoorTransition {
     this.sheet = new T.ShaderMaterial({
       uniforms: { map: { value: this.picture.texture }, size: { value: new T.Vector2(4, 4) } },
       vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      // (where the sheet is seen it leaves a mark, and a figure coming through is drawn only where the mark is)
+      stencilWrite: true, stencilRef: 1, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp,
       fragmentShader: 'uniform sampler2D map; uniform vec2 size; void main() { gl_FragColor = texture2D(map, gl_FragCoord.xy / size); \n#include <colorspace_fragment>\n }',
     });
     this.idleSheet = door.portal.material;
@@ -108,6 +117,16 @@ export class DoorTransition {
     renderer.setRenderTarget(target);
   }
 
+  setThrough(object) {
+    for (let i = 0; i < this.throughParts.length; i++) this.throughParts[i].layers.mask = this.throughLayers[i];
+    this.throughParts.length = this.throughLayers.length = this.throughMats.length = 0;
+    this.through = object || null;
+    if (!object) return;
+    object.traverse((o) => {
+      this.throughParts.push(o); this.throughLayers.push(o.layers.mask); o.layers.set(THROUGH);
+      if (o.material && !this.throughMats.includes(o.material)) this.throughMats.push(o.material);
+    });
+  }
   enter() { return this.start('entering'); }
   leave(landed = null) { const p = this.start('leaving'); if (this.state === 'leaving' && !this.landed) this.whenLanded = landed; return p; }
   start(state) {
@@ -121,7 +140,7 @@ export class DoorTransition {
     // the door goes on a layer of its own, and the lights outside shine on that layer too
     this.camLayers = out.layers.mask;
     for (const o of this.parts) o.layers.set(FLYING);
-    this.outside.scene.traverse((o) => { if (o.isLight) o.layers.enable(FLYING); });
+    this.outside.scene.traverse((o) => { if (o.isLight) { o.layers.enable(FLYING); o.layers.enable(THROUGH); } });
     this.pose(this.progress);
     return new Promise((resolve) => { this.done = resolve; });
   }
@@ -153,6 +172,7 @@ export class DoorTransition {
   finish(state) {
     const { door } = this, out = this.outside.camera;
     this.state = state; this.progress = state === 'inside' ? 1 : 0; this.landed = false;
+    if (this.through) this.setThrough(null);
     door.body.position.copy(door.home); door.body.quaternion.identity(); door.setOpen(0);
     door.portal.material = this.idleSheet;
     for (let i = 0; i < this.parts.length; i++) this.parts[i].layers.mask = this.partLayers[i];
@@ -222,7 +242,20 @@ export class DoorTransition {
     renderer.setRenderTarget(this.picture);
     renderer.render(this.inside.scene, this.inside.camera);
     renderer.setRenderTarget(target);
-    if (this.landed) { renderer.render(scene, camera); return; }   // back on its wall: the door is part of the world
+    if (this.landed) {                                         // back on its wall: the door is part of the world
+      renderer.render(scene, camera);
+      if (this.through) {
+        // and the figure who comes through it: over everything, but only where the sheet in the opening is seen
+        const sky = scene.background, mask = camera.layers.mask;
+        for (const mat of this.throughMats) { mat.stencilWrite = true; mat.stencilRef = 1; mat.stencilFunc = T.EqualStencilFunc; }
+        scene.background = null; renderer.autoClear = false; renderer.clearDepth();
+        camera.layers.set(THROUGH);
+        renderer.render(scene, camera);
+        scene.background = sky; renderer.autoClear = auto; camera.layers.mask = mask;
+        for (const mat of this.throughMats) { mat.stencilWrite = false; mat.stencilFunc = T.AlwaysStencilFunc; }
+      }
+      return;
+    }
     camera.layers.mask = this.camLayers & ~(1 << FLYING);      // the world outside, without the door
     renderer.render(scene, camera);
     const sky = scene.background;                              // and the door, in front of all of it:

@@ -9,7 +9,7 @@ import { makeDoor } from './door.js';
 import { DoorTransition } from './transition.js';
 
 const canvas = document.getElementById('c');
-const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'low-power' });
+const renderer = new T.WebGLRenderer({ canvas, antialias: false, stencil: true, powerPreference: 'low-power' });
 renderer.setPixelRatio(1);
 const KIT = new URL('../textures/', import.meta.url).href;
 const loader = new T.TextureLoader();
@@ -140,19 +140,19 @@ canvas.addEventListener('pointerdown', (e) => {
   ray.setFromCamera(ndc, outside.camera);
   if (ray.ray.intersectPlane(floor, hit)) { heading = null; runner.goTo(Math.max(-5, Math.min(5, hit.x)), Math.max(WALL_Z + 0.6, Math.min(8, hit.z))); }
 });
-let emerging = false;
+let emerging = false, coming = false;
 function comeOut() {
   heading = null; emerging = true;
   active.leave();
 }
 // On the way out he is never seen appearing. While the door is still flying back he is put behind the doorway,
-// inside the house where nothing shows him, already running. When the door has landed open he comes out through
-// the picture of the room, so he is seen walking out of the room.
+// inside the house where nothing shows him, already running. When the door has landed open he is green-screened
+// into it: drawn only inside the opening, over the picture of the room, until he has come through the doorway.
 function emerge() {
   const p = active.door.group.position;
   runner = new Runner(player, { x: p.x, z: p.z - 0.7, facing: 0 });
-  runner.speed = 4; player.group.visible = true; runner.goTo(p.x, p.z + 1.6);
-  emerging = false;
+  runner.speed = 4; player.group.visible = false; runner.goTo(p.x, p.z + 1.6);
+  emerging = false; coming = true;
 }
 document.getElementById('slow').addEventListener('click', (e) => { slow = !slow; e.target.classList.toggle('on', slow); });
 
@@ -168,6 +168,11 @@ function frame(now) {
     if (active.state === 'inside') { heading = null; runner.stop(); }
   }
   if (emerging && active.state === 'leaving' && active.progress < 0.35) emerge();
+  if (coming) {
+    const z = runner.z - active.door.group.position.z;
+    if (active.landed && !active.through && z < 0.3) { active.setThrough(player.group); player.group.visible = true; }
+    if (z >= 0.3 || active.state === 'outside') { active.setThrough(null); player.group.visible = true; coming = false; }
+  }
   gust.update(dt, outside.camera);
   active.update(dt);
   active.render();
