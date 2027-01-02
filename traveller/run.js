@@ -327,7 +327,9 @@ function reachFoot(f, s, hips, hipX, hipY, hipZ, stretch, pace) {
 // every bone's turn in two forms, and works the second one out again each time the first is touched.)
 function poseLeg(f, s, hips, legBone, shinBone, footBone, gait, thighMax) {
   J.set(s * HIP_X, 0, 0).applyQuaternion(hips.quaternion).add(hips.position);
-  const kneeYaw = s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);            // the knee turns a little with the foot, and hardly inwards: the knees must not cross
+  // the knee turns a little with the foot, and hardly inwards: the knees must not cross
+  // (facing: in a move he may have spun round as a whole, see moves.js. Then his knees go round with him.)
+  const kneeYaw = f.facing ? f.facing + s * clamp(s * (f.yaw - f.facing) * 0.85, -0.15, gait.turnout) : s * clamp(s * f.yaw * 0.85, -0.15, gait.turnout);
   let thigh = bendLeg(f, kneeYaw);
   // A foot in the air is carried no higher than the thigh can come up (`thigh` in the gait). In the steady
   // run it never gets there. It matters in a sharp turn, where the foot can be in front of him and lifted.

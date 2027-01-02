@@ -182,13 +182,13 @@ for (const s of [1, -1]) {
   HAND_AS_BUILT[s] = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(g, p, new Vector3().crossVectors(g, p))).invert();
 }
 
-const FOOT_A = { x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0 }, FOOT_B = { x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0 };
+const FOOT_A = { x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0, facing: 0 }, FOOT_B = { x: 0, z: 0, yaw: 0, lift: 0, pitch: 0, down: true, used: 0, facing: 0 };
 function footFrom(P, o, s, gait, spin, out) {
   const wide = gait.taut ? gait.wide : STANCE;
   const x = s * clamp(HIP_X + P[o], STANDING.near, Math.max(wide, HIP_X)), z = P[o + 1] * gait.stride;
   const c = Math.cos(spin), n = Math.sin(spin);
   out.x = x * c + z * n; out.z = -x * n + z * c;
-  out.yaw = s * P[o + 4] + spin;
+  out.yaw = s * P[o + 4] + spin; out.facing = spin;              // (he has spun round as a whole: his knees go round with him)
   out.lift = Math.max(0, P[o + 2] + P[I.up]); out.pitch = P[o + 3]; out.down = out.lift < 1e-4;
   return out;
 }
@@ -232,12 +232,27 @@ function poseBody(t, P, hems, lap) {
   }
   B.clothFL.quaternion.set(-Math.sin(fl / 2), 0, 0, Math.cos(fl / 2)); B.clothBL.quaternion.set(-Math.sin(bl / 2), 0, 0, Math.cos(bl / 2));
   B.clothFR.quaternion.set(-Math.sin(fr / 2), 0, 0, Math.cos(fr / 2)); B.clothBR.quaternion.set(-Math.sin(br / 2), 0, 0, Math.cos(br / 2));
+  // A narrow skirt is a loop around both thighs at its hem, so its hem also goes to the side with her legs: when
+  // her hips are over one foot, both thighs lean. (Only the hem is sewn to these four bones, so moving them to
+  // the side moves the hem, and the skirt stays where it is on her hips.)
+  let side = 0;
+  if (hems && hems.tube) {
+    V.set(0, -1, 0).applyQuaternion(B.legL.quaternion); const lo = HIP_X + TUBE_AT * V.x + hems.tube.out - hems.tube.side;    // the hem is outside her left thigh from here on
+    V.set(0, -1, 0).applyQuaternion(B.legR.quaternion); const hi = -HIP_X + TUBE_AT * V.x - hems.tube.out + hems.tube.side;   // and outside her right thigh up to here
+    side = lo > hi ? (lo + hi) / 2 : clamp(0, lo, hi);
+  }
+  hemTo(B, side);
   // the back
   bend = clamp(bend, -BEND_MOST, BEND_MOST); const twist = clamp(P[I.twist], -TWIST_MOST, TWIST_MOST) * 0.5, sway = P[I.sway] * 0.5;
   turned(Q, twist, bend * 0.55, sway); B.spine.quaternion.copy(Q);
   turned(Q, twist, bend * 0.45, sway); B.chest.quaternion.copy(Q);
 }
 const TIP_TAUT = 0.08;
+const TUBE_AT = 0.27, TUBE_SPARE = 0.006;                   // how far down her thigh the hem of a narrow skirt is taken to be, and the room it keeps to the thigh
+// the hem of what hangs over his legs, moved to his left by `side` (0: as built)
+function hemTo(B, side) {
+  B.clothFL.position.x = B.clothBL.position.x = HIP_X + side; B.clothFR.position.x = B.clothBR.position.x = side - HIP_X;
+}
 // Cloth that only goes part of the way with its bone (the hem of a wide skirt, see `follow` in traveller.js) falls
 // behind a thigh that comes up high, and the thigh would come through it. So from about 40 degrees on the bone is
 // turned further than the thigh, by as much as it takes for the hem to be where the thigh points.
@@ -285,6 +300,26 @@ function hemsOf(t) {
     hems.low = Math.max(hems.low, far + 0.03);
   }
   hems.layered = most - least > 0.01;                  // two things hang over his legs (a coat over a skirt): they go with the bones by different amounts
+  // A narrow skirt is also a loop around both thighs at its hem. How wide that loop is (its narrowest corner,
+  // from the middle of her), and how far the outside of a thigh is from her hip joint where the skirt is.
+  hems.tube = null;
+  if (any && t.gait && t.gait.taut) {
+    let side = Infinity, low = 0, out = 0;
+    for (const k of ['FL', 'BL', 'FR', 'BR']) {
+      const bone = BONES.findIndex((b) => b[0] === 'cloth' + k); let far = 0;
+      for (let i = 0; i < pos.count; i++) for (let j = 0; j < 2; j++) {
+        if ((j ? si.getY(i) : si.getX(i)) !== bone || (j ? sw.getY(i) : sw.getX(i)) < 0.5) continue;
+        far = Math.max(far, Math.abs(pos.getX(i))); low = Math.min(low, pos.getY(i) - HIP);
+      }
+      side = Math.min(side, far);
+    }
+    const legs = ['legL', 'shinL', 'legR', 'shinR'].map((n) => BONES.findIndex((b) => b[0] === n));
+    for (let i = 0; i < pos.count; i++) {
+      const mine = (sw.getX(i) > 0 && legs.includes(si.getX(i))) || (sw.getY(i) > 0 && legs.includes(si.getY(i)));
+      if (mine && pos.getY(i) - HIP > low - 0.08) out = Math.max(out, Math.abs(pos.getX(i)) - HIP_X);
+    }
+    hems.tube = { side, out: out + TUBE_SPARE };
+  }
   HEMS.set(g, any ? hems : null);
   return HEMS.get(g);
 }
@@ -416,7 +451,7 @@ function shellOf(t) {
       list.forEach((c, i) => { part.built.set(c.at, i * 3); part.bone[i] = c.bone; part.goes[i] = c.goes; });
       parts.push(part);
     }
-    if (parts.length) { shell.cloth = { parts, key: new Float32Array(16).fill(NaN), r: {} }; placeCloth(shell.cloth, null); }
+    if (parts.length) { shell.cloth = { parts, key: new Float64Array(17).fill(NaN), r: {} }; placeCloth(shell.cloth, null); }
   }
   // how thick his arm is at the elbow, at the cuff and half way up the upper arm (the left arm is measured)
   const foreL = BONES.findIndex((b) => b[0] === 'foreL'), handL = BONES.findIndex((b) => b[0] === 'handL'), armL = BONES.findIndex((b) => b[0] === 'armL');
@@ -540,6 +575,8 @@ const FACES = 64, FLAT = 1e-6;
 const CORNER = new Vector3();
 function placeCloth(cloth, B) {
   let same = true;
+  const side = B ? B.clothFL.position.x - HIP_X : 0;             // the hem may have been moved to a side as a whole (see poseBody)
+  if (cloth.key[16] !== side) { same = false; cloth.key[16] = side; }
   for (let k = 0; k < 4; k++) {
     const q = B ? B[CLOTH_BONES[k]].quaternion : null, key = cloth.key, o = k * 4;
     const x = q ? q.x : 0, y = q ? q.y : 0, z = q ? q.z : 0, w = q ? q.w : 1;
@@ -555,7 +592,7 @@ function placeCloth(cloth, B) {
       if (k >= 0 && B) {                                       // (a corner goes with its cloth bone by `goes`, and with his hips by the rest)
         const J = JOINT[CLOTH_BONES[k]];
         CORNER.set(x - J[0], y - J[1], z - J[2]).applyQuaternion(B[CLOTH_BONES[k]].quaternion);
-        x += (CORNER.x + J[0] - x) * g; y += (CORNER.y + J[1] - y) * g; z += (CORNER.z + J[2] - z) * g;
+        x += (CORNER.x + J[0] + side - x) * g; y += (CORNER.y + J[1] - y) * g; z += (CORNER.z + J[2] - z) * g;
       }
       p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; mx += x; my += y; mz += z;
     }
@@ -1042,6 +1079,7 @@ export class Mover {
     this.ground = 1;                                  // how much of his body a move may have: 0 while he walks or runs
     this.still = true;                                // no move: he is as the model was built, or as the Runner has him
     this.has = { body: false, head: false, armL: false, armR: false };   // the parts a move has posed and not yet given back
+    this.hem = false;                                 // a move has moved the hem of his clothes to a side and not yet given it back
   }
 
   // Do a move, from this moment on. He goes over into it from whatever he was doing.
@@ -1103,9 +1141,16 @@ export class Mover {
     if (body > 1e-4 && (!walking || this.ground > 0)) {
       if (walking) { BODY_BONES.forEach((k, i) => KEPT[i].copy(B[k].quaternion)); KEPT_AT.copy(B.hips.position); }
       poseBody(t, P, this.hems, this.lap);
-      if (walking) { const back = 1 - smooth(this.ground); BODY_BONES.forEach((k, i) => B[k].quaternion.slerp(KEPT[i], back)); B.hips.position.lerp(KEPT_AT, back); }
-      else has.body = true;
-    } else if (has.body) { has.body = false; for (const k of BODY_BONES) B[k].quaternion.identity(); B.hips.position.set(0, HIP, 0); }
+      if (walking) {
+        const back = 1 - smooth(this.ground);
+        BODY_BONES.forEach((k, i) => B[k].quaternion.slerp(KEPT[i], back)); B.hips.position.lerp(KEPT_AT, back);
+        hemTo(B, (B.clothFL.position.x - HIP_X) * (1 - back));
+      } else has.body = true;
+      this.hem = true;
+    } else {
+      if (has.body) { has.body = false; for (const k of BODY_BONES) B[k].quaternion.identity(); B.hips.position.set(0, HIP, 0); }
+      if (this.hem) { this.hem = false; hemTo(B, 0); }
+    }
     // the head
     const head = clamp(P[I.head], 0, 1);
     if (head > 1e-4) {
@@ -1135,6 +1180,7 @@ export class Mover {
       if (has.armL) { B.armL.quaternion.identity(); B.foreL.quaternion.identity(); B.handL.quaternion.identity(); }
       if (has.armR) { B.armR.quaternion.identity(); B.foreR.quaternion.identity(); B.handR.quaternion.identity(); }
     }
+    if (this.hem) { this.hem = false; hemTo(B, 0); }
     has.body = has.head = has.armL = has.armR = false;
     this.pose.set(REST); this.from.set(REST);
     this.still = true; this.playing = null; this.move = null; this.ending = false; this.ground = this.runner !== null && !this.runner.still ? 0 : 1;
