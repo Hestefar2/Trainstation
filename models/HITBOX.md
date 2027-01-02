@@ -1,4 +1,4 @@
-# The hitbox standard, draft 1
+# The hitbox standard, approved by Jonas on 2 January 2027
 
 Jonas, 2 January 2027: "the guidelines of where the hitbox should be in relation to the size of the model should be standerdized. The players should be able to "predict" the hitbox in gameplay by looking at the model."
 
