@@ -91,7 +91,7 @@ function headRoom(look, way) {
   const a = HEAD_ROOM[r0], b = HEAD_ROOM[r0 + 1];
   return HEAD_SPARE * ((a[c0] + (a[c1] - a[c0]) * ck) * (1 - rk) + (b[c0] + (b[c1] - b[c0]) * ck) * rk);
 }
-const BACK_IN = 0.12;                                       // a coat over a skirt: the most the coat swings in under him at the back
+const BACK_IN = 0.12, FRONT_IN = 0.08, BACK_OUT = 1.1;       // a coat over a wide skirt: the most it swings in under him at the back and at the front, and the most the two fold up behind him
 
 // ---------------------------------------------------------------- a pose: one number for each of these
 const NAMES = [
@@ -247,14 +247,18 @@ function poseBody(t, P, hems, lap) {
   // A narrow skirt is one tube around both legs. Its front goes with the leg that is furthest forward, and its
   // back with the leg that is furthest back, also when that leg is forward: when she sits, the tube lies along her thighs.
   if (gait.taut) { fl = fr = Math.max(fl, fr); bl = br = Math.min(thighs.L, thighs.R); }
-  // A coat over a skirt: the back of the coat cannot swing in under him, the skirt is there.
-  if (hems && hems.layered) { bl = Math.min(bl, BACK_IN); br = Math.min(br, BACK_IN); }
+  // A coat over a wide skirt hangs on the same four bones as the skirt, and swings further than the skirt does
+  // under it. So it only swings in towards him a little, at the back and at the front: the skirt is there.
+  if (hems && hems.layered) { bl = Math.min(bl, BACK_IN); br = Math.min(br, BACK_IN); fl = Math.max(fl, -FRONT_IN); fr = Math.max(fr, -FRONT_IN); }
   // Here he can also be low, or sit on something (`seat`: how high it is): the floor or the seat pushes the cloth too.
   const ground = gait.taut ? FLOOR : Math.max(FLOOR, P[I.seat]);
   if (hems && hips.position.y - ground < hems.low) {
     fl = overFloor(hems.FL, fl, 1, hips, 1, ground); bl = overFloor(hems.BL, bl, -1, hips, 1, ground);
     fr = overFloor(hems.FR, fr, 1, hips, -1, ground); br = overFloor(hems.BR, br, -1, hips, -1, ground);
     if (gait.taut) { fl = fr = Math.max(fl, fr); bl = br = Math.min(bl, br); }
+    // Under a coat the back of a wide skirt cannot fold up behind her either: the coat is there. Where she is
+    // so low and leans so far back that it would have to, the back of the skirt goes into the floor instead.
+    if (hems.layered) { bl = Math.max(bl, -BACK_OUT); br = Math.max(br, -BACK_OUT); }
   }
   B.clothFL.quaternion.set(-Math.sin(fl / 2), 0, 0, Math.cos(fl / 2)); B.clothBL.quaternion.set(-Math.sin(bl / 2), 0, 0, Math.cos(bl / 2));
   B.clothFR.quaternion.set(-Math.sin(fr / 2), 0, 0, Math.cos(fr / 2)); B.clothBR.quaternion.set(-Math.sin(br / 2), 0, 0, Math.cos(br / 2));
