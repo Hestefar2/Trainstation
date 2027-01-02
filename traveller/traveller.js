@@ -359,6 +359,7 @@ export const PARTS = {
     slot: 'top', name: 'Long coat',
     tags: { is: 'coat', has: ['long coat', 'belt', 'buttons', 'collar', 'long sleeves'], colors: ['green'], gender: 'any' },
     lap: 1.15,   // how far his thighs can come up in front of it when he crouches or sits (radians, see moves.js). A short top does not say.
+    tail: true,  // it hangs down behind his legs: his heels do not come up higher when he runs fast (see run.js)
     build(m) {
       const loops = [ring(1.175, 0.045, 0.04, 0.045, 0.04), ring(1.125, 0.17, 0.074, 0.16, 0.068), ring(0.88, 0.152, 0.094, 0.14, 0.088), ring(HIP_LINE, 0.196, 0.116, 0.175, 0.107)];
       m.skin({ loops, rect: R.torso, us: FRONT_US, vs: [0, 0.1, 0.5, 0.85], w: [{ chest: 1 }, { chest: 1 }, { spine: 0.6, hips: 0.4 }, { hips: 1 }] });
@@ -961,7 +962,7 @@ export function makeTraveller(outfit = FIRST_TRAVELLER) {
   const group = new T.Group();
   group.add(mesh);
   // gait: how this traveller runs. A legs part can ask for its own (each number is explained at the top of run.js).
-  const gait = { stride: 1, knee: 1, kick: 1, wide: 0.105, turnout: 0.2, thigh: 1.22, taut: false, ...((PARTS[outfit.legs] && PARTS[outfit.legs].gait) || {}) };
+  const gait = { stride: 1, knee: 1, kick: 1, wide: 0.105, turnout: 0.2, thigh: 1.22, taut: false, ...((PARTS[outfit.legs] && PARTS[outfit.legs].gait) || {}), tail: !!(PARTS[outfit.top] && PARTS[outfit.top].tail) };
   // bones: every bone by its name (bones.head, bones.legL ...), for code that moves him every frame
   const byName = {}; for (const o of bones) byName[o.name] = o;
   return { group, mesh, canvas, bone: (name) => bones[BONE_INDEX[name]], bones: byName, triangles: geometry.index.count / 3, outfit, gait };

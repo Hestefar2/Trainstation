@@ -15,9 +15,13 @@ He can stand, walk or run to a point in any direction, and stop there. And he ha
   `runner.speed = 1.8` gives him any speed from 0.3 to 6 metres a second, also in the middle of a step. He
   walks up to 2 metres a second and runs above it. The steps are made to fit the speed: slower is shorter,
   fewer and calmer steps, faster is longer and quicker ones. The run at 4 is the one picked for the game.
+  From 3.5 metres a second he sprints, a run of its own (`SPRINT_FROM` and `SPRINT` in `run.js`): more of each
+  stride in the air, a stronger lean forward, heels higher behind, arms bent tighter that drive further back.
+  It comes in between 3.2 and 3.5, also in the middle of a step, and below 3.2 there is none of it. In a skirt
+  or a long coat the heels stay as low as in the run, because they would go into the hem at the back.
   `runner.speed = null` gives him the two plain speeds back.
   `runner.dashTo(x, z)` is the dash, for a sudden run such as to a door that was tapped: his full run with
-  the clock turned up 2.5 times, so 10 metres a second whatever speed he was given, and on top of it he drops
+  the clock turned up 2.5 times, so 10 metres a second whatever speed he was given, without the sprint, and on top of it he drops
   a little, leans into it from the hips, sweeps his arms back and the cloth at his back streams out behind him.
   He moves from the first frame, is a third of a metre away after a tenth of a second, and covers 3 metres in
   about 0.4 seconds. `runner.dashing` is true until he is there, and `goTo` or `stop` take him out of it.
@@ -234,7 +238,9 @@ Known, and left as they are:
 - The shovel: the hem of the checked trousers goes half a centimetre under the floor.
 - A hand or an elbow goes 5 to 7 centimetres in one frame in three moves: `cord` under the fedora (in the
   suit and in the sweater), `toss` in the narrow skirt with the suit while she runs, and `lift` in the long
-  coat at 6 metres a second.
+  coat at 6 metres a second. While he sprints at 4 metres a second also in `shovel` (4 centimetres), `toss`
+  (6) and `pull` (7), on some of the clothes, and in one pose of `shovel` a sleeve of the sweater touches
+  the body over the narrow skirt.
 - On the wide skirt the hands stay on the skirt when she bends low, because an arm does not reach through cloth.
 - His head nods about 14 degrees before the chin meets the collar, less in some hats and tops.
 - Where a sleeve meets the shoulder, and where a hand goes into its cuff, the model is joined as it was

@@ -124,6 +124,10 @@ const MIXED = { ...RUN }, TUNED = { ...RUN };
 // Just above WALK_LIMIT the run is a jog, with shorter and calmer steps. From RUN_FROM it is the full run, and
 // above that only the steps get quicker.
 export const WALK_LIMIT = 2, RUN_FROM = 4, SLOWEST = 0.3, FASTEST = 6;
+// From SPRINT_FROM he sprints: a run of its own, see gaitForSpeed. Below SPRINT_FROM - SPRINT_IN there is none of it.
+export const SPRINT_FROM = 3.5;
+const SPRINT_IN = 0.3;
+const SPRINT = { air: 0.25, kick: 0.9, lean: 0.1, elbow: 1.75, pump: 0.08, armBack: 0.25, armSwing: 0.2, bounce: 0.3 };
 // THE DASH (runner.dashTo): a sudden run to somewhere, DASH times as quick as his full run (10 metres a second).
 // It is his run with the clock turned up, so his legs scramble, and on top of it he drops a little, leans into
 // it from the hips, sweeps his arms back, and the cloth at his back streams out behind him.
@@ -143,7 +147,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // of them, a foot that is on the ground for more of the time, and less of everything else: less lean, less
 // bounce, smaller swings of the arms. Faster is the other way round, as far as the legs reach. Beyond that
 // only the steps get quicker.
-function gaitForSpeed(G, speed, out) {
+function gaitForSpeed(G, speed, out, sprinting = 1) {
   if (speed === G.speed) return G;
   const w = clamp((G.ground - RUN.ground) / (WALK.ground - RUN.ground), 0, 1);      // 0 for the run, 1 for the walk
   // (above RUN_FROM the run is as it is at RUN_FROM, with quicker steps and more of each step in the air)
@@ -151,7 +155,7 @@ function gaitForSpeed(G, speed, out) {
   const far = q > 1 ? 1 - Math.exp(-(len - 1) / 0.28) : 0;     // the walk: 0 at its own speed, and close to 1 where the legs reach no further
   const brisk = w * smooth((q - 1.5) / 1.5);                   // the walk, far above its own speed: a hurried walk
   for (const k in G) out[k] = G[k];
-  out.speed = speed;
+  out.speed = speed; out.kickMore = 1;
   // (a faster step is longer mostly behind him: a foot put down far in front would pull the hips down with a
   // bump. The run's steps grow with the speed. The walk's steps grow until the legs reach no further.)
   out.ahead = G.ahead * (q > 1 ? lerp(Math.sqrt(len), 1 + 0.25 * far, w) : len);
@@ -190,6 +194,20 @@ function gaitForSpeed(G, speed, out) {
     out.elbow = lerp(out.elbow, 1.15, brisk); out.armSwing = lerp(out.armSwing, 0.5, brisk); out.armBack = lerp(out.armBack, 0.12, brisk);
     out.elbowPump = lerp(out.elbowPump, 0.22, brisk);
     for (const k of SHARP) out[k] = lerp(G[k], RUN[k], 0.8 * brisk);
+  }
+  // THE SPRINT: from SPRINT_FROM he runs in another way than below it. He is in the air for more of each stride, so
+  // the strides are longer and there are fewer of them, he leans further forward, his heels come up higher behind
+  // him, and his arms are bent tighter and drive further back. (Not higher knees and not a wider swing of the arms
+  // in front: a knee pushes out through a skirt in a turn, and a forearm goes into the chest.)
+  const sprint = sprinting * (1 - w) * smooth((speed - (SPRINT_FROM - SPRINT_IN)) / SPRINT_IN);
+  if (sprint > 0) {
+    out.ground = Math.max(0.26, out.ground * (1 - SPRINT.air * sprint));
+    out.cadence = (speed * out.ground) / (out.ahead + out.behind);
+    out.kickMore = 1 + SPRINT.kick * sprint; out.kick *= out.kickMore;
+    out.leanBody += SPRINT.lean * sprint;
+    out.elbow = lerp(out.elbow, SPRINT.elbow, sprint); out.elbowPump = lerp(out.elbowPump, SPRINT.pump, sprint);   // (bent tight all the way round: bent any further as the hand comes up, the forearm goes into a short sleeve) out.armBack += SPRINT.armBack * sprint; out.armSwing += SPRINT.armSwing * sprint;
+    // (the hips turn no further than in the run: further, and a thigh comes out through a narrow skirt)
+    const bounce = out.bounce * (1 + SPRINT.bounce * sprint); out.crouch += bounce - out.bounce; out.bounce = bounce;   // (the top of each bob stays where it is)
   }
   return out;
 }
@@ -563,6 +581,7 @@ export class Runner {
     // above it (`walking` is then not looked at). Left at null, he walks or runs at the walk's or the run's own speed.
     this.speed = null;
     this.spedFor = null; this.top = 0; this.tuned = { ...RUN };
+    this.dashed = 0; this.dashedFor = 0;
     this.tune();
     this.x = x; this.z = z; this.facing = facing;
     this.vx = 0; this.vz = 0;
@@ -605,8 +624,10 @@ export class Runner {
   tune() {
     const base = gaitAt(this.pace, this.mixed);
     if (this.pacing() === null) this.top = base.speed;
-    this.G = gaitForSpeed(base, this.top, this.tuned);
+    this.G = gaitForSpeed(base, this.top, this.tuned, 1 - this.dashed);   // (the dash is as it was made: none of the sprint in it)
     this.kneeUp = liftShare(this.gait.knee, this.pace); this.kickUp = liftShare(this.gait.kick, this.pace);
+    // (a part that asks for lower heels, such as a skirt, and a long coat get none of the sprint's higher heels: they go into the hem at the back)
+    if ((this.gait.kick < 1 || this.gait.tail) && this.G.kickMore > 1) this.kickUp /= this.G.kickMore;
   }
 
   // Call this every frame with the seconds since the last frame. A long frame is worked through in short
@@ -645,8 +666,8 @@ export class Runner {
     const L = this.feet.L, R = this.feet.R;
     // changing between the walk and the run takes about a third of a second
     const pace = this.paceWanted(), given = this.pacing();
-    let retune = this.spedFor !== given;
-    this.spedFor = given;
+    let retune = this.spedFor !== given || this.dashedFor !== this.dashed;
+    this.spedFor = given; this.dashedFor = this.dashed;
     if (this.pace !== pace) {
       if (this.still) this.pace = pace;               // he was standing: there is nothing to change over from
       else { this.pace += (pace - this.pace) * (1 - Math.exp(-dt * 9)); if (Math.abs(pace - this.pace) < 0.02) this.pace = pace; }
