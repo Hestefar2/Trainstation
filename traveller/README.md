@@ -7,18 +7,27 @@ He can stand, walk or run to a point in any direction, and stop there. And he ha
   One neutral body and one skeleton, with four slots on top: Head, Face, Top and Legs.
   The skull stops at a fixed hairline of six corners, and every hair or hat starts from those corners, so nothing clips.
   A new hat, coat or pair of trousers is one more entry in `PARTS`.
-  **The faces.** There are eight, and they are the only faces of travellers and players in the game (`FACES`):
-  freckles, long lashes, moustache, round glasses, red glasses, grey beard, stubble and blue eyeshadow. Each face
-  has its own eyes, brows and mouth, and each of the three is drawn for the mood he is in. The moods are `MOODS`:
-  neutral, happy, laugh, angry, sad, surprised, hurt, closed, yawn and dizzy. `traveller.setFace('happy')` gives
-  his face a mood, and `setFace(mood, true)` is the same with the eyes shut, for a blink. What a face is known by
-  (freckles, a beard, glasses, lipstick, the colours) is the same in every mood, so a clue about it is always
-  true. A clue must never be about the shape of the eyes, the brows or the mouth, because a mood changes them.
-  A traveller with a `Mover` needs none of this: every move has its mood (`MOOD` in `moves.js`: he laughs when he
-  cheers, his eyes are shut while he dozes), `mover.mood = 'sad'` is the mood he is in when no move gives him
-  one, and he blinks every few seconds (`mover.blinks = false` stops that). Each mood of an outfit is one more
-  small picture (128 x 128), made the first time it is shown and shared by everyone in that outfit.
-  `faces.html` shows the eight going through the moods, and `checks/faces.html` every face in every mood as painted.
+  **The faces.** There are sixteen, and they are the only faces of travellers and players in the game (`FACES`).
+  The first eight: freckles, long lashes, moustache, round glasses, red glasses, grey beard, stubble and blue
+  eyeshadow. The second eight: monocle, goatee, sideburns, eye patch, plaster, half-moon glasses, eyeliner and
+  dimples. Each face has its own eyes, brows and mouth, and each of the three is drawn for the mood he is in.
+  The moods are `MOODS`: neutral, happy, laugh, angry, sad, surprised, hurt, closed, yawn and dizzy.
+  What a face is known by (freckles, a beard, glasses, lipstick, the colours) is the same in every mood, so a
+  clue about it is always true. A clue must never be about the shape of the eyes, the brows or the mouth,
+  because a mood changes them.
+  **Faces in a minigame or a scene: nothing to do.** Give the traveller a `Mover` and call `mover.update(dt)`
+  every frame, as for the moves. Then:
+  - `mover.play('cheer')` plays the move and its face together. Every move has its mood (`MOOD` in `moves.js`):
+    he laughs when he cheers, looks hurt when he is hit, is dizzy after a fall, and his eyes are shut while he dozes.
+    When the move ends his face goes back by itself.
+  - `mover.mood = 'sad'` is the mood he is in between moves and in the moves that have none of their own (a nod, a
+    point, carrying a box). Set it once, for example when he loses, and it stays until it is set again.
+  - `mover.play('wave', { mood: 'sad' })` plays one move with another face than its own.
+  - He blinks every few seconds by himself (`mover.blinks = false` stops that).
+  Without a `Mover`, `traveller.setFace('happy')` sets the face, and `setFace(mood, true)` shuts the eyes for a blink.
+  Each mood of an outfit is one more small picture (128 x 128), made the first time it is shown and shared by
+  everyone in that outfit. `faces.html` shows all the faces going through the moods, and `checks/faces.html`
+  every face in every mood as painted.
 - `run.js`: how he moves on flat ground, made for "tap where you want to go". Nothing is a recorded animation:
   the pose is worked out every frame, so he can set off, be sent elsewhere, or stop in the middle of a step.
   A foot on the ground stays on its spot on the floor. `new Runner(traveller)`, `runner.goTo(x, z)`, and

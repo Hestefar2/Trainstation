@@ -1358,6 +1358,7 @@ export class Mover {
     this.pose = REST.slice(); this.from = REST.slice(); this.fade = 1; this.fadeFor = 0.2;
     this.ground = 1;                                  // how much of his body a move may have: 0 while he walks or runs
     this.still = true;                                // no move: he is as the model was built, or as the Runner has him
+    this.moodFor = null;                              // the mood asked for with the move he is doing, see play()
     this.mood = 'neutral';                            // the mood his face is in when no move gives it one: set it to any of MOODS (traveller.js)
     this.blinks = true; this.blinkIn = 1 + 4 * Math.random();   // he blinks every few seconds. Set blinks to false and he does not.
     this.has = { body: false, head: false, armL: false, armR: false };   // the parts a move has posed and not yet given back
@@ -1374,9 +1375,10 @@ export class Mover {
     if (!t.setFace) return;
     let mood = this.mood;
     const m = this.move;
-    if (!this.still && !this.ending && m && m.mood) {
-      if (typeof m.mood === 'string') mood = m.mood;
-      else { const at = this.time / m.time; for (const [from, name] of m.mood) if (at >= from) mood = name; }
+    if (!this.still && !this.ending && m) {
+      if (this.moodFor) mood = this.moodFor;
+      else if (typeof m.mood === 'string') mood = m.mood;
+      else if (m.mood) { const at = this.time / m.time; for (const [from, name] of m.mood) if (at >= from) mood = name; }
     }
     this.blinkIn -= dt;
     if (this.blinkIn < -BLINK) this.blinkIn = 2 + 4 * Math.random();
@@ -1385,7 +1387,9 @@ export class Mover {
 
   // Do a move, from this moment on. He goes over into it from whatever he was doing.
   //   mirror: true does it the other way round (a wave with the other hand).
-  play(name, { mirror = false } = {}) {
+  //   mood: a mood for his face in this move, in place of the move's own (a wave that is sad). One of MOODS in traveller.js.
+  play(name, { mirror = false, mood = null } = {}) {
+    this.moodFor = mood;
     const m = MOVES[name];
     if (!m) throw new Error(`There is no move called "${name}".`);
     this.from.set(this.pose); this.from[I.spin] = unwound(this.from[I.spin]);

@@ -805,6 +805,100 @@ export const PARTS = {
       } }, mood);
     },
   },
+  // ======================================================= eight more faces
+  // Each is known by something no other face has, and that is the same in every mood.
+  face_monocle: {
+    slot: 'face', name: 'Monocle',
+    tags: { is: 'face', has: ['monocle', 'pencil moustache'], colors: ['gold monocle', 'grey moustache', 'grey eyebrows', 'grey eyes'], gender: 'male' },
+    paint(g, mood, blink) {
+      const gold = '#c9a23a', grey = '#8a8f96';
+      c(g, 2, 7, 6, 1, gold); c(g, 2, 14, 6, 1, gold); c(g, 1, 8, 1, 6, gold); c(g, 8, 8, 1, 6, gold);   // the ring of the monocle, round one eye only
+      c(g, 9, 14, 1, 1, gold); c(g, 9, 15, 1, 4, gold);                 // and its cord, down the cheek
+      moodEyes(g, { x: 3, top: 9, w: 4, tall: 4, cut: true, pupil: '#5a6470' }, mood, blink);
+      moodBrows(g, { x: 3, y: 5, w: 5, t: 1, color: grey }, mood);
+      c(g, -3, 17, 6, 1, grey);                                         // a thin moustache
+      moodMouth(g, { y: 20, w: 4, color: '#7a3a30', rest: (g) => c(g, -2, 20, 4, 1, '#7a3a30') }, mood);
+    },
+  },
+  face_goatee: {
+    slot: 'face', name: 'Goatee',
+    tags: { is: 'face', has: ['goatee', 'beard'], colors: ['black beard', 'black eyebrows', 'dark eyes'], gender: 'male' },
+    paint(g, mood, blink) {
+      const black = '#26201d';
+      c(g, -4, 16, 8, 1, black); both(g, 3, 17, 1, 5, black); c(g, -4, 22, 8, 1, black); c(g, -3, 23, 6, 3, black);   // a ring of beard round the mouth, and the chin
+      moodEyes(g, { x: 3, top: 9, w: 4, tall: 3, pupil: '#2a1a12' }, mood, blink);   // small eyes
+      moodBrows(g, { x: 3, y: 6, w: 5, t: 1, color: black }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#8a4638', rest: (g) => c(g, -2, 19, 4, 1, '#8a4638') }, mood);   // the mouth, inside the ring
+    },
+  },
+  face_sideburns: {
+    slot: 'face', name: 'Sideburns',
+    tags: { is: 'face', has: ['sideburns'], colors: ['red sideburns', 'red eyebrows', 'brown eyes'], gender: 'male' },
+    paint(g, mood, blink) {
+      const red = '#c2622d', shade = '#9c4a20';
+      both(g, 8, 9, 2, 6, red); both(g, 7, 15, 3, 5, red); both(g, 6, 18, 2, 2, red);   // whiskers down the sides of the face, wider at the jaw
+      for (const [rect, color] of [[R.jaw, red], [R.jawShade, shade]]) px(g, rect[0] + 7, rect[1], rect[2] - 7, 15, color);   // and on back to the ears
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#8a5a2a' }, mood, blink);
+      moodBrows(g, { x: 2, y: 6, w: 5, t: 2, color: red }, mood);       // thick brows
+      moodMouth(g, { y: 19, w: 6, color: '#8a4638', rest: (g) => { c(g, -3, 19, 6, 1, '#8a4638'); both(g, 3, 18, 1, 1, '#8a4638'); } }, mood);   // at rest: a wide grin
+    },
+  },
+  face_patch: {
+    slot: 'face', name: 'Eye patch',
+    tags: { is: 'face', has: ['eye patch'], colors: ['black eye patch', 'blue eye', 'brown eyebrows'], gender: 'any' },
+    paint(g, mood, blink) {
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#3f5f8a' }, mood, blink);
+      moodBrows(g, { x: 3, y: 6, w: 4, t: 1, color: '#4f3726' }, mood);
+      c(g, 2, 7, 6, 6, INK); c(g, 2, 7, 1, 1, SKIN); c(g, 7, 7, 1, 1, SKIN); c(g, 2, 12, 1, 1, SKIN); c(g, 7, 12, 1, 1, SKIN);   // the patch, over one eye and its brow
+      c(g, 8, 7, 1, 1, INK); c(g, 9, 6, 1, 1, INK);                     // its strap, out to the ear
+      c(g, 1, 6, 1, 1, INK); c(g, 0, 5, 1, 1, INK); c(g, -10, 4, 10, 1, INK);   // and up across the forehead
+      moodMouth(g, { y: 19, w: 5, color: '#8a4638', rest: (g) => { c(g, -3, 19, 5, 1, '#8a4638'); c(g, 2, 18, 1, 1, '#8a4638'); } }, mood);   // at rest: a one-sided smile
+    },
+  },
+  face_plaster: {
+    slot: 'face', name: 'Plaster',
+    tags: { is: 'face', has: ['plaster'], colors: ['fair eyebrows', 'amber eyes'], gender: 'any' },
+    paint(g, mood, blink) {
+      c(g, 4, 14, 4, 2, '#f6ead2'); c(g, 5, 14, 2, 2, '#e3cba2');       // a sticking plaster on one cheek
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 5, cut: true, pupil: '#b0761e' }, mood, blink);
+      moodBrows(g, { x: 3, y: 6, w: 4, t: 1, color: '#b08a4a' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#8a4638', rest: (g) => { c(g, -2, 19, 4, 1, '#8a4638'); c(g, -3, 18, 1, 1, '#8a4638'); } }, mood);
+    },
+  },
+  face_halfmoon: {
+    slot: 'face', name: 'Half-moon glasses',
+    tags: { is: 'face', has: ['glasses', 'half-moon glasses', 'wrinkles', 'lipstick'], colors: ['gold glasses', 'grey eyebrows', 'grey eyes', 'mauve lips'], gender: 'female' },
+    paint(g, mood, blink) {
+      const gold = '#c9a23a', line = '#c98f68';
+      both(g, 8, 9, 1, 1, line); both(g, 8, 11, 1, 1, line); both(g, 6, 17, 1, 2, line);   // lines at the eyes and the mouth
+      both(g, 2, 12, 6, 2, '#eef3f5'); both(g, 2, 14, 6, 1, gold); both(g, 2, 12, 1, 2, gold); both(g, 7, 12, 1, 2, gold);   // reading glasses, low on the nose: gold underneath, open on top
+      c(g, -2, 13, 4, 1, gold);                                         // bridge
+      moodEyes(g, { x: 3, top: 8, w: 4, tall: 3, pupil: '#5a6470' }, mood, blink);   // the eyes look over them
+      moodBrows(g, { x: 3, y: 6, w: 4, t: 1, color: '#9a958c' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: '#b0566a', lips: true, rest: (g) => { c(g, -2, 19, 4, 1, '#b0566a'); c(g, -1, 20, 2, 1, '#b0566a'); } }, mood);
+    },
+  },
+  face_liner: {
+    slot: 'face', name: 'Eyeliner',
+    tags: { is: 'face', has: ['eyeliner', 'dark lips'], colors: ['black eyeliner', 'plum lips', 'grey eyes', 'black eyebrows'], gender: 'female' },
+    paint(g, mood, blink) {
+      const ink = '#15141a', plum = '#7a2a4a';
+      moodEyes(g, { x: 2, top: 9, w: 6, tall: 3, pupil: '#7d8794', lash: ink, lashUp: true }, mood, blink);   // long narrow eyes under a black line with a flick
+      moodBrows(g, { x: 3, y: 4, w: 5, t: 1, color: ink, tilt: 1 }, mood);   // thin high brows
+      moodMouth(g, { y: 19, w: 4, color: plum, lips: true, rest: (g) => { c(g, -2, 18, 4, 1, plum); c(g, -1, 19, 2, 1, plum); } }, mood);   // small dark lips
+    },
+  },
+  face_dimples: {
+    slot: 'face', name: 'Dimples',
+    tags: { is: 'face', has: ['dimples', 'lipstick'], colors: ['violet eyes', 'coral lips', 'fair eyebrows'], gender: 'female' },
+    paint(g, mood, blink) {
+      const coral = '#f0795c';
+      both(g, 6, 17, 1, 3, '#c98f68');                                  // a dimple in each cheek
+      moodEyes(g, { x: 3, top: 7, w: 4, tall: 6, cut: true, pupil: '#7a5ab0' }, mood, blink);   // big eyes
+      moodBrows(g, { x: 3, y: 5, w: 4, t: 1, color: '#c98a4a' }, mood);
+      moodMouth(g, { y: 19, w: 4, color: coral, lips: true, rest: (g) => { c(g, -1, 18, 2, 1, coral); c(g, -2, 19, 4, 1, coral); } }, mood);   // a small bow of a mouth
+    },
+  },
   // A pillbox hat: a small flat drum on top of the hair. The hair is pinned up in a bun at the back.
   head_pillbox: {
     slot: 'head', name: 'Pillbox hat',
@@ -971,9 +1065,10 @@ export const PARTS = {
   },
 };
 
-// The eight faces. These are the only faces of travellers and players in the game. (The viewer puts the fourth,
+// The sixteen faces: the first eight, and a second set of eight. These are the only faces of travellers and players in the game. (The viewer puts the fourth,
 // fifth and sixth on the first three sets, so their order matters: anyone, female, male.)
-export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_round', 'face_cateye', 'face_beard', 'face_stubble', 'face_eyeshadow'];
+export const FACES = ['face_freckles', 'face_lashes', 'face_moustache', 'face_round', 'face_cateye', 'face_beard', 'face_stubble', 'face_eyeshadow',
+  'face_monocle', 'face_goatee', 'face_sideburns', 'face_patch', 'face_plaster', 'face_halfmoon', 'face_liner', 'face_dimples'];
 export const SETS = [
   { head: 'head_hair', face: 'face_freckles', top: 'top_coat', legs: 'legs_trousers' },
   { head: 'head_bob', face: 'face_lashes', top: 'top_blouse', legs: 'legs_skirt' },
