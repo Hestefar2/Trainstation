@@ -1,5 +1,7 @@
 // What is on the page of the cozy rural town: the new things in twos, and one wide platform with open nature behind it.
 export { TOWN_KINDS as KINDS } from '../lobby/town.js';
+import { makeLand } from '../lobby/land.js';
+import { makeCloseup } from './closeup.js';
 export const EDGE = -3.95, WIDE = 11;                    // the platform's edge, and how far the world is finished to each side of the middle
 export function makeSet({ T, tex, sheet, stuck, makePlace }) {
   let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -21,6 +23,11 @@ export function makeSet({ T, tex, sheet, stuck, makePlace }) {
     // the line between two depths is broken: tufts of grass in pieces, some nearer and some farther, with gaps
     for (const [z, fine, step] of [[B, 1.5, 1.7], [C, 2.4, 1.3]]) for (let x = -11.5; x < 11.5; x += step * (0.7 + rnd() * 0.9)) { const m = strip(s, 'wild-grass-edge', x, 0.7 + rnd() * 1.3, -0.02, z + 0.02 + rnd() * 0.34, fine); m.material.map.offset.x = Math.floor(rnd() * 256) / 256; }
     strip(s, 'wild-plain', 0, 24, 0, END, 2); strip(s, 'sky-tall', 0, 24, 0.3, END - 0.1, 2);
+    // the terrain: the same few tilted planes as in the close-up of Klip, built small. Low, so most of the line stays bare
+    for (const [shape, x, z, w, h, d, turn, fine, more] of [
+      ['outcrop', 0.5, -8.9, 0.62, 0.72, 0.4, -0.1, 1.8], ['bank', -8.6, -8.5, 1.2, 0.3, 0.45, 0.06, 1.3], ['bank', 4.3, -8.75, 1.1, 0.28, 0.4, -0.05, 1.4], ['bank', 9.3, -8.9, 1.1, 0.3, 0.4, 0.08, 1.4],
+      ['swell', -4.6, -9.7, 1.9, 0.36, 0.3, 0, 2, { grass: 'wild-meadow-mid', pale: 0.2 }], ['swell', 8.0, -10.0, 2.3, 0.34, 0.2, 0, 2, { grass: 'wild-meadow-far', pale: 0.4 }], ['swell', -11.2, -10.0, 1.8, 0.32, 0.2, 0, 2, { grass: 'wild-meadow-far', pale: 0.4 }]])
+      s.add(makeLand(shape, tex, { at: [x, 0, z], size: [w, h, d], turn, fine, ...more }).group);
     // wild flowers in drifts, never in a row: [the middle of a drift, how wide, how many, which]
     for (const [x, z, w, n, kind] of [[-9.6, -7.75, 1.5, 6, 'cow-parsley'], [-5.0, -7.8, 1.3, 6, 'cornflowers'], [-1.9, -7.7, 1.1, 5, 'cow-parsley'], [1.1, -7.95, 0.9, 4, 'cornflowers'], [4.5, -7.75, 1.4, 5, 'cornflowers'], [8.9, -7.8, 1.3, 6, 'cow-parsley']])
       for (let i = 0; i < n; i++) stuck(s, kind, x + (rnd() + rnd() - 1) * w, -0.02, z + (rnd() - 0.5) * 0.7);
@@ -45,13 +52,13 @@ export function makeSet({ T, tex, sheet, stuck, makePlace }) {
     // west and east of it, where the camera pans past
     ['milk-cart', -5.0, -2.3], ['young-fir', -8.3, -1.2], ['flower-crate', -6.6, -2.7], ['house-clock', -6.2, 1.6], ['linden', -8.0, 3.6], ['lantern', -4.4, 4.2], ['flower-barrel', -5.6, 5.4], ['trolley', 5.2, -2.3], ['flower-barrel', 6.9, -2.75], ['birch', 8.2, 0.2], ['milk-stand', 5.6, 2.0], ['lantern', 4.4, 4.9], ['bent-linden', 7.6, 5.0],
     // the land, never walked to. One thing to rest the eye on for each screen: a leaning linden, a stone, a birch
-    ['bent-linden', -6.5, -8.35, 0.4, 0.5], ['field-stone', -0.1, -8.35, 0.25, 0.62], ['swept-birch', 6.6, -8.35, 0.3, 0.5],
+    ['bent-linden', -6.5, -8.35, 0.4, 0.5], ['field-stone', -0.35, -8.4, 0.25, 0.45], ['swept-birch', 6.6, -8.35, 0.3, 0.5],
     // far away: single trees and small groups, with wide gaps
     ['fir', -9.3, -9.5, 0, 0.2], ['young-fir', -9.0, -9.55, 0, 0.2], ['linden', -3.5, -9.6, 0, 0.17], ['birch', 2.6, -9.6, 0, 0.17], ['linden', 3.0, -9.65, 1, 0.15], ['young-fir', 9.2, -9.55, 0, 0.2], ['fir', 9.6, -9.6, 0, 0.17], ['linden', 10.5, -9.4, 0, 0.2]],
   [0.3, 1.2], [[0, -1.2, 1.6, 0.5], [1, 1.2, -1.4, -0.6], [3, 1.0, 4.0, 2.4], [4, -6.0, 3.4, 0.4], [5, 6.3, 3.2, -0.4]], { x0: -9, x1: 9, z0: -3.35, z1: 7 }) };
   places.platform.pan = WIDE - 3.5;
-  return { places, start: 'platform', title: { flowers: 'Flowers', milk: 'Milk churns', sign: 'Signs', cottage: 'Cottages', landmark: 'Windmill and church', hay: 'Hay', stone: 'Stones', platform: 'Platform' },
-    items: [[['Flowers', 'flowers'], ['Milk', 'milk'], ['Signs', 'sign']], [['Cottages', 'cottage'], ['Landmarks', 'landmark'], ['Hay', 'hay'], ['Stones', 'stone']], [['Platform', 'platform'], ['Horizon', 'horizon'], ['Train', 'train'], ['Blocked', 'blocked']]],
+  return { places, start: 'platform', closeup: makeCloseup, title: { klip: 'Klip', flowers: 'Flowers', milk: 'Milk churns', sign: 'Signs', cottage: 'Cottages', landmark: 'Windmill and church', hay: 'Hay', stone: 'Stones', platform: 'Platform' },
+    items: [[['Flowers', 'flowers'], ['Milk', 'milk'], ['Signs', 'sign'], ['Klip', 'klip']], [['Cottages', 'cottage'], ['Landmarks', 'landmark'], ['Hay', 'hay'], ['Stones', 'stone']], [['Platform', 'platform'], ['Horizon', 'horizon'], ['Train', 'train'], ['Blocked', 'blocked']]],
     // up: 0 is the platform, 1 is lifted to the horizon for an event, with the level line in the middle. Same angle, same lens: the camera only glides north.
     look: (W, viewH, up = 0) => { const m = 6.3 / W / Math.sin(35 * Math.PI / 180), rest = EDGE + (viewH / 2 - 310 * W / 393) * m, high = EDGE - 7.15 - 0.03 * viewH * m; return { z: rest + (high - rest) * up }; } };
 }

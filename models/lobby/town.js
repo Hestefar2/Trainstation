@@ -4,7 +4,7 @@ import { V } from '../trees/trees.js';
 
 export const TOWN_KINDS = { flowers: ['flower-barrel', 'flower-crate'], milk: ['milk-stand', 'milk-cart'], sign: ['name-board', 'signpost'],
   cottage: ['thatch-cottage', 'timber-cottage'], landmark: ['windmill', 'church'], hay: ['haystack', 'hay-cart'], stone: ['field-stone', 'field-stones'] };
-export const TOWN_TEXTURES = ['rock-mossy', 'tin', 'tin-churn', 'barrel-staves', 'iron-green', 'iron-black', 'brass', 'boards-brown', 'boards-white', 'crate-side-planks', 'crate-top', 'sign-face-station', 'sign-face-arrow-left', 'sign-face-arrow-right', 'engine-wheel-small', 'flat-wagon-deck',
+export const TOWN_TEXTURES = ['rock-plane', 'tin', 'tin-churn', 'barrel-staves', 'iron-green', 'iron-black', 'brass', 'boards-brown', 'boards-white', 'crate-side-planks', 'crate-top', 'sign-face-station', 'sign-face-arrow-left', 'sign-face-arrow-right', 'engine-wheel-small', 'flat-wagon-deck',
   'stone-wall', 'stone-base', 'stone-carved', 'plaster-cream', 'timber-frame', 'roof-tiles', 'roof-slate', 'brick-red', 'window-arched', 'window-round', 'clock-face', 'earth', 'bark',
   'thatch', 'thatch-hem', 'hay', 'mill-sail', 'flower-mound-red', 'flower-mound-yellow', 'flower-top-red', 'flower-top-yellow', 'cottage-door', 'cottage-window', 'roses-climbing'];
 
@@ -29,6 +29,12 @@ function gable(k, roof, wall, { x = 0, z = 0, w, d, y, top, over = 0.14, drop = 
 }
 const chimney = (k, x, z, y, h) => { k.box('brick-red', [x, y, z], [0.34, h, 0.34], { s: 1.05 }); k.box('stone-carved', [x, y + h, z], [0.42, 0.09, 0.42], { s: 1.1 }); k.lathe('brick-red', [[y + h + 0.09, 0.09], [y + h + 0.27, 0.07, 0.8]], { n: 5, at: [x, z] }); };
 
+// a block of stone between a foot and a slanted top, both with five corners. Every side is one flat plane, and the texture lies flat on it
+function slab(k, foot, top, name = 'rock-plane') {
+  const [tw, th] = k.size(name), B = k.batch(name), F = foot.map(([x, z]) => V(x, 0, z)), P = top.map((q) => V(...q)), n = F.length, mid = P.reduce((m, q) => m.add(q), V(0, 0, 0)).multiplyScalar(1 / n);
+  const flat = (pts, s) => { const u = pts[1].clone().sub(pts[0]).normalize(), nn = u.clone().cross(pts[2].clone().sub(pts[0])).normalize(), v = nn.clone().cross(u); return pts.map((q) => k.put(q, q.dot(u) / tw, q.dot(v) / th, s)); };
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; B.tri(...flat([F[i], F[j], P[j]], 0.95)); B.tri(...flat([F[i], P[j], P[i]], 0.95)); B.tri(...flat([P[i], P[j], mid], 1.15)); }
+}
 export const TOWN = {
   // ---------------------------------------------------------------- flowers
   'flower-barrel'(k) {
@@ -125,16 +131,14 @@ export const TOWN = {
     k.lathe('hay', [[0.5, 0.5, 0.9], [0.86, 0.62, 1.05], [1.24, 0.5, 1.15], [1.46, 0.2, 1.25], [1.5, 0, 1.25]], { n: 9, stretch: [1.5, 0.9] });
     return { round: false, height: 1.5, far: true };
   },
-  // ---------------------------------------------------------------- stones that have always lain there
-  'field-stone'(k) {                      // one large one, with a flat top
-    k.lathe('rock-mossy', [[0, 0.74, 0.8], [0.26, 0.76, 0.95], [0.56, 0.6, 1.15], [0.74, 0.34, 1.3]], { n: 8, turn: 0.2, stretch: [1, 0.86], reps: 2 });
-    k.lathe('rock-mossy', [[0, 0.34, 0.8], [0.2, 0.33, 1.0], [0.36, 0.16, 1.25]], { n: 7, at: [0.44, 0.4], turn: 0.5, stretch: [1, 0.8], reps: 1 });
-    return { round: true, far: true, height: 0.74 };
+  // ---------------------------------------------------------------- stones: few, large, flat planes. All of them lean the same way, and one corner is cut off
+  'field-stone'(k) {                      // one broad slab that leans like a ship's bow
+    slab(k, [[-0.62, 0.3], [0.2, 0.46], [0.66, 0.1], [0.3, -0.36], [-0.5, -0.3]], [[-0.2, 0.62, 0.2], [0.52, 0.98, 0.16], [0.86, 0.72, -0.02], [0.62, 0.92, -0.26], [-0.12, 0.66, -0.22]]);
+    return { round: true, far: true, height: 0.98 };
   },
-  'field-stones'(k) {                     // three that lean together, one of them upright
-    k.lathe('rock-mossy', [[0, 0.42, 0.8], [0.4, 0.42, 0.95], [0.84, 0.3, 1.15], [1.04, 0.12, 1.3]], { n: 7, at: [-0.2, -0.14], turn: 0.3, stretch: [1, 0.8], reps: 1 });
-    k.lathe('rock-mossy', [[0, 0.42, 0.8], [0.24, 0.42, 0.95], [0.44, 0.22, 1.25]], { n: 7, at: [0.28, 0.06], turn: 0.7, stretch: [1, 0.8], reps: 1 });
-    k.lathe('rock-mossy', [[0, 0.24, 0.8], [0.14, 0.23, 1.0], [0.24, 0.1, 1.25]], { n: 6, at: [-0.16, 0.38], reps: 1 });
-    return { round: true, far: true, height: 1.04 };
+  'field-stones'(k) {                     // a tall one, and a low one that lies against it
+    slab(k, [[-0.36, 0.1], [0.1, 0.26], [0.34, 0.0], [0.12, -0.34], [-0.3, -0.28]], [[-0.06, 1.18, 0.06], [0.3, 1.5, 0.1], [0.5, 1.2, -0.04], [0.36, 1.46, -0.22], [0.0, 1.2, -0.18]]);
+    slab(k, [[-0.3, 0.36], [0.24, 0.5], [0.56, 0.3], [0.5, 0.02], [-0.2, 0.06]], [[-0.02, 0.26, 0.3], [0.44, 0.42, 0.38], [0.7, 0.3, 0.24], [0.62, 0.46, 0.04], [0.04, 0.3, 0.06]]);
+    return { round: true, far: true, height: 1.5 };
   },
 };

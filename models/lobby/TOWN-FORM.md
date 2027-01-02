@@ -1,4 +1,4 @@
-# The Forms of the town, draft 3
+# The Forms of the town, draft 4
 
 Jonas, 2 January 2027: "The feel of the lobby should be townish, but also rural. The view platform especially should feel like a rural buy cozy town." And: "If the horizon is shown, it is very curated, we need to be aware of this as well."
 
@@ -22,7 +22,7 @@ A1 to A7 of `FORM.md` and `../HITBOX.md` hold for everything that stands on the 
 - V2. Landmarks, one on each screen at most: a white windmill whose sails turn, and a church whose tower is too big for it.
 - V3. Hay: a stack with a pole and a fork, and a loaded cart.
 
-- V4. Stones: one large one with a flat top, and three that lean together.
+- V4. Stones: one broad slab, and a tall one with a low one against it.
 - V5. V1 to V3 are approved as models, but they do not stand in the horizon of the lobby (see below).
 
 ## The view to the north
@@ -35,3 +35,6 @@ The Form is "The Horizon of the Platform" by CHARACTER FORMS: nature only, no fa
 - N4. The farther away a thing is, the smaller it is built: 0.5 to 0.6 near, 0.15 to 0.2 far.
 - N5. The camera can be lifted to the horizon for events. It keeps its angle and its lens and glides north until the level line lies in the middle.
 - N6. It is finished over the whole width the camera can pan, three screens and a margin.
+- N7. Terrain: a swell, a bank and an outcrop (`land.js`), 7 to 9 large planes each. They are low, so most of the line stays bare. The same shapes stand in the lobby view, small, and in the close-up of Klip, large.
+- N8. Stones are slabs with five corners. All of them lean the same way and have a slanted top. Jonas, 2 January 2027, about the round ones: "Too round, and predictable. More is less, signature look."
+- N9. The close-up of Klip (`../viewer/closeup.js`): the camera stands 1.28 m high and 4.2 m away and looks north. He stands left of the middle, and the land opens to his right.

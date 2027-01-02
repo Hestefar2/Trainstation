@@ -57,10 +57,12 @@ function makePlace(color, dress, put, start, people, edge) {
   mark.rotation.x = -Math.PI / 2; mark.visible = false; s.add(mark);
   return { s, list, far, extra, others, me: me.group, runner, mark, walk: new Walk(new Ground(solids, edge), runner) };
 }
-const { places, start, title: TITLE, items: ITEMS, look = () => ({ z: 0 }) } = makeSet({ T, tex, sheet, stuck, makePlace });
+const { places, start, title: TITLE, items: ITEMS, look = () => ({ z: 0 }), closeup } = makeSet({ T, tex, sheet, stuck, makePlace });
+const close = closeup ? closeup({ T, tex, sheet, stuck, scene }) : null;
 if (!show) show = start;
 
 function aim() {
+  camera.clearViewOffset(); if (show === 'klip') { close.aim(camera, W, viewH, pan); return; }
   if (places[show]) lobbyCamera(camera, W / viewH, { ...look(W, viewH, up * up * (3 - 2 * up)), x: pan });
   else {
     const two = things[show], r = two.map((t) => half(t.solid)), total = r[0] * 2 + r[1] * 2 + 0.3, tall = Math.max(two[0].height, two[1].height), far = two[0].far && tall > 2, stacked = total > 3.2 && !far;
@@ -86,12 +88,12 @@ function V3(x, y, z) { return new T.Vector3(x, y, z); }
 function tap(x, y) { const p = places[show]; if (!p) return; ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / viewH * 2), camera); if (ray.ray.intersectPlane(floor, spot)) { const q = p.walk.to(spot.x, spot.z); if (q) { p.mark.position.set(q.x, 0.02, q.z); p.mark.visible = true; } } }
 let drag = null; const at = (e) => { const r = screen.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
 screen.addEventListener('pointerdown', (e) => { drag = { p: at(e), last: e.clientX, moved: 0 }; try { screen.setPointerCapture(e.pointerId); } catch { /* already over */ } });
-screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); const o = places[show]; if (!o) yaw += d * 0.011; else if (o.pan && drag.moved > 6) { const r = screen.getBoundingClientRect(); pan = Math.max(-o.pan, Math.min(o.pan, pan - d / r.width * 6.3)); aim(); } });
+screen.addEventListener('pointermove', (e) => { if (!drag) return; const d = e.clientX - drag.last; drag.last = e.clientX; drag.moved += Math.abs(d); const o = show === 'klip' ? close : places[show]; if (!o) yaw += d * 0.011; else if (o.pan && drag.moved > 6) { const r = screen.getBoundingClientRect(); pan = Math.max(-o.pan, Math.min(o.pan, pan - d / r.width * (show === 'klip' ? 1.95 : 6.3))); aim(); } });
 screen.addEventListener('pointerup', () => { if (drag && drag.moved < 6) { const [x, y] = drag.p; if (y < viewH) tap(x, y); else for (const b of buttons) if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) press(b.id); } drag = null; });
 screen.addEventListener('pointercancel', () => { drag = null; });
 addEventListener('keydown', (e) => { const i = '123456789'.indexOf(e.key); if (i >= 0) press(ITEMS.flat()[i][1]); if (e.key === 'ArrowLeft') yaw -= 0.15; if (e.key === 'ArrowRight') yaw += 0.15; });
-addEventListener('hashchange', () => { const n = location.hash.slice(1); if (things[n] || places[n]) { show = n; aim(); } });
-{ const n = location.hash.slice(1); if (things[n] || places[n]) show = n; }
+addEventListener('hashchange', () => { const n = location.hash.slice(1); if (things[n] || places[n] || (close && n === 'klip')) { show = n; aim(); } });
+{ const n = location.hash.slice(1); if (things[n] || places[n] || (close && n === 'klip')) show = n; }
 
 function step(p, dt) {
   p.extra.tick?.(dt);
@@ -100,13 +102,14 @@ function step(p, dt) {
 }
 function frame(now = 0) {
   const dt = Math.min(0.1, (now - before) / 1000), p = places[show]; before = now; const clock = new Date();
-  for (const t of p ? [...p.list.map((l) => l.t), ...p.far] : things[show]) { t.tick?.(now / 1000); t.setTime?.(clock.getHours(), clock.getMinutes()); if (!p) t.group.rotation.y = yaw; }
+  for (const t of p ? [...p.list.map((l) => l.t), ...p.far] : things[show] || []) { t.tick?.(now / 1000); t.setTime?.(clock.getHours(), clock.getMinutes()); if (!p) t.group.rotation.y = yaw; }
   if (p) step(p, dt);
   if (up !== +lifted) { up = Math.max(0, Math.min(1, up + (lifted ? dt : -dt) / 1.6)); aim(); }
-  renderer.render(p ? p.s : pair, camera);
+  if (show === 'klip') close.tick(dt);
+  renderer.render(show === 'klip' ? close.s : p ? p.s : pair, camera);
   g.imageSmoothingEnabled = false; g.fillStyle = INK; g.fillRect(0, 0, W, H); g.drawImage(renderer.domElement, 0, 0);
   const bar = 28 + ui.FONTS.medium.height; g.fillStyle = '#FFF6DC'; g.fillRect(0, 0, W, bar); g.fillStyle = INK; g.fillRect(0, bar, W, 2);
-  ui.text(lifted ? 'Horizon' : TITLE[show], 10, 7, INK, 'medium'); ui.text(lifted ? 'The camera is lifted, for events. Swipe to look along it.' : p ? p.pan ? 'Tap the ground to walk. Swipe to look along the track.' : 'Tap the ground: he goes round the shadows.' : (things[show][0].far ? 'Seen from far away in the game. Drag to turn.' : 'Nobody can stand in the shadow. Drag to turn.'), 10, 17 + ui.FONTS.medium.cap, '#6B4A2F', 'small');
+  ui.text(lifted ? 'Horizon' : TITLE[show], 10, 7, INK, 'medium'); ui.text(show === 'klip' ? 'A close-up at the platform. Swipe to move along it.' : lifted ? 'The camera is lifted, for events. Swipe to look along it.' : p ? p.pan ? 'Tap the ground to walk. Swipe to look along the track.' : 'Tap the ground: he goes round the shadows.' : (things[show][0].far ? 'Seen from far away in the game. Drag to turn.' : 'Nobody can stand in the shadow. Drag to turn.'), 10, 17 + ui.FONTS.medium.cap, '#6B4A2F', 'small');
   buttons = []; ITEMS.forEach((row, r) => row.forEach(([label, id], i) => { const w = Math.floor((W - 8 - 4 * row.length) / row.length), x = 6 + i * (w + 4), y = viewH + 7 + r * 42; ui.button(label, x, y, w, 38, id === 'blocked' ? blocked : id === 'train' ? places[show]?.extra.train.there : id === 'horizon' ? lifted : show === id && !lifted); buttons.push({ x, y, w, h: 38, id }); }));
   requestAnimationFrame(frame);
 }
@@ -123,4 +126,4 @@ function tryWalk(name, x, z) {
   while (p.walk.goal && secs < 20) { secs += 0.033; step(p, 0.033); for (const s of p.walk.g.solids) low = Math.min(low, gap(p.runner, s)); }
   return `${p.walk.goal ? 'NOT THERE' : 'there'} in ${secs.toFixed(1)} s, nearest to a shadow ${low.toFixed(2)} m`;
 }
-window.__view = { press, check, tryWalk, yaw: (v) => { yaw = v; }, pan: (v) => { pan = v; aim(); }, places };
+window.__view = { press, check, tryWalk, yaw: (v) => { yaw = v; }, pan: (v) => { pan = v; aim(); }, places, close };
