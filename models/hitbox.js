@@ -35,3 +35,20 @@ export function around(pts) {
   let x = 0, z = 0, far = 0, r = 0; const look = () => { r = -1; for (let i = 0; i < pts.length; i += 2) { const d = Math.hypot(pts[i] - x, pts[i + 1] - z); if (d > r) { r = d; far = i; } } };
   for (let n = 1; n < 4000; n++) { look(); x += (pts[far] - x) / (n + 1); z += (pts[far + 1] - z) / (n + 1); } look(); return { x, z, r };
 }
+// Planes of a model that lie in each other and face the same way: the phone cannot decide which is in front, so they flicker. Gives [part, part, where, overlap in cm2].
+export function flicker(group, near = 0.004) {
+  const T3 = [], v = () => new T.Vector3(); group.updateMatrixWorld(true);
+  group.traverse((m) => { if (!m.isMesh || m.name === 'shadow' || m.name === 'rim') return; const a = m.geometry.attributes.position, ix = m.geometry.index;
+    for (let i = 0; i < (ix ? ix.count : a.count); i += 3) { const p = [0, 1, 2].map((j) => v().fromBufferAttribute(a, ix ? ix.getX(i + j) : i + j).applyMatrix4(m.matrixWorld)), n = p[1].clone().sub(p[0]).cross(p[2].clone().sub(p[0])); if (n.length() > 1e-6) T3.push({ p, n: n.normalize(), m: m.name || 'hand', two: m.material.side === T.DoubleSide }); } });
+  const out = [];
+  for (let i = 0; i < T3.length; i++) for (let j = i + 1; j < T3.length; j++) {
+    const A = T3[i], B = T3[j], dot = A.n.dot(B.n); if (dot < 0.9995 && !(dot < -0.9995 && (A.two || B.two))) continue;
+    if (B.p.some((q) => Math.abs(q.clone().sub(A.p[0]).dot(A.n)) > near)) continue;
+    const x = A.p[1].clone().sub(A.p[0]).normalize(), y = A.n.clone().cross(x), flat = (t) => t.p.map((q) => { const d = q.clone().sub(A.p[0]); return [d.dot(x), d.dot(y)]; });
+    let poly = flat(B); const c = flat(A);          // cut one triangle with the sides of the other
+    for (let k = 0; k < 3 && poly.length; k++) { const [a, b] = [c[k], c[(k + 1) % 3]], s = (q) => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), r = []; poly.forEach((q, n) => { const w = poly[(n + 1) % poly.length], sq = s(q), sw = s(w); if (sq >= 0) r.push(q); if ((sq >= 0) !== (sw >= 0)) { const t = sq / (sq - sw); r.push([q[0] + (w[0] - q[0]) * t, q[1] + (w[1] - q[1]) * t]); } }); poly = r; }
+    const area = Math.abs(poly.reduce((u, q, n) => { const w = poly[(n + 1) % poly.length]; return u + q[0] * w[1] - q[1] * w[0]; }, 0)) / 2 * 1e4;
+    if (area > 1) out.push([A.m, B.m, A.p[0].toArray().map((q) => +q.toFixed(2)).join(' '), +area.toFixed(0)]);
+  }
+  return out;
+}

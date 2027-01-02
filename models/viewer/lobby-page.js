@@ -7,7 +7,7 @@ import { makeThing, KINDS } from '../lobby/lobby.js';
 import { makeTree, prepare, KINDS as TREES } from '../trees/trees.js';
 import { makeUI, INK } from './ui.js';
 import { Ground, Walk, covered, gap, BODY } from './walk.js';
-import { measure } from '../hitbox.js';
+import { measure, flicker } from '../hitbox.js';
 import IMG from './images.js';
 
 const screen = document.getElementById('screen'), g = screen.getContext('2d'), ui = makeUI(g);
@@ -128,7 +128,8 @@ resize(); requestAnimationFrame(frame);
 // ---------------------------------------------------------------- for lobby/check.mjs
 function check() {
   const c = (v) => (v * 100).toFixed(0).padStart(3), row = (t, foot) => { const q = measure(t.group, t.solid, foot); return `${t.triangles || ''} triangles, hitbox to model: least ${c(q.least)}, mean ${c(q.mean)}, most ${c(q.most)} cm, widest part past it ${(q.past * 100).toFixed(1)} cm${q.past > 0.001 || q.least < (foot ? -1 : 0.045) || q.most > (foot ? 0.4 : 0.13) ? '  <<<' : ''}`; };
-  return [...Object.values(things).flat().map((t) => t.name.padEnd(16) + row(t)), ...TREES.map((n) => n.padEnd(16) + row(makeTree(n, tex), 99))].join('\n');
+  const bad = [...Object.values(things).flat(), ...TREES.map((n) => ({ ...makeTree(n, tex), name: n }))].flatMap((t) => flicker(t.group).map((f) => `${t.name} FLICKERS: ${f.join(', ')}`));
+  return [...bad, ...Object.values(things).flat().map((t) => t.name.padEnd(16) + row(t)), ...TREES.map((n) => n.padEnd(16) + row(makeTree(n, tex), 99))].join('\n');
 }
 function tryWalk(name, x, z) {
   const p = places[name]; show = name; aim(); const q = p.walk.to(x, z); if (!q) return 'NO WAY'; let low = 9, secs = 0;

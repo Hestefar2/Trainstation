@@ -90,8 +90,8 @@ const BUILD = {
     k.lathe(st, [[1.2, 0.3, 0.7], [1.4, 0.25]], { n: 6 });
     k.at([0, 1.4, 0], [0, 0.5, 0], () => {          // the brass engine, far too fat for its length
       const b = 'brass';
-      k.box('iron-black', [0, 0.05, 0], [0.24, 0.08, 0.62], { s: 1.2 });
-      for (const sx of [-1, 1]) for (const z of [-0.17, 0.1]) k.wheel('engine-wheel-small', [sx * 0.135, 0.1, z], 0.115, 0.05, { n: 8, rim: b });
+      k.box('iron-black', [0, 0.05, 0], [0.24, 0.08, 0.58], { s: 1.2 });
+      for (const sx of [-1, 1]) for (const z of [-0.17, 0.1]) k.wheel('engine-wheel-small', [sx * 0.175, 0.1, z], 0.115, 0.06, { n: 8, rim: b });
       k.at([0, 0.27, -0.06], [Math.PI / 2, 0, 0], () => k.lathe(b, [[0, 0.15], [0.3, 0.16], [0.34, 0.11]], { n: 7 }));
       k.box(b, [0, 0.12, -0.19], [0.32, 0.34, 0.24], { s: 0.95 }); k.box('iron-black', [0, 0.46, -0.19], [0.4, 0.05, 0.32], { top: [0.8, 0.8], s: 1.3 });
       k.lathe(b, [[0.38, 0.05], [0.52, 0.06], [0.58, 0.11], [0.62, 0.1]], { n: 6, at: [0, 0.16], s: 1.05 }); k.lathe(b, [[0.4, 0.06], [0.48, 0.05], [0.51, 0]], { n: 5, at: [0, 0] });
@@ -158,8 +158,8 @@ const BUILD = {
   },
   'wheel-bench'(k) {
     for (const sx of [-1, 1]) k.wheel('engine-wheel-small', [sx * 0.8, 0.42, 0], 0.42, 0.13, { n: 12 });
-    k.box('iron-black', [0, 0, 0], [1.46, 0.36, 0.72], { s: 0.5, skip: 'top' });
-    k.tube('iron-black', [[-0.9, 0.42, 0, 0.07], [0.9, 0.42, 0, 0.07]], { s: 1.3 });
+    k.box('iron-black', [0, 0, 0], [1.46, 0.35, 0.72], { s: 0.5, skip: 'top' });
+    k.tube('iron-black', [[-0.9, 0.42, 0, 0.05], [0.9, 0.42, 0, 0.05]], { s: 1.3 });
     k.box('flat-wagon-deck', [0, 0.36, 0.0], [1.46, 0.17, 0.78], { s: 1.15 });
     k.box('brass', [0, 0.35, 0.0], [0.1, 0.19, 0.8], { s: 1 });
     return { round: false, height: 0.84 };
@@ -229,7 +229,7 @@ const BUILD = {
       for (const sx of [-1, 1]) k.box('leather-strap', [sx * w * 0.28, -0.005, 0], [0.07, h + 0.02, d + 0.02], { s: 0.8 });
       k.box('brass', [0, h * 0.55, d / 2 - 0.01], [0.1, 0.07, 0.03]); if (label) k.face('luggage-labels', V(-0.1 - w * 0.1, h * 0.08, d / 2 + 0.012), V(w * 0.24, h * 0.08, d / 2 + 0.012), V(w * 0.24, h * 0.8, d / 2 + 0.005), V(-0.1 - w * 0.1, h * 0.8, d / 2 + 0.005), { fit: true, s: 1.15 });
     });
-    for (const sx of [-1, 1]) for (const z of [-0.36, 0.36]) k.at([sx * 0.5, 0.19, z], [0, Math.PI / 2, 0], () => k.wheel('wheel', [0, 0, 0], 0.19, 0.08, { n: 8 }));
+    for (const sx of [-1, 1]) for (const z of [-0.375, 0.375]) k.at([sx * 0.5, 0.19, z], [0, Math.PI / 2, 0], () => k.wheel('wheel', [0, 0, 0], 0.19, 0.08, { n: 8 }));
     k.box('iron-black', [0, 0, 0], [1.38, 0.27, 0.68], { s: 0.5, skip: 'top' }); k.box('flat-wagon-deck', [0, 0.27, 0], [1.44, 0.11, 0.8], { s: 1.15 });
     k.tube('iron-green', [[-0.67, 0.36, -0.3, 0.045], [-0.71, 1.08, -0.3, 0.045], [-0.71, 1.08, 0.3, 0.045], [-0.67, 0.36, 0.3, 0.045]], { s: 1.15 });
     case_('leather-maroon', [0.06, 0.38, 0.0], [1.06, 0.34, 0.62], 0.05, 0, true); case_('leather-brown', [0.0, 0.72, 0.02], [0.86, 0.28, 0.54], -0.14, 0.05, false); case_('leather-green', [0.1, 1.02, 0], [0.62, 0.24, 0.44], 0.22, -0.07, true);
