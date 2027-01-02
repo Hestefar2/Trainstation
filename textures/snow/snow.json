@@ -47,7 +47,8 @@
    "metres_wide": 4.0,
    "metres_tall": 0.875,
    "repeat": "sideways",
-   "use": "the ragged top edge of the snow, laid over a road, a floor or the ice beside it"
+   "use": "the ragged top edge of the snow, laid over a road, a floor or the ice beside it",
+   "blending": true
   },
   "snow-edge-bottom": {
    "w": 128,
@@ -55,7 +56,8 @@
    "metres_wide": 4.0,
    "metres_tall": 0.875,
    "repeat": "sideways",
-   "use": "the ragged bottom edge of the snow, laid over a road, a floor or the ice beside it"
+   "use": "the ragged bottom edge of the snow, laid over a road, a floor or the ice beside it",
+   "blending": true
   },
   "snow-edge-left": {
    "w": 28,
@@ -63,7 +65,8 @@
    "metres_wide": 0.875,
    "metres_tall": 4.0,
    "repeat": "up and down",
-   "use": "the ragged left edge of the snow, laid over a road, a floor or the ice beside it"
+   "use": "the ragged left edge of the snow, laid over a road, a floor or the ice beside it",
+   "blending": true
   },
   "snow-edge-right": {
    "w": 28,
@@ -71,7 +74,8 @@
    "metres_wide": 0.875,
    "metres_tall": 4.0,
    "repeat": "up and down",
-   "use": "the ragged right edge of the snow, laid over a road, a floor or the ice beside it"
+   "use": "the ragged right edge of the snow, laid over a road, a floor or the ice beside it",
+   "blending": true
   },
   "snow-patch-small": {
    "w": 22,

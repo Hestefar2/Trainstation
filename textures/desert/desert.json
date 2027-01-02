@@ -55,7 +55,8 @@
    "metres_wide": 4.0,
    "metres_tall": 0.875,
    "repeat": "sideways",
-   "use": "the ragged top edge of the sand, laid over a road, a floor or the rock beside it"
+   "use": "the ragged top edge of the sand, laid over a road, a floor or the rock beside it",
+   "blending": true
   },
   "desert-sand-edge-bottom": {
    "w": 128,
@@ -63,7 +64,8 @@
    "metres_wide": 4.0,
    "metres_tall": 0.875,
    "repeat": "sideways",
-   "use": "the ragged bottom edge of the sand, laid over a road, a floor or the rock beside it"
+   "use": "the ragged bottom edge of the sand, laid over a road, a floor or the rock beside it",
+   "blending": true
   },
   "desert-sand-edge-left": {
    "w": 28,
@@ -71,7 +73,8 @@
    "metres_wide": 0.875,
    "metres_tall": 4.0,
    "repeat": "up and down",
-   "use": "the ragged left edge of the sand, laid over a road, a floor or the rock beside it"
+   "use": "the ragged left edge of the sand, laid over a road, a floor or the rock beside it",
+   "blending": true
   },
   "desert-sand-edge-right": {
    "w": 28,
@@ -79,7 +82,8 @@
    "metres_wide": 0.875,
    "metres_tall": 4.0,
    "repeat": "up and down",
-   "use": "the ragged right edge of the sand, laid over a road, a floor or the rock beside it"
+   "use": "the ragged right edge of the sand, laid over a road, a floor or the rock beside it",
+   "blending": true
   },
   "desert-sand-patch": {
    "w": 34,

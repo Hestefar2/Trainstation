@@ -7,6 +7,7 @@ from PIL import Image
 from kits_env import edges, corners
 
 # ground: (kit, what it is, what it is laid over, edges too or only corners)
+# snow and the two sands had edges from kits_env.py with a straight join on their inner side: these replace them
 GROUNDS = {
     'earth': ('park', 'the bare earth', 'grass or a path beside it', True),
     'dirt-path': ('park', 'the dirt path', 'the grass beside it', True),
@@ -19,9 +20,9 @@ GROUNDS = {
     'scrub-ground': ('desert', 'the scrub', 'the sand beside it', True),
     'salt-flat': ('desert', 'the salt flat', 'the sand or the cracked earth beside it', True),
     'dry-wash': ('desert', 'the dry wash', 'the sand beside it', True),
-    'snow': ('snow', 'the snow', 'a road, a floor or the ice beside it', False),
-    'beach-sand': ('beach', 'the sand', 'grass, a road or a board walk beside it', False),
-    'desert-sand': ('desert', 'the sand', 'a road, a floor or the rock beside it', False),
+    'snow': ('snow', 'the snow', 'a road, a floor or the ice beside it', True),
+    'beach-sand': ('beach', 'the sand', 'grass, a road or a board walk beside it', True),
+    'desert-sand': ('desert', 'the sand', 'a road, a floor or the rock beside it', True),
 }
 
 
