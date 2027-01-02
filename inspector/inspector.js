@@ -28,9 +28,12 @@ const R = { // areas in pixels: x, y, width, height
   badge: [104, 44, 24, 16],   // the front plane of the cap
   back: [0, 64, 64, 40],      // the back of the vest
   leg: [104, 60, 24, 24],     // a trouser leg, hip at the top
+  ticket: [80, 84, 24, 10],   // one ticket to the east, stub on the left
+  rim: [80, 96, 24, 6],       // the edge of the ticket roll: tickets wound round it
+  rollSide: [106, 84, 20, 20],// the round side of the roll: wound paper round a dark core
 };
 ['navy', 'shirt', 'steam', 'red', 'brass', 'skin', 'rosy', 'charcoal', 'black', 'steel', 'blueGrey'].forEach((k, i) => { R[k] = [i * 8, 104, 8, 8]; });
-R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8]; R.redDark = [120, 104, 8, 8]; R.steelDark = [64, 112, 8, 8]; R.horn = [72, 112, 8, 8];
+R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8]; R.redDark = [120, 104, 8, 8]; R.steelDark = [64, 112, 8, 8]; R.horn = [72, 112, 8, 8]; R.brassDark = [96, 112, 8, 8]; R.card = [80, 112, 8, 8]; R.cardShade = [88, 112, 8, 8];
 
 // ---------------------------------------------------------------- small vector helpers
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -189,6 +192,46 @@ function buildPunch(m) {
   m.face([[0.012, 0], [-0.008, 0.02], [-0.028, 0], [-0.008, -0.02]].map(over), R.steelDark);                    // T5: the rivet
 }
 
+// ---------------------------------------------------------------- the ticket roll and its holder (rules K1 to K8)
+// K1: at his right hip, under the hand with the punch, out past the side of his body.
+// K6: the roll is turned, so from the front both its round side and the faces of the tickets show.
+// K7: an eight-sided drum, flat painted tickets, and a holder of a few thin brass strips.
+const ROLL = { c: [-0.41, 0.64, 0.1], r: 0.125, half: 0.055 };
+const ROLL_A = unit([-0.7, 0, 0.7]), ROLL_H = unit(cross([0, 1, 0], ROLL_A));   // its axle, and the level line across its face
+const rollAt = (r, deg, side) => add(add(add(ROLL.c, mul(ROLL_H, r * Math.cos(deg * Math.PI / 180))), [0, r * Math.sin(deg * Math.PI / 180), 0]), mul(ROLL_A, side));
+export const STRIP_ROOT = rollAt(ROLL.r, 0, 0);                                  // K5: where the loose end leaves the roll
+function buildRoll(m) {
+  const angles = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => i * 45 + 22.5), mid = [R.rollSide[0] + 10, R.rollSide[1] + 10];
+  const capPx = (deg) => [mid[0] + 9.5 * Math.cos(deg * Math.PI / 180), mid[1] - 9.5 * Math.sin(deg * Math.PI / 180)];
+  for (const side of [ROLL.half, -ROLL.half]) {                                  // K3: the two round sides
+    const centre = [add(ROLL.c, mul(ROLL_A, side)), mid];
+    angles.forEach((a, i) => { const b = angles[(i + 1) % 8] + (i === 7 ? 360 : 0); m.tri(centre, [rollAt(ROLL.r, a, side), capPx(a)], [rollAt(ROLL.r, b, side), capPx(b)]); });
+  }
+  angles.forEach((a, i) => {                                                     // K4: the edge, with the tickets wound round it
+    const b = a + 45, u0 = R.rim[0] + (i % 2) * 12, u1 = u0 + 12, v0 = R.rim[1] + 0.5, v1 = R.rim[1] + R.rim[3] - 0.5;
+    const p = [[rollAt(ROLL.r, a, ROLL.half), [u0, v0]], [rollAt(ROLL.r, b, ROLL.half), [u1, v0]], [rollAt(ROLL.r, b, -ROLL.half), [u1, v1]], [rollAt(ROLL.r, a, -ROLL.half), [u0, v1]]];
+    m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
+  });
+  // K2: the holder, bent from brass wire: a clip at his waist, a bar, and an arm down each side of the roll to its axle
+  const top = [-0.285, 0.86, 0.02], out = ROLL.half + 0.014;
+  for (const side of [out, -out]) {
+    const t = add(top, mul(ROLL_A, side)), e = add(add(ROLL.c, mul(ROLL_A, side)), [0, -0.012, 0]);
+    m.limb([{ c: t, a: 0.011, b: 0.011 }, { c: e, a: 0.011, b: 0.011 }], side > 0 ? R.brass : R.brassDark, { ref: ROLL_A });   // wire: a thin diamond, so it never turns edge-on
+  }
+  const a = add(top, mul(ROLL_A, out)), b = add(top, mul(ROLL_A, -out));
+  m.face([add(a, [0, 0.025, 0]), add(b, [0, 0.025, 0]), b, a], R.brass);                     // the bar
+  m.face([[-0.19, 0.93, 0.03], [-0.21, 0.84, 0.05], add(top, [0, -0.01, 0.01]), add(top, [0, 0.03, 0])], R.brassDark);   // the clip over his waist
+}
+// K5: the loose end. Two tickets: the first hangs down, the last kicks outward. Its own piece, so it can swing (K8).
+function buildStrip(m) {
+  const ends = [STRIP_ROOT, add(STRIP_ROOT, add([0, -0.27, 0], mul(ROLL_H, 0.03))), add(add(STRIP_ROOT, add([0, -0.46, 0], mul(ROLL_H, 0.2))), mul(ROLL_A, 0.05))];
+  const [x, y, w, h] = R.ticket;
+  for (let i = 0; i < 2; i++) {
+    const p = [[add(ends[i], mul(ROLL_A, ROLL.half)), [x, y + h]], [add(ends[i + 1], mul(ROLL_A, ROLL.half)), [x + w, y + h]], [add(ends[i + 1], mul(ROLL_A, -ROLL.half)), [x + w, y]], [add(ends[i], mul(ROLL_A, -ROLL.half)), [x, y]]];   // the word reads down the strip, not mirrored
+    m.tri(p[0], p[1], p[2]); m.tri(p[0], p[2], p[3]);
+  }
+}
+
 // ---------------------------------------------------------------- C9: the tie
 // The one loose thing on him, and it is modelled, not painted. A knot at the collar, then a blade of two planes
 // folded along the middle. It hangs a short way down his chest and then kicks out forward and to one side,
@@ -308,7 +351,7 @@ function wash(g, x, y, w, h, color, strength) { g.globalAlpha = strength; px(g, 
 
 function paint(g) {
   for (const k of Object.keys(C)) if (R[k]) fill(g, R[k], C[k]);
-  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.86)); fill(g, R.navyDark, shade(C.navy, 0.8)); fill(g, R.shirtShade, shade(C.shirt, 0.86)); fill(g, R.redDark, shade(C.red, 0.8)); fill(g, R.steelDark, shade(C.steel, 0.72)); fill(g, R.horn, C.horn);
+  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.86)); fill(g, R.navyDark, shade(C.navy, 0.8)); fill(g, R.shirtShade, shade(C.shirt, 0.86)); fill(g, R.redDark, shade(C.red, 0.8)); fill(g, R.steelDark, shade(C.steel, 0.72)); fill(g, R.horn, C.horn); fill(g, R.card, C.card); fill(g, R.cardShade, C.cardShade); fill(g, R.brassDark, shade(C.brass, 0.72));
   const LAPEL = shade(C.navy, 1.32), DARK = shade(C.navy, 0.62);
 
   // C1: the front of the vest. The middle of the picture (x 40) is the middle of his chest.
@@ -379,6 +422,24 @@ function paint(g) {
   }
   px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
 
+
+  // The ticket to the east, as its own Form says, at the smallest size that still carries the word: a darker stub
+  // on the left with a red bar, the perforation, a red frame, and EAST in letters 3 wide and 5 tall.
+  const [tx, ty, tw, th] = R.ticket, LET = { E: '111100110100111', A: '010101111101101', S: '011100010001110', T: '111010010010010' };
+  fill(g, R.ticket, C.card); px(g, tx, ty, 4, th, C.cardShade); px(g, tx + 1, ty + 6, 2, 2, C.ticketRed);
+  for (let y = 0; y < th; y += 2) px(g, tx + 4, ty + y, 1, 1, C.ink);
+  px(g, tx + 5, ty + 1, 19, 1, C.ticketRed); px(g, tx + 5, ty + 8, 19, 1, C.ticketRed); px(g, tx + 5, ty + 1, 1, 8, C.ticketRed); px(g, tx + 23, ty + 1, 1, 8, C.ticketRed);
+  [...'EAST'].forEach((ch, i) => [...LET[ch]].forEach((b, k) => { if (b === '1') px(g, tx + 7 + i * 4 + k % 3, ty + 3 + Math.floor(k / 3) - 1 + 1 - 1, 1, 1, C.ink); }));
+  // the edge of the roll: the same tickets, squeezed, as they lie wound round it
+  const [rx, ry, rw, rh] = R.rim;
+  fill(g, R.rim, C.card); px(g, rx, ry, rw, 1, C.ticketRed); px(g, rx, ry + rh - 1, rw, 1, C.ticketRed);
+  for (const o of [0, 12]) { px(g, rx + o, ry, 2, rh, C.cardShade); px(g, rx + o + 4, ry + 2, 6, 2, C.ink); }
+  // the round side of the roll: rings of wound paper round a dark core with a brass axle
+  const [qx, qy] = R.rollSide;
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) {
+    const d = Math.hypot(x - 9.5, y - 9.5);
+    px(g, qx + x, qy + y, 1, 1, d < 1.3 ? C.brass : d < 3 ? C.ink : d > 8.6 ? shade(C.cardShade, 0.88) : Math.floor(d) % 2 ? C.card : C.cardShade);
+  }
 }
 
 // H3: the glasses, on their own picture. Horn rims, a bridge, and a glint of light on each lens. All the rest is a hole.
@@ -414,7 +475,7 @@ function assets() {
   const cut = new T.MeshLambertMaterial({ map: gmap, flatShading: true, side: T.DoubleSide, alphaTest: 0.5 });   // pixels are there or not there
   const shadow = new T.MeshBasicMaterial({ map: gmap, color: 0x2E1C14, side: T.DoubleSide, transparent: true, opacity: 0.3, alphaTest: 0.15, depthWrite: false });
   const part = (build) => { const m = new Mesh(); build(m); return m.geometry(); };
-  shared = { canvas, material, cut, shadow, glasses: part(buildGlasses), glassBars: part(buildGlassBars), tie: part(buildTie), tieBlade: part(buildTieBlade), punch: part(buildPunch), body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
+  shared = { canvas, material, cut, shadow, glasses: part(buildGlasses), glassBars: part(buildGlassBars), tie: part(buildTie), tieBlade: part(buildTieBlade), roll: part(buildRoll), strip: part(buildStrip), punch: part(buildPunch), body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
   return shared;
 }
 
@@ -427,7 +488,10 @@ export function makeInspector() {
   group.add(figure);
   const parts = {};
   const piece = (name, parent = figure) => { const o = new T.Mesh(a[name], a.material); parent.add(o); parts[name] = o; return o; };
-  piece('body'); piece('armL'); piece('armR'); piece('tie'); piece('punch');
+  piece('body'); piece('armL'); piece('armR'); piece('tie'); piece('punch'); piece('roll');
+  // K8: the loose end of the roll hangs from the point where it leaves the roll, so it can swing
+  const strip = new T.Group(); strip.position.set(...STRIP_ROOT); figure.add(strip);
+  piece('strip', strip).position.set(-STRIP_ROOT[0], -STRIP_ROOT[1], -STRIP_ROOT[2]);
   const neck = new T.Group(); neck.position.set(...NECK); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
   piece('head', neck); piece('glassBars', neck);
   // H3: the glasses stand off his face, and their shadow lies on it, to the right and down
@@ -448,7 +512,7 @@ export function makeInspector() {
   const box = new T.Box3().setFromObject(figure, true);
   figure.scale.setScalar(HEIGHT / box.max.y);
   const self = {
-    group, figure, parts, tie, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
+    group, figure, parts, tie, strip, canvas: a.canvas, material: a.material, draft: FORM.draft, mood: 'neutral',
     triangles: Object.values(parts).reduce((n, o) => n + o.geometry.attributes.position.count / 3, 0),
     // H5: the brows lift when he is pleased, lie as they are when he is neutral, and come down when he is stern
     setMood(name) { self.mood = name; for (const b of brows) b.pivot.rotation.z = FORM.moods[name] * b.side; },
