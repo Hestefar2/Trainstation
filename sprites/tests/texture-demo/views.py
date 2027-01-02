@@ -9,10 +9,10 @@ from PIL import Image
 
 root, out = sys.argv[1:3]
 os.makedirs(out, exist_ok=True)
-KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside']
+KITS = ['ground', 'track', 'street', 'buildings', 'park', 'train', 'station', 'inside', 'snow', 'beach', 'desert']
 _pieces = {}
 # plants that are painted from the side: they stand up on the ground, they are not laid flat on it
-STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c']
+STANDING = ['weeds-a', 'weeds-b', 'tuft-a', 'tuft-b', 'tuft-c', 'dry-grass-a', 'dry-grass-b', 'dune-grass-a', 'dune-grass-b', 'desert-grass', 'dry-bush-a', 'dry-bush-b']
 
 
 def piece(name):
@@ -307,6 +307,129 @@ boxes = [dict(x=-2.6, y=0, z=-1.6, s=1, yaw=0.0, side=[SIDES[1], SIDES[2], SIDES
 scenes['train'] = dict(camera=dict(kind='crowd'), people=WHO, sky='#BFD9E6', boxes=boxes, planes=[
     plane('train-floor', p, 'floor'), plane('train-bed', bed, 'floor', -0.9),
     plane('train-side', w, 'wall', RAIL_TOP, SIDE), plane('train-roof', roof, 'slope', RAIL_TOP + 1.1 + 84 / 32, SIDE, 1.05)])
+
+
+# ================================================================ the places of the minigames
+def keep(names):
+    for n in names:
+        piece(n).save(f'{out}/{n}.png')
+
+
+def rim_of(sh, ground, x0, z0, x1, z1):
+    """A rectangle of another ground lies in `ground` (snow, sand): the ground's ragged edges are laid over its four sides."""
+    a, b, c, d = sh.px(x0), sh.pz(z0), sh.px(x1), sh.pz(z1)
+    sh.tile(f'{ground}-edge-bottom', a - 12, b - 8, c + 12, b + 20, True)
+    sh.tile(f'{ground}-edge-top', a - 12, d - 20, c + 12, d + 8, True)
+    sh.tile(f'{ground}-edge-right', a - 8, b - 12, a + 20, d + 12, True)
+    sh.tile(f'{ground}-edge-left', c - 20, b - 12, c + 8, d + 12, True)
+
+
+FIELD = (-12, -30, 12, 10)
+# ---------------------------------------------------------------- 6. snow, with the lodge
+LZ = -12                                                        # the front of the lodge
+sn = Sheet(*FIELD, seed=31)
+sn.tile('snow', *FIELD)
+sn.tile('snow-packed', -1.6, LZ, 1.6, 10)                       # the trodden path to the door
+sn.tile('snow-packed', -8, LZ, 6, LZ + 1.6)                     # and along the front of the lodge
+rim_of(sn, 'snow', -1.6, LZ + 1.6, 1.6, 12); sn.tile('snow-edge-top', sn.px(-8) - 12, sn.pz(LZ + 1.6) - 20, sn.px(-1.6), sn.pz(LZ + 1.6) + 8, True)
+sn.tile('snow-edge-top', sn.px(1.6), sn.pz(LZ + 1.6) - 20, sn.px(6) + 12, sn.pz(LZ + 1.6) + 8, True)
+sn.tile('ice', 4.5, -6.5, 10.5, -1.5); rim_of(sn, 'snow', 4.5, -6.5, 10.5, -1.5)       # a frozen pond
+sn.tile('snow-thawing', -11, -2, -5, 4); rim_of(sn, 'snow', -11, -2, -5, 4)            # a sunny corner where it thaws
+sn.strip('ski-tracks-along', -3.6, -9.5, -3.6 + 24 / 32, 10)                             # someone skied past the lodge
+sn.strip('sledge-tracks-across', 2.2, 5.2, 12, 5.2 + 40 / 32)
+sn.strip('footprints-snow', 2.6, -10.2, 2.6 + 20 / 32, -6.8)                             # from the lodge to the pond
+sn.stamp('snow-heap', -2.9, LZ + 2.3); sn.stamp('snow-heap', 2.9, LZ + 2.3)              # shovelled off the path
+sn.stamp('snow-patch-large', 6.2, -3.4); sn.stamp('snow-patch-small', 9, -5)             # snow blown onto the ice
+for x, z in ((-9.5, -1.2), (-6.4, 0.6), (-8.2, 2.8), (-10.2, 3.2), (-5.8, 3.4), (-7.4, -1.4), (4.1, -1.1), (10.9, -6.2), (11, -2)):
+    sn.stamp(['dry-grass-a', 'dry-grass-b'][int(abs(x * 7)) % 2], x, z)                  # old grass where it thaws and round the pond
+lod = Sheet(-8, -4, 6, 0)                                       # the front of the lodge: logs on a stone foot
+lod.tile('log-wall-snowy', -8, -4, 6, -1); lod.strip('stone-foot-snowy', -8, -1, 6, 0)
+lod.stamp('lodge-door', 0, 0, 'bottom')
+for x in (-3.6, 3.4):
+    lod.stamp('lodge-window', x, -1.25, 'bottom')
+ends = Sheet(-8, -4, 6, 0)                                      # the ends of the logs stand out at the corners
+ends.strip('log-ends-along', -8, -4, -7.5, -1); ends.strip('log-ends-along', 5.5, -4, 6, -1)
+ice = Sheet(-8.5, -4, 6.5, 0); ice.strip('icicles', -8.5, -4, 6.5, -4 + 26 / 32)       # they hang from the edge of the roof
+lroof = Sheet(-8.5, 0, 6.5, 3); lroof.tile('roof-shingles-snowy', -8.5, 0, 6.5, 3)
+keep(['firewood-stack', 'roof-snow', 'fir-snowy', 'snow', 'fence-rails-snowy', 'rock-snowy'])
+scenes['snow'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -4.5], pitch=0.5), people='sixty', sky='#C9D8E6', planes=[
+    plane('snow-floor', sn, 'floor'), plane('snow-lodge', lod, 'wall', 0, LZ), plane('snow-lodge-ends', ends, 'wall', 0, LZ, off=0.1),
+    plane('snow-lodge-icicles', ice, 'wall', 0, LZ, off=0.2), plane('snow-lodge-roof', lroof, 'slope', 4, LZ + 0.25, 1.0)],
+    blocks=[dict(x=-5.8, y=0, z=LZ + 0.45, w=2, h=1.5, d=0.6, side='firewood-stack', top='roof-snow', shadow='box'),      # firewood under the window
+            dict(x=9.5, y=0, z=LZ - 1, w=5, h=2, d=2, side='fir-snowy', top='snow', shadow='box')],                        # a fir hedge beside the lodge
+    cards=[dict(img='fence-rails-snowy', x=-7, y=0, z=5.0, w=10, h=40 / 32), dict(img='fence-rails-snowy', x=7, y=0, z=7.4, w=10, h=40 / 32)],
+    lumps=[dict(img='rock-snowy', x=10.6, z=-0.9, r=0.7), dict(img='rock-snowy', x=4.2, z=-7.0, r=0.45), dict(img='rock-snowy', x=-9.6, z=-5, r=0.6)])
+
+# ---------------------------------------------------------------- 7. the beach
+SEA_Z = -8.5                                                    # where the sea meets the sand
+be = Sheet(*FIELD, seed=32)
+be.tile('sea-deep', -12, -30, 12, -15); be.tile('sea-shallow', -12, -15, 12, SEA_Z)
+be.tile('beach-sand', -12, SEA_Z, 12, 10)
+be.tile('beach-sand-wet', -12, SEA_Z, 12, SEA_Z + 1.6)
+be.tile('beach-sand-edge-top', be.px(-12), be.pz(SEA_Z + 1.6) - 20, be.px(12), be.pz(SEA_Z + 1.6) + 8, True)
+be.strip('surf-top', -12, SEA_Z - 0.6, 12, SEA_Z - 0.6 + 44 / 32)
+for z, x0, x1 in ((-11.5, -12, 4), (-14, -4, 12), (-17.5, -12, 0), (-21, 2, 12)):
+    be.strip('wave-foam', x0, z, x1, z + 12 / 32)
+be.tile('beach-sand-trodden', -3.5, -4, 3.5, 2); rim_of(be, 'beach-sand', -3.5, -4, 3.5, 2)         # the court, trodden by the players
+be.strip('court-line-across', -3, -3.5, 3, -3.5 + 5 / 32); be.strip('court-line-across', -3, 1.5, 3, 1.5 + 5 / 32)
+be.strip('court-line-along', -3, -3.5, -3 + 5 / 32, 1.5 + 5 / 32); be.strip('court-line-along', 3 - 5 / 32, -3.5, 3, 1.5 + 5 / 32)
+be.tile('board-walk', -12, 6, 12, 8)                            # a board walk along the back of the beach
+be.tile('beach-sand-edge-bottom', be.px(-12), be.pz(6) - 8, be.px(12), be.pz(6) + 20, True); be.tile('beach-sand-edge-top', be.px(-12), be.pz(8) - 20, be.px(12), be.pz(8) + 8, True)
+be.stamp('beach-sand-patch', -6, 7.1); be.stamp('beach-sand-patch', 3.4, 6.8)
+be.strip('footprints-sand', -7.6, -6.8, -7.6 + 20 / 32, -0.8)                             # from the towels to the water
+for n, x in (('seaweed', -9.6), ('shells', -5.2), ('starfish', -1.4), ('seaweed', 2.6), ('shells', 6.4), ('beach-pebbles', 9.8), ('beach-pebbles', -2.8)):
+    be.stamp(n, x, SEA_Z + 1.9 + 0.25 * np.sin(x))                                       # the line where the sea leaves things
+be.stamp('driftwood', 4.6, -6.0); be.stamp('tide-pool', 9.2, -5.4)
+for x, z in ((-11, 5.4), (-9.2, 5.6), (-4.4, 5.5), (0.8, 5.6), (5.2, 5.5), (8.4, 5.6), (11.2, 5.4), (-10.4, 8.6), (-2, 8.7), (6.4, 8.6), (10.6, 8.8), (5.6, -1.6), (11.4, -1.4)):
+    be.stamp(['dune-grass-a', 'dune-grass-b'][int(abs(x * 3)) % 2], x, z)                # dune grass along the board walk and by the huts
+lying = Sheet(*FIELD)                                           # towels and mats lie on the sand, 3 cm up, with a shadow
+for n, x, z in (('towel-red-stripes', -9.4, 1.2), ('towel-blue', -8.1, 1.3), ('towel-yellow-dots', -6.2, 1.0), ('towel-green-check', 6.2, 2.6), ('towel-sunset', 7.5, 2.7),
+                ('straw-mat', 10.4, 2.4), ('picnic-blanket', -8, 4.0)):
+    lying.stamp(n, x, z)
+keep(['hut-boards-blue', 'hut-boards-red', 'board-walk', 'sand-fence', 'sea-rock'])
+scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -2.5], pitch=0.55), people='sixty', sky='#BFE0EC', planes=[plane('beach-floor', be, 'floor'), plane('beach-lying', lying, 'floor', lift=0.03)],
+    blocks=[dict(x=7.2, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-blue', top='board-walk', shadow='box'),            # two beach huts
+            dict(x=9.8, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-red', top='board-walk', shadow='box')],
+    cards=[dict(img='sand-fence', x=-8, y=0, z=5.7, w=6, h=40 / 32)],
+    lumps=[dict(img='sea-rock', x=-9, z=-11.2, r=0.9), dict(img='sea-rock', x=-7.6, z=-10.6, r=0.5), dict(img='sea-rock', x=10.8, z=-7.6, r=0.6)])
+
+# ---------------------------------------------------------------- 8. the desert
+HZ = -14                                                        # the front of the mud house
+de = Sheet(*FIELD, seed=33)
+de.tile('desert-sand', *FIELD)
+de.tile('dune-ripples', -12, -30, 12, -18)                      # the dunes far off
+de.tile('stony-ground', 5.5, -18, 12, -10); rim_of(de, 'desert-sand', 5.5, -18, 12.5, -10)      # the foot of the cliff
+de.tile('desert-road', -12, -9, 12, -5.5)
+de.strip('road-line-yellow-across', -12, -7.25 - 2.5 / 32, 12, -7.25 + 2.5 / 32)
+de.tile('desert-sand-edge-bottom', de.px(-12), de.pz(-9) - 8, de.px(12), de.pz(-9) + 20, True); de.tile('desert-sand-edge-top', de.px(-12), de.pz(-5.5) - 20, de.px(12), de.pz(-5.5) + 8, True)
+de.stamp('desert-sand-patch', -5, -7.9); de.stamp('desert-sand-patch', 6.5, -6.4)
+de.tile('cracked-earth', -11, -1.5, -4.5, 4.5); rim_of(de, 'desert-sand', -11, -1.5, -4.5, 4.5)  # a dried-out pool
+de.tile('oasis-water', 5, -2, 10, 2.5); rim_of(de, 'desert-sand', 5, -2, 10, 2.5)               # and one that still has water
+de.tile('clay-tiles', -4, HZ, 4, HZ + 2.5); rim_of(de, 'desert-sand', -4.5, HZ - 1, 4.5, HZ + 2.5)   # the terrace in front of the house
+de.strip('wagon-ruts-along', -1, -5.2, 1, 10)                   # a cart came up to the road
+de.strip('footprints-desert', 2.4, -4.6, 2.4 + 20 / 32, -0.6)
+de.stamp('bones', -9.4, 5.6); de.stamp('desert-stones', 3.2, 3.6); de.stamp('desert-stones', -3.2, -3.4); de.stamp('desert-stones', 10.8, 5.8)
+for n, x, z in (('dry-bush-a', 4.4, -2.2), ('desert-grass', 5.2, 3.0), ('dry-bush-b', 10.6, 2.9), ('desert-grass', 10.7, -1.6), ('desert-grass', 7.6, 3.1), ('dry-bush-a', -11.2, 5.4),
+                ('desert-grass', -4, 4.8), ('dry-bush-b', -3.4, -10.2), ('desert-grass', 2.2, -10), ('dry-bush-a', 11, -4.6), ('desert-grass', -10.8, -4.4), ('desert-grass', 3.6, 7.6)):
+    de.stamp(n, x, z)                                            # round the water, and along the road
+hs = Sheet(-5, -3.5, 5, 0)                                      # the front of the mud house
+hs.tile('adobe-wall', -5, -3.5, 5, 0)
+hs.tile('adobe-bricks', 3.4, -1.1, 5, 0)                        # the plaster has fallen off a corner
+hs.tile('painted-tiles', -5, -0.5, 3.4, 0)                      # a band of painted tiles along the foot
+hs.stamp('adobe-door', 0, 0, 'bottom')
+for x in (-3, 2.6):
+    hs.stamp('adobe-window', x, -1.3, 'bottom')
+beams = Sheet(-5, -3.5, 5, 0); beams.strip('beam-ends', -5, -3.2, 5, -3.2 + 14 / 32)
+hang = Sheet(-5, -3.5, 5, 0); hang.stamp('woven-rug', -1.5, -0.55, 'bottom')           # a rug hangs beside the door
+on_tiles = Sheet(*FIELD); on_tiles.stamp('woven-blanket', 1.9, HZ + 1.3)                # and a blanket lies on the terrace
+keep(['red-rock', 'red-rock-top', 'adobe-wall', 'clay-tiles'])
+scenes['desert'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -5], pitch=0.5), people='sixty', sky='#E9D9B8', planes=[
+    plane('desert-floor', de, 'floor'), plane('desert-lying', on_tiles, 'floor', lift=0.03), plane('desert-house', hs, 'wall', 0, HZ),
+    plane('desert-house-beams', beams, 'wall', 0, HZ, off=0.12), plane('desert-house-rug', hang, 'wall', 0, HZ, off=0.08)],
+    blocks=[dict(x=0, y=0, z=HZ - 2.06, w=10, h=3.5, d=4, side='adobe-wall', top='clay-tiles', shadow='box'),               # the house itself, behind its front
+            dict(x=9.6, y=0, z=-19, w=7, h=5, d=4, side='red-rock', top='red-rock-top', shadow='box'),                    # a red cliff
+            dict(x=3.8, y=0, z=-20, w=3, h=3, d=3, side='red-rock', top='red-rock-top', shadow='box')],
+    lumps=[dict(img='red-rock-top', x=6.2, z=-15.6, r=0.8), dict(img='red-rock-top', x=10.4, z=-12.4, r=0.55), dict(img='red-rock-top', x=-10.2, z=-2.2, r=0.5)])
 
 for n in STANDING:
     piece(n).save(f'{out}/{n}.png')

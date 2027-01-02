@@ -1237,5 +1237,550 @@
     "off": 0.0
    }
   ]
+ },
+ "snow": {
+  "camera": {
+   "kind": "crowd",
+   "target": [
+    0,
+    0.6,
+    -4.5
+   ],
+   "pitch": 0.5
+  },
+  "people": "sixty",
+  "sky": "#C9D8E6",
+  "planes": [
+   {
+    "img": "snow-floor.png",
+    "w": 24,
+    "h": 40,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -10.0
+    ],
+    "stand": [
+     [
+      "dry-grass-a",
+      -9.5,
+      -1.2
+     ],
+     [
+      "dry-grass-a",
+      -6.4,
+      0.6
+     ],
+     [
+      "dry-grass-b",
+      -8.2,
+      2.8
+     ],
+     [
+      "dry-grass-b",
+      -10.2,
+      3.2
+     ],
+     [
+      "dry-grass-a",
+      -5.8,
+      3.4
+     ],
+     [
+      "dry-grass-b",
+      -7.4,
+      -1.4
+     ],
+     [
+      "dry-grass-a",
+      4.1,
+      -1.1
+     ],
+     [
+      "dry-grass-a",
+      10.9,
+      -6.2
+     ],
+     [
+      "dry-grass-b",
+      11.0,
+      -2.0
+     ]
+    ],
+    "lift": 0.0
+   },
+   {
+    "img": "snow-lodge.png",
+    "w": 14,
+    "h": 4,
+    "kind": "wall",
+    "pos": [
+     -1.0,
+     0,
+     -12
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "snow-lodge-ends.png",
+    "w": 14,
+    "h": 4,
+    "kind": "wall",
+    "pos": [
+     -1.0,
+     0,
+     -12
+    ],
+    "tilt": 0.0,
+    "off": 0.1
+   },
+   {
+    "img": "snow-lodge-icicles.png",
+    "w": 15.0,
+    "h": 4,
+    "kind": "wall",
+    "pos": [
+     -1.0,
+     0,
+     -12
+    ],
+    "tilt": 0.0,
+    "off": 0.2
+   },
+   {
+    "img": "snow-lodge-roof.png",
+    "w": 15.0,
+    "h": 3,
+    "kind": "slope",
+    "pos": [
+     -1.0,
+     4,
+     -11.75
+    ],
+    "tilt": 1.0,
+    "off": 0.0
+   }
+  ],
+  "blocks": [
+   {
+    "x": -5.8,
+    "y": 0,
+    "z": -11.55,
+    "w": 2,
+    "h": 1.5,
+    "d": 0.6,
+    "side": "firewood-stack",
+    "top": "roof-snow",
+    "shadow": "box"
+   },
+   {
+    "x": 9.5,
+    "y": 0,
+    "z": -13,
+    "w": 5,
+    "h": 2,
+    "d": 2,
+    "side": "fir-snowy",
+    "top": "snow",
+    "shadow": "box"
+   }
+  ],
+  "cards": [
+   {
+    "img": "fence-rails-snowy",
+    "x": -7,
+    "y": 0,
+    "z": 5.0,
+    "w": 10,
+    "h": 1.25
+   },
+   {
+    "img": "fence-rails-snowy",
+    "x": 7,
+    "y": 0,
+    "z": 7.4,
+    "w": 10,
+    "h": 1.25
+   }
+  ],
+  "lumps": [
+   {
+    "img": "rock-snowy",
+    "x": 10.6,
+    "z": -0.9,
+    "r": 0.7
+   },
+   {
+    "img": "rock-snowy",
+    "x": 4.2,
+    "z": -7.0,
+    "r": 0.45
+   },
+   {
+    "img": "rock-snowy",
+    "x": -9.6,
+    "z": -5,
+    "r": 0.6
+   }
+  ]
+ },
+ "beach": {
+  "camera": {
+   "kind": "crowd",
+   "target": [
+    0,
+    0.2,
+    -2.5
+   ],
+   "pitch": 0.55
+  },
+  "people": "sixty",
+  "sky": "#BFE0EC",
+  "planes": [
+   {
+    "img": "beach-floor.png",
+    "w": 24,
+    "h": 40,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -10.0
+    ],
+    "stand": [
+     [
+      "dune-grass-b",
+      -11.0,
+      5.4
+     ],
+     [
+      "dune-grass-b",
+      -9.2,
+      5.6
+     ],
+     [
+      "dune-grass-b",
+      -4.4,
+      5.5
+     ],
+     [
+      "dune-grass-a",
+      0.8,
+      5.6
+     ],
+     [
+      "dune-grass-b",
+      5.2,
+      5.5
+     ],
+     [
+      "dune-grass-b",
+      8.4,
+      5.6
+     ],
+     [
+      "dune-grass-b",
+      11.2,
+      5.4
+     ],
+     [
+      "dune-grass-b",
+      -10.4,
+      8.6
+     ],
+     [
+      "dune-grass-a",
+      -2.0,
+      8.7
+     ],
+     [
+      "dune-grass-b",
+      6.4,
+      8.6
+     ],
+     [
+      "dune-grass-b",
+      10.6,
+      8.8
+     ],
+     [
+      "dune-grass-a",
+      5.6,
+      -1.6
+     ],
+     [
+      "dune-grass-a",
+      11.4,
+      -1.4
+     ]
+    ],
+    "lift": 0.0
+   },
+   {
+    "img": "beach-lying.png",
+    "w": 24,
+    "h": 40,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -10.0
+    ],
+    "stand": [],
+    "lift": 0.03
+   }
+  ],
+  "blocks": [
+   {
+    "x": 7.2,
+    "y": 0,
+    "z": -2.6,
+    "w": 2,
+    "h": 2.5,
+    "d": 2,
+    "side": "hut-boards-blue",
+    "top": "board-walk",
+    "shadow": "box"
+   },
+   {
+    "x": 9.8,
+    "y": 0,
+    "z": -2.6,
+    "w": 2,
+    "h": 2.5,
+    "d": 2,
+    "side": "hut-boards-red",
+    "top": "board-walk",
+    "shadow": "box"
+   }
+  ],
+  "cards": [
+   {
+    "img": "sand-fence",
+    "x": -8,
+    "y": 0,
+    "z": 5.7,
+    "w": 6,
+    "h": 1.25
+   }
+  ],
+  "lumps": [
+   {
+    "img": "sea-rock",
+    "x": -9,
+    "z": -11.2,
+    "r": 0.9
+   },
+   {
+    "img": "sea-rock",
+    "x": -7.6,
+    "z": -10.6,
+    "r": 0.5
+   },
+   {
+    "img": "sea-rock",
+    "x": 10.8,
+    "z": -7.6,
+    "r": 0.6
+   }
+  ]
+ },
+ "desert": {
+  "camera": {
+   "kind": "crowd",
+   "target": [
+    0,
+    0.6,
+    -5
+   ],
+   "pitch": 0.5
+  },
+  "people": "sixty",
+  "sky": "#E9D9B8",
+  "planes": [
+   {
+    "img": "desert-floor.png",
+    "w": 24,
+    "h": 40,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -10.0
+    ],
+    "stand": [
+     [
+      "dry-bush-a",
+      4.4,
+      -2.2
+     ],
+     [
+      "desert-grass",
+      5.2,
+      3.0
+     ],
+     [
+      "dry-bush-b",
+      10.6,
+      2.9
+     ],
+     [
+      "desert-grass",
+      10.7,
+      -1.6
+     ],
+     [
+      "desert-grass",
+      7.6,
+      3.1
+     ],
+     [
+      "dry-bush-a",
+      -11.2,
+      5.4
+     ],
+     [
+      "desert-grass",
+      -4.0,
+      4.8
+     ],
+     [
+      "dry-bush-b",
+      -3.4,
+      -10.2
+     ],
+     [
+      "desert-grass",
+      2.2,
+      -10.0
+     ],
+     [
+      "dry-bush-a",
+      11.0,
+      -4.6
+     ],
+     [
+      "desert-grass",
+      -10.8,
+      -4.4
+     ],
+     [
+      "desert-grass",
+      3.6,
+      7.6
+     ]
+    ],
+    "lift": 0.0
+   },
+   {
+    "img": "desert-lying.png",
+    "w": 24,
+    "h": 40,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     0.0,
+     -10.0
+    ],
+    "stand": [],
+    "lift": 0.03
+   },
+   {
+    "img": "desert-house.png",
+    "w": 10,
+    "h": 3.5,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     0,
+     -14
+    ],
+    "tilt": 0.0,
+    "off": 0.0
+   },
+   {
+    "img": "desert-house-beams.png",
+    "w": 10,
+    "h": 3.5,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     0,
+     -14
+    ],
+    "tilt": 0.0,
+    "off": 0.12
+   },
+   {
+    "img": "desert-house-rug.png",
+    "w": 10,
+    "h": 3.5,
+    "kind": "wall",
+    "pos": [
+     0.0,
+     0,
+     -14
+    ],
+    "tilt": 0.0,
+    "off": 0.08
+   }
+  ],
+  "blocks": [
+   {
+    "x": 0,
+    "y": 0,
+    "z": -16.06,
+    "w": 10,
+    "h": 3.5,
+    "d": 4,
+    "side": "adobe-wall",
+    "top": "clay-tiles",
+    "shadow": "box"
+   },
+   {
+    "x": 9.6,
+    "y": 0,
+    "z": -19,
+    "w": 7,
+    "h": 5,
+    "d": 4,
+    "side": "red-rock",
+    "top": "red-rock-top",
+    "shadow": "box"
+   },
+   {
+    "x": 3.8,
+    "y": 0,
+    "z": -20,
+    "w": 3,
+    "h": 3,
+    "d": 3,
+    "side": "red-rock",
+    "top": "red-rock-top",
+    "shadow": "box"
+   }
+  ],
+  "lumps": [
+   {
+    "img": "red-rock-top",
+    "x": 6.2,
+    "z": -15.6,
+    "r": 0.8
+   },
+   {
+    "img": "red-rock-top",
+    "x": 10.4,
+    "z": -12.4,
+    "r": 0.55
+   },
+   {
+    "img": "red-rock-top",
+    "x": -10.2,
+    "z": -2.2,
+    "r": 0.5
+   }
+  ]
  }
 }

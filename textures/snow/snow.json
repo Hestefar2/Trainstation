@@ -194,10 +194,10 @@
    "use": "a roof of wooden shingles"
   },
   "roof-shingles-snowy": {
-   "w": 64,
-   "h": 64,
-   "metres_wide": 2.0,
-   "metres_tall": 2.0,
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
    "repeat": "both ways",
    "use": "the same roof with snow lying on it"
   },

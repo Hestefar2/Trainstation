@@ -1,7 +1,7 @@
 {
  "texture_pixels_per_metre": 32,
  "textures": {
-  "sand": {
+  "beach-sand": {
    "w": 128,
    "h": 128,
    "metres_wide": 4.0,
@@ -9,7 +9,7 @@
    "repeat": "both ways",
    "use": "dry sand: the ground of the beach"
   },
-  "sand-trodden": {
+  "beach-sand-trodden": {
    "w": 128,
    "h": 128,
    "metres_wide": 4.0,
@@ -17,7 +17,7 @@
    "repeat": "both ways",
    "use": "sand full of footprints: where people play and walk"
   },
-  "sand-wet": {
+  "beach-sand-wet": {
    "w": 128,
    "h": 128,
    "metres_wide": 4.0,
@@ -65,7 +65,7 @@
    "repeat": "sideways",
    "use": "the foam of a small wave, to lay on the sea"
   },
-  "sand-edge-top": {
+  "beach-sand-edge-top": {
    "w": 128,
    "h": 28,
    "metres_wide": 4.0,
@@ -73,7 +73,7 @@
    "repeat": "sideways",
    "use": "the ragged top edge of the sand, laid over grass, a road or a board walk beside it"
   },
-  "sand-edge-bottom": {
+  "beach-sand-edge-bottom": {
    "w": 128,
    "h": 28,
    "metres_wide": 4.0,
@@ -81,7 +81,7 @@
    "repeat": "sideways",
    "use": "the ragged bottom edge of the sand, laid over grass, a road or a board walk beside it"
   },
-  "sand-edge-left": {
+  "beach-sand-edge-left": {
    "w": 28,
    "h": 128,
    "metres_wide": 0.875,
@@ -89,7 +89,7 @@
    "repeat": "up and down",
    "use": "the ragged left edge of the sand, laid over grass, a road or a board walk beside it"
   },
-  "sand-edge-right": {
+  "beach-sand-edge-right": {
    "w": 28,
    "h": 128,
    "metres_wide": 0.875,
@@ -97,7 +97,7 @@
    "repeat": "up and down",
    "use": "the ragged right edge of the sand, laid over grass, a road or a board walk beside it"
   },
-  "sand-patch": {
+  "beach-sand-patch": {
    "w": 30,
    "h": 30,
    "metres_wide": 0.9375,

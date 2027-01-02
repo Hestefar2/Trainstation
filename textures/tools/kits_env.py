@@ -324,17 +324,18 @@ def kit_snow(root):
     K.save('lodge-floor', planks(PAL['Floor boards'], 734, 64, 64, 16, across=True, knots=6), 10, 'the board floor of a porch or of the lodge, boards running left to right')
 
     def shingles(seed, snowy):
-        L = Layer(64, 64, seed)
+        n = 128 if snowy else 64                                       # the snowy one is larger, so its drifts do not repeat so soon
+        L = Layer(n, n, seed)
         st = Stones(L)
-        for r_ in range(8):
+        for r_ in range(n // 8):
             x = (r_ % 2) * 4 + L.rng.uniform(-1, 1)
-            while x < 64 + 8:
+            while x < n + 8:
                 bw = L.rng.uniform(6.5, 9.5)
                 st.box(x + bw / 2, r_ * 8 + 4.6, bw - 0.7, 9.4, 1.0)
                 x += bw
         shade(L, st.D, st.ID, st.n, [LOG[1], LOG[2], LOG[1], PAL['Sleeper'][2]], LOG[0], rim=1.5, light=0.08, dark=0.2, tone=0.06, wob=0.3, blotch=0.8, shadow=0.8)
-        for r_ in range(8):
-            band(L, -2, r_ * 8 + 7.2, 66, r_ * 8 + 8.3, LOG[0], 0.55)      # each row throws a shadow on the next
+        for r_ in range(n // 8):
+            band(L, -2, r_ * 8 + 7.2, n + 2, r_ * 8 + 8.3, LOG[0], 0.55)      # each row throws a shadow on the next
         if snowy:
             thick(L, (L.noise(14, 4) * 0.65 + L.noise(5, 5) * 0.35) > 0.5, np.where((L.noise(18, 6) > 0.5)[..., None], rgb(SNOW[3]), rgb(SNOW[2])), SNOW[3], SNOW[0], 4)
         return L
@@ -456,7 +457,7 @@ def kit_beach(root):
     fill(L, sand_ground(L, SAND))
     ripples(L, 16, SAND[3], SAND[1], 6, strength=0.55)
     specks(L, 620, [SAND[1], SAND[3], SAND[0], SAND[1]], 0.4, 0.8, 0.7)
-    K.save('sand', L, 8, 'dry sand: the ground of the beach')
+    K.save('beach-sand', L, 8, 'dry sand: the ground of the beach')
 
     L = Layer(128, 128, 802)                                           # sand that many feet have churned up
     fill(L, sand_ground(L, SAND, 2))
@@ -465,13 +466,13 @@ def kit_beach(root):
         r_ = L.rng.uniform(2.2, 4.2)
         L.dot(x + 0.9, y + 0.9, r_, SAND[3], 0.7); L.dot(x, y, r_, SAND[1], 0.8); L.dot(x + 0.5, y + 0.6, r_ * 0.6, SAND[0], 0.5)
     specks(L, 500, [SAND[1], SAND[3], SAND[0]], 0.4, 0.8, 0.7)
-    K.save('sand-trodden', L, 8, 'sand full of footprints: where people play and walk')
+    K.save('beach-sand-trodden', L, 8, 'sand full of footprints: where people play and walk')
 
     L = Layer(128, 128, 803)
     fill(L, sand_ground(L, WET, 4))
     L.paint(tnoise_wide(L, 40, 7, 9) > 0.8, mix(rgb(WET[3]), rgb(SEA[3]), 0.3))      # the sky in the wet
     specks(L, 300, [WET[0], WET[3]], 0.4, 0.8, 0.6)
-    K.save('sand-wet', L, 8, 'dark wet sand, along the water')
+    K.save('beach-sand-wet', L, 8, 'dark wet sand, along the water')
 
     def sea(seed, rmp_i):
         L = Layer(128, 128, seed)
@@ -513,10 +514,10 @@ def kit_beach(root):
         thick(L, m, sand_ground(L, SAND), SAND[3], SAND[0], 2)
         specks(L, int(L.w * L.h / 26), [SAND[1], SAND[3]], 0.4, 0.8, 0.7, where=m)
 
-    edges(K, 'sand', sand_over, 810, 'the sand', 'grass, a road or a board walk beside it')
+    edges(K, 'beach-sand', sand_over, 810, 'the sand', 'grass, a road or a board walk beside it')
     L = Layer(30, 30, 815, wrap=(False, False))
     sand_over(L, blob(L))
-    K.save('sand-patch', L, 8, 'sand blown onto a floor or a road', 'no')
+    K.save('beach-sand-patch', L, 8, 'sand blown onto a floor or a road', 'no')
 
     # ---- what lies on the sand
     def towel(name, seed, pattern, fringe, use, w=30, h=60):
@@ -619,7 +620,7 @@ def kit_beach(root):
     for name, across in (('court-line-across', True), ('court-line-along', False)):   # the tape that marks a court in the sand
         L = Layer(128 if across else 5, 5 if across else 128, 843 + across, wrap=(across, not across))
         v = L.Y if across else L.X
-        m = (np.abs(v - 2.5) < 1.8) & (L.noise(5, 1) < 0.8)
+        m = (np.abs(v - 2.5) < 1.8) & (L.noise(5, 1) < 0.94)
         L.paint(m, np.where((v > 3.1)[..., None], rgb(NAVY[1]), rgb(NAVY[3])))
         K.save(name, L, 4, 'the blue tape that marks a court in the sand' + ('' if across else ', running up and down'), 'sideways' if across else 'up and down')
 

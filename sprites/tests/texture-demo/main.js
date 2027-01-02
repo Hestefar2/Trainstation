@@ -1,5 +1,5 @@
-// A demo of the textures: the five try-out scenes that textures/tools/views.py puts together from the kits
-// (views/scenes.json and the pictures beside it), shown the way the game draws them. Pick a scene and drag to turn.
+// A demo of the textures: the try-out scenes that textures/tools/views.py puts together from the kits
+// (views/scenes.json and the pictures beside it), shown the way the game draws them. Pick a place and drag to turn.
 import * as T from 'three';
 import { makeTraveller, randomOutfit } from './traveller/traveller.js';
 
@@ -126,7 +126,7 @@ function layout() {
   else { gw = 393; const room = ph - Math.round(16 * dpr); scale = Math.max(1, Math.floor(Math.min(pw / gw, room / 852))); gh = Math.min(852, Math.floor(room / scale)); }
   renderer.setSize(gw, gh, false);
   canvas.style.width = (gw * scale / dpr) + 'px'; canvas.style.height = (gh * scale / dpr) + 'px';
-  document.getElementById('help').textContent = `Pick a scene and drag to turn the view. Shown as an iPhone 15, ${gw} wide, each game pixel 3 x 3 on the phone.`;
+  document.getElementById('help').textContent = `Pick a place and drag to turn the view. Shown as an iPhone 15, ${gw} wide, each game pixel 3 x 3 on the phone.`;
   setView();
 }
 addEventListener('resize', layout); layout();
