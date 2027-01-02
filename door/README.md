@@ -50,7 +50,8 @@ move.setSize(gameWidth, gameHeight);   // in game pixels. Call again when the sc
 move.prepare();                        // once, when both scenes are built: the first move then does not stutter
 
 await move.enter();    // resolves when the room fills the screen
-await move.leave();    // resolves when the door is shut again
+await move.leave(landed);   // resolves when the door is shut again. `landed` is called when the door is back
+                            // on its wall, still open: show the figure who comes out then, in the doorway
 
 // every frame:
 move.update(dt);
@@ -87,6 +88,13 @@ out when it is over.
 In the test page the move starts at the tap on the door. The figure dashes for the doorway while the door is
 already on its way (`runner.dashTo` in `traveller/run.js`, 10 metres a second), and a gust of wind is left at
 the spot he set off from (`sprites/gust/`, one of two kinds at random).
+
+### On the way out
+
+Leaving is the same film backwards, except that the leaves stay open. The door lands on its wall wide open with
+the room still showing through it, so the figure is seen walking out of the room. The leaves swing shut behind
+him half a second later. From the moment it lands the door is an ordinary thing in the world again, and he is
+drawn in front of it. `move.landed` is true from the landing until the leaves have shut.
 
 ### How the room gets into the doorway
 
