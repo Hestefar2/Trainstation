@@ -46,7 +46,7 @@ def edges(K, name, painter, seed, what, over, size=28):
     for i, side in enumerate(('top', 'bottom', 'left', 'right')):
         flat = side in ('top', 'bottom')
         L = Layer(128 if flat else size, size if flat else 128, seed + i, wrap=(flat, not flat))
-        painter(L, ragged(L, side, far=size))
+        painter(L, ragged(L, side, inner=15 if size <= 28 else size * 0.6, far=size, k=1 + i))
         K.save(f'{name}-edge-{side}', L, 10, f'the ragged {side} edge of {what}, laid over {over}', 'sideways' if flat else 'up and down')
 
 
@@ -474,20 +474,71 @@ def kit_beach(root):
     specks(L, 300, [WET[0], WET[3]], 0.4, 0.8, 0.6)
     K.save('beach-sand-wet', L, 8, 'dark wet sand, along the water')
 
-    def sea(seed, rmp_i):
-        L = Layer(128, 128, seed)
-        a, b, c, d = [SEA[i] for i in rmp_i]
-        n = tnoise_wide(L, 30, 8, 3)
-        fill(L, np.where((n > 0.6)[..., None], rgb(c), np.where((n < 0.27)[..., None], rgb(a), rgb(b))))
-        n1, n2 = L.noise(15, 5), L.noise(11, 6)
-        L.paint(((np.abs(n1 - 0.5) < 0.028) | (np.abs(n2 - 0.5) < 0.024)) & (L.noise(24, 7) > 0.35), rgb(d))    # the net of light on the water
-        for i in range(26):
-            x, y = L.rng.uniform(0, 128), L.rng.uniform(0, 128)
-            L.stroke(x, y, x + L.rng.uniform(3, 8), y, 1.0, WHITE[3], 0.9)
-        return L
+    # ---- the sea is not one picture. It is layers, laid over each other at different depths (see the beach part of the
+    # README): the sea bed at the bottom, over it the sheet of middle water and further out the sheet of deep water, each
+    # with a ragged edge towards the beach so the layer under it shows through, then the net of light, and at the top the
+    # glints and the foam. Seen at a slant the layers slide against each other, and that is what makes it look deep.
+    DEEP, BED = PAL['Deep sea'], PAL['Sea bed']
 
-    K.save('sea-shallow', sea(804, (1, 2, 3, 3)), 8, 'shallow water near the beach')
-    K.save('sea-deep', sea(805, (0, 1, 2, 3)), 8, 'deeper water further out')
+    def bed_ground(L):
+        n = tnoise_wide(L, 26, 10, 3)
+        return np.where((n > 0.62)[..., None], rgb(BED[3]), np.where((n < 0.28)[..., None], rgb(BED[1]), rgb(BED[2])))
+
+    L = Layer(128, 128, 804)                                           # 1. the bottom: sand seen through clear water
+    fill(L, bed_ground(L))
+    ripples(L, 12, BED[3], BED[1], 6, strength=0.6, cut=0.55)
+    for i in range(16):                                                # stones and weed on the bottom
+        x, y, r_ = L.rng.uniform(0, 128), L.rng.uniform(0, 128), L.rng.uniform(1.6, 3.6)
+        L.dot(x + 0.8, y + 0.9, r_, BED[0], 0.9); L.dot(x, y, r_, [SEA[1], '#5E9488', SEA[0]][i % 3]); L.dot(x - 0.5, y - 0.5, r_ * 0.45, BED[1], 0.8)
+    L.paint((L.noise(9, 6) * 0.6 + L.noise(4, 7) * 0.4) > 0.72, mix(rgb(BED[0]), rgb(PAL['Cactus'][1]), 0.35))
+    specks(L, 240, [BED[0], BED[3]], 0.4, 0.8, 0.7)
+    K.save('sea-bed', L, 10, 'sea layer 1, the lowest: the sandy bottom seen through the water')
+
+    def water(L, rmp, k=0):
+        n = tnoise_wide(L, 34, 9, 3 + k)
+        c = np.where((n > 0.62)[..., None], rgb(rmp[2]), np.where((n < 0.3)[..., None], rgb(rmp[0]), rgb(rmp[1])))
+        return np.where(((tnoise_wide(L, 16, 4, 8 + k) > 0.72) & (n > 0.3))[..., None], rgb(rmp[3]), c)      # long light streaks
+
+    def sheet_of(rmp, lit, shaded):
+        def f(L, m):                                                   # the edge of the sheet is thin: a light rim, then its colour
+            thick(L, m, water(L, rmp), lit, shaded, 3)
+        return f
+
+    for name, rmp, lit, shaded, seed, use in (
+            ('sea-mid', [SEA[0], SEA[1], SEA[1], SEA[2]], SEA[3], SEA[1], 805, 'sea layer 2: the middle water, over the bed from a few metres out'),
+            ('sea-deep', [DEEP[0], DEEP[1], DEEP[1], DEEP[2]], SEA[1], DEEP[0], 806, 'sea layer 3: the deep water, over the middle water further out')):
+        L = Layer(128, 128, seed)
+        fill(L, water(L, rmp))
+        K.save(name, L, 8, use)
+        edges(K, name, sheet_of(rmp, lit, shaded), seed + 40, 'that sheet of water', 'the layer below, so the layer below shows through its gaps', size=48)
+        for i in range(2):                                             # loose pools of it, ahead of the edge
+            L = Layer(40 + 24 * i, 26 + 10 * i, seed + 50 + i, wrap=(False, False))
+            sheet_of(rmp, lit, shaded)(L, blob(L, 3))
+            K.save(f'{name}-pool-{"ab"[i]}', L, 8, 'a loose pool of that sheet, to lay ahead of its edge', 'no')
+
+    L = Layer(128, 128, 808)                                           # 4. the net the sunlight draws, just under the surface
+    D, ident = voronoi(L, 22, 1.5, 808)
+    warp = D + (L.noise(7, 2) - 0.5) * 1.1
+    gaps = (L.noise(18, 3) * 0.6 + L.noise(6, 4) * 0.4) > 0.47
+    L.paint((warp > 0) & gaps, rgb(SEA[3]))
+    L.paint((warp > 0.62) & gaps & (L.noise(10, 5) > 0.55), rgb(WHITE[3]))                       # the knots of the net are the brightest
+    K.save('sea-light-net', L, 4, 'sea layer 4: the net of sunlight, a little under the surface, over the shallow and the middle water; it may drift')
+
+    L = Layer(128, 128, 809)                                           # the same over deep water: long slow swells
+    for i in range(46):
+        x, y, ln = L.rng.uniform(0, 128), L.rng.uniform(0, 128), L.rng.uniform(8, 26)
+        bend = L.rng.uniform(-1.2, 1.2)
+        for j in range(int(ln)):
+            L.dot(x + j, y + bend * np.sin(j / ln * 3.14), 0.9 + 0.5 * np.sin(j / ln * 3.14), [DEEP[3], SEA[1], DEEP[3]][i % 3])
+    K.save('sea-swell', L, 4, 'sea layer 4 over deep water: long swells, a little under the surface; it may drift')
+
+    L = Layer(128, 128, 810)                                           # 5. the surface: glints of sun
+    for i in range(30):
+        x, y, ln = L.rng.uniform(0, 128), L.rng.uniform(0, 128), L.rng.uniform(2, 7)
+        L.stroke(x, y, x + ln, y, 1.0, WHITE[3])
+        if i % 3 == 0:
+            L.stroke(x + 1.5, y + 1.6, x + ln - 0.5, y + 1.6, 0.8, SEA[3])
+    K.save('sea-glints', L, 4, 'sea layer 5, the top: glints of sun on the surface; it may drift')
 
     def surf(seed, top):
         """Where the sea meets the sand: a band of wet sand and the foam of a wave, both with ragged sides."""
@@ -501,10 +552,10 @@ def kit_beach(root):
         L.paint((np.abs(v - 24 - wave * 0.8 - (L.noise(7, 7) - 0.5) * 4) < 0.8) & (L.noise(6, 8) > 0.45), rgb(WHITE[2]))   # the line the last wave left
         return L
 
-    K.save('surf-top', surf(806, True), 10, 'the edge of the sea when the sea is beyond it: foam, then wet sand; laid over where sea and sand meet', 'sideways')
-    K.save('surf-bottom', surf(807, False), 10, 'the edge of the sea when the sea is in front', 'sideways')
+    K.save('surf-top', surf(811, True), 10, 'the edge of the sea when the sea is beyond it: foam, then wet sand; laid over where sea and sand meet', 'sideways')
+    K.save('surf-bottom', surf(812, False), 10, 'the edge of the sea when the sea is in front', 'sideways')
 
-    L = Layer(128, 12, 808, wrap=(True, False))                        # a line of foam out on the water
+    L = Layer(128, 12, 813, wrap=(True, False))                        # a line of foam out on the water
     y = 6 + 2.2 * np.sin(L.X * 6.28318 / 64) + (L.noise(8, 1) - 0.5) * 3
     m = (np.abs(L.Y - y) < 2.4 + (L.noise(4, 2) - 0.5) * 2.6) & (L.noise(3, 3) < 0.72)
     L.paint(m, np.where((L.Y > y + 0.8)[..., None], rgb(SEA[3]), rgb(WHITE[3])))

@@ -25,13 +25,69 @@
    "repeat": "both ways",
    "use": "dark wet sand, along the water"
   },
-  "sea-shallow": {
+  "sea-bed": {
    "w": 128,
    "h": 128,
    "metres_wide": 4.0,
    "metres_tall": 4.0,
    "repeat": "both ways",
-   "use": "shallow water near the beach"
+   "use": "sea layer 1, the lowest: the sandy bottom seen through the water"
+  },
+  "sea-mid": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sea layer 2: the middle water, over the bed from a few metres out"
+  },
+  "sea-mid-edge-top": {
+   "w": 128,
+   "h": 48,
+   "metres_wide": 4.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-bottom": {
+   "w": 128,
+   "h": 48,
+   "metres_wide": 4.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-left": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 1.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-edge-right": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 1.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-mid-pool-a": {
+   "w": 40,
+   "h": 26,
+   "metres_wide": 1.25,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-mid-pool-b": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
   },
   "sea-deep": {
    "w": 128,
@@ -39,7 +95,79 @@
    "metres_wide": 4.0,
    "metres_tall": 4.0,
    "repeat": "both ways",
-   "use": "deeper water further out"
+   "use": "sea layer 3: the deep water, over the middle water further out"
+  },
+  "sea-deep-edge-top": {
+   "w": 128,
+   "h": 48,
+   "metres_wide": 4.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the ragged top edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-bottom": {
+   "w": 128,
+   "h": 48,
+   "metres_wide": 4.0,
+   "metres_tall": 1.5,
+   "repeat": "sideways",
+   "use": "the ragged bottom edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-left": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 1.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged left edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-edge-right": {
+   "w": 48,
+   "h": 128,
+   "metres_wide": 1.5,
+   "metres_tall": 4.0,
+   "repeat": "up and down",
+   "use": "the ragged right edge of that sheet of water, laid over the layer below, so the layer below shows through its gaps"
+  },
+  "sea-deep-pool-a": {
+   "w": 40,
+   "h": 26,
+   "metres_wide": 1.25,
+   "metres_tall": 0.8125,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-deep-pool-b": {
+   "w": 64,
+   "h": 36,
+   "metres_wide": 2.0,
+   "metres_tall": 1.125,
+   "repeat": "no",
+   "use": "a loose pool of that sheet, to lay ahead of its edge"
+  },
+  "sea-light-net": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sea layer 4: the net of sunlight, a little under the surface, over the shallow and the middle water; it may drift"
+  },
+  "sea-swell": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sea layer 4 over deep water: long swells, a little under the surface; it may drift"
+  },
+  "sea-glints": {
+   "w": 128,
+   "h": 128,
+   "metres_wide": 4.0,
+   "metres_tall": 4.0,
+   "repeat": "both ways",
+   "use": "sea layer 5, the top: glints of sun on the surface; it may drift"
   },
   "surf-top": {
    "w": 128,

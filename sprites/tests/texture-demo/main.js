@@ -52,6 +52,14 @@ async function build(sc) {
       const sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.set(sx, y + 0.006, sz); sh.scale.set(w * 1.5, 0.5, 1); scene.add(sh);
     }
   }
+  const drifting = [];
+  for (const w of sc.waters || []) {                 // a sheet of the sea that repeats and drifts: the light under the surface, the glints on it
+    const t = await tex(w.img + '.png'), W = w.x1 - w.x0, D = w.z1 - w.z0;
+    const map = tiled(t, W / (t.image.width / 32), D / (t.image.height / 32));
+    const m = new T.Mesh(new T.PlaneGeometry(W, D), new T.MeshBasicMaterial({ map, alphaTest: 0.5 }));
+    m.rotation.x = -Math.PI / 2; m.position.set((w.x0 + w.x1) / 2, w.y, (w.z0 + w.z1) / 2); scene.add(m);
+    drifting.push({ map, vx: w.drift[0] / (t.image.width / 32), vz: w.drift[1] / (t.image.height / 32), px: 1 / t.image.width });
+  }
   const blob = (x, y, z, rx, rz) => { const sh = new T.Mesh(shadowGeo, shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.set(x, y + 0.01, z); sh.scale.set(rx / 0.24, rz / 0.24, 1); scene.add(sh); };
   const slab = (x, y, z, w, d) => { const sh = new T.Mesh(new T.PlaneGeometry(w, d), shadowMat); sh.rotation.x = -Math.PI / 2; sh.position.set(x, y + 0.01, z); scene.add(sh); };
   for (const b of sc.blocks || []) {                 // things that are built: a simple block with a texture on each face, repeated by the metre
@@ -94,7 +102,7 @@ async function build(sc) {
   };
   if (sc.people === 'sixty') { for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) person((c - 1.5) * 1.3 + (rnd() - 0.5) * 0.7, (r - 2) * 1.6 + (rnd() - 0.5) * 0.8, (rnd() - 0.5) * 2.4); }
   else for (const [x, z, yaw] of sc.people) person(x, z, yaw);
-  return { scene, people, standing, cam: sc.camera };
+  return { scene, people, standing, drifting, cam: sc.camera };
 }
 
 // ---------------------------------------------------------------- exact pixels
@@ -160,6 +168,8 @@ function frame() {
     camera.position.set(t.x + base.r * Math.sin(yaw) * Math.cos(p), t.y + base.r * Math.sin(p), t.z + base.r * Math.cos(yaw) * Math.cos(p));
     camera.lookAt(t);
     for (const s of current.standing) s.rotation.y = Math.atan2(camera.position.x - s.position.x, camera.position.z - s.position.z);   // they turn to face the view, upright
+    const now = performance.now() / 1000;             // the drifting sheets move by whole texture pixels, so nothing smears
+    for (const d of current.drifting) d.map.offset.set(-Math.round(now * d.vx / d.px) * d.px, Math.round(now * d.vz / d.px) * d.px);
     renderer.render(current.scene, camera);
   }
   requestAnimationFrame(frame);

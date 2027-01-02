@@ -1432,13 +1432,103 @@
    "target": [
     0,
     0.2,
-    -2.5
+    -5.5
    ],
    "pitch": 0.55
   },
   "people": "sixty",
   "sky": "#BFE0EC",
+  "waters": [
+   {
+    "img": "sea-light-net",
+    "x0": -12,
+    "z0": -21.0,
+    "x1": 12,
+    "z1": -8.8,
+    "y": -0.22,
+    "drift": [
+     0.05,
+     0.03
+    ]
+   },
+   {
+    "img": "sea-swell",
+    "x0": -12,
+    "z0": -30,
+    "x1": 12,
+    "z1": -20.0,
+    "y": -0.12,
+    "drift": [
+     -0.07,
+     0.04
+    ]
+   },
+   {
+    "img": "sea-glints",
+    "x0": -12,
+    "z0": -30,
+    "x1": 12,
+    "z1": -9.5,
+    "y": -0.02,
+    "drift": [
+     0.12,
+     0.0
+    ]
+   }
+  ],
   "planes": [
+   {
+    "img": "beach-sea-bed.png",
+    "w": 24,
+    "h": 22.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     -1.0,
+     -18.75
+    ],
+    "stand": [],
+    "lift": 0.0
+   },
+   {
+    "img": "beach-sea-mid.png",
+    "w": 24,
+    "h": 21.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     -0.62,
+     -19.25
+    ],
+    "stand": [],
+    "lift": 0.0
+   },
+   {
+    "img": "beach-sea-deep.png",
+    "w": 24,
+    "h": 21.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     -0.34,
+     -19.25
+    ],
+    "stand": [],
+    "lift": 0.0
+   },
+   {
+    "img": "beach-sea-foam.png",
+    "w": 24,
+    "h": 21.5,
+    "kind": "floor",
+    "pos": [
+     0.0,
+     -0.01,
+     -19.25
+    ],
+    "stand": [],
+    "lift": 0.0
+   },
    {
     "img": "beach-floor.png",
     "w": 24,

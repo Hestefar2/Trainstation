@@ -363,13 +363,10 @@ scenes['snow'] = dict(camera=dict(kind='crowd', target=[0, 0.6, -4.5], pitch=0.5
 # ---------------------------------------------------------------- 7. the beach
 SEA_Z = -8.5                                                    # where the sea meets the sand
 be = Sheet(*FIELD, seed=32)
-be.tile('sea-deep', -12, -30, 12, -15); be.tile('sea-shallow', -12, -15, 12, SEA_Z)
 be.tile('beach-sand', -12, SEA_Z, 12, 10)
 be.tile('beach-sand-wet', -12, SEA_Z, 12, SEA_Z + 1.6)
 be.tile('beach-sand-edge-top', be.px(-12), be.pz(SEA_Z + 1.6) - 20, be.px(12), be.pz(SEA_Z + 1.6) + 8, True)
 be.strip('surf-top', -12, SEA_Z - 0.6, 12, SEA_Z - 0.6 + 44 / 32)
-for z, x0, x1 in ((-11.5, -12, 4), (-14, -4, 12), (-17.5, -12, 0), (-21, 2, 12)):
-    be.strip('wave-foam', x0, z, x1, z + 12 / 32)
 be.tile('beach-sand-trodden', -3.5, -4, 3.5, 2); rim_of(be, 'beach-sand', -3.5, -4, 3.5, 2)         # the court, trodden by the players
 be.strip('court-line-across', -3, -3.5, 3, -3.5 + 5 / 32); be.strip('court-line-across', -3, 1.5, 3, 1.5 + 5 / 32)
 be.strip('court-line-along', -3, -3.5, -3 + 5 / 32, 1.5 + 5 / 32); be.strip('court-line-along', 3 - 5 / 32, -3.5, 3, 1.5 + 5 / 32)
@@ -386,8 +383,29 @@ lying = Sheet(*FIELD)                                           # towels and mat
 for n, x, z in (('towel-red-stripes', -9.4, 1.2), ('towel-blue', -8.1, 1.3), ('towel-yellow-dots', -6.2, 1.0), ('towel-green-check', 6.2, 2.6), ('towel-sunset', 7.5, 2.7),
                 ('straw-mat', 10.4, 2.4), ('picnic-blanket', -8, 4.0)):
     lying.stamp(n, x, z)
+# the sea, in layers. Lowest the bed, then the middle water from 2.5 m out, then the deep water from 8 m out, each
+# with its ragged edge and a few loose pools towards the beach; then the light, then the glints and the foam on top.
+bed = Sheet(-12, -30, 12, SEA_Z + 1); bed.tile('sea-bed', -12, -30, 12, SEA_Z + 1)
+MID, DEEPZ = SEA_Z - 4, SEA_Z - 10.5
+mid = Sheet(-12, -30, 12, SEA_Z, seed=41); mid.tile('sea-mid', -12, -30, 12, MID)
+mid.tile('sea-mid-edge-bottom', mid.px(-12), mid.pz(MID) - 10, mid.px(12), mid.pz(MID) + 38, True)
+for n, x, z in (('sea-mid-pool-b', -8.6, MID + 1.5), ('sea-mid-pool-a', -2.2, MID + 1.7), ('sea-mid-pool-b', 3.6, MID + 1.45), ('sea-mid-pool-a', 9.4, MID + 1.6)):
+    mid.stamp(n, x, z)
+deep = Sheet(-12, -30, 12, SEA_Z, seed=42); deep.tile('sea-deep', -12, -30, 12, DEEPZ)
+deep.tile('sea-deep-edge-bottom', deep.px(-12), deep.pz(DEEPZ) - 10, deep.px(12), deep.pz(DEEPZ) + 38, True)
+for n, x, z in (('sea-deep-pool-a', -9.8, DEEPZ + 1.6), ('sea-deep-pool-b', -3.4, DEEPZ + 1.8), ('sea-deep-pool-a', 2.4, DEEPZ + 1.5), ('sea-deep-pool-b', 8.2, DEEPZ + 1.75)):
+    deep.stamp(n, x, z)
+foam = Sheet(-12, -30, 12, SEA_Z)
+for z, x0, x1 in ((-11.5, -12, 4), (-14, -4, 12), (-17.5, -12, 0), (-21, 2, 12)):
+    foam.strip('wave-foam', x0, z, x1, z + 12 / 32)
+keep(['sea-light-net', 'sea-swell', 'sea-glints'])
+# sheets that repeat and drift: the picture, the rectangle, how deep under the surface, and how fast it drifts (metres a second)
+waters = [dict(img='sea-light-net', x0=-12, z0=DEEPZ - 2, x1=12, z1=SEA_Z - 0.3, y=-0.22, drift=[0.05, 0.03]),
+          dict(img='sea-swell', x0=-12, z0=-30, x1=12, z1=DEEPZ - 1, y=-0.12, drift=[-0.07, 0.04]),
+          dict(img='sea-glints', x0=-12, z0=-30, x1=12, z1=SEA_Z - 1, y=-0.02, drift=[0.12, 0.0])]
 keep(['hut-boards-blue', 'hut-boards-red', 'board-walk', 'sand-fence', 'sea-rock'])
-scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -2.5], pitch=0.55), people='sixty', sky='#BFE0EC', planes=[plane('beach-floor', be, 'floor'), plane('beach-lying', lying, 'floor', lift=0.03)],
+scenes['beach'] = dict(camera=dict(kind='crowd', target=[0, 0.2, -5.5], pitch=0.55), people='sixty', sky='#BFE0EC', waters=waters, planes=[plane('beach-sea-bed', bed, 'floor', -1.0), plane('beach-sea-mid', mid, 'floor', -0.62), plane('beach-sea-deep', deep, 'floor', -0.34),
+    plane('beach-sea-foam', foam, 'floor', -0.01), plane('beach-floor', be, 'floor'), plane('beach-lying', lying, 'floor', lift=0.03)],
     blocks=[dict(x=7.2, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-blue', top='board-walk', shadow='box'),            # two beach huts
             dict(x=9.8, y=0, z=-2.6, w=2, h=2.5, d=2, side='hut-boards-red', top='board-walk', shadow='box')],
     cards=[dict(img='sand-fence', x=-8, y=0, z=5.7, w=6, h=40 / 32)],

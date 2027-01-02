@@ -572,6 +572,26 @@
      ]
     },
     {
+     "name": "Deep sea",
+     "use": "the layer of deep water, further out",
+     "colors": [
+      "#1F5578",
+      "#2B6A8E",
+      "#3A7FA4",
+      "#4B93B4"
+     ]
+    },
+    {
+     "name": "Sea bed",
+     "use": "sand seen through clear shallow water",
+     "colors": [
+      "#7FB9B6",
+      "#9CCBC2",
+      "#B8DCCE",
+      "#D3EBDC"
+     ]
+    },
+    {
      "name": "Desert sand",
      "use": "the ground of the desert",
      "colors": [
