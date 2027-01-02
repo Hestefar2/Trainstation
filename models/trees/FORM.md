@@ -1,4 +1,4 @@
-# The Form of the trees, draft 4
+# The Form of the trees, draft 5
 
 The Form is the fixed definition. A model is one copy of it and is judged against it. Measures are shares of a
 traveller, who is 1.65 m tall. The numbers are in `trees.js`.
@@ -70,3 +70,4 @@ Turn, size up to 10 % down (never up, because of G6), and the season's leaves. N
 | 2 | The birch is shorter, fatter and top-heavy, from five small tufts to three big shapes. A young fir and a bent linden are new | Jonas: the birch "Is not "nintendoy" enough in the proportions". The fir and the linden: approved, "Make one more" |
 | 3 | The rules G1 to G7. All trees are smaller, stand on a bed of earth, and lost the big shadow. A swept birch is new | Jonas: "Their model shoul make it visually clear where the player can stand and where they cannot", "2 of each" |
 | 4 | The bed of earth is gone and the shadow is the border. The leaves of both birches hang lower | Jonas: "The leafes of the birch should hang a little lower. The dirt underneath is not nessecery remove it" |
+| 5 | The hitbox is the smallest circle round the crown (`../HITBOX.md`). The crown of the bent linden is rounder | Jonas: the hitbox "should be standerdized", players should "predict" it |

@@ -4,9 +4,10 @@ import * as T from 'three';
 import { makeTraveller, SETS, SETS_2 } from './traveller/traveller.js';
 import { Runner } from './traveller/run.js';
 import { makeThing, KINDS } from '../lobby/lobby.js';
-import { makeTree, prepare } from '../trees/trees.js';
+import { makeTree, prepare, KINDS as TREES } from '../trees/trees.js';
 import { makeUI, INK } from './ui.js';
 import { Ground, Walk, covered, gap, BODY } from './walk.js';
+import { measure } from '../hitbox.js';
 import IMG from './images.js';
 
 const screen = document.getElementById('screen'), g = screen.getContext('2d'), ui = makeUI(g);
@@ -25,12 +26,12 @@ function sheet(s, name, w, h, [x, y, z], { flat = false, fit = false } = {}) {
 }
 const stuck = (s, name, x, y, z) => sheet(s, name, tex[name].image.width / 32, tex[name].image.height / 32, [x, y + tex[name].image.height / 64, z], { fit: true });
 function person(s, i, x, z, a) {
-  const t = makeTraveller({ ...[...SETS, ...SETS_2][i] }), sh = new T.Mesh(new T.CircleGeometry(0.24, 8), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
-  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.014; sh.scale.set(1, 0.75, 1); t.group.add(sh); t.group.position.set(x, 0, z); t.group.rotation.y = a; s.add(t.group); return t;
+  const t = makeTraveller({ ...[...SETS, ...SETS_2][i] }), sh = new T.Mesh(new T.CircleGeometry(BODY, 12), new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.014; t.group.add(sh); t.group.position.set(x, 0, z); t.group.rotation.y = a; s.add(t.group); return t;
 }
 function rim(parent, s) {                 // the red line round the blocked ground
   const e = 0.05, mat = new T.MeshBasicMaterial({ color: '#CF4630' }), q = new T.Group(); q.position.set(s.x, 0.022, s.z);
-  const add = (geo, x, z) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); q.add(m); };
+  const add = (geo, x, z) => { const m = new T.Mesh(geo, mat); m.name = 'rim'; m.rotation.x = -Math.PI / 2; m.position.set(x, 0, z); q.add(m); };
   if (s.r) add(new T.RingGeometry(s.r, s.r + e, 40), 0, 0); else for (const a of [-1, 1]) { add(new T.PlaneGeometry(s.w + 2 * e, e), 0, a * (s.d + e) / 2); add(new T.PlaneGeometry(e, s.d), a * (s.w + e) / 2, 0); }
   q.visible = false; parent.add(q); rims.push(q);
 }
@@ -50,7 +51,7 @@ function makePlace(color, dress, put, start, people, edge) {
     list.push({ t, height: t.height, name: n, solid: S.r ? { x: x + ox, z: z + oz, r: S.r } : { x: x + ox, z: z + oz, w: side ? S.d : S.w, d: side ? S.w : S.d } });
   }
   const others = people.map((p) => person(s, ...p).group), me = person(s, 2, 0, 0, 0), runner = new Runner(me, { x: start[0], z: start[1] }); runner.speed = 2.6;
-  const solids = [...list.map((l) => l.solid), ...people.map(([, x, z]) => ({ x, z, r: 0.15 }))], mark = new T.Mesh(new T.RingGeometry(0.1, 0.17, 10), new T.MeshBasicMaterial({ color: '#FFF6DC' }));
+  const solids = [...list.map((l) => l.solid), ...people.map(([, x, z]) => ({ x, z, r: BODY }))], mark = new T.Mesh(new T.RingGeometry(0.1, 0.17, 10), new T.MeshBasicMaterial({ color: '#FFF6DC' }));
   mark.rotation.x = -Math.PI / 2; mark.visible = false; s.add(mark);
   return { s, list, others, me: me.group, runner, mark, walk: new Walk(new Ground(solids, edge), runner) };
 }
@@ -126,13 +127,8 @@ resize(); requestAnimationFrame(frame);
 
 // ---------------------------------------------------------------- for lobby/check.mjs
 function check() {
-  const out = {};
-  for (const t of Object.values(things).flat()) {
-    let past = -9, top = 0, where = ''; const S = t.solid; t.group.rotation.y = 0; t.group.updateMatrixWorld(true); const o = t.group.position, v = V3(0, 0, 0);
-    t.group.traverse((m) => { if (!m.isMesh || m.name === 'shadow' || rims.includes(m.parent)) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld).sub(o); top = Math.max(top, v.y); const q = gap(v, S); if (q > past) { past = q; where = `${m.name} at ${v.toArray().map((n) => n.toFixed(2))}`; } } });
-    out[t.name] = `${t.triangles} triangles, ${top.toFixed(2)} m (says ${t.height}), past the shadow ${past.toFixed(3)} m ${past > 0.005 ? '<<< ' + where : ''}`;
-  }
-  return out;
+  const c = (v) => (v * 100).toFixed(0).padStart(3), row = (t, foot) => { const q = measure(t.group, t.solid, foot); return `${t.triangles || ''} triangles, hitbox to model: least ${c(q.least)}, mean ${c(q.mean)}, most ${c(q.most)} cm, widest part past it ${(q.past * 100).toFixed(1)} cm${q.past > 0.001 || q.least < (foot ? -1 : 0.045) || q.most > (foot ? 0.4 : 0.13) ? '  <<<' : ''}`; };
+  return [...Object.values(things).flat().map((t) => t.name.padEnd(16) + row(t)), ...TREES.map((n) => n.padEnd(16) + row(makeTree(n, tex), 99))].join('\n');
 }
 function tryWalk(name, x, z) {
   const p = places[name]; show = name; aim(); const q = p.walk.to(x, z); if (!q) return 'NO WAY'; let low = 9, secs = 0;

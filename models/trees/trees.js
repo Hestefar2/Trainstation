@@ -5,6 +5,7 @@
 // solid: { x, z, r } is the round patch nobody can stand on, in the tree's own metres. It is exactly the shadow.
 // textures: { name: THREE.Texture } for every name in TEXTURES, set up by loadTreeTextures.
 import * as T from 'three';
+import { around } from '../hitbox.js';
 
 export const TEXTURES = ['fir-skirt', 'linden-skirt', 'birch-skirt', 'bark', 'bark-birch', 'bark-linden', 'leaves'];
 export const KINDS = ['fir', 'young-fir', 'linden', 'bent-linden', 'birch', 'swept-birch'];
@@ -141,11 +142,11 @@ function bentLinden() {
   const k = 0.62;
   const wood = new Batch(k), leaf = new Batch(k), top = new Batch(k);
   loft(wood, [{ c: [0.42, 2.3, 0], r: 0.18, v: 1.3, s: 0.35 }, { c: [-0.24, 1.25, 0.02], r: 0.25, v: 0.7, s: 0.85 }, { c: [-0.2, 0.5, 0], r: 0.27, v: 0.25, s: 1 }, { c: [0, 0, 0], r: 0.46, wob: [1.1, 0.8, 1.15, 0.85, 1.05, 0.9], v: 0, s: 0.7 }], { n: 6, turn: 0.5 });
-  loft(wood, [{ c: [-0.95, 1.95, 0.05], r: 0.1, v: 1.1, s: 0.4 }, { c: [-0.25, 1.15, 0.02], r: 0.16, v: 0.6, s: 0.8 }], { n: 4, turn: 0.3 });
+  loft(wood, [{ c: [-0.66, 1.95, 0.05], r: 0.1, v: 1.1, s: 0.4 }, { c: [-0.25, 1.15, 0.02], r: 0.16, v: 0.6, s: 0.8 }], { n: 4, turn: 0.3 });
   clouds(leaf, top, [
-    [0.42, -0.10, 2.05, 1.36, 2.05, 8, 0.5, [-0.10, -0.04], 3, 1.04],
-    [-0.98, 0.10, 1.62, 0.76, 1.15, 6, 0.1, [0.14, -0.05], 2, 0.95],
-    [0.72, 0.84, 1.62, 0.78, 1.05, 6, 0.7, [-0.08, -0.12], 2, 0.98],
+    [0.34, -0.06, 2.05, 1.36, 2.05, 8, 0.5, [-0.10, -0.04], 3, 1.04],
+    [-0.66, 0.12, 1.55, 0.82, 1.15, 6, 0.1, [0.14, -0.05], 2, 0.95],
+    [0.50, 0.66, 1.58, 0.82, 1.05, 6, 0.7, [-0.08, -0.12], 2, 0.98],
   ]);
   return { wood: [wood, 'bark-linden'], leaf: [leaf, 'linden-skirt'], dark: [top, 'leaves'], height: 4.1 * k };
 }
@@ -223,11 +224,8 @@ export function hides(tree, at, camera) {
 export function makeTree(kind, tex) {
   const t = BUILD[kind](), group = new T.Group(), k = t.wood[0].k, parts = ['wood', 'dark', 'leaf'];
   // the crown is set in the middle, and the blocked circle is as wide as the crown (G3)
-  let x0 = 9, x1 = -9, z0 = 9, z1 = -9, r = 0; const lp = t.leaf[0].p;
-  for (let i = 0; i < lp.length; i += 3) { x0 = Math.min(x0, lp[i]); x1 = Math.max(x1, lp[i]); z0 = Math.min(z0, lp[i + 2]); z1 = Math.max(z1, lp[i + 2]); }
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const lp = t.leaf[0].p, flat = []; for (let i = 0; i < lp.length; i += 3) flat.push(lp[i], lp[i + 2]); const { x: cx, z: cz, r } = around(flat);
   for (const key of parts) { const p = t[key][0].p; for (let i = 0; i < p.length; i += 3) { p[i] -= cx; p[i + 2] -= cz; } }
-  for (let i = 0; i < lp.length; i += 3) r = Math.max(r, Math.hypot(lp[i], lp[i + 2]));
   roots(t.wood[0], r, [TRUNK[kind][0] * k - cx, -cz, TRUNK[kind][1]], TRUNK[kind][2] || 1);
   let triangles = 0; const thin = { value: 0 };
   for (const [key, extra] of [['wood', {}], ['dark', { side: T.DoubleSide }], ['leaf', { alphaTest: 0.5, side: T.DoubleSide }]]) {

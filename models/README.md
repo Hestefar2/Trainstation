@@ -2,6 +2,8 @@
 
 Hand-built 3D models of things in the world.
 
+`HITBOX.md` is the one standard for where a hitbox is, and `hitbox.js` makes every hitbox from it.
+
 `lobby/` has twelve things for the lobby, two of each: fountain, bench, lamp post, clock, train board, luggage.
 
 - `lobby/FORM.md`: what each must be. It is changed before the model is.

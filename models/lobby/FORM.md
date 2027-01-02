@@ -1,11 +1,12 @@
-# The Forms of the things in the lobby, draft 1
+# The Forms of the things in the lobby, draft 2
 
 A model is one copy of its Form and is judged against it. Measures are in travellers (1.65 m). The numbers are in `lobby.js`.
 
 ## All of them
 
 - A1. The shadow is the border. It is exactly the ground the game blocks (`solid`: a circle or a box), and nothing of the model is outside it, at any height.
-- A2. The thing fills its shadow. There is no gap under it or in it that looks like a place to stand.
+- A2. The hitbox follows `../HITBOX.md`: 5 cm outside the foot on every side.
+- A2b. The thing fills its shadow. There is no gap under it or in it that looks like a place to stand.
 - A3. Low things (bench, luggage) are lower than a traveller's chest, so nobody is lost behind them. Tall things are narrow. What does hide somebody turns into a net of pixels, as the trees do.
 - A4. Proportions are short, fat and top-heavy, with a few large shapes. Nothing is quite straight.
 - A5. Each thing has one signature that could only be from this station.
@@ -42,5 +43,5 @@ A model is one copy of its Form and is judged against it. Measures are in travel
 
 ## Luggage
 
-- G1. Trolley: a flat cart on two small iron wheels, with a leaning tower of suitcases.
-- G2. Pile: a trunk, a suitcase that leans on it, and a mail sack.
+- G1. Trolley: a flat cart on small iron wheels, with a leaning tower of suitcases.
+- G2. Pile: a trunk, a suitcase that leans on it, and a mail sack on a flat green case. Together they fill a box.
