@@ -6,7 +6,7 @@
 export const FORM = {
   draft: 14,
   // His name and his role, fixed by Jonas
-  name: 'Inspector Klip', role: 'the ticket inspector',
+  name: 'Klip', role: 'the Ticket Inspector', titleCard: 'Klip, the Ticket Inspector',
   // B1: he is 150% of a traveller, cap included. A traveller is 1.65 metres.
   traveller: 1.65,
   tall: 1.5,
