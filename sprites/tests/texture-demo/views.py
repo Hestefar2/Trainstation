@@ -177,7 +177,7 @@ scenes['houses'] = dict(camera=dict(kind='crowd', target=[-0.6, 2.4, -12.5], pit
 
 # ---------------------------------------------------------------- 3. a park
 # Every piece of the park kit is used as what it is. Flat: what is ground. Raised a few centimetres with a shadow:
-# stones and bricks that lie on the ground. Standing: fences, plants painted from the side. Built: hedge, wall, trees,
+# stones and bricks that lie on the ground. Standing: fences, plants painted from the side. Built: hedge, wall,
 # rocks and a stump get simple shapes with the textures on their faces.
 PARK = (-12, -30, 12, 10)
 park = Sheet(*PARK, seed=11)
@@ -192,7 +192,6 @@ park.tile('earth', 2.7, -4.2, 5.2, 1.6); park.tile('flower-bed', 2.9, -4, 5, 1.4
 park.tile('earth', -7.2, -0.5, -4.6, 2.1); park.tile('flower-bed-tulips', -7, -0.3, -4.8, 1.9)
 park.tile('earth', 6.6, -12.6, 9.8, -9.4); park.tile('cabbage-rows', 6.8, -12.4, 9.6, -9.6)
 park.tile('sand', -7.6, 6.2, -4.6, 9.0)
-park.tile('earth', -6.6, -9.4, -4.6, -7.4); park.tile('earth', 4.1, -8.6, 5.7, -7.0)   # under the trees
 park.strip('gravel-path-edge-top', 2.8, 5.2 - 10 / 32, 6.0, 5.2 + 8 / 32)
 park.scatter(G, 30, -5, -10, -2.6, 3.4); park.scatter(FL, 22, -6, -10, -3.2, 3); park.scatter(G, 12, 3.5, -12, 5, -5.6); park.scatter(FL, 10, 3.8, -12, 6, -5.8)
 park.stamp('clover', -3.6, 2.4); park.stamp('clover', 4.4, -9); park.stamp('clover', -5.6, -3.2)
@@ -214,21 +213,13 @@ for x, z in ((-1.5, -11.2), (1.2, -10), (2.1, -11.8), (-2.2, -9.6)):
     pads.stamp('lily-pads', x, z)
 trellis = Sheet(-7.5, -2, -4.5, 0); trellis.tile('trellis', -7.5, -2, -4.5, 0)     # on the stone wall, off it
 
-for n in ['leaves', 'hedge-front', 'stone-wall', 'stone-wall-top', 'bark', 'leaves-dark', 'leaves-blossom', 'leaves-autumn', 'rock', 'rock-mossy',
-          'log-end', 'fence-picket', 'fence-iron']:
+for n in ['leaves', 'hedge-front', 'stone-wall', 'stone-wall-top', 'bark', 'rock', 'rock-mossy', 'log-end', 'fence-picket', 'fence-iron']:
     piece(n).save(f'{out}/{n}.png')
 WALL_Z = -16
-def tree(x, z, crown, trunk=1.5, size=2.2, fir=False):
-    t = [dict(x=x, y=0, z=z, w=0.45, h=trunk, d=0.45, side='bark', top='bark', shadow=[size * 0.55, size * 0.4])]
-    tiers = [(size, 1.1), (size * 0.72, 1.0), (size * 0.42, 0.9)] if fir else [(size, 1.5), (size * 0.62, 0.55)]
-    y = trunk
-    for w, h in tiers:
-        t.append(dict(x=x, y=y, z=z, w=w, h=h, d=w, side=crown, top=crown)); y += h
-    return t
 blocks = [
     dict(x=-7.4, y=0, z=WALL_Z, w=9.2, h=2, d=0.375, side='stone-wall', top='stone-wall-top', shadow='box'),      # the dry stone wall
     dict(x=7.4, y=0, z=WALL_Z - 0.5, w=9.2, h=1.25, d=1.5, side='hedge-front', top='leaves', shadow='box'),       # the hedge
-] + tree(-5.6, -8.4, 'leaves-blossom') + tree(4.9, -7.8, 'leaves-autumn', 1.3, 2.0) + tree(-9.5, -12.5, 'leaves-dark', 0.9, 2.4, True) + tree(10, -6.5, 'leaves', 1.7, 2.6)
+]          # no trees: trees are models, and those are made by hand later
 cards = [   # standing sheets that face the front: fences
     dict(img='fence-picket', x=-7.8, y=0, z=4.9, w=8, h=44 / 32),
     dict(img='fence-iron', x=7.8, y=0, z=4.6, w=8, h=46 / 32),
