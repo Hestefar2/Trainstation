@@ -12,6 +12,9 @@ shows him is a particular of it.
   the Form: he gets an idle and a walk, and no other animation), and `setMood('pleased' | 'neutral' | 'stern')` turns the brows
   (rule H5). The tie and the ticket punch are modelled from their own rules (C9, and T1 to T8). The glasses are a sheet with holes held in front of his face, with a shadow on the face, as `textures/README.md` says for things that stick out from a surface. The blade of the tie and the punch are their own pieces, so they can be animated. The top of the file says how the planes are used. `makeInspector()` gives him, `measure()` gives
   his numbers in the terms of the Form.
+- His idle and his walk are made by the animation chat, in `travellers/code/inspector-anim.js` (class `InspectorWalker`).
+  That code reads these from `makeInspector()`, so keep their names and pivots: `neck`, `tie`, `strip`, `legs`,
+  `parts.browL` and `parts.browR` (each under its own pivot), `parts.legL` and `parts.legR`, and `setMood`.
 - `viewer.js` and `index.html`: a page for looking at him from every side beside a traveller, in his three moods,
   as a plain black shape, and as small as he is in a full station. (`artifact.html` is the same page for when it
   is served from the folder above.)
