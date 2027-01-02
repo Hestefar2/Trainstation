@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Trainstation: a traveller gets an item</title>
+<meta name="claude:search" content="A demo for a low-resolution 3D pixel-style party game set in a 1950s train station. A low-polygon traveller stands on a tiled floor and a small pixel-art item icon, such as a fedora, a key or a camera, hovers nearby. Tap the item and the traveller runs to it, holds it up over his head, and puts it away, and the item joins a row of collected items at the top. Upright phone screen in warm sand colours.">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 13px/1.3 system-ui, sans-serif; color: #e8dcc0; }
+  #stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; touch-action: none; }
+  #wrap { position: relative; flex: none; }
+  #o { position: absolute; left: 0; top: 0; pointer-events: none; }
+  #ctl { position: fixed; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #ctl button { font: inherit; color: #e8dcc0; background: rgba(58,42,30,.85); border: 1px solid #8a6a40; border-radius: 4px; padding: 7px 9px; cursor: pointer; }
+  #ctl button.on { background: #8a6a40; color: #fff; }
+  #help { flex-basis: 100%; color: #3a2a1e; text-shadow: 0 0 2px #e8dcc0; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="wrap"><canvas id="c"></canvas><canvas id="o"></canvas></div></div>
+<div id="ctl">
+  <div id="help">Tap the item, or the floor. On an iPhone 15 each game pixel is 3 x 3 real pixels, and the item is about 8 mm.</div>
+  <button id="near">Near</button>
+  <button id="next">Other clothes</button>
+  <button id="slow">Slow</button>
+</div>
+<script type="module" src="./item.js"></script>
+</body>
+</html>
