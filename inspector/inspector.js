@@ -1,4 +1,4 @@
-// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 2 of the Form.
+// The Ticket Inspector: a 3D particular of his Form, for the platform. Made from draft 3 of the Form.
 //
 // The Form is text with numbered rules. The rule a shape is there for is named beside it (B2, H3 ...).
 // This is the model only, standing in the pose the Form gives him. He has no skeleton yet. His head, his two
@@ -30,7 +30,7 @@ const R = { // areas in pixels: x, y, width, height
   leg: [104, 60, 24, 24],     // a trouser leg, hip at the top
 };
 ['navy', 'shirt', 'steam', 'red', 'brass', 'skin', 'rosy', 'charcoal', 'black', 'steel', 'blueGrey'].forEach((k, i) => { R[k] = [i * 8, 104, 8, 8]; });
-R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8];
+R.skinShade = [88, 104, 8, 8]; R.steamShade = [96, 104, 8, 8]; R.navyDark = [104, 104, 8, 8]; R.shirtShade = [112, 104, 8, 8]; R.redDark = [120, 104, 8, 8]; R.steelDark = [64, 112, 8, 8];
 
 // ---------------------------------------------------------------- small vector helpers
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -98,15 +98,15 @@ function ring(y, z, tip, sx, fx, fz, cz, bx, bz, bcz) {
   return { SL: [-sx, y, z], FL: [-fx, f, z + fz], FC: [0, f - tip * 0.4, z + cz], FR: [fx, f, z + fz], SR: [sx, y, z], BR: [bx, b, z - bz], BC: [0, b + tip * 0.4, z - bcz], BL: [-bx, b, z - bz] };
 }
 const TRUNK = [
-  ring(1.64, 0.18, 0.02, 0.15, 0.1, 0.1, 0.13, 0.1, 0.1, 0.12),       // collar
-  ring(1.5, 0.14, 0.05, 0.4, 0.25, 0.17, 0.21, 0.25, 0.15, 0.18),     // B2: broad shoulders, sloping
-  ring(1.3, 0.09, 0.05, 0.35, 0.24, 0.23, 0.28, 0.22, 0.17, 0.2),     // chest
-  ring(0.98, 0.0, 0.04, 0.235, 0.16, 0.17, 0.2, 0.15, 0.14, 0.16),    // B2: a narrow waist
-  ring(0.8, -0.03, 0.03, 0.31, 0.2, 0.2, 0.21, 0.2, 0.17, 0.18),      // the vest flares out again over the hips
-  ring(0.7, -0.04, 0.0, 0.37, 0.23, 0.27, 0.2, 0.23, 0.19, 0.17),     // hem
+  ring(1.64, 0.18, 0.02, 0.13, 0.09, 0.09, 0.12, 0.09, 0.09, 0.11),        // collar
+  ring(1.5, 0.14, 0.05, 0.29, 0.18, 0.13, 0.16, 0.18, 0.12, 0.14),         // B3: sloping shoulders, no wider than his head
+  ring(1.3, 0.09, 0.05, 0.25, 0.17, 0.17, 0.21, 0.16, 0.13, 0.15),         // chest
+  ring(0.98, 0.0, 0.04, 0.165, 0.11, 0.125, 0.15, 0.105, 0.105, 0.12),     // B3: a very small waist
+  ring(0.8, -0.03, 0.03, 0.23, 0.15, 0.15, 0.16, 0.15, 0.13, 0.14),        // the vest flares out again over the hips
+  ring(0.7, -0.04, 0.0, 0.28, 0.17, 0.21, 0.15, 0.17, 0.15, 0.13),         // hem
 ];
 // C2: the vest ends in two long tails in front, with a deep notch between them, and is cut short behind
-Object.assign(TRUNK[5], { FL: [-0.24, 0.47, 0.27], FR: [0.24, 0.47, 0.27], FC: [0, 0.82, 0.17], BC: [0, 0.8, -0.2] });
+Object.assign(TRUNK[5], { FL: [-0.18, 0.47, 0.22], FR: [0.18, 0.47, 0.22], FC: [0, 0.82, 0.13], BC: [0, 0.8, -0.16] });
 TRUNK[5].BL[1] = TRUNK[5].BR[1] = 0.73;
 const VEST_Y0 = 0.46, VEST_Y1 = 1.64;
 const vestV = (p) => (VEST_Y1 - p[1]) / (VEST_Y1 - VEST_Y0);
@@ -120,22 +120,22 @@ function buildBody(m) {
   m.face([top.FC, top.FR, top.SR, top.BR, top.BC, top.BL, top.SL, top.FL], R.shirt);
   // C4: the wing collar: two points of shirt that stand up either side of his chin
   for (const s of [1, -1]) {
-    m.face([[0.03 * s, 1.61, 0.325], [0.17 * s, 1.63, 0.25], [0.2 * s, 1.83, 0.33]], R.shirt);
-    m.face([[0.17 * s, 1.63, 0.25], [0.17 * s, 1.65, 0.12], [0.2 * s, 1.83, 0.33]], R.shirtShade);
+    m.face([[0.035 * s, 1.61, 0.305], [0.145 * s, 1.63, 0.24], [0.18 * s, 1.83, 0.32]], R.shirt);
+    m.face([[0.145 * s, 1.63, 0.24], [0.145 * s, 1.65, 0.12], [0.18 * s, 1.83, 0.32]], R.shirtShade);
   }
   // the seat of his trousers, up inside the vest
-  const seat = [[[-0.2, 0.88, 0.12], [0.2, 0.88, 0.12], [0.2, 0.9, -0.15], [-0.2, 0.9, -0.15]], [[-0.25, 0.56, 0.12], [0.25, 0.56, 0.12], [0.25, 0.6, -0.17], [-0.25, 0.6, -0.17]]];
+  const seat = [[[-0.14, 0.88, 0.09], [0.14, 0.88, 0.09], [0.14, 0.9, -0.12], [-0.14, 0.9, -0.12]], [[-0.18, 0.56, 0.09], [0.18, 0.56, 0.09], [0.18, 0.6, -0.13], [-0.18, 0.6, -0.13]]];
   m.skin({ loops: seat, rect: R.charcoal });
   m.face(seat[1], R.charcoal);
   // B4: short legs that stand apart and widen down to the shoe, feet turned out
   for (const s of [1, -1]) {
     const out = [Math.sin(0.42) * s, 0, Math.cos(0.42)];                    // the way this foot points
-    m.limb([{ c: [0.13 * s, 0.62, -0.02], a: 0.115, b: 0.13 }, { c: [0.17 * s, 0.38, -0.01], a: 0.07, b: 0.082 }, { c: [0.215 * s, 0.1, 0.0], a: 0.12, b: 0.13 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
+    m.limb([{ c: [0.095 * s, 0.62, -0.02], a: 0.085, b: 0.1 }, { c: [0.125 * s, 0.38, -0.01], a: 0.048, b: 0.058 }, { c: [0.16 * s, 0.1, 0.0], a: 0.085, b: 0.095 }], R.leg, { vs: [0, 0.5, 1], ref: out, cap: true });
     // the shoe: long, with the toe coming up to a point
-    const heel = [0.215 * s, 0.0, 0.0], side = unit(cross([0, 1, 0], out));
+    const heel = [0.16 * s, 0.0, 0.0], side = unit(cross([0, 1, 0], out));
     const at = (along, across, up) => add(add(add(heel, mul(out, along)), mul(side, across)), [0, up, 0]);
     const toe = at(0.41, 0, 0.09);
-    const foot = [at(-0.11, -0.085, 0), at(-0.11, 0.085, 0), at(0.2, 0.1, 0), at(0.2, -0.1, 0)], topLine = [at(-0.1, 0, 0.13), at(0.16, 0, 0.12)];
+    const foot = [at(-0.09, -0.06, 0), at(-0.09, 0.06, 0), at(0.2, 0.072, 0), at(0.2, -0.072, 0)], topLine = [at(-0.1, 0, 0.13), at(0.16, 0, 0.12)];
     m.face([foot[0], foot[1], topLine[0]], R.black);
     m.face([foot[1], foot[2], topLine[1], topLine[0]], R.black); m.face([foot[3], foot[0], topLine[0], topLine[1]], R.black);
     m.face([foot[2], toe, topLine[1]], R.black); m.face([foot[3], topLine[1], toe], R.black);
@@ -148,21 +148,52 @@ function buildBody(m) {
 // cuff. The hand is a mitten that ends in a point. Each arm has its own job.
 function arm(m, shoulder, elbow, wrist, fingers, ref) {
   const to = unit(sub(fingers, wrist));
-  m.limb([{ c: shoulder, a: 0.075, b: 0.085 }, { c: elbow, a: 0.105, b: 0.11 }, { c: add(wrist, mul(to, -0.09)), a: 0.125, b: 0.135 }, { c: wrist, a: 0.058, b: 0.062 }], R.sleeve, { vs: [0, 0.45, 0.88, 1], ref });
-  m.limb([{ c: wrist, a: 0.05, b: 0.045 }, { c: add(wrist, mul(to, 0.1)), a: 0.085, b: 0.05 }], R.skin, { ref, tip: fingers });
+  m.limb([{ c: shoulder, a: 0.052, b: 0.058 }, { c: elbow, a: 0.068, b: 0.072 }, { c: add(wrist, mul(to, -0.08)), a: 0.095, b: 0.1 }, { c: wrist, a: 0.044, b: 0.047 }], R.sleeve, { vs: [0, 0.45, 0.88, 1], ref });
+  m.limb([{ c: wrist, a: 0.038, b: 0.034 }, { c: add(wrist, mul(to, 0.09)), a: 0.066, b: 0.04 }], R.skin, { ref, tip: fingers });
 }
 // A3: the hand that does the work holds the ticket punch up in front of him
+const WRIST_R = [-0.31, 1.14, 0.41], FINGERS_R = [-0.2, 1.23, 0.61];
 function buildArmR(m) {
-  const wrist = [-0.4, 1.12, 0.47], fingers = [-0.27, 1.21, 0.68];
-  arm(m, [-0.4, 1.47, 0.13], [-0.64, 1.07, 0.06], wrist, fingers, [0, 1, 0]);
-  // C8: the ticket punch: two handles that open, and a head that comes to a point
-  const grip = [-0.3, 1.2, 0.6];
-  m.limb([{ c: add(grip, [0.03, -0.2, -0.11]), a: 0.022, b: 0.03 }, { c: grip, a: 0.03, b: 0.045 }, { c: add(grip, [-0.02, 0.13, 0.1]), a: 0.034, b: 0.06 }], R.steel, { ref: [1, 0, 0], tip: add(grip, [-0.03, 0.2, 0.19]) });
-  m.limb([{ c: add(grip, [0.03, -0.12, -0.22]), a: 0.02, b: 0.026 }, { c: add(grip, [0, 0.01, -0.02]), a: 0.024, b: 0.03 }], R.steel, { ref: [1, 0, 0] });
+  arm(m, [-0.29, 1.47, 0.13], [-0.52, 1.08, 0.06], WRIST_R, FINGERS_R, [0, 1, 0]);
+  buildPunch(m, add(WRIST_R, mul(unit(sub(FINGERS_R, WRIST_R)), 0.12)));
 }
 // the other hand rests on his hip, so the elbow stands out
 function buildArmL(m) {
-  arm(m, [0.4, 1.47, 0.13], [0.66, 1.1, -0.08], [0.42, 0.9, 0.06], [0.27, 0.8, 0.16], [0, 0, 1]);
+  arm(m, [0.29, 1.47, 0.13], [0.55, 1.1, -0.08], [0.3, 0.9, 0.05], [0.19, 0.8, 0.14], [0, 0, 1]);
+}
+
+// ---------------------------------------------------------------- the ticket punch (its own Form: rules T1 to T6)
+// Two flat plates of steel that cross at a rivet, like a pair of pliers. Each plate is one outline cut from a
+// sheet: nothing on it is built up. The two plates lean apart a little, and that is all the thickness it has.
+//   T2: the head is a beak: the upper jaw is longer than the lower and comes to a point, and between them is
+//       the deep slot the ticket goes into.
+//   T3: the two handles spring apart in a V, and the lower one ends in a hook.
+//   T4: steel, with one brass rivet.
+// It is written flat, as (along, up) from the hand, and put in his hand pointing up and across his chest.
+function buildPunch(m, grip) {
+  const F = unit([0.72, 0.5, 0.48]), S = unit(cross([0, 1, 0], F)), U = cross(F, S), K = 1.0;   // T1: as long as his forearm. T6: held across him, so its flat side shows
+  const at = (lean) => ([f, u]) => add(add(add(grip, mul(F, (f + 0.1) * K)), mul(U, (u + 0.03) * K)), mul(S, (lean + u * 0.16 + 0.05) * K));   // the hand holds it by the handles
+  const upper = at(0.014), lower = at(-0.014);
+  m.face([[-0.27, -0.13], [-0.25, -0.08], [0.02, 0.05], [0.05, 0.0]].map(upper), R.steel);                      // upper handle
+  m.face([[0.02, 0.05], [0.12, 0.115], [0.26, 0.095], [0.34, 0.03], [0.17, 0.038], [0.05, 0.0]].map(upper), R.steel);   // upper jaw: the beak
+  m.face([[0.05, 0.0], [0.17, -0.004], [0.28, -0.03], [0.24, -0.075], [0.1, -0.06]].map(lower), R.steelDark);   // lower jaw
+  m.face([[0.1, -0.06], [0.05, 0.0], [-0.19, -0.27], [-0.14, -0.3]].map(lower), R.steelDark);                   // lower handle
+  m.face([[-0.19, -0.27], [-0.14, -0.3], [-0.25, -0.36]].map(lower), R.steelDark);                              // its hook
+  m.face([[0.045, 0.04], [0.075, 0.015], [0.05, -0.012], [0.02, 0.012]].map(at(0.03)), R.brass);                // T4: the rivet
+}
+
+// ---------------------------------------------------------------- C9: the tie
+// The one loose thing on him, and it is modelled, not painted. A knot at the collar, then a blade of two planes
+// folded along the middle. It hangs a short way down his chest and then kicks out forward and to one side,
+// ending in a point, as if a train had just gone by.
+function buildTie(m) {
+  const top = [0, 1.635, 0.315], kl = [-0.05, 1.585, 0.325], kr = [0.05, 1.585, 0.325], nose = [0, 1.585, 0.375], A = [-0.022, 1.535, 0.335], B = [0.022, 1.535, 0.335];
+  m.face([top, kl, nose], R.red); m.face([top, nose, kr], R.redDark); m.face([kl, A, B, kr, nose], R.redDark);   // the knot
+  const L1 = [-0.05, 1.4, 0.35], R1 = [0.055, 1.41, 0.35], fold1 = [0.005, 1.4, 0.39];
+  const L2 = [0.09, 1.25, 0.47], R2 = [0.2, 1.31, 0.5], fold2 = [0.15, 1.265, 0.535], tip = [0.31, 1.16, 0.64];
+  m.face([A, L1, fold1], R.red); m.face([A, fold1, B], R.red); m.face([B, fold1, R1], R.redDark);
+  m.face([L1, L2, fold2, fold1], R.red); m.face([fold1, fold2, R2, R1], R.redDark);
+  m.face([L2, tip, fold2], R.red); m.face([fold2, tip, R2], R.redDark);
 }
 
 // ---------------------------------------------------------------- H1: the head
@@ -242,7 +273,7 @@ function wash(g, x, y, w, h, color, strength) { g.globalAlpha = strength; px(g, 
 
 function paint(g) {
   for (const k of Object.keys(C)) if (R[k]) fill(g, R[k], C[k]);
-  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.86)); fill(g, R.navyDark, shade(C.navy, 0.8)); fill(g, R.shirtShade, shade(C.shirt, 0.86));
+  fill(g, R.skinShade, shade(C.skin, 0.88)); fill(g, R.steamShade, shade(C.steam, 0.86)); fill(g, R.navyDark, shade(C.navy, 0.8)); fill(g, R.shirtShade, shade(C.shirt, 0.86)); fill(g, R.redDark, shade(C.red, 0.8)); fill(g, R.steelDark, shade(C.steel, 0.8));
   const LAPEL = shade(C.navy, 1.32), DARK = shade(C.navy, 0.62);
 
   // C1: the front of the vest. The middle of the picture (x 40) is the middle of his chest.
@@ -260,8 +291,6 @@ function paint(g) {
     if (w > 0) px(g, mid - w, vy + v, 2 * w, 1, C.shirt);                          // C4: the shirt
   }
   px(g, mid - 16, vy + 7, 6, 1, DARK); px(g, mid + 10, vy + 7, 6, 1, DARK);        // the notch in each lapel
-  px(g, mid - 3, vy, 6, 3, C.red); px(g, mid - 2, vy + 3, 4, 14, C.red); px(g, mid - 1, vy + 17, 2, 3, C.red);   // C4: the short red tie
-  px(g, mid + 1, vy + 3, 1, 14, shade(C.red, 0.78));
   for (const v of [24, 30, 36, 42]) px(g, mid - 1, vy + v, 2, 2, C.brass);         // buttons
   for (const s of [1, -1]) {                                                       // two flap pockets on the hips
     const x0 = s > 0 ? mid + 9 : mid - 23;
@@ -302,7 +331,7 @@ function paint(g) {
   px(g, cm - 1, cy + 6, 2, 3, shade(C.brass, 0.68));
   px(g, cx, cy + chh - 1, cw, 1, shade(C.navy, 0.7));
 
-  // H3: the face. Two large round glasses with brass rims. Behind them his eyes are calm and half closed.
+  // H3: the face. Two large round glasses with black rims, which stand out from his skin. Behind them his eyes are calm and half closed.
   const [fx, fy, fw] = R.face, fm = fx + fw / 2, LID = shade(C.skin, 0.93), LINE = '#5b3a2a';
   fill(g, R.face, C.skin);
   px(g, fx, fy, fw, 3, shade(C.skin, 0.84));                                        // the shade of the peak
@@ -310,13 +339,13 @@ function paint(g) {
     const ex = fm + s * 10.5 - 0.5, ey = fy + 16.5;
     for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
       const d = Math.hypot(x, y), X = Math.round(ex + x), Y = Math.round(ey + y);
-      if (d <= 8.3 && d > 6.9) px(g, X, Y, 1, 1, y > 3 ? shade(C.brass, 0.78) : C.brass);        // the rim
-      else if (d <= 6.9) px(g, X, Y, 1, 1, y < -3.5 ? LID : y < -2.5 ? LINE : '#f6f8f4');          // the lid, its edge, the white of the eye
+      if (d <= 8.3 && d > 6.7) px(g, X, Y, 1, 1, C.black);                                       // the rim
+      else if (d <= 6.7) px(g, X, Y, 1, 1, y < -3.5 ? LID : y < -2.5 ? LINE : '#f6f8f4');          // the lid, its edge, the white of the eye
     }
     px(g, Math.round(ex - s * 1) - 1, Math.round(ey), 3, 3, C.black);              // the pupil
     px(g, fm + s * 12 - (s < 0 ? 4 : 0), fy + 28, 4, 2, shade(C.rosy, 1.1));       // a warm cheek
   }
-  px(g, fm - 3, fy + 14, 6, 2, C.brass);                                            // the bridge
+  px(g, fm - 3, fy + 14, 6, 2, C.black);                                            // the bridge
   px(g, fm - 4, fy + 36, 8, 1, LINE); px(g, fm - 6, fy + 35, 2, 1, LINE); px(g, fm + 4, fy + 35, 2, 1, LINE); px(g, fm - 7, fy + 34, 1, 1, LINE); px(g, fm + 6, fy + 34, 1, 1, LINE);   // a small smile
 }
 
@@ -335,7 +364,7 @@ function assets() {
   map.generateMipmaps = false;
   const material = new T.MeshLambertMaterial({ map, flatShading: true, side: T.DoubleSide });
   const part = (build) => { const m = new Mesh(); build(m); return m.geometry(); };
-  shared = { canvas, material, body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
+  shared = { canvas, material, tie: part(buildTie), body: part(buildBody), head: part(buildHead), armL: part(buildArmL), armR: part(buildArmR), browL: part((m) => buildBrow(m, 1)), browR: part((m) => buildBrow(m, -1)) };
   return shared;
 }
 
@@ -348,7 +377,7 @@ export function makeInspector() {
   group.add(figure);
   const parts = {};
   const piece = (name, parent = figure) => { const o = new T.Mesh(a[name], a.material); parent.add(o); parts[name] = o; return o; };
-  piece('body'); piece('armL'); piece('armR');
+  piece('body'); piece('armL'); piece('armR'); piece('tie');
   const neck = new T.Group(); neck.position.set(...NECK); neck.rotation.set(HEAD_DIP, 0, HEAD_TILT); figure.add(neck);
   piece('head', neck);
   const brows = [['browL', 1], ['browR', -1]].map(([name, side]) => {

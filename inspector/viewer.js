@@ -43,7 +43,7 @@ const inspector = makeInspector();
 const traveller = makeTraveller({ ...SETS[2] });
 const shadowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.22, depthWrite: false });
 const shadows = [];
-for (const [o, r] of [[inspector.group, 0.5], [traveller.group, 0.24]]) {
+for (const [o, r] of [[inspector.group, 0.38], [traveller.group, 0.24]]) {
   const s = new T.Mesh(new T.CircleGeometry(r, 8), shadowMat);
   s.rotation.x = -Math.PI / 2; s.position.y = 0.006; s.scale.set(1, 0.75, 1);
   o.add(s); scene.add(o); shadows.push(s);
